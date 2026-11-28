@@ -23,6 +23,6 @@ const SHARE = (() => {
   const _imp = A.lImpYes;
   A.lImpYes = async () => { if (on()) localStorage.setItem(RESTORE, "1"); await _imp(); if (!on()) return; const e = await engine(); const r = await e.afterAppRestore(); localStorage.removeItem(RESTORE); if (r.kept != null) toast("Household items already shared were kept as they are now"); };
   if (on()) setTimeout(async () => { try { const e = await engine(); if (localStorage.getItem(RESTORE)) { await e.afterAppRestore(); localStorage.removeItem(RESTORE); } await e.capture(); } catch (x) { SHARE.lastError = x.code || x.name || "error"; } }, 700);
-  if (/[?&]selftest=share/.test(location.search)) setTimeout(() => { const b = document.createElement("script"); b.src = "share/selftest-share.js?v=" + Date.now(); document.body.appendChild(b); }, 1500);
+  if (/[?&]selftest=share/.test(location.search)) (f => window.APP_READY ? f() : addEventListener("app-ready", f, { once: true }))(() => { const b = document.createElement("script"); b.src = "share/selftest-share.js?v=" + Date.now(); document.body.appendChild(b); }); /* starts when the whole app is ready, not after a fixed delay */
   return { on, cfg, setCfg, engine, capture, start, join, leave, adapter, lastError: null };
 })();

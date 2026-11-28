@@ -9,7 +9,7 @@
   const t0 = Date.now();
   try {
     /* ---- chapters ---- */
-    const WANT = ["Breakfast & Brunch", "Appetizers & Small Plates", "Soups & Stews", "Salads & Light Meals", "Chicken & Poultry", "Beef & Lamb", "Fish & Seafood", "Pasta & Noodles", "Rice & Grains", "Vegetarian & Plant-Based", "Sandwiches, Wraps & Burgers", "Side Dishes", "Bread & Baking", "Sauces, Dressings & Marinades", "Desserts & Sweets", "Drinks & Beverages"];
+    const WANT = ["Breakfast & Brunch", "Appetizers & Small Plates", "Soups & Stews", "Salads & Light Meals", "Chicken & Poultry", "Meat & Game", "Fish & Seafood", "Pasta & Noodles", "Rice & Grains", "Vegetarian & Plant-Based", "Sandwiches, Wraps & Burgers", "Side Dishes", "Bread & Baking", "Sauces, Dressings & Marinades", "Desserts & Sweets", "Drinks & Beverages"];
     const B = ORG.book();
     ok("the cookbook has the 16 specified chapters in order", JSON.stringify(B.chapters.map(c => c.n)) === JSON.stringify(WANT), B.chapters.map(c => c.n).join(" | "));
     const seen = new Map(); B.chapters.forEach(c => c.secs.forEach(s => s.ids.forEach(id => seen.set(id, (seen.get(id) || 0) + 1))));
@@ -17,6 +17,8 @@
     ok("no chapter or section name carries an emoji", !/\p{Extended_Pictographic}/u.test(JSON.stringify(B.chapters.map(c => [c.n, c.secs.map(s => s.name)]))));
     const biggestCatchAll = Math.max(...B.chapters.flatMap(c => c.secs.filter(s => /^More /.test(s.name)).map(s => s.ids.length)), 0);
     ok("no 'More …' catch-all section holds more than 25 recipes", biggestCatchAll <= 25, biggestCatchAll);
+    const meat = B.chapters.find(c => c.n === "Meat & Game");
+    ok("Meat & Game has beef, lamb, pork and game sections", meat && ["Beef steaks & roasts", "Lamb & goat", "Pork chops, roasts & braises", "Veal, game & mixed meats"].every(n => meat.secs.some(s => s.name === n) || (n === "Veal, game & mixed meats" && !RECIPES.some(r => ORG.place(r).ch === "meat" && /venison|bison|rabbit|boar|veal/i.test(r.n)))), meat && meat.secs.map(s => s.name + " " + s.ids.length).join(", "));
     const mis = [["Frog Legs in Garlic Butter", "seafood"], ["Cacio e Pepe", "pasta"], ["Samosas", "apps"], ["Borsch", "soups"], ["Vegan Chocolate Cake", "desserts"], ["Pizza Express Margherita", "baking"]].filter(([n]) => RECIPES.some(r => r.n === n));
     ok("recipes found misfiled in review now sit in the right chapter", mis.every(([n, ch]) => ORG.place(RECIPES.find(r => r.n === n)).ch === ch), mis.map(([n]) => n + "→" + ORG.place(RECIPES.find(r => r.n === n)).ch).join(", "));
     ok("pasta and rice are separate chapters (no spaghetti in Rice & Grains)", !RECIPES.some(r => /spaghetti|lasagn|noodle/i.test(r.n) && ORG.place(r).ch === "grains"));
@@ -79,10 +81,32 @@
     ok("the recipe picker in the book lists only this cookbook", document.querySelectorAll("#bkJump optgroup option").length === BL.length);
     closeBook();
     ok("closing returns to the editor and the main cookbook is unchanged", sheetKind === "mybooks" && !MYB && bookList(0).length === mainLen);
+    /* ---- bounded page window in the main book ---- */
+    {
+      const settle = () => until(() => pf && pf.getState() === "read", 6000);
+      const onScreen = g => { const k = Math.floor((g - PG0) / 2); return k >= 0 && k < BL.length ? $("#stage").textContent.includes(BL[k].n) : true; };
+      openBook(0); await until(() => pf && document.querySelectorAll("#stage .bpg").length > 0); await settle();
+      ok("the main book opens with a bounded window, not every page", document.querySelectorAll("#stage .bpg").length <= 2 * __bookwin.RADIUS + 12 && __bookwin.total === PG0 + 2 * BL.length + 4, document.querySelectorAll("#stage .bpg").length + " pages built of " + __bookwin.total);
+      const builds0 = __bookwin.builds; let g0 = __bookwin.b - 3; pf.turnToPage(g0); await settle(); let okTurns = true, last = curPage();
+      for (let i = 0; i < 4; i++) { pf.flipNext(); await wait(1100); await settle(); const c = curPage(); if (!(c > last) || !onScreen(c)) okTurns = false; last = c; }
+      ok("turning past the end of the window keeps going, page by page, showing the right recipe", okTurns && __bookwin.builds > builds0, "page " + last + ", rebuilt " + (__bookwin.builds - builds0) + "x");
+      let okBack = true; pf.turnToPage(pageOf(400)); await settle(); const a0 = __bookwin.a; pf.turnToPage(a0 + 4); await settle(); last = curPage();
+      for (let i = 0; i < 4; i++) { pf.flipPrev(); await wait(1100); await settle(); const c = curPage(); if (!(c < last) || !onScreen(c)) okBack = false; last = c; }
+      ok("turning back past the start of the window works the same way", okBack && __bookwin.a < a0, "page " + last + ", window starts " + a0 + " -> " + __bookwin.a);
+      const lastR = pageOf(BL.length - 1); A.bkGo({ dataset: { i: String(lastR) } }); await settle();
+      ok("jumping to the last recipe shows it and the end pages exist", Math.abs(curPage() - lastR) <= 1 && onScreen(lastR) && __bookwin.b === __bookwin.total && /Of course not/.test($("#stage").textContent));
+      const mid = pageOf(800); $("#bkJump").value = String(mid); $("#bkJump").dispatchEvent(new Event("change")); await settle();
+      ok("the recipe picker jumps anywhere in the book", Math.abs(curPage() - mid) <= 1 && onScreen(mid), BL[800].n);
+      ok("Continue reading remembers the page reached through the window", S.resume && S.resume.id === BL[Math.floor((curPage() - PG0) / 2)].id);
+      A.bkGo({ dataset: { i: "2" } }); await settle();
+      ok("the contents page is reachable from anywhere", curPage() <= 2 && !!$("#stage .btoc"));
+      ok("the window never holds more than a few dozen pages", document.querySelectorAll("#stage .bpg").length <= 2 * __bookwin.RADIUS + 12);
+      closeBook();
+    }
     /* ---- PDF ---- */
     const ph = printHTML(b); const d = document.createElement("div"); d.innerHTML = ph;
     const links = [...d.querySelectorAll(".pr-toc a")].map(a => a.getAttribute("href").slice(1)), secs = [...d.querySelectorAll(".pr-rec")].map(s => s.id);
-    ok("the printable cookbook has a clickable contents linking to every recipe", links.length === BL.length && links.every(x => secs.includes(x)));
+    ok("the printable cookbook has a clickable contents linking to every recipe", links.length === bookCount(b) && links.every(x => secs.includes(x)), links.length + " links");
     ok("the printable cookbook has the cover, dedication, chapter pages, notes and the family story", !!d.querySelector(".pr-cover .mbcover") && d.querySelector(".pr-ded").textContent.includes("For the test.") && d.querySelectorAll(".pr-chap").length === 2 && ph.includes("Less salt next time") && ph.includes("Every Saturday at her flat."));
     let printed = 0; const op = window.print; window.print = () => { printed++; ok("print shows only the cookbook", document.body.classList.contains("printing") && !!$("#printBook .pr-toc")); window.dispatchEvent(new Event("afterprint")); };
     A.mbPdf({ dataset: { id: b.id } }); await until(() => printed > 0, 2000); window.print = op;
@@ -109,6 +133,13 @@
         ok("nothing is suggested during attended frying", __cookflow.parallelFor(fry, 0).list.length === 0);
       } finally { ck = ck0; }
     } else ok("cooking assistant exposes its planner for testing", false);
+    {
+      const r = RECIPES.find(r => r.st.length >= 5); openCook(r.id, r.s); for (let n = 0; n < r.st.length - 1; n++) A.kNext && A.kNext();
+      const box = document.querySelector("#cook .cflow"), body = document.querySelector("#cook .ck-body");
+      const bt = box && box.getBoundingClientRect().top, ct = body && body.getBoundingClientRect().top;
+      ok("Cooking Mode panels stay inside the step area (no fixed or animated positioning)", box && getComputedStyle(box).position === "static" && getComputedStyle(box).animationName === "none" && bt >= ct - 1, box ? getComputedStyle(box).position + " top " + Math.round(bt) + " vs " + Math.round(ct) : "no panel");
+      A.closeCook ? A.closeCook() : (typeof closeCook === "function" && closeCook());
+    }
     /* ---- covers and emoji ---- */
     const noPhoto = k => RECIPES.find(r => !realImg(r) && k(r));
     const eg = noPhoto(r => r.cu === "Egyptian"), sp = noPhoto(r => ORG.place(r).ch === "soups" && r.cu !== "Egyptian"), ds = noPhoto(r => ORG.place(r).ch === "desserts" && r.cu !== "Egyptian");

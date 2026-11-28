@@ -63,7 +63,7 @@
       if (nx > 0) h += `<section class="cf-sec"><h3>Coming up next</h3><p class="small">${esc(short(scaleText(r.st[nx], f)))}</p></section>`;
       h += overviewHtml(r, f);
     }
-    const box = document.createElement("div"); box.className = "cf"; box.innerHTML = h; body.appendChild(box);
+    const box = document.createElement("div"); box.className = "cflow"; /* not "cf": that is the confetti class (position:fixed, falling animation) */ box.innerHTML = h; body.appendChild(box);
   };
   A.cfDone = el => { const k = +el.dataset.v; ck.done[k] = 1; saveSess(); rCook(); toast("Step " + (k + 1) + " done"); };
   /* Next skips steps already done during a wait. */

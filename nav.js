@@ -3,7 +3,7 @@
      reachable from nowhere and Pantry was labelled "Kitchen").
    - Replaces decorative interface emojis with local SVG icons (food emojis used as recipe art are left alone).
    - Shows the running release/build under Settings and offers a data-safe update. */
-const RELEASE = "v5.9-cookbooks";
+const RELEASE = "v5.10-stabilized";
 const ICONS = {
   home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
   book: '<path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/>',
@@ -120,7 +120,7 @@ if (!TABS.some(t => t[0] === tab)) tab = "home";
 render(true);
 document.body.classList.add("navready");
 
-if (/[?&]selftest=nav/.test(location.search)) setTimeout(() => { const b = document.createElement("script"); b.src = "selftest-nav.js?v=" + Date.now(); document.body.appendChild(b); }, 1500);
+if (/[?&]selftest=nav/.test(location.search)) (f => window.APP_READY ? f() : addEventListener("app-ready", f, { once: true }))(() => { const b = document.createElement("script"); b.src = "selftest-nav.js?v=" + Date.now(); document.body.appendChild(b); }); /* starts when the whole app is ready, not after a fixed delay */
 
 /* Backup codes (ROSESEATS1) are restored through a field-by-field whitelist; keep the reader fields too. */
 const _cleanImportNav = cleanImport;

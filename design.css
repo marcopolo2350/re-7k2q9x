@@ -24,8 +24,9 @@ button,a{-webkit-tap-highlight-color:rgba(176,82,58,.12)}
 @media (prefers-reduced-motion:no-preference){#shw .d-body{animation:rise .28s ease-out both}}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
-/* no flash of the old tab bar and header emoji while scripts load; shown anyway after 4 s if a script failed */
-body:not(.navready) #tabs,body:not(.navready) .top button{visibility:hidden;animation:navshow 0s 4s forwards}
+/* controls appear only once the whole app is ready (bookwindow.js sets .app-ready), so nothing half-initialised can be tapped;
+   shown anyway after 6 s so a failed script can never leave a blank screen */
+body:not(.app-ready) #tabs,body:not(.app-ready) .top button,body:not(.app-ready) #view{visibility:hidden;animation:navshow 0s 6s forwards}
 @keyframes navshow{to{visibility:visible}}
 /* ---- the book's contents page, set like a printed cookbook ---- */
 .btoc-h{text-align:center;margin:4px 0 14px}
@@ -93,7 +94,16 @@ body:not(.navready) #tabs,body:not(.navready) .top button{visibility:hidden;anim
 .art.cover.k-family .cv-t{font-family:var(--script,var(--serif));font-weight:700}
 body.night .art.cover.k-soup,body.night .art.cover.k-sweet,body.night .art.cover.k-fresh,body.night .art.cover.k-morning,body.night .art.cover.k-drink,body.night .art.cover.k-small,body.night .art.cover.k-family{background:#2E2320}
 
-#cook .ck-top{position:sticky;top:0;z-index:5;background:var(--bg);box-shadow:0 8px 8px -8px rgba(60,30,15,.12)}
+#cook{background:var(--bg)}
+#cook .ck-top{position:relative;z-index:5;background:var(--bg)}
+/* the step area scrolls inside Cooking Mode instead of growing past the screen */
+#cook .ck-body{min-height:0}
+#cook>*{flex-shrink:0}
+#cook>.ck-body{flex-shrink:1}
+/* the header title never wraps, even with a cart count beside it */
+.top .brand{white-space:nowrap;min-width:0}
+@media (max-width:430px){.top .brand{font-size:16px;letter-spacing:.02em}.top{gap:8px}.top .ibtn:not(#hdrBasket){width:40px;min-width:40px}}
+.top .ibtn{flex:none}
 /* ---- search results with quick actions ---- */
 .sres{flex-direction:column;align-items:stretch!important;gap:6px;padding:12px 0}
 .sres .pn{background:none;border:0;padding:0;color:var(--ink)}
@@ -165,8 +175,9 @@ body.night .art.cover.k-soup,body.night .art.cover.k-sweet,body.night .art.cover
   body.printing{background:#fff!important;overflow:visible!important}
   body.printing #printBook{display:block;color:#2B1D17;font:11.5pt/1.5 Georgia,"Times New Roman",serif}
   @page{size:auto;margin:16mm 15mm}
-  #printBook section{break-after:page;page-break-after:always}
-  #printBook section:last-child{break-after:auto}
+  /* breaks go before each new section, so a recipe that exactly fills its page never leaves a blank page */
+  #printBook section{break-after:auto;border:0;box-shadow:none;background:none;margin:0;padding:0;border-radius:0}
+  #printBook section+section{break-before:page;page-break-before:always}
   .pr-cover{display:flex;align-items:center;justify-content:center;min-height:240mm}
   .pr-cover .mbcover{width:120mm;max-width:none;box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .pr-cover .mbc-in b{font-size:30pt}
@@ -177,7 +188,7 @@ body.night .art.cover.k-soup,body.night .art.cover.k-sweet,body.night .art.cover
   .pr-tc a{display:block;color:#2B1D17;text-decoration:none;padding:.6mm 0 .6mm 6mm}
   .pr-chap{display:flex;flex-direction:column;justify-content:center;min-height:200mm;text-align:center}
   .pr-chap span{font:600 9pt -apple-system,system-ui,sans-serif;letter-spacing:.25em;text-transform:uppercase;color:#B0523A}
-  .pr-img{width:100%;max-height:85mm;object-fit:cover;border-radius:2mm;margin-bottom:5mm}
+  .pr-img{width:100%;max-height:72mm;object-fit:cover;border-radius:2mm;margin-bottom:5mm}
   .pr-kick{font:600 8.5pt -apple-system,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#B0523A}
   .pr-rec h2{font:700 22pt/1.1 Georgia,serif;margin:1mm 0 3mm}
   .pr-d{font-style:italic;margin:0 0 2mm}

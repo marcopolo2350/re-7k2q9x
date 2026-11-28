@@ -34,7 +34,7 @@ body.night .art.cover .cv-t{color:#F3E6DA}
 .bphoto:has(.art.cover) .bpb,.bphoto:has(.art.cover) .bpt{display:none}
 .bphoto .art.cover .cv-t{font-size:clamp(22px,9cqh,40px)}
 /* Cooking assistant panels */
-.cf{margin-top:16px;display:flex;flex-direction:column;gap:12px}
+.cflow{margin-top:16px;display:flex;flex-direction:column;gap:12px}
 .cf-sec{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--paper)}
 .cf-sec h3{margin:0 0 6px;font:700 12px -apple-system,system-ui;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
 .cf-wait{border-color:#6B7A4B;background:#F3F4EA}

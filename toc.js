@@ -45,4 +45,4 @@ document.addEventListener("input", e => {
   tocT = setTimeout(() => { if (!$("#tocIn")) return; const v = tocQ, pos = $("#tocIn").selectionStart; sheetOpenKeep(true); const i = $("#tocIn"); if (i) { i.value = v; i.focus(); try { i.setSelectionRange(pos, pos); } catch (x) {} } }, 150);
 });
 
-if (/[?&]selftest=org/.test(location.search)) setTimeout(() => { const b = document.createElement("script"); b.src = "selftest-org.js?v=" + Date.now(); document.body.appendChild(b); }, 1500);
+if (/[?&]selftest=org/.test(location.search)) (f => window.APP_READY ? f() : addEventListener("app-ready", f, { once: true }))(() => { const b = document.createElement("script"); b.src = "selftest-org.js?v=" + Date.now(); document.body.appendChild(b); }); /* starts when the whole app is ready, not after a fixed delay */

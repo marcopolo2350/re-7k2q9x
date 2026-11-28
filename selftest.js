@@ -38,7 +38,7 @@
     ok("render", `cooking mode, every step (${ckN} recipes)`, cb === 0, cb + " bad");
     let tb = 0, tw = []; for (const t of TABS) { try { tab = t[0]; render(); if (document.documentElement.scrollWidth > innerWidth + 1) { tb++; tw.push(t[0] + ":" + document.documentElement.scrollWidth + "/" + innerWidth); } } catch (e) { tb++; tw.push(t[0] + ":" + e.message); } } tab = "home"; render();
     if (innerWidth < 200) out.push({ sys: "render", name: "all six tabs render without horizontal overflow", pass: null, info: "skipped: page hidden, width not measurable" }); else ok("render", "all six tabs render without horizontal overflow", tb === 0, tw.join(" "));
-    if (!FULL) { const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); ok("offline", "service worker active", reg && reg.active); throw "diag-done"; }
+    if (!FULL) { const reg = navigator.serviceWorker && await Promise.race([navigator.serviceWorker.ready, new Promise(r => setTimeout(() => r(null), 20000))]); ok("offline", "service worker active", reg && reg.active); /* waits for the worker to finish installing (fresh profile), up to 20 s */ throw "diag-done"; }
     /* ---------- filters and counts (restored full Phase 1 coverage) ---------- */
     tab = "recipes"; render();
     const base = { q: "", cat: "all", part: 0, time: 0, fav: false, lim: 99999, cu: "", mn: "", eq: false };
@@ -162,7 +162,7 @@
     ok("migration", "Phase 2 data survives the upgrade", JSON.stringify(m.fav) === "[5,3583]" && m.notes[5] === "extra garlic" && m.plan[today].length === 1 && m.mine.length === 1 && m.flex === 1 && m.skipOpt && m.cookSess.i === 2 && m.hidden[0] === 12 && m.extras.length === 1);
     ok("migration", "new features get safe defaults", m.schema === SCHEMA && m.cols.length === 8 && m.equip.burners === 4 && m.hist && m.ver && m.inv);
     ok("migration", "pre-upgrade copy is kept", localStorage.getItem(KEY + ".pre-v3") !== null);
-    const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); ok("offline", "service worker active", reg && reg.active);
+    const reg = navigator.serviceWorker && await Promise.race([navigator.serviceWorker.ready, new Promise(r => setTimeout(() => r(null), 20000))]); ok("offline", "service worker active", reg && reg.active); /* waits for the worker to finish installing (fresh profile), up to 20 s */
   } catch (e) { if (e !== "diag-done") ok("suite", "test suite crashed", false, (e && e.message) || e); }
   if (/images=1/.test(location.search)) { let badI = [], i = 0; const L = B.map(r => r.img); const head = async u => { try { const x = await fetch(u, { method: "HEAD", cache: "no-store", mode: "cors" }); return x.ok; } catch (e) { return false; } }; await Promise.all(Array.from({ length: 12 }, async () => { while (i < L.length) { const u = L[i++]; if (!(await head(u))) badI.push(u); } })); ok("images", "every photo URL responds", !badI.length, badI.slice(0, 5).join(" ")); }
   if (!FULL) save = realSave;
