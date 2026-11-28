@@ -201,3 +201,20 @@ body.night .art.cover.k-soup,body.night .art.cover.k-sweet,body.night .art.cover
   .pr-note{margin-top:5mm;padding-top:3mm;border-top:.3mm solid #D8C8B5;font-size:10.5pt}
   .pr-note b{color:#7A3424;margin-right:2mm}
 }
+
+/* ---- recipe screen: one main action, four everyday actions, the rest folded ---- */
+.rd-main{margin:14px 0 6px;display:flex;flex-direction:column;gap:10px}
+.rd-main [data-a="cook"]{margin:0}
+.rq-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.rq{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:60px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);font:600 12px -apple-system,system-ui}
+.rq .ico{width:20px;height:20px;color:var(--terra)}
+.rq.on{background:#F3DED3;border-color:#E2BBA9;color:#7A3424}
+.rd-more{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.rd-more>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:46px;cursor:pointer;font:600 14px -apple-system,system-ui;color:var(--ink2)}
+.rd-more>summary::-webkit-details-marker{display:none}
+.rd-more>summary::after{content:"";width:8px;height:8px;border-right:1.5px solid var(--terra);border-bottom:1.5px solid var(--terra);transform:rotate(45deg);margin-right:6px;transition:transform .2s}
+.rd-more[open]>summary::after{transform:rotate(-135deg)}
+.rd-more-in{display:flex;flex-wrap:wrap;gap:8px;padding:4px 0 14px}
+.rd-more-in .rnav{flex-basis:100%;margin:0 0 4px}
+.rd-more-in>button{margin:0;flex:0 0 auto;width:auto}
+.rd-more-in [data-a="tiktok"]{flex-basis:100%;background:var(--paper);color:var(--ink);border:1px solid var(--line)}

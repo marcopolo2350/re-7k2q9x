@@ -124,6 +124,9 @@ def check():
         except (UnicodeDecodeError, SystemExit) as e:
             problems.append(f"{f}: not clean UTF-8 ({e})")
             continue
+        ctl = re.search(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", s)
+        if ctl:
+            problems.append(f"{f}: invisible control character {ctl.group()!r} near {s[max(0, ctl.start() - 30):ctl.end() + 10]!r}")
         hit = MOJIBAKE.search(s)
         if hit:
             problems.append(f"{f}: garbled text near {s[max(0, hit.start() - 30):hit.end() + 30]!r}")

@@ -117,13 +117,13 @@ const bookById = id => S.books.find(b => b.id === id);
 const COVERS = [["classic", "Cream"], ["terracotta", "Terracotta"], ["olive", "Olive"], ["ink", "Ink"]];
 function coverHTML(b, small) {
   const st = b.cover || "classic";
-  return `<div class="mbcover mbc-${st}${small ? " sm" : ""}">${b.img ? `<i style="background-image:url('${b.img}')"></i>` : ""}<div class="mbc-in"><span class="mbc-k">A Rose's EATS cookbook</span><b>${esc(b.title || "Untitled")}</b>${b.sub ? `<span class="mbc-s">${esc(b.sub)}</span>` : ""}<span class="mbc-r"></span><span class="mbc-n">${bookCount(b)} recipes</span></div></div>`;
+  return `<div class="mbcover mbc-${st}${small ? " sm" : ""}">${b.img ? `<i style="background-image:url('${b.img}')"></i>` : ""}<div class="mbc-in"><span class="mbc-k">A Rose's EATS cookbook</span><b>${esc(b.title || "Untitled")}</b>${b.sub ? `<span class="mbc-s">${esc(b.sub)}</span>` : ""}<span class="mbc-r"></span><span class="mbc-n">${bookCount(b)} recipe${bookCount(b) === 1 ? "" : "s"}</span></div></div>`;
 }
 const bookCount = b => b.chapters.reduce((s, c) => s + c.ids.filter(id => RID[id]).length, 0);
 function mbList() {
   return `<div class="d-body" style="padding-top:22px"><div class="kick">Your own</div><h2 class="d-t">My cookbooks</h2>
 <p class="mut">Make a cookbook from any recipes: family recipes, your own and favorites from the library. It opens in the page-turning book and prints as a PDF.</p>
-${S.books.length ? S.books.map(b => `<div class="mbrow">${coverHTML(b, 1)}<div class="mbrow-t"><b>${esc(b.title)}</b><span class="mut small">${b.chapters.length} chapter${b.chapters.length === 1 ? "" : "s"} · ${bookCount(b)} recipes</span><div class="row g8 wrap"><button class="btn sm" data-a="mbRead" data-id="${b.id}">Open the book</button><button class="btn sm ghost" data-a="mbEdit" data-id="${b.id}">Edit</button><button class="btn sm ghost" data-a="mbPdf" data-id="${b.id}">PDF</button></div></div></div>`).join("") : `<p class="mbempty">No cookbooks yet.</p>`}
+${S.books.length ? S.books.map(b => `<div class="mbrow">${coverHTML(b, 1)}<div class="mbrow-t"><b>${esc(b.title)}</b><span class="mut small">${b.chapters.length} chapter${b.chapters.length === 1 ? "" : "s"} · ${bookCount(b)} recipe${bookCount(b) === 1 ? "" : "s"}</span><div class="row g8 wrap"><button class="btn sm" data-a="mbRead" data-id="${b.id}">Open the book</button><button class="btn sm ghost" data-a="mbEdit" data-id="${b.id}">Edit</button><button class="btn sm ghost" data-a="mbPdf" data-id="${b.id}">PDF</button></div></div></div>`).join("") : `<p class="mbempty">No cookbooks yet.</p>`}
 <button class="btn full big" data-a="mbNew">Start a new cookbook</button>
 <div class="row g8 wrap" style="margin-top:10px"><button class="btn sm ghost" data-a="mbImport">Open a cookbook file</button></div></div>`;
 }
@@ -284,6 +284,45 @@ art = function (r, cls) {
   const kind = r.cu === "Egyptian" ? "egypt" : r.mine ? "family" : { soups: "soup", desserts: "sweet", baking: "sweet", drinks: "drink", breakfast: "morning", salads: "fresh", veg: "fresh", sides: "fresh", apps: "small", sauces: "small" }[k] || (r.c === "comfort" ? "comfort" : "main");
   return h.replace('class="art cover', 'class="art cover k-' + kind);
 };
+
+/* ================= recipe screen: the dish first, one main action, four everyday actions, the rest folded ================= */
+const _dDetailLayout = dDetail;
+dDetail = function () {
+  const html = _dDetailLayout.apply(this, arguments);
+  const t = document.createElement("template"); t.innerHTML = html; const root = t.content;
+  const body = root.querySelector(".d-body"), title = root.querySelector(".d-t"), cook = root.querySelector('[data-a="cook"]');
+  if (!body || !title || !cook) return html;
+  const pick = sel => { const e = root.querySelector(sel); return e && !e.closest(".rd-main,.rd-more") ? e : null; };
+  const quick = [["fav", "heart", "Favorite"], ["planDlg", "cal", "Plan"], ["basket", "cart", "Shop"], ["bookAt", "book", "Book"]].map(([a, icon, label]) => {
+    const e = pick(`[data-a="${a}"]`); if (!e) return "";
+    const on = e.classList.contains("on") || /♥|Saved|✓/.test(e.textContent);
+    const ds = [...e.attributes].filter(x => x.name.startsWith("data-")).map(x => `${x.name}="${esc(x.value)}"`).join(" ");
+    e.remove();
+    return `<button class="rq${on ? " on" : ""}" ${ds} aria-label="${esc(e.textContent.trim() || label)}">${ic(icon)}<span>${label}</span></button>`;
+  }).join("");
+  const moreSel = ['[data-a="open"]', '[data-a="lVerNew"]', '[data-a="lColAdd"]', '[data-a="kMeal"]', '[data-a="kOff"]', '[data-a="cooked"]', '[data-a="tiktok"]'];
+  const more = document.createElement("div"); more.className = "rd-more-in";
+  const nav = root.querySelector(".rnav"); if (nav) more.appendChild(nav);
+  const helpBtn = [...root.querySelectorAll('[data-a="kHelp"]')].find(b => /^\W*Help\W*$/.test(b.textContent.trim()));
+  moreSel.forEach(sel => { root.querySelectorAll(sel).forEach(e => { if (e.closest(".rnav")) return; if (sel === '[data-a="open"]' && !/^Original$/.test(e.textContent.trim())) return; more.appendChild(e); }); });
+  if (helpBtn) more.appendChild(helpBtn);
+  /* drop rows that are now empty */
+  root.querySelectorAll(".d-body div, .d-body section").forEach(d => { if (!d.children.length && !d.textContent.trim() && !d.className.match(/art|cv/)) d.remove(); });
+  const box = document.createElement("div"); box.className = "rd-main";
+  const meta = root.querySelector(".d-meta"), desc = root.querySelector(".d-desc");
+  (meta || desc || title).after(box);
+  box.appendChild(cook);
+  box.insertAdjacentHTML("beforeend", `<div class="rq-row">${quick}</div><details class="rd-more"><summary>More options</summary></details>`);
+  box.querySelector(".rd-more").appendChild(more);
+  const d = document.createElement("div"); d.appendChild(root.cloneNode(true)); return d.innerHTML;
+};
+
+/* ================= closing Cooking Mode returns to the recipe it was started from ================= */
+let cookFrom = null;
+const _openCookF = openCook;
+openCook = function (id) { cookFrom = sheetKind === "detail" && typeof det !== "undefined" && det && det.id === id ? id : null; return _openCookF.apply(this, arguments); };
+const _closeCookF = closeCook;
+closeCook = function () { const back = cookFrom; cookFrom = null; const r = _closeCookF.apply(this, arguments); if (back && !sheetKind && RID[back]) openDetail(back); return r; };
 
 /* ================= 5. entry points on the Cookbook screen ================= */
 const _vCookbookF = V.cookbook;
