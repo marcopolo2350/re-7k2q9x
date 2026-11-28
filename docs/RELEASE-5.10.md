@@ -41,6 +41,15 @@ Measured in headless Edge, iPhone viewport 390x844, CPU throttled 4x, local serv
   salads; eggs & cheese, cured meats & boards, fried vegetable bites; creamed & gratin vegetables; bean dishes moved to
   Beans & legumes). Three misfits moved (breadfruit tacos, keto banitsa, Southern tomato pie). 1,587 recipes, each placed once.
 
+## Turning back on iPhone (pre-existing bug, fixed)
+
+On a portrait screen the page-flip library aimed its "previous page" turn at 10 px from the left of the stage, which is
+outside the centred single page. The book's back button and the swipe-to-previous-page gesture therefore did nothing on
+iPhone-sized screens; only dragging the page corner went back. Confirmed on the tagged v5.9 build (a right swipe stayed on
+page 803). The library now aims inside the page; with real touch events a right swipe goes 803 to 802 and a left swipe
+returns to 803. The inline library's CSP hash was updated, and `tools/release.py check` now fails if any inline script is
+not allowed by its exact CSP hash.
+
 ## Visual fixes found at iPhone size
 
 - Cooking Mode panels ("While you wait", "Coming up next", overview) used the class `cf`, which is also the confetti class

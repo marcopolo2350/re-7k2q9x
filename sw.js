@@ -1,5 +1,5 @@
 /* Rose's EATS service worker. Regenerate with build_sw.ps1 after changing any precached file. */
-const VERSION="b6b5d65d86";
+const VERSION="49304f37d4";
 const SHELL="shell-"+VERSION;
 const IMGS="imgs-v1";
 const PRECACHE=['./', 'index.html', 'data.js?v=3', 'world.js?v=3', 'newrecipes.js?v=3', 'egypt.js?v=2', 'egypt-chef.js?v=1','egypt-guide.js?v=1', 'classify-fixes.js?v=3', 'photos.js?v=10', 'photo-audit.js?v=1', 'illus.js?v=1', 'chef.js?v=12', 'guide.js?v=6', 'risk.js?v=2', 'variations.js?v=2', 'app.js?v=27', 'kitchen.js?v=12', 'life.js?v=6', 'nutdb.js?v=3', 'nutrition.js?v=4', 'life2.js?v=2', 'closure.js?v=1', 'org.js?v=5', 'search.js?v=1', 'toc.js?v=2', 'share/bip39.js?v=1', 'share/crypto.js?v=1', 'share/model.js?v=1', 'share/store.js?v=1', 'share/pantry-tx.js?v=1', 'share/house.js?v=4', 'share/hook.js?v=4', 'share/ui.js?v=4', 'nav.js?v=8', 'cookflow.js?v=3', 'bookcontents.js?v=3', 'finish.js?v=3', 'bookwindow.js?v=1', 'design.css?v=9', 'theme.css?v=5'];

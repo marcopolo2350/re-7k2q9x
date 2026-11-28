@@ -105,6 +105,13 @@ def check():
             problems.append(f"index.html: <{tag}> is not opened and closed exactly once")
     if idx.count("<script") != idx.count("</script>"):
         problems.append("index.html: unbalanced <script> tags")
+    # every inline script must be allowed by its exact hash in the Content-Security-Policy, or the browser blocks it
+    import base64
+    csp = re.search(r'Content-Security-Policy" content="([^"]+)"', idx)
+    for js in re.findall(r"<script>(.*?)</script>", idx, re.S):
+        h = "'sha256-" + base64.b64encode(hashlib.sha256(js.encode("utf-8")).digest()).decode() + "'"
+        if not csp or h not in csp.group(1):
+            problems.append(f"index.html: an inline script ({len(js)} chars) is not allowed by the CSP hash list; it would be blocked")
     if "Content-Security-Policy" not in idx:
         problems.append("index.html: Content-Security-Policy missing")
     # text encoding and JavaScript syntax
