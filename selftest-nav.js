@@ -77,7 +77,8 @@
     ok("photo coverage: at least 845 library recipes show a real photo", shown.length >= 845, shown.length + " of " + lib.length + " (" + Math.round(100 * shown.length / lib.length) + "%)");
     ok("every displayed library photo has a credit (TheMealDB or a licence line)", shown.every(r => realImg(r) === r.mdb || (PHOTO_SRC[r.id] && PHOTO[r.id] === realImg(r))), shown.filter(r => !(realImg(r) === r.mdb || (PHOTO_SRC[r.id] && PHOTO[r.id] === realImg(r)))).map(r => r.id).slice(0, 5).join(","));
     const files = [...new Set(Object.values(PHOTO))];
-    const bad = (await Promise.all(files.map(f => fetch(f, { method: "HEAD", cache: "no-store" }).then(x => x.ok ? "" : f).catch(() => f)))).filter(Boolean);
+    const bad = []; /* every file is checked, 8 at a time so a small server is not flooded */
+    for (let k = 0; k < files.length; k += 8) (await Promise.all(files.slice(k, k + 8).map(f => fetch(f, { method: "HEAD", cache: "no-store" }).then(x => x.ok ? "" : f).catch(() => f)))).forEach(f => f && bad.push(f));
     ok("every local photo file referenced by the library exists (" + files.length + " files)", !bad.length, bad.slice(0, 5).join(",")); }
   { const id = [...PHOTO_HIDE.keys()].find(k => RID[k] && !RID[k].mdb), had = S.photos[id]; S.photos[id] = "data:image/jpeg;base64,AAAA"; const shown = !!realImg(RID[id]); if (had) S.photos[id] = had; else delete S.photos[id];
     ok("a photo you added yourself is shown even on an audited recipe", shown); }

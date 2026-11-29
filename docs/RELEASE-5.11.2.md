@@ -45,3 +45,22 @@ sheet next to the recipe name; only photos that clearly show the named dish were
 900 px and re-encoded (removes camera metadata), credited on the recipe and listed in `photo-manifest.json`.
 Coverage: 949 of 1,587. New checks in `selftest-nav.js`: coverage floor, every displayed photo credited, every local
 photo file exists.
+
+## v5.11.4 (photo batch 3, 2026-11-29)
+
+343 more openly licensed photos, reviewed the same way (each candidate viewed next to the recipe name; rejected: wrong
+dish, people or places with the same name, packaging, raw ingredients instead of the dish, unappetizing shots). Includes
+Egyptian dishes matched from the Wikimedia Commons "Cuisine of Egypt" category tree (1,914 files scanned), and a second
+search with shortened dish names for recipes the first search missed.
+
+Measured in the app: 1,292 of 1,587 recipes (81.4%) show a real photo: 756 TheMealDB, 536 openly licensed local photos.
+
+## Photo accounting since the owner's restoration directive
+
+- Original inventory recovered from Git history (commit 743f392): 778 local files + 773 TheMealDB links = 1,551.
+- Restored: 756 TheMealDB photos (the 773 links cover 780 recipes; 24 world recipes keep a verified Commons photo).
+- Not restorable: 776 local files from web image search. Each came from a recipe blog, Pinterest or a news site
+  (527 sites); none carried a licence permitting reuse, so they stay in the private recovery folder, unpublished.
+- Replaced with openly licensed photos: 447 recipes in v5.11.3 and v5.11.4 (Commons, Flickr via Openverse).
+- Still without a photo: 295 recipes (66 Egyptian). For 70 the searches found no openly licensed candidate at all;
+  for the rest every candidate was rejected on review. They keep the cover until a matching licensed photo exists.
