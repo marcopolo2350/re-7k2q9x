@@ -69,9 +69,9 @@
   ok("recipes with a verified photo still show the photo", withPhoto ? /class="art photo/.test(art(withPhoto)) : true);
 
   /* Photo audit: hidden mismatches show the cover; a personal photo still wins */
-  ok("photos flagged in the audit are not displayed", [...PHOTO_HIDE.keys()].every(id => !RID[id] || !realImg(RID[id])), PHOTO_HIDE.size + " hidden");
+  ok("photos flagged in the audit are not displayed (a world recipe falls back to its own TheMealDB photo)", [...PHOTO_HIDE.keys()].every(id => !RID[id] || (RID[id].mdb ? realImg(RID[id]) === RID[id].mdb : !realImg(RID[id]))), PHOTO_HIDE.size + " hidden");
   ok("89 audited library photos remain displayed (103 matched; 14 more hidden for appearance on 2026-11-28)", RECIPES.filter(r => realImg(r) && /^img\//.test(realImg(r))).length === 89, RECIPES.filter(r => realImg(r) && /^img\//.test(realImg(r))).length);
-  { const id = [...PHOTO_HIDE.keys()][0], had = S.photos[id]; S.photos[id] = "data:image/jpeg;base64,AAAA"; const shown = !!realImg(RID[id]); if (had) S.photos[id] = had; else delete S.photos[id];
+  { const id = [...PHOTO_HIDE.keys()].find(k => RID[k] && !RID[k].mdb), had = S.photos[id]; S.photos[id] = "data:image/jpeg;base64,AAAA"; const shown = !!realImg(RID[id]); if (had) S.photos[id] = had; else delete S.photos[id];
     ok("a photo you added yourself is shown even on an audited recipe", shown); }
 
   /* Cooking assistant: parallel prep is visible during a wait, never during attended steps */
