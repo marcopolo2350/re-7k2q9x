@@ -35,3 +35,13 @@ published. Replacements are being sourced from openly licensed Commons/Openverse
 
 `selftest-nav.js`: the audit check now asserts that a hidden library photo is never displayed and that a world recipe
 falls back to its own TheMealDB photo. All other checks unchanged.
+
+## v5.11.3 (photo batch 2, 2026-11-29)
+
+104 openly licensed photos (Wikimedia Commons, and Flickr via Openverse; CC0, public domain, CC BY, CC BY-SA) added for
+recipes that had no photo. Candidates were found automatically by dish name, then every candidate was viewed on a review
+sheet next to the recipe name; only photos that clearly show the named dish were accepted (110 of 136 recipes reviewed;
+6 accepted recipes whose earlier photo had been hidden by the audit were left unchanged). Each photo is resized to at most
+900 px and re-encoded (removes camera metadata), credited on the recipe and listed in `photo-manifest.json`.
+Coverage: 949 of 1,587. New checks in `selftest-nav.js`: coverage floor, every displayed photo credited, every local
+photo file exists.

@@ -70,7 +70,15 @@
 
   /* Photo audit: hidden mismatches show the cover; a personal photo still wins */
   ok("photos flagged in the audit are not displayed (a world recipe falls back to its own TheMealDB photo)", [...PHOTO_HIDE.keys()].every(id => !RID[id] || (RID[id].mdb ? realImg(RID[id]) === RID[id].mdb : !realImg(RID[id]))), PHOTO_HIDE.size + " hidden");
-  ok("89 audited library photos remain displayed (103 matched; 14 more hidden for appearance on 2026-11-28)", RECIPES.filter(r => realImg(r) && /^img\//.test(realImg(r))).length === 89, RECIPES.filter(r => realImg(r) && /^img\//.test(realImg(r))).length);
+  ok("89 audited library photos remain displayed (103 matched; 14 more hidden for appearance on 2026-11-28)", RECIPES.filter(r => realImg(r) && /^img\/[cw]\d/.test(realImg(r))).length === 89, RECIPES.filter(r => realImg(r) && /^img\/[cw]\d/.test(realImg(r))).length);
+  /* Photo restoration (v5.11.2+): coverage never drops below the restored level, every library photo is credited,
+     and every local photo file actually loads (no broken image references). */
+  { const lib = RECIPES.filter(r => !r.mine), shown = lib.filter(r => realImg(r));
+    ok("photo coverage: at least 845 library recipes show a real photo", shown.length >= 845, shown.length + " of " + lib.length + " (" + Math.round(100 * shown.length / lib.length) + "%)");
+    ok("every displayed library photo has a credit (TheMealDB or a licence line)", shown.every(r => realImg(r) === r.mdb || (PHOTO_SRC[r.id] && PHOTO[r.id] === realImg(r))), shown.filter(r => !(realImg(r) === r.mdb || (PHOTO_SRC[r.id] && PHOTO[r.id] === realImg(r)))).map(r => r.id).slice(0, 5).join(","));
+    const files = [...new Set(Object.values(PHOTO))];
+    const bad = (await Promise.all(files.map(f => fetch(f, { method: "HEAD", cache: "no-store" }).then(x => x.ok ? "" : f).catch(() => f)))).filter(Boolean);
+    ok("every local photo file referenced by the library exists (" + files.length + " files)", !bad.length, bad.slice(0, 5).join(",")); }
   { const id = [...PHOTO_HIDE.keys()].find(k => RID[k] && !RID[k].mdb), had = S.photos[id]; S.photos[id] = "data:image/jpeg;base64,AAAA"; const shown = !!realImg(RID[id]); if (had) S.photos[id] = had; else delete S.photos[id];
     ok("a photo you added yourself is shown even on an audited recipe", shown); }
 
