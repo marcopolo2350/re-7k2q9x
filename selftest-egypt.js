@@ -17,7 +17,7 @@
   await T("egypt-batch", "every new recipe is in the library exactly once", () => [NEW.every(id => !!rec(id)) && new Set(NEW).size === NEW.length, "ok"]);
   await T("egypt-batch", "new ids do not collide with existing recipes", () => [RECIPES.filter(r => NEW.includes(r.id)).length === NEW.length, "ok"]);
   await T("egypt-batch", "every new recipe is cuisine Egyptian", () => [NEW.every(id => rec(id).cu === "Egyptian"), "ok"]);
-  await T("egypt-batch", "Egyptian collection now holds 110 recipes (74 + 36), each once", () => { const n = RECIPES.filter(r => r.cu === "Egyptian").length; const E = ORG.egypt().flatMap(s => s.ids); return [n === 110 && new Set(E).size === E.length && E.length === 110, n + " library, " + E.length + " listed"]; });
+  await T("egypt-batch", "Egyptian collection holds 110 earlier recipes plus every Egyptian recipe added in v5.12, each once", () => { const add = typeof LIB2 !== "undefined" ? LIB2.filter(a => a[11] === "Egyptian").length : 0, want = 110 + add; const n = RECIPES.filter(r => r.cu === "Egyptian").length; const E = ORG.egypt().flatMap(s => s.ids); return [n === want && new Set(E).size === E.length && E.length === want, n + " library, " + E.length + " listed"]; });
   await T("egypt-batch", "every new recipe has a name, description, time, serves and at least 3 ingredients and 2 steps", () => [NEW.every(id => { const r = rec(id); return r.n && r.d && r.t > 0 && r.s > 0 && r.i.length >= 3 && r.st.length >= 2; }), "ok"]);
   await T("egypt-batch", "every ingredient has an item name (no blank or undefined text)", () => [NEW.every(id => rec(id).i.every(x => x.item && !/undefined/.test(x.item) && !/undefined/.test(String(x.u || ""))))]);
   await T("egypt-batch", "every step is non-empty and contains no undefined text", () => [NEW.every(id => rec(id).st.every(s => s.trim() && !/undefined|null/.test(s)))]);
@@ -57,7 +57,7 @@
   /* ---------- reviewed classification corrections (classify-fixes.js) ---------- */
   const FIXIDS = Object.keys(CLS_FIX).map(Number);
   await T("classify", "every reviewed correction names a recipe that exists", () => [FIXIDS.every(id => !!RID[id]), FIXIDS.length + " corrections"]);
-  await T("classify", "every reviewed correction is placed where the review says", () => [FIXIDS.every(id => { const f = CLS_FIX[id], p = ORG.place(RID[id]); return p.ch === f.ch && (!f.sub || p.sub === f.sub); }), "ok"]);
+  await T("classify", "every reviewed correction is placed where the review says", () => [FIXIDS.every(id => { const f = CLS_FIX[id], p = ORG.place(RID[id]); return p.ch === f.ch && (!f.sub || ORG.baseSub(p.sub) === f.sub) /* v5.12: regional part of a split section does not change the reviewed section */; }), "ok"]);
   await T("classify", "Ful medames is not tagged as beef", () => [!(RID[53025].mn || []).includes("beef"), (RID[53025].mn || []).join(",") || "none"]);
   await T("classify", "Shatta is not tagged as beef and sits in sauces", () => [!(RID[3297].mn || []).includes("beef") && ORG.place(RID[3297]).ch === "sauces"]);
   await T("classify", "Shakshuka is not tagged as beef", () => [!(RID[52963].mn || []).includes("beef"), (RID[52963].mn || []).join(",") || "none"]);

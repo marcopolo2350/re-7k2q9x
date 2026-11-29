@@ -18,7 +18,7 @@
     const biggestCatchAll = Math.max(...B.chapters.flatMap(c => c.secs.filter(s => /^More /.test(s.name)).map(s => s.ids.length)), 0);
     ok("no 'More …' catch-all section holds more than 25 recipes", biggestCatchAll <= 25, biggestCatchAll);
     const meat = B.chapters.find(c => c.n === "Meat & Game");
-    ok("Meat & Game has beef, lamb, pork and veal & game sections", meat && ["Beef steaks & roasts", "Lamb & goat", "Pork chops & cutlets", "Roast, barbecue & grilled pork", "Veal & game"].every(n => meat.secs.some(s => s.name === n)), meat && meat.secs.map(s => s.name + " " + s.ids.length).join(", "));
+    ok("Meat & Game has beef, lamb, pork and veal & game sections", meat && ["Beef steaks & roasts", "Lamb & goat", "Pork chops & cutlets", "Roast, barbecue & grilled pork", "Veal & game"].every(n => meat.secs.some(s => ORG.baseSub(s.name) === n)) /* v5.12: a section may be split into regional parts "Section · Region" */, meat && meat.secs.map(s => s.name + " " + s.ids.length).join(", "));
     ok("no Meat & Game section holds more than 30 recipes", meat && meat.secs.every(s => s.ids.length <= 30), meat && Math.max(...meat.secs.map(s => s.ids.length)));
     const mis = [["Frog Legs in Garlic Butter", "seafood"], ["Cacio e Pepe", "pasta"], ["Samosas", "apps"], ["Borsch", "soups"], ["Vegan Chocolate Cake", "desserts"], ["Pizza Express Margherita", "baking"]].filter(([n]) => RECIPES.some(r => r.n === n));
     ok("recipes found misfiled in review now sit in the right chapter", mis.every(([n, ch]) => ORG.place(RECIPES.find(r => r.n === n)).ch === ch), mis.map(([n]) => n + "→" + ORG.place(RECIPES.find(r => r.n === n)).ch).join(", "));

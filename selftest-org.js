@@ -19,6 +19,17 @@
   await T("library", "no empty chapters or sections are shown", () => [B().chapters.every(c => c.count > 0 && c.secs.every(s => s.ids.length > 0))]);
   await T("library", "the contents keep the 15 chapters' reading order (chapters are numbered without gaps)", () => [B().chapters.every((c, i) => c.no === i + 1)]);
   await T("library", "every recipe has a valid cuisine or 'American' default and a meal type", () => [RECIPES.every(r => ORG.tags(r).meal)]);
+  /* ---------- v5.12 library expansion ---------- */
+  if (typeof LIB2 !== "undefined") {
+    const L2 = LIB2.map(a => RID[a[0]]).filter(Boolean);
+    await T("expansion", "every v5.12 recipe is in the library with its id", () => [L2.length === LIB2.length && L2.every(r => RECIPES.includes(r)), L2.length + " of " + LIB2.length]);
+    await T("expansion", "no two library recipes share a name", () => { const seen = new Map(), dup = []; RECIPES.filter(r => !r.mine).forEach(r => { const k = r.n.toLowerCase().replace(/[^a-z0-9]/g, ""); if (seen.has(k)) dup.push(r.n); seen.set(k, 1); }); return [dup.length === 0, dup.slice(0, 5).join(", ") || "none"]; });
+    await T("expansion", "every v5.12 recipe is complete: name, description, time, servings, 3+ ingredients with names, 2+ steps", () => { const bad = L2.filter(r => !(r.n && r.d && r.t > 0 && r.s > 0 && r.i.length >= 3 && r.i.every(x => x.item && !/undefined/.test(x.item)) && r.st.length >= 2 && r.st.every(s => s.trim().length > 3))); return [bad.length === 0, bad.slice(0, 3).map(r => r.n).join(", ") || "all complete"]; });
+    await T("expansion", "every v5.12 recipe has ingredient importance, kitchen guidance and storage advice", () => { const bad = L2.filter(r => !(r.cf && r.cf.lv.length === r.i.length && GUIDE[r.id] && GUIDE[r.id].store && GUIDE[r.id].done)); return [bad.length === 0, bad.length + " missing"]; });
+    await T("expansion", "every recipe adapted from Wikibooks names its source page revision and licence", () => { const src = L2.filter(r => r.id >= 200000); return [src.length > 0 && src.every(r => r.src && r.src[0] && r.src[1] > 0), src.length + " sourced"]; });
+    await T("expansion", "every v5.12 recipe has one primary chapter in the book", () => { const placed = new Set(B().order); return [L2.every(r => placed.has(r.id) && ORG.place(r).ch), "ok"]; });
+    await T("expansion", "every chapter has recipes after the expansion", () => [B().chapters.every(c => c.count > 0), B().chapters.map(c => c.count).join("/")]);
+  }
   /* ---------- table of contents ---------- */
   await T("toc", "every table-of-contents recipe link opens the correct recipe (all 1,551 opened)", () => { let bad = 0; for (const id of B().order) { openDetail(id); if (det.id !== id) bad++; } closeSheet(); return [bad === 0, "opened " + B().order.length + ", wrong " + bad]; });
   await T("toc", "chapter jump shows that chapter only", () => { const c = B().chapters[4]; const ids = c.secs.flatMap(s => s.ids); return [ids.length === c.count && ids.every(id => ORG.place(RID[id]).ch === c.k), c.n]; });
