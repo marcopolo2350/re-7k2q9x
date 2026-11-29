@@ -22,7 +22,9 @@ tap('#view [data-a="go"][data-t="cookbook"]'); tap('#view [data-a="openBook"]', 
 check("J1 the animated book opens at the cover", "document.getElementById('book').classList.contains('open')&&curPage()===0");
 shot("j1-cover");
 tap("#bkToc", null, 1300);
-check("J1 Contents button shows the contents page", "curPage()===2&&!!document.querySelector('#stage .btoc')");
+/* the contents page must actually be on screen and on top: portrait shows it alone (page 2); a desktop spread shows it
+   on the right of the spread whose left page is 1 */
+check("J1 Contents button shows the contents page", "(()=>{const h=[...document.querySelectorAll('#stage .btoc')].map(e=>e.querySelector('h1,h2,h3')||e).find(e=>{const r=e.getBoundingClientRect();if(!(r.width>0&&r.height>0&&r.right>0&&r.left<innerWidth&&r.bottom>0&&r.top<innerHeight))return false;const t=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !!(t&&t.closest('.btoc'))});return [!!h&&/Contents/.test(h.textContent)&&[1,2].includes(curPage()), 'page '+curPage()+(h?' '+h.textContent.trim().slice(0,20):' contents not visible')]})()");
 tap("#stage .tch-go", "Soups & Stews", 1500);
 check("J1 tapping a chapter opens its chapter page", `[/Soups/.test(document.querySelector('#bkJump').selectedOptions[0]?.parentElement?.label||'')||${bookPage}!=='front', ${bookPage}]`);
 shot("j1-chapter");

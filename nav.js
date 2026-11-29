@@ -3,7 +3,7 @@
      reachable from nowhere and Pantry was labelled "Kitchen").
    - Replaces decorative interface emojis with local SVG icons (food emojis used as recipe art are left alone).
    - Shows the running release/build under Settings and offers a data-safe update. */
-const RELEASE = "v5.11-premium-audit";
+const RELEASE = "v5.11.1";
 const ICONS = {
   home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
   book: '<path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/>',
@@ -87,9 +87,22 @@ let _iq = 0;
 new MutationObserver(() => { if (_iq) return; _iq = setTimeout(() => { _iq = 0; iconify(document.body); }, 30); }).observe(document.body, { childList: true, subtree: true });
 
 /* ---- version display and data-safe update ---- */
+/* The running build is the version of the service worker that served this page, asked directly (v5.11.1 and later answer);
+   the newest cache name is only a fallback for older workers, which cannot answer. */
+const BOOT_SW = "serviceWorker" in navigator ? navigator.serviceWorker.controller : null;
+function swVersion(w, ms) {
+  return new Promise(ok => {
+    if (!w) return ok("");
+    const ch = new MessageChannel(); const t = setTimeout(() => ok(""), ms || 1500);
+    ch.port1.onmessage = e => { clearTimeout(t); ok((e.data && e.data.version) || ""); };
+    try { w.postMessage({ type: "version" }, [ch.port2]); } catch (e) { clearTimeout(t); ok(""); }
+  });
+}
+let _bootBuild = null;
+const bootBuild = () => _bootBuild || (_bootBuild = swVersion(BOOT_SW));
 async function appBuild() {
-  let running = "", latest = "";
-  try { const k = (await caches.keys()).filter(x => x.startsWith("shell-")); running = k.length ? k[k.length - 1].slice(6) : ""; } catch (e) {}
+  let running = await bootBuild(), latest = "";
+  if (!running) try { const k = (await caches.keys()).filter(x => x.startsWith("shell-")); running = k.length ? k[k.length - 1].slice(6) : ""; } catch (e) {}
   try { const t = await (await fetch("sw.js", { cache: "no-store" })).text(); latest = (t.match(/const VERSION="([^"]+)"/) || [])[1] || ""; } catch (e) {}
   return { running, latest };
 }
@@ -100,19 +113,49 @@ settings = function () {
   const box = document.createElement("section"); box.className = "verbox"; box.setAttribute("aria-label", "App version");
   box.innerHTML = `<h3>About this app</h3><div class="small">Release <b>${RELEASE}</b> · ${RECIPES.length} recipes</div><div class="small" id="verLine">Checking build…</div>`;
   host.appendChild(box);
+  if (_upd) { updLine("Downloading the new version… keep the app open."); return; }
   appBuild().then(({ running, latest }) => {
-    const el = document.getElementById("verLine"); if (!el) return;
+    const el = document.getElementById("verLine"); if (!el || _upd) return;
     if (running && latest && running !== latest) { el.innerHTML = `Running build ${esc(running)}; a newer build ${esc(latest)} is available. <button class="btn sm" data-a="appUpdate">Update now (keeps your data)</button>`; }
     else el.textContent = running ? `Build ${running} · up to date` : "Build information unavailable offline";
   });
 };
-A.appUpdate = async () => {
-  toast("Updating…");
-  try { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {}
-  location.reload();
-};
+/* Update now: download the new worker, wait until it has activated and controls this page, then reload once.
+   If that cannot complete, nothing reloads: the status says which build is still running and offers a retry. */
+let _upd = null, UPD_WAIT = 45000; /* how long to wait for the new version to take over */
+function updLine(html) { const el = document.getElementById("verLine"); if (el) el.innerHTML = html; }
+async function waitForBuild(reg, want, ms) {
+  const end = Date.now() + ms;
+  while (Date.now() < end) {
+    const c = navigator.serviceWorker.controller;
+    if (c && (await swVersion(c, 1000)) === want) return true;
+    if (reg.waiting && !reg.installing) { try { reg.waiting.postMessage({ type: "skip" }); } catch (e) {} }
+    await new Promise(r => setTimeout(r, 300));
+  }
+  return false;
+}
+async function runUpdate() {
+  const { running, latest } = await appBuild();
+  const fail = why => { updLine(`${esc(why)} Still running build ${esc(running || "unknown")}; your data is unchanged. <button class="btn sm" data-a="appUpdate">Try again</button>`); toast(why); return false; };
+  if (!latest) return fail("Couldn't reach the site to download the update.");
+  if (running === latest) { updLine(`Build ${esc(running)} · up to date`); toast("Already up to date"); return true; }
+  updLine("Downloading the new version… keep the app open."); toast("Downloading the update…");
+  let reg = null; try { reg = await navigator.serviceWorker.getRegistration(); } catch (e) {}
+  if (!reg) return fail("Offline support isn't set up in this browser, so it can't update here.");
+  try { await reg.update(); } catch (e) { return fail("Couldn't download the update."); }
+  if (!(await waitForBuild(reg, latest, UPD_WAIT))) return fail("The update didn't finish installing.");
+  try { sessionStorage.setItem("upd-expect", latest); } catch (e) {}
+  location.reload(); return true;
+}
+A.appUpdate = () => _upd || (_upd = runUpdate().finally(() => { _upd = null; }));
+/* after the reload, confirm the build that is actually running (shown once; never reloads again by itself) */
+(() => {
+  let want = ""; try { want = sessionStorage.getItem("upd-expect") || ""; sessionStorage.removeItem("upd-expect"); } catch (e) {}
+  if (!want) return;
+  bootBuild().then(b => { window.UPDATE_RESULT = { want, running: b, ok: b === want }; toast(b === want ? "Updated to build " + b + " ✓" : "The update didn't take effect yet. Settings → About this app (at the bottom) → Update now to try again"); });
+})();
 /* if a newer build is waiting at launch, say so once per session */
-appBuild().then(({ running, latest }) => { if (running && latest && running !== latest && !sessionStorage.getItem("upd")) { try { sessionStorage.setItem("upd", "1"); } catch (e) {} toast("A newer version is ready: Settings → Update now"); } });
+appBuild().then(({ running, latest }) => { if (running && latest && running !== latest && !sessionStorage.getItem("upd")) { try { sessionStorage.setItem("upd", "1"); } catch (e) {} toast("A newer version is ready: Settings → About this app (at the bottom) → Update now"); } });
 
 const _renderNav = render;
 render = function (k) { _renderNav(k); iconify(document.body); };
