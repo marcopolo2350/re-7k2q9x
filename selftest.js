@@ -164,7 +164,15 @@
     ok("migration", "pre-upgrade copy is kept", localStorage.getItem(KEY + ".pre-v3") !== null);
     const reg = navigator.serviceWorker && await Promise.race([navigator.serviceWorker.ready, new Promise(r => setTimeout(() => r(null), 20000))]); ok("offline", "service worker active", reg && reg.active); /* waits for the worker to finish installing (fresh profile), up to 20 s */
   } catch (e) { if (e !== "diag-done") ok("suite", "test suite crashed", false, (e && e.message) || e); }
-  if (/images=1/.test(location.search)) { let badI = [], i = 0; const L = B.map(r => r.img); const head = async u => { try { const x = await fetch(u, { method: "HEAD", cache: "no-store", mode: "cors" }); return x.ok; } catch (e) { return false; } }; await Promise.all(Array.from({ length: 12 }, async () => { while (i < L.length) { const u = L[i++]; if (!(await head(u))) badI.push(u); } })); ok("images", "every photo URL responds", !badI.length, badI.slice(0, 5).join(" ")); }
+  if (/images=1/.test(location.search)) {
+    /* 6 requests at a time. An HTTP error status (404, 500...) means the photo is missing and fails at once. A request that
+       gets no response at all is retried once after a pause; if it fails again it is reported separately as "no response".
+       Both fail the check, and the number of retries is always shown, so a struggling server is never hidden. */
+    const L = B.map(r => r.img), missing = [], noResp = []; let i = 0, retried = 0;
+    const head = async u => { try { const x = await fetch(u, { method: "HEAD", cache: "no-store", mode: "cors" }); return x.ok ? "ok" : "HTTP " + x.status; } catch (e) { return "none"; } };
+    await Promise.all(Array.from({ length: 6 }, async () => { while (i < L.length) { const u = L[i++]; let r = await head(u); if (r === "none") { retried++; await new Promise(z => setTimeout(z, 1000)); r = await head(u); } if (r === "none") noResp.push(u); else if (r !== "ok") missing.push(u + " (" + r + ")"); } }));
+    ok("images", "every photo URL responds", !missing.length && !noResp.length, "missing: " + (missing.slice(0, 5).join(" ") || "none") + "; no response: " + (noResp.slice(0, 5).join(" ") || "none") + "; retried " + retried + " of " + L.length);
+  }
   if (!FULL) save = realSave;
   const pass = out.filter(x => x.pass === true).length, skip = out.filter(x => x.pass === null).length;
   window.__selftest = { mode: FULL ? "full" : "diagnostics", pass, skip, fail: out.length - pass - skip, ms: Math.round(performance.now() - t0), results: out };
