@@ -1,0 +1,125 @@
+{
+ "about": "Photos shown on more than one recipe. 'equivalent': the recipes make visually the same dish, so one accurate photo represents both (checked by eye). 'flagged': the photo does not show that recipe's dish; it is replaced as soon as an accurate photo is found (owner-authorized 2026-11-30; no removal without a replacement). 'replaced': earlier mappings, kept for recovery; the old files stay in img/. Used by tools/content_check.py.",
+ "equivalent": [
+  {
+   "ids": [
+    118,
+    3621
+   ],
+   "why": "both are meat-and-potato filled burritos; the photo shows that filling"
+  },
+  {
+   "ids": [
+    130,
+    3008
+   ],
+   "why": "Roz Bel Laban is Egyptian rice pudding"
+  },
+  {
+   "ids": [
+    22,
+    3290
+   ],
+   "why": "both are orzo soups in broth with vegetables"
+  },
+  {
+   "ids": [
+    3,
+    19
+   ],
+   "why": "same loaded potato soup, stovetop and slow cooker"
+  },
+  {
+   "ids": [
+    51,
+    3594
+   ],
+   "why": "photo is a vegetable beef barley soup, which both recipes make"
+  },
+  {
+   "ids": [
+    53031,
+    7023
+   ],
+   "why": "both are Egyptian meat fatta on rice and bread"
+  },
+  {
+   "ids": [
+    3484,
+    7008
+   ],
+   "why": "both are the same dish; one accurate photo represents both (2026-11-30)"
+  }
+ ],
+ "flagged": [
+  {
+   "ids": [
+    46,
+    24
+   ],
+   "why": "photo is clear chicken noodle soup; correct for 46, not 24 (Creamy Cajun Chicken Noodle Soup). No accurate replacement found yet on Commons"
+  },
+  {
+   "ids": [
+    80
+   ],
+   "why": "img/p80.jpg is the same photo as 3281's old file and shows meat lettuce wraps, not Crispy Tofu Lettuce Wraps. 3281 now has its own photo. No accurate replacement found yet on Commons"
+  }
+ ],
+ "replaced": [
+  {
+   "id": 12,
+   "old_file": "img/p12.jpg",
+   "new_file": "img/p12x.jpg",
+   "date": "2026-11-30"
+  },
+  {
+   "id": 3366,
+   "old_file": "img/p3366.jpg",
+   "new_file": "img/p3366x.jpg",
+   "date": "2026-11-30"
+  },
+  {
+   "id": 3425,
+   "old_file": "img/p3425.jpg",
+   "new_file": "img/p3425x.jpg",
+   "date": "2026-11-30"
+  },
+  {
+   "id": 3484,
+   "old_file": "img/p3484.jpg",
+   "new_file": "img/p3484x.jpg",
+   "date": "2026-11-30"
+  },
+  {
+   "id": 77,
+   "old_file": "img/p77.jpg",
+   "new_file": "img/p77x.jpg",
+   "date": "2026-11-30"
+  },
+  {
+   "id": 3281,
+   "old_file": "img/p3281.jpg",
+   "new_file": "img/p3281x.jpg",
+   "date": "2026-11-30"
+  },
+  {
+   "id": 7017,
+   "old_file": "img/p7017.jpg",
+   "new_file": "img/p7017x.jpg",
+   "date": "2026-11-30"
+  },
+  {
+   "id": 201677,
+   "old_file": "img/p201677.jpg",
+   "new_file": "img/p201677x.jpg",
+   "date": "2026-11-30"
+  },
+  {
+   "id": 7008,
+   "old_file": "img/p7008.jpg",
+   "new_file": "img/p3484x.jpg",
+   "date": "2026-11-30"
+  }
+ ]
+}
