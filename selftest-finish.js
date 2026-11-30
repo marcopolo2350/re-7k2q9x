@@ -88,12 +88,13 @@
       const onScreen = g => { const k = Math.floor((g - PG0) / 2); return k >= 0 && k < BL.length ? $("#stage").textContent.includes(BL[k].n) : true; };
       openBook(0); await until(() => pf && document.querySelectorAll("#stage .bpg").length > 0); await settle();
       ok("the main book opens with a bounded window, not every page", document.querySelectorAll("#stage .bpg").length <= 2 * __bookwin.RADIUS + 12 && __bookwin.total === PG0 + 2 * BL.length + 4, document.querySelectorAll("#stage .bpg").length + " pages built of " + __bookwin.total);
-      const builds0 = __bookwin.builds; let g0 = __bookwin.b - 3; pf.turnToPage(g0); await settle(); let okTurns = true, last = curPage();
-      for (let i = 0; i < 4; i++) { pf.flipNext(); await wait(1100); await settle(); const c = curPage(); if (!(c > last) || !onScreen(c)) okTurns = false; last = c; }
-      ok("turning past the end of the window keeps going, page by page, showing the right recipe", okTurns && __bookwin.builds > builds0, "page " + last + ", rebuilt " + (__bookwin.builds - builds0) + "x");
-      let okBack = true; pf.turnToPage(pageOf(400)); await settle(); const a0 = __bookwin.a; pf.turnToPage(a0 + 4); await settle(); last = curPage();
-      for (let i = 0; i < 4; i++) { pf.flipPrev(); await wait(1100); await settle(); const c = curPage(); if (!(c < last) || !onScreen(c)) okBack = false; last = c; }
-      ok("turning back past the start of the window works the same way", okBack && __bookwin.a < a0, "page " + last + ", window starts " + a0 + " -> " + __bookwin.a);
+      /* the info strings record every page reached and how many times the window was rebuilt, so a failure shows which turn went wrong */
+      const builds0 = __bookwin.builds; let g0 = __bookwin.b - 3; pf.turnToPage(g0); await settle(); let okTurns = true, last = curPage(); const seqF = [last];
+      for (let i = 0; i < 4; i++) { pf.flipNext(); await wait(1100); await settle(); const c = curPage(); seqF.push(c + (onScreen(c) ? "" : "(wrong recipe)")); if (!(c > last) || !onScreen(c)) okTurns = false; last = c; }
+      ok("turning past the end of the window keeps going, page by page, showing the right recipe", okTurns && __bookwin.builds > builds0, "pages " + seqF.join(" > ") + ", rebuilt " + (__bookwin.builds - builds0) + "x");
+      let okBack = true; pf.turnToPage(pageOf(400)); await settle(); const a0 = __bookwin.a, buildsB = __bookwin.builds; pf.turnToPage(a0 + 4); await settle(); last = curPage(); const seqB = [last];
+      for (let i = 0; i < 4; i++) { pf.flipPrev(); await wait(1100); await settle(); const c = curPage(); seqB.push(c + (onScreen(c) ? "" : "(wrong recipe)")); if (!(c < last) || !onScreen(c)) okBack = false; last = c; }
+      ok("turning back past the start of the window works the same way", okBack && __bookwin.a < a0, "pages " + seqB.join(" > ") + ", window starts " + a0 + " -> " + __bookwin.a + ", rebuilt " + (__bookwin.builds - buildsB) + "x");
       const lastR = pageOf(BL.length - 1); A.bkGo({ dataset: { i: String(lastR) } }); await settle();
       ok("jumping to the last recipe shows it and the end pages exist", Math.abs(curPage() - lastR) <= 1 && onScreen(lastR) && __bookwin.b === __bookwin.total && /Of course not/.test($("#stage").textContent));
       const mid = pageOf(800); $("#bkJump").value = String(mid); $("#bkJump").dispatchEvent(new Event("change")); await settle();

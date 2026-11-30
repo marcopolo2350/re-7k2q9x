@@ -6,7 +6,7 @@
    `pf` keeps the page-flip interface with whole-book page numbers, so contents links, the picker, chapter and recipe
    jumps, bookmarks, Continue reading, personal cookbooks and the tests all work as before. Loaded after finish.js. */
 "use strict";
-const BW = { RADIUS: 24, EDGE: 6, a: 0, b: 0, inner: null, total: 0, busy: false, builds: 0 };
+const BW = { RADIUS: 24, EDGE: 6, a: 0, b: 0, inner: null, total: 0, busy: false, builds: 0, pending: false };
 const bwTotal = () => PG0 + 2 * BL.length + 4;
 /* build the page HTML for recipes ka..kb-1 only; bookPages() is reused unchanged (front matter, recipe pages, end pages) */
 function bwPages(ka, kb) {
@@ -43,11 +43,23 @@ function bwBuild(g, animate) {
   syncCnt(g);
   if (typeof refreshBook === "function") try { refreshBook(); } catch (e) {}
 }
-/* move the window once the turn has finished (never during an animation or a drag) */
+/* move the window once the turn has finished (never during an animation or a drag).
+   One shift at a time: the page-flip engine reports several page changes for a single turn, and each used to queue its
+   own rebuild, so one turn rebuilt the window up to three times in a row and every rebuild replaced the engine the reader
+   was turning. Now later reports join the pending shift, and the shift checks again, on the page it will centre on,
+   that the window still needs to move. */
+const bwNear = p => (BW.b < BW.total && p >= BW.b - BW.EDGE) || (BW.a > 0 && p <= BW.a + BW.EDGE);
 function bwMaybeShift(p) {
-  const T = BW.total, nearEnd = BW.b < T && p >= BW.b - BW.EDGE, nearStart = BW.a > 0 && p <= BW.a + BW.EDGE;
-  if (!nearEnd && !nearStart) return;
-  const go = () => { if (!BW.inner) return; let s = ""; try { s = BW.inner.getState(); } catch (e) {} if (s && s !== "read") { setTimeout(go, 120); return; } bwBuild(BW.a + BW.inner.getCurrentPageIndex()); };
+  if (BW.pending || !bwNear(p)) return;
+  BW.pending = true;
+  const go = () => {
+    if (!BW.inner) { BW.pending = false; return; }
+    let s = ""; try { s = BW.inner.getState(); } catch (e) {}
+    if (s && s !== "read") { setTimeout(go, 120); return; }
+    BW.pending = false;
+    const g = BW.a + BW.inner.getCurrentPageIndex();
+    if (bwNear(g)) bwBuild(g);
+  };
   setTimeout(go, 60);
 }
 const bwIn = g => g >= BW.a && g < BW.b;
