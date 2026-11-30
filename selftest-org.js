@@ -31,7 +31,7 @@
     await T("expansion", "every chapter has recipes after the expansion", () => [B().chapters.every(c => c.count > 0), B().chapters.map(c => c.count).join("/")]);
   }
   /* ---------- table of contents ---------- */
-  await T("toc", "every table-of-contents recipe link opens the correct recipe (all 1,551 opened)", () => { let bad = 0; for (const id of B().order) { openDetail(id); if (det.id !== id) bad++; } closeSheet(); return [bad === 0, "opened " + B().order.length + ", wrong " + bad]; });
+  await T("toc", "every table-of-contents recipe link opens the correct recipe (all 1,551 opened)", async () => { let bad = 0, k = 0; for (const id of B().order) { openDetail(id); if (det.id !== id) bad++; if (++k % 250 === 0) await new Promise(r => setTimeout(r, 0)); /* every recipe is still opened; yielding keeps the page responsive with 5,000+ recipes */ } closeSheet(); return [bad === 0, "opened " + B().order.length + ", wrong " + bad]; });
   await T("toc", "chapter jump shows that chapter only", () => { const c = B().chapters[4]; const ids = c.secs.flatMap(s => s.ids); return [ids.length === c.count && ids.every(id => ORG.place(RID[id]).ch === c.k), c.n]; });
   await T("toc", "section jump: every recipe in a section is in that chapter", () => B().chapters.every(c => c.secs.every(s => s.ids.every(id => ORG.place(RID[id]).ch === c.k))) ? [true] : [false]);
   await T("toc", "alphabetical order is an alternative, not a change to the book", () => { const a = [...B().order].sort((x, y) => RID[x].n.localeCompare(RID[y].n)); return [a.length === RECIPES.length, "same " + a.length]; });
