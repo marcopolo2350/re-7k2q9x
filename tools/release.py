@@ -3,6 +3,7 @@
 
   python tools/release.py bump nav.js design.css   # raise ?v= for these files in index.html and sw.js, nothing else
   python tools/release.py add bookwindow.js --after finish.js   # add a new script to index.html and the precache list
+  python tools/release.py release v5.13.2           # set the displayed release number in release.js and bump its ?v=
   python tools/release.py check                     # validate everything; exits 1 on any problem
   python tools/release.py build                     # check, then regenerate sw.js VERSION from the precached files
 
@@ -170,6 +171,13 @@ if __name__ == "__main__":
         bump(a[1:])
     elif a[0] == "add":
         add(a[1], a[a.index("--after") + 1])
+    elif a[0] == "release":
+        if not re.fullmatch(r"v\d+(\.\d+)+", a[1]):
+            raise SystemExit("release number must look like v5.13.2")
+        old = read("release.js"); new = re.sub(r'const RELEASE = "v[\d.]+";', f'const RELEASE = "{a[1]}";', old)
+        if new.count("const RELEASE") != 1:
+            raise SystemExit("release.js: RELEASE line not found")
+        write("release.js", new); bump(["release.js"]); print("release.js ->", a[1])
     elif a[0] == "check":
         sys.exit(0 if check() else 1)
     elif a[0] == "build":

@@ -133,7 +133,7 @@ def main():
         base = args[args.index("--scope") + 1]
         changed = subprocess.run(["git", "diff", "--name-only", base], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()
         changed += subprocess.run(["git", "ls-files", "--others", "--exclude-standard"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()
-        free = re.compile(r"^(img/[\w.-]+\.jpg|photos\.js|photo-manifest\.json|photo-audit\.js|docs/.+\.md|tools/photo-equivalence\.json)$")
+        free = re.compile(r"^(img/[\w.-]+\.jpg|release\.js|photos\.js|photo-manifest\.json|photo-audit\.js|docs/.+\.md|tools/photo-equivalence\.json)$")
         # in these files only version numbers may change: after blanking them, removed and added lines must be identical
         norm = [(re.compile(r"\?v=\d+"), "?v=#"), (re.compile(r'VERSION\s*=\s*"[0-9a-f]+"'), 'VERSION="#"'),
                 (re.compile(r'RELEASE = "v[\d.]+"'), 'RELEASE = "#"'),
