@@ -20,7 +20,9 @@ import hashlib, json, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P = lambda f: os.path.join(ROOT, f)
-LIC_OK = re.compile(r"^(CC0|PDM|Public domain|CC BY(-SA)? \d\.\d( [a-z]{2})?)$")
+# Pexels License and Pixabay Content License: free use without attribution, no account needed to download from the
+# public sites; added 2026-12-01 at the owner's direction after checking their terms (photographer credited anyway).
+LIC_OK = re.compile(r"^(CC0|PDM|Public domain|CC BY(-SA)? \d\.\d( [a-z]{2})?|Pexels License|Pixabay Content License)$")
 problems, notes = [], []
 bad = problems.append
 
