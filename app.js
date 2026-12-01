@@ -143,7 +143,7 @@ return`<div class="art cover ${cls||""}"><div class="cv"><span class="cv-k">${co
 const mini=(r,lg)=>{let u=realImg(r);if(u&&u===r.mdb)u+="/small";return u?`<span class="mini photo${lg?" lg":""}"><i style="background-image:url('${u}')"></i></span>`:`<span class="mini cover${lg?" lg":""}" aria-hidden="true">${esc((r.n.trim()[0]||"·").toUpperCase())}</span>`};
 function confetti(){const E=["🍕","🌮","🍝","🍔","🥞","🍪","🍣","🥑","🧀","🍩","🍲","♥"];for(let k=0;k<28;k++){const s=document.createElement("span");s.className="cf";s.textContent=E[k%E.length];s.style.left=Math.random()*100+"vw";s.style.animationDelay=Math.random()*.5+"s";s.style.fontSize=(18+Math.random()*20)+"px";s.style.setProperty("--dx",(Math.random()*140-70)+"px");document.body.appendChild(s);setTimeout(()=>s.remove(),3200)}}
 /* ---------- tabs & render ---------- */
-const TABS=[["home","🏠","Home"],["recipes","📖","Recipes"],["cookbook","📚","Cookbook"],["plan","🗓️","Planner"],["pantry","🧺","Pantry"],["groceries","🛒","Groceries"]];
+const TABS=[["home","🏠","Home"],["recipes","📖","Recipes"],["favorites","♥","Favorites"],["cookbook","📚","Cookbook"],["plan","🗓️","Planner"],["pantry","🧺","Pantry"],["groceries","🛒","Groceries"]];
 function render(keep){const y=keep?window.scrollY:0;$("#view").innerHTML=V[tab]();$("#tabs").innerHTML=TABS.map(([k,i,n])=>`<button class="${tab===k?"on":""}" data-a="go" data-t="${k}"><span class="i">${i}</span>${n}${k==="groceries"&&gCount()?`<span class="bd">${gCount()}</span>`:""}</button>`).join("");const bc=gCount();$("#hdrBasket").innerHTML="🛒"+(bc?` <b>${bc}</b>`:"");if(tab==="recipes")fillGrid();document.body.classList.toggle("night",!!S.night);window.scrollTo(0,y)}
 function gCount(){const c=chk();return grocery().filter(e=>gVis(e)&&!c[e.key]).length+S.extras.filter(x=>!x.done).length}
 function go(t){tab=t;try{history.replaceState(null,"","#"+t)}catch(e){}render()}
@@ -168,7 +168,7 @@ ${leftCard()}
 <div class="h2">Browse by cuisine</div><div class="chips cuz">${["Egyptian","Chinese","Mexican","Italian","American","Indian","Thai","Korean","Japanese","Greek","Southern","Lebanese"].filter(c=>RECIPES.some(r=>r.cu===c)).map(c=>`<button class="chip" data-a="homeMore" data-cu="${c}">${c}</button>`).join("")}</div>
 <div class="chips cuz">${MAINS.map(([k,n])=>`<button class="chip" data-a="homeMore" data-mn="${k}">${n}</button>`).join("")}</div>
 <div class="h2 sb">🍪 Something sweet<button class="link" data-a="homeMore" data-c="treats">See all</button></div><div class="strip">${sweet.map(card).join("")}</div>
-<div class="hfoot"><button data-a="go" data-t="recipes"><b>${RECIPES.length}</b> recipes</button><button data-a="favs"><b>${S.fav.length}</b> favorites</button><button data-a="go" data-t="pantry"><b>${S.pantry.length}</b> in pantry</button></div>
+<div class="hfoot"><button data-a="go" data-t="recipes"><b>${RECIPES.length}</b> recipes</button><button class="fvhome" data-a="go" data-t="favorites" aria-label="Open favorites"><b>${S.fav.length}</b> favorites ›</button><button data-a="go" data-t="pantry"><b>${S.pantry.length}</b> in pantry</button></div>
 <section class="rulec" data-a="rule"><small>Rose's Kitchen Rule #<span id="rn">${ruleI+1}</span> · tap for another</small><div id="rt">${RULES[ruleI]}</div></section>
 <div class="center mut small" style="margin:14px 0 6px">Made with ♡ for Rose</div>`};
 function spin(){if(spinning)return;spinning=true;const out=$("#spinOut");let n=0,delay=45;const pool=RECIPES.filter(r=>r.id!==lastPick&&(!isCooked(r.id)||Math.random()<.2));const tick=()=>{const r=pool[Math.floor(Math.random()*pool.length)];out.innerHTML=`<div class="card spinbox rolling" style="margin-top:12px">${mini(r,1)}<b style="font-family:var(--serif);font-size:17px">${esc(r.n)}</b></div>`;n++;delay*=1.13;if(n<20)setTimeout(tick,delay);else{spinning=false;lastPick=r.id;out.innerHTML=`<div class="card" style="margin-top:12px;padding:0;overflow:hidden"><div style="height:150px">${art(r)}</div><div style="padding:14px"><div class="mut small">The next one is…</div><div style="font:700 22px var(--serif);margin:2px 0 10px">${esc(r.n)}</div><div class="row g8 wrap" style="margin-top:0"><button class="btn sm" data-a="open" data-id="${r.id}">See recipe</button><button class="btn sm ghost" data-a="planDlg" data-id="${r.id}" data-date="${todayIso()}">＋ Plan it</button><button class="btn sm ghost" data-a="spin">🎲 Spin again</button></div></div></div>`;confetti()}};tick()}
@@ -186,6 +186,19 @@ ${bc?`<div class="card row sb" style="background:var(--rose2)"><span><b>${bc}</b
 <div class="filters"><select class="inp" data-ch="fpart"><option value="0">All parts</option>${[1,2,3,4,5,6,7,8].filter(p=>p<MINE_P||(S.mine||[]).length).map(p=>`<option value="${p}" ${F.part===p?"selected":""}>${PARTS[p]}</option>`).join("")}</select><select class="inp" data-ch="ftime"><option value="0">Any time</option>${[15,20,30,45,60].map(t=>`<option value="${t}" ${F.time===t?"selected":""}>${t} min or less</option>`).join("")}</select></div>
 <div class="row sb" style="margin-top:10px"><label class="toggle" style="padding:0"><span class="sw"><input type="checkbox" data-ch="ffav" ${F.fav?"checked":""}><span></span></span>Favorites only</label><button class="link" data-a="resetF">Reset filters</button></div>
 <div id="tkHint"></div><div class="mut small" id="rcnt" style="margin-top:8px"></div><div class="grid" id="rgrid"></div><div id="rmore"></div>`};
+/* ---------- FAVORITES SCREEN ---------- */
+const FV={q:"",cat:"all",sort:"recent"};
+function favList(){const q=FV.q.trim().toLowerCase();let L=S.fav.map(id=>RID[id]).filter(Boolean).filter(r=>(FV.cat==="all"||r.c===FV.cat)&&(!q||r.n.toLowerCase().includes(q)||CATS[r.c].n.toLowerCase().includes(q)||(r.cu||"").toLowerCase().includes(q)));
+if(FV.sort==="alpha")L.sort((a,b)=>a.n.localeCompare(b.n));else if(FV.sort==="cat")L.sort((a,b)=>CATS[a.c].n.localeCompare(CATS[b.c].n)||a.n.localeCompare(b.n));else L.reverse();return L}
+function favCountText(shown){const n=S.fav.filter(id=>RID[id]).length;return n===0?"0 saved recipes":shown===n?`${n} saved recipe${n===1?"":"s"}`:`${shown} of ${n} saved`}
+function favGrid(){const L=favList();return L.length?L.map(card).join(""):`<div class="empty" style="grid-column:1/-1">${S.fav.length?"No saved recipes match.":"No favorites yet. Open any recipe and tap ♡ Save; it will appear here."}<br><button class="btn sm" style="margin-top:10px" data-a="fvReset">${S.fav.length?"Clear search":"Browse recipes"}</button></div>`}
+function fillFav(){const c=$("#fvcnt");if(c)c.textContent=favCountText(favList().length);const g=$("#fvgrid");if(g)g.innerHTML=favGrid()}
+V.favorites=()=>{const n=S.fav.filter(id=>RID[id]).length;return`<h1 class="h1">Favorites</h1>
+<div class="mut small" id="fvcnt" style="margin:0 0 8px">${favCountText(favList().length)}</div>
+${n?`<input class="search" placeholder="Search your favorites" value="${esc(FV.q)}" data-in="fvq" type="search">
+<div class="chips">${[["all","All"],...Object.entries(CATS).map(([k,c])=>[k,c.e+" "+c.n])].map(([k,t])=>`<button class="chip ${FV.cat===k?"on":""}" data-a="fvcat" data-k="${k}">${t}</button>`).join("")}</div>
+<div class="filters"><select class="inp" data-ch="fvsort" aria-label="Sort favorites"><option value="recent" ${FV.sort==="recent"?"selected":""}>Recently saved</option><option value="alpha" ${FV.sort==="alpha"?"selected":""}>Name (A–Z)</option><option value="cat" ${FV.sort==="cat"?"selected":""}>Category</option></select></div>`:""}
+<div class="grid" id="fvgrid" style="margin-top:10px">${favGrid()}</div>`};
 function cuList(){const c={};filtered(true).forEach(r=>{if(r.cu)c[r.cu]=(c[r.cu]||0)+1});if(F.cu&&!c[F.cu])c[F.cu]=0;return Object.entries(c).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))}
 function fillGrid(){const L=filtered();const q=F.q.trim();$("#tkHint").innerHTML=q?`<button class="tkbar" data-a="tkGo" data-q="${esc(q)}">🎵 Can't find it? Search “${esc(q)}” on TikTok</button>`:"";$("#rcnt").textContent=L.length+" recipe"+(L.length===1?"":"s");$("#rgrid").innerHTML=L.length?L.slice(0,F.lim).map(card).join(""):`<div class="empty" style="grid-column:1/-1">No matches. Rose would still eat something though.<br><button class="btn sm" style="margin-top:10px" data-a="resetF">Reset filters</button></div>`;$("#rmore").innerHTML=L.length>F.lim?`<button class="btn ghost more" data-a="moreR">Show more (${L.length-F.lim} left)</button>`:""}
 /* ---------- DETAIL ---------- */
@@ -367,7 +380,9 @@ go:el=>{if($("#book").classList.contains("open"))closeBook();if(sheetKind)closeS
 joke:el=>{el.classList.toggle("flip");if(el.classList.contains("flip"))confetti()},
 spin:()=>spin(),
 rule:()=>{ruleI=(ruleI+1)%RULES.length;$("#rt").textContent=RULES[ruleI];$("#rn").textContent=ruleI+1},
-favs:()=>{F.fav=true;go("recipes")},
+favs:()=>go("favorites"),
+fvcat:el=>{FV.cat=el.dataset.k;render(true)},
+fvReset:()=>{FV.q="";FV.cat="all";if(tab==="favorites")render(true);else go("recipes")},
 pantryMake:()=>{kSeg="make";go("pantry")},
 flex:el=>{S.flex=+el.dataset.v;save();render(true)},
 open:el=>openDetail(+el.dataset.id),
@@ -569,12 +584,12 @@ function after(){if(sheetKind==="detail")rerSheet();if($("#book").classList.cont
 document.addEventListener("click",e=>{const el=e.target.closest("[data-a]");if(!el)return;if(el.tagName==="A")return;const f=A[el.dataset.a];if(f){e.preventDefault();f(el,e)}});
 let inT=null;
 document.addEventListener("input",e=>{const el=e.target,k=el.dataset.in;if(!k)return;
-if(k==="rq"){F.q=el.value;F.lim=24;fillGrid()}
+if(k==="rq"){F.q=el.value;F.lim=24;fillGrid()}else if(k==="fvq"){FV.q=el.value;fillFav()}
 else if(k==="kq"){kQ=el.value;$("#klist").innerHTML=kList()}
 else if(k==="pdq"){pd.q=el.value;const q=pd.q.trim().toLowerCase();$("#pdl").innerHTML=pdList(RECIPES.filter(x=>!q||x.n.toLowerCase().includes(q)||x.keys.some(z=>z.includes(q))).slice(0,40))}
 else if(k==="note"){S.notes[el.dataset.id]=el.value.slice(0,1200);if(!S.notes[el.dataset.id])delete S.notes[el.dataset.id];clearTimeout(inT);inT=setTimeout(save,400)}
 else if(k==="thr"){S.thr=+el.value;$("#thrV").textContent=S.thr+"%+"}});
-document.addEventListener("change",e=>{const el=e.target,k=el.dataset.ch;if(!k)return;
+document.addEventListener("change",e=>{const el=e.target,k=el.dataset.ch;if(!k)return;if(k==="fvsort"){FV.sort=el.value;fillFav();return}
 if(k==="fpart"){F.part=+el.value;F.lim=24;render(true)}else if(k==="fcu"){F.cu=el.value;F.lim=24;render(true)}else if(k==="ftime"){F.time=+el.value;F.lim=24;render(true)}else if(k==="ffav"){F.fav=el.checked;render(true)}
 else if(k==="gmode"){S.gmode=el.value;save();render(true)}else if(k==="hidep"){S.hidePantry=el.checked;save();render(true)}else if(k==="skipopt"){S.skipOpt=el.checked;save();render(true)}
 else if(k==="recPhoto"){const f=el.files&&el.files[0];if(!f)return;const id=el.dataset.id;shrinkImg(f,u=>{S.photos[id]=u;save();toast("📷 Photo saved");rerSheet()})}
