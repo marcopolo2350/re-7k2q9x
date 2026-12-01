@@ -2,7 +2,7 @@
  "generated": "2026-11-30",
  "summary": {
   "removed": 690,
-  "verified": 3077,
+  "verified": 3085,
   "TheMealDB (displayed, loaded from TheMealDB)": 737
  },
  "images": [
@@ -60460,6 +60460,104 @@
    "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
    "attribution_required": "Yes; credited on the recipe",
    "status": "verified: licence from Commons file metadata; dish checked visually on 2026-11-29; shared from recipe 201182: visually the same dish (Kobeba is the Egyptian name for fried bulgur-and-meat kibbeh, the dish in the photo), checked by eye on 2026-11-30",
+   "replaces": "no photo before"
+  },
+  {
+   "recipe_id": 3289,
+   "recipe": "Egyptian Chicken Soup with Vermicelli",
+   "local_file": "img/p3289.jpg",
+   "sha256": "a28738c46025314b63fee07755dbe8267eb7fc956997f49d117f0b43c5c0d734",
+   "license": "Pexels License",
+   "creator": "Karola G",
+   "source_url": "https://images.pexels.com/photos/4210846/pexels-photo-4210846.jpeg?auto=compress&cs=tinysrgb&w=1200",
+   "source_page": "https://www.pexels.com/photo/bowl-with-chicken-noodle-soup-and-parsley-4210846/",
+   "license_url": "https://www.pexels.com/license/",
+   "attribution_required": "Yes; credited on the recipe",
+   "status": "verified: licence from the Pexels License (applies to every Pexels photo); dish checked visually on 2026-11-30",
+   "replaces": "no photo before"
+  },
+  {
+   "recipe_id": 3307,
+   "recipe": "Samak Makly (Egyptian Fried Fish)",
+   "local_file": "img/p3307.jpg",
+   "sha256": "2d29d2d5ba15d511715b528eb1c51c68aa12de074c2a84eda2e14e3e728553b1",
+   "license": "Pexels License",
+   "creator": "Audy of Course",
+   "source_url": "https://images.pexels.com/photos/19034916/pexels-photo-19034916.jpeg?auto=compress&cs=tinysrgb&w=1200",
+   "source_page": "https://www.pexels.com/photo/fish-and-fries-on-plates-19034916/",
+   "license_url": "https://www.pexels.com/license/",
+   "attribution_required": "Yes; credited on the recipe",
+   "status": "verified: licence from the Pexels License (applies to every Pexels photo); dish checked visually on 2026-11-30",
+   "replaces": "no photo before"
+  },
+  {
+   "recipe_id": 3306,
+   "recipe": "Samak Meshwi (Egyptian Grilled Fish)",
+   "local_file": "img/p3306.jpg",
+   "sha256": "08eba0459603b5d9b06c0bc614fe00f08f47aaed8eb929446fdc3e5f4dd3acd4",
+   "license": "Pexels License",
+   "creator": "Masuma Rahaman",
+   "source_url": "https://images.pexels.com/photos/36378588/pexels-photo-36378588.jpeg?auto=compress&cs=tinysrgb&w=1200",
+   "source_page": "https://www.pexels.com/photo/grilled-tilapia-with-fresh-herbs-on-plate-36378588/",
+   "license_url": "https://www.pexels.com/license/",
+   "attribution_required": "Yes; credited on the recipe",
+   "status": "verified: licence from the Pexels License (applies to every Pexels photo); dish checked visually on 2026-11-30",
+   "replaces": "no photo before"
+  },
+  {
+   "recipe_id": 3324,
+   "recipe": "Date Maamoul Cookies",
+   "local_file": "img/p3324.jpg",
+   "sha256": "fbc232b9678da376d96e23c17673399bbf01f31900e0fa80f2e2d6cd387c1703",
+   "license": "Pexels License",
+   "creator": "Ali Dashti",
+   "source_url": "https://images.pexels.com/photos/17255941/pexels-photo-17255941.jpeg?auto=compress&cs=tinysrgb&w=1200",
+   "source_page": "https://www.pexels.com/photo/close-up-of-cookies-cut-in-half-17255941/",
+   "license_url": "https://www.pexels.com/license/",
+   "attribution_required": "Yes; credited on the recipe",
+   "status": "verified: licence from the Pexels License (applies to every Pexels photo); dish checked visually on 2026-11-30",
+   "replaces": "no photo before"
+  },
+  {
+   "recipe_id": 8,
+   "recipe": "Creamy Chicken Pesto Pasta",
+   "local_file": "img/p8.jpg",
+   "sha256": "bb87d6a24bcfbefb89a80b71a6f6a6eb38319d57f09d4c9021ed2cd4500ea137",
+   "license": "Pexels License",
+   "creator": "Narasimhan",
+   "source_url": "https://images.pexels.com/photos/32360961/pexels-photo-32360961.jpeg?auto=compress&cs=tinysrgb&w=1200",
+   "source_page": "https://www.pexels.com/photo/creamy-pesto-pasta-with-garlic-bread-32360961/",
+   "license_url": "https://www.pexels.com/license/",
+   "attribution_required": "Yes; credited on the recipe",
+   "status": "verified: licence from the Pexels License (applies to every Pexels photo); dish checked visually on 2026-11-30",
+   "replaces": "no photo before"
+  },
+  {
+   "recipe_id": 200004,
+   "recipe": "40 Cloves in a Roast Chicken",
+   "local_file": "img/p200004.jpg",
+   "sha256": "edaab2eec6a10e3dd28903923a30fa5825483a9df73003d37d5b04cb412ec2b5",
+   "license": "Pexels License",
+   "creator": "Tim Douglas",
+   "source_url": "https://images.pexels.com/photos/6210876/pexels-photo-6210876.jpeg?auto=compress&cs=tinysrgb&w=1200",
+   "source_page": "https://www.pexels.com/photo/grilled-whole-chicken-with-vegetables-and-fruits-in-glass-bowl-6210876/",
+   "license_url": "https://www.pexels.com/license/",
+   "attribution_required": "Yes; credited on the recipe",
+   "status": "verified: licence from the Pexels License (applies to every Pexels photo); dish checked visually on 2026-11-30",
+   "replaces": "no photo before"
+  },
+  {
+   "recipe_id": 200109,
+   "recipe": "BBQ Pork Fried Rice",
+   "local_file": "img/p200109.jpg",
+   "sha256": "e8d5c4b620d71dc09ac60fef3b1f9e7a8a0cb4c7069bfe1802846e6ee2376e0b",
+   "license": "Pexels License",
+   "creator": "Undo Kim",
+   "source_url": "https://images.pexels.com/photos/34683321/pexels-photo-34683321.jpeg?auto=compress&cs=tinysrgb&w=1200",
+   "source_page": "https://www.pexels.com/photo/delicious-pork-fried-rice-with-vegetables-34683321/",
+   "license_url": "https://www.pexels.com/license/",
+   "attribution_required": "Yes; credited on the recipe",
+   "status": "verified: licence from the Pexels License (applies to every Pexels photo); dish checked visually on 2026-11-30",
    "replaces": "no photo before"
   }
  ]

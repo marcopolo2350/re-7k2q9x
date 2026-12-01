@@ -74,7 +74,7 @@
   /* Photo restoration (v5.11.2+): coverage never drops below the restored level, every library photo is credited,
      and every local photo file actually loads (no broken image references). */
   { const lib = RECIPES.filter(r => !r.mine), shown = lib.filter(r => realImg(r));
-    ok("photo coverage: at least 3,469 library recipes show a real photo", shown.length >= 3469, shown.length + " of " + lib.length + " (" + Math.round(100 * shown.length / lib.length) + "%)");
+    ok("photo coverage: at least 3,476 library recipes show a real photo", shown.length >= 3476, shown.length + " of " + lib.length + " (" + Math.round(100 * shown.length / lib.length) + "%)");
     ok("every displayed library photo has a credit (TheMealDB or a licence line)", shown.every(r => realImg(r) === r.mdb || (PHOTO_SRC[r.id] && PHOTO[r.id] === realImg(r))), shown.filter(r => !(realImg(r) === r.mdb || (PHOTO_SRC[r.id] && PHOTO[r.id] === realImg(r)))).map(r => r.id).slice(0, 5).join(","));
     const files = [...new Set(Object.values(PHOTO))];
     /* every file is checked, 6 at a time so a small server is not flooded. An HTTP error status means the file is missing;
