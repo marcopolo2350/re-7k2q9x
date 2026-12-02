@@ -74,17 +74,19 @@
   /* Photo restoration (v5.11.2+): coverage never drops below the restored level, every library photo is credited,
      and every local photo file actually loads (no broken image references). */
   { const lib = RECIPES.filter(r => !r.mine), shown = lib.filter(r => realImg(r));
-    ok("photo coverage: at least 4,172 library recipes show a real photo", shown.length >= 4172, shown.length + " of " + lib.length + " (" + Math.round(100 * shown.length / lib.length) + "%)");
+    ok("photo coverage: at least 4,421 library recipes show a real photo", shown.length >= 4421, shown.length + " of " + lib.length + " (" + Math.round(100 * shown.length / lib.length) + "%)");
     ok("every displayed library photo has a credit (TheMealDB or a licence line)", shown.every(r => realImg(r) === r.mdb || (PHOTO_SRC[r.id] && PHOTO[r.id] === realImg(r))), shown.filter(r => !(realImg(r) === r.mdb || (PHOTO_SRC[r.id] && PHOTO[r.id] === realImg(r)))).map(r => r.id).slice(0, 5).join(","));
-    const files = [...new Set(Object.values(PHOTO))];
-    /* every file is checked, 6 at a time so a small server is not flooded. An HTTP error status means the file is missing;
-       a request with no response is retried once and, if it fails again, reported separately. Both fail the check. */
-    const missing = [], noResp = []; let retried = 0;
-    const head = f => fetch(f, { method: "HEAD", cache: "no-store" }).then(x => x.ok ? "ok" : "HTTP " + x.status).catch(() => "none");
-    for (let k = 0; k < files.length; k += 6) (await Promise.all(files.slice(k, k + 6).map(async f => { let r = await head(f); if (r === "none") { retried++; await new Promise(z => setTimeout(z, 1000)); r = await head(f); } return [f, r]; }))).forEach(([f, r]) => { if (r === "none") noResp.push(f); else if (r !== "ok") missing.push(f + " (" + r + ")"); });
-    ok("every local photo file referenced by the library exists (" + files.length + " files)", !missing.length && !noResp.length, "missing: " + (missing.slice(0, 5).join(",") || "none") + "; no response: " + (noResp.slice(0, 5).join(",") || "none") + "; retried " + retried); }
-  { const id = [...PHOTO_HIDE.keys()].find(k => RID[k] && !RID[k].mdb), had = S.photos[id]; S.photos[id] = "data:image/jpeg;base64,AAAA"; const shown = !!realImg(RID[id]); if (had) S.photos[id] = had; else delete S.photos[id];
-    ok("a photo you added yourself is shown even on an audited recipe", shown); }
+    /* Bulk photo-file integrity (existence, size, valid image, production hashes) moved out of the browser suite to
+       tools/asset_verify.py, which checks every referenced file directly. Navigation assertions above and below are unchanged. */
+  }
+  { /* needs an audited (hidden-photo) recipe without a TheMealDB photo; once every such photo has been replaced, the test marks
+       one recipe as audited for the duration of this check (fixture), then removes the mark */
+    let id = [...PHOTO_HIDE.keys()].find(k => RID[k] && !RID[k].mdb), tmp = false;
+    if (id === undefined) { id = RECIPES.find(r => !r.mine && !r.mdb).id; PHOTO_HIDE.set(id, "selftest fixture"); tmp = true; }
+    const had = S.photos[id]; S.photos[id] = "data:image/jpeg;base64,AAAA"; const shown = !!realImg(RID[id]); if (had) S.photos[id] = had; else delete S.photos[id];
+    const hiddenWithout = !realImg(RID[id]) || realImg(RID[id]) === RID[id].mdb; if (tmp) PHOTO_HIDE.delete(id);
+    ok("a photo you added yourself is shown even on an audited recipe", shown);
+    ok("an audited recipe without your own photo does not show the hidden photo", hiddenWithout); }
 
   /* Cooking assistant: parallel prep is visible during a wait, never during attended steps */
   const CF = window.__cookflow;

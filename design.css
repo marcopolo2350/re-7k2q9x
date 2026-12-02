@@ -218,3 +218,12 @@ body.night .art.cover.k-soup,body.night .art.cover.k-sweet,body.night .art.cover
 .rd-more-in .rnav{flex-basis:100%;margin:0 0 4px}
 .rd-more-in>button{margin:0;flex:0 0 auto;width:auto}
 .rd-more-in [data-a="tiktok"]{flex-basis:100%;background:var(--paper);color:var(--ink);border:1px solid var(--line)}
+
+/* hearts on recipe thumbnails (nav.js heartify) and the selected-meals link on the Shop tab */
+.mini.lg{position:relative}
+.thrt{position:absolute;top:6px;right:6px;width:34px;height:34px;padding:0;border-radius:50%;border:0;background:rgba(255,253,248,.92);color:#B23A48;font-size:17px;line-height:1;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.18);z-index:3;cursor:pointer}
+.thrt .ico{width:18px;height:18px}
+.mini.lg .thrt{width:28px;height:28px;font-size:14px;top:-8px;right:-8px}
+.mini.lg .thrt .ico{width:15px;height:15px}
+.thrt::before{content:"";position:absolute;inset:-8px}
+.selbar{width:100%;border:1px solid var(--line);background:var(--rose2);font:inherit;color:inherit;text-align:left;margin-bottom:10px;cursor:pointer}

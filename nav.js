@@ -34,8 +34,8 @@ const ICONS = {
 };
 const ic = (n, c) => `<svg class="ico ${c || ""}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICONS[n] || ""}</svg>`;
 
-/* ---- tabs: Home, Cookbook (the animated book), Pantry, Plan, Shop, Cook ---- */
-TABS.splice(0, TABS.length, ["home", ic("home"), "Home"], ["cookbook", ic("book"), "Cookbook"], ["pantry", ic("jar"), "Pantry"], ["plan", ic("cal"), "Plan"], ["groceries", ic("cart"), "Shop"], ["cook", ic("pot"), "Cook"]);
+/* ---- tabs: Home, Cookbook (the animated book), Favorites, Pantry, Plan, Shop, Cook ---- */
+TABS.splice(0, TABS.length, ["home", ic("home"), "Home"], ["cookbook", ic("book"), "Cookbook"], ["favorites", ic("heart"), "Favorites"], ["pantry", ic("jar"), "Pantry"], ["plan", ic("cal"), "Plan"], ["groceries", ic("cart"), "Shop"], ["cook", ic("pot"), "Cook"]);
 
 /* ---- Cookbook tab keeps a way to the searchable recipe list ---- */
 const _vCookbook = V.cookbook;
@@ -84,7 +84,11 @@ function iconify(root) {
 let _iq = 0;
 
 /* batched on a short timer: a backgrounded page still runs it (an animation frame may never come), and it can never block the page */
-new MutationObserver(() => { if (_iq) return; _iq = setTimeout(() => { _iq = 0; iconify(document.body); }, 30); }).observe(document.body, { childList: true, subtree: true });
+new MutationObserver(() => { if (_iq) return; _iq = setTimeout(() => { _iq = 0; heartify(document.body); iconify(document.body); }, 30); }).observe(document.body, { childList: true, subtree: true });
+
+/* ---- Shop tab: selected meals have their own page ---- */
+const _vGrocNav = V.groceries;
+V.groceries = () => { const n = Object.keys(S.basket || {}).filter(id => RID[id]).length; return (n ? `<button class="card row sb selbar" data-a="go" data-t="selected"><span><b>${n}</b> selected meal${n === 1 ? "" : "s"}</span><span>View meals ›</span></button>` : "") + _vGrocNav(); };
 
 /* ---- version display and data-safe update ---- */
 /* The running build is the version of the service worker that served this page, asked directly (v5.11.1 and later answer);
@@ -157,8 +161,25 @@ A.appUpdate = () => _upd || (_upd = runUpdate().finally(() => { _upd = null; }))
 /* if a newer build is waiting at launch, say so once per session */
 appBuild().then(({ running, latest }) => { if (running && latest && running !== latest && !sessionStorage.getItem("upd")) { try { sessionStorage.setItem("upd", "1"); } catch (e) {} toast("A newer version is ready: Settings → About this app (at the bottom) → Update now"); } });
 
+/* ---- hearts on recipe thumbnails: tap the heart to save or unsave, like other recipe apps ----
+   Added to every large clickable thumbnail (art and large mini) outside the book and the recipe sheet. Recipe cards
+   (.rc) already carry their own heart. The heart is a button with data-a="fav", so the global click handler toggles the
+   favorite instead of opening the recipe. */
+function heartify(root) {
+  if (!root || typeof isFav !== "function") return;
+  root.querySelectorAll('[data-a="open"][data-id]').forEach(el => {
+    if (el.tagName === "BUTTON" || el.closest("#book, #sheetIn, .rc, .rnav")) return;
+    const th = el.matches(".art, .mini.lg") ? el : el.querySelector(".art, .mini.lg");
+    const id = +el.dataset.id;
+    if (!th || !RID[id]) return;
+    let b = th.querySelector(":scope > .thrt");
+    if (!b) { b = document.createElement("button"); b.className = "thrt"; b.dataset.a = "fav"; b.dataset.id = id; th.appendChild(b); }
+    const on = isFav(id);
+    if (b.dataset.on !== String(on)) { b.dataset.on = String(on); b.classList.toggle("on", on); b.textContent = on ? "♥" : "♡"; b.setAttribute("aria-label", on ? "Remove from favorites" : "Save to favorites"); b.setAttribute("aria-pressed", String(on)); }
+  });
+}
 const _renderNav = render;
-render = function (k) { _renderNav(k); iconify(document.body); };
+render = function (k) { _renderNav(k); heartify(document.body); iconify(document.body); };
 if (!TABS.some(t => t[0] === tab)) tab = "home";
 render(true);
 document.body.classList.add("navready");
