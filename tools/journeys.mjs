@@ -78,7 +78,7 @@ tap('#cook [data-a="closeCook"]', null, 500);
 /* J4 pantry: mark what we have -> what can I make */
 go();
 tap('#tabs button', "Pantry", 700);
-tap('#view [data-a="kseg"]', "Mark what we have", 700);
+tap('#view [data-a="kseg"]', "Add groceries", 700); /* Pantry opens on My Pantry; the catalogue is "Add groceries" */
 S.push({ eval: "window.__pn=S.pantry.length;1" });
 for (const it of ["eggs", "garlic", "tomatoes", "lemon", "chickpeas"]) { tap('#view [data-a="ktog"]', it, 600); }
 check("J4 tapping ingredients adds them to the pantry", "[S.pantry.length>=window.__pn+3, S.pantry.length+' items']");

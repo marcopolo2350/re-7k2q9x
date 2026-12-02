@@ -227,3 +227,11 @@ body.night .art.cover.k-soup,body.night .art.cover.k-sweet,body.night .art.cover
 .mini.lg .thrt .ico{width:15px;height:15px}
 .thrt::before{content:"";position:absolute;inset:-8px}
 .selbar{width:100%;border:1px solid var(--line);background:var(--rose2);font:inherit;color:inherit;text-align:left;margin-bottom:10px;cursor:pointer}
+
+/* My Pantry list (pantryview.js) */
+.seg3 button{font-size:13px;padding-left:4px;padding-right:4px}
+.pmrow{display:flex;align-items:center;gap:8px;padding:10px 2px;border-bottom:1px solid var(--line)}
+.pmrow .pn{flex:1;min-width:0;display:flex;flex-direction:column}
+.pmrow .pn small{color:var(--mut);font-size:12px}
+.pmrow .pmdel{min-width:36px;min-height:36px}
+.pmsh{margin-top:12px}
