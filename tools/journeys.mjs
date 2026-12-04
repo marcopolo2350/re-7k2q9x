@@ -90,7 +90,7 @@ shot("j4-pantry-make");
 /* J5 plan -> groceries */
 go();
 S.push({ eval: "openDetail(RECIPES[20].id);1" }); wait(400);
-check("J5 the recipe leads with Start cooking and four everyday actions", "[document.querySelectorAll('#sheetIn .rq-row .rq').length===4&&!!document.querySelector('#sheetIn .rd-main [data-a=\"cook\"]'), document.querySelectorAll('#sheetIn .rq').length+' quick actions']");
+check("J5 the recipe leads with Start cooking and five everyday actions (incl. Share)", "[document.querySelectorAll('#sheetIn .rq-row .rq').length===5&&!!document.querySelector('#sheetIn .rq-row [data-a=shareR]')&&!!document.querySelector('#sheetIn .rd-main [data-a=\"cook\"]'), document.querySelectorAll('#sheetIn .rq').length+' quick actions']");
 tap('#sheetIn .rq[data-a="planDlg"]', null, 700);
 shot("j5-plan-dialog");
 S.push({ eval: "window.__planN=Object.values(S.plan).flat().length;1" });

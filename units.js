@@ -99,20 +99,20 @@
     if (m.dim === "t" && m.u === "?") {
       const r = (v, f) => String(Math.round(f ? (v - 32) * 5 / 9 : v * 9 / 5 + 32));
       const rr = f => r(m.a, f) + (m.b != null ? "–" + r(m.b, f) : "");
-      return [[rr(true) + "°C", "if this is °F"], [rr(false) + "°F", "if this is °C"]];
+      return [[rr(true) + "°C", "if this is °F", "qC"], [rr(false) + "°F", "if this is °C", "qF"]];
     }
     if (m.dim === "t") {
       const c = v => (m.u === "F" ? (v - 32) * 5 / 9 : v * 9 / 5 + 32);
       const to = m.u === "F" ? "C" : "F";
       const r = v => String(Math.round(c(v)));
-      out.push([`${r(m.a)}${m.b != null ? "–" + r(m.b) : ""}°${to}`, to === "C" ? "Celsius" : "Fahrenheit"]);
+      out.push([`${r(m.a)}${m.b != null ? "–" + r(m.b) : ""}°${to}`, to === "C" ? "Celsius" : "Fahrenheit", "t" + to]);
       if (m.u === "F" && m.a >= 250 && m.a <= 550) {
         const g = v => Math.max(1, Math.min(10, Math.round((v - 250) / 25)));
-        out.push([`Gas mark ${g(m.a)}${m.b != null && g(m.b) !== g(m.a) ? "–" + g(m.b) : ""}`, "UK oven setting"]);
+        out.push([`Gas mark ${g(m.a)}${m.b != null && g(m.b) !== g(m.a) ? "–" + g(m.b) : ""}`, "UK oven setting", "gas"]);
       }
       if (m.u === "C" && m.a >= 120 && m.a <= 290) {
         const g = v => Math.max(1, Math.min(10, Math.round((v * 9 / 5 + 32 - 250) / 25)));
-        out.push([`Gas mark ${g(m.a)}${m.b != null && g(m.b) !== g(m.a) ? "–" + g(m.b) : ""}`, "UK oven setting"]);
+        out.push([`Gas mark ${g(m.a)}${m.b != null && g(m.b) !== g(m.a) ? "–" + g(m.b) : ""}`, "UK oven setting", "gas"]);
       }
       return out;
     }
@@ -123,7 +123,7 @@
         if (a < .01 || a > 1e6) continue;
         if (US.has(u) && (a < .12 && u !== "tsp" || (u === "gallon" && a < .25) || (u === "pint" && a < .25) || (u === "quart" && a < .25))) continue;
         if (u === "kg" && a < .1 || u === "L" && a < .1 || u === "tsp" && a > 12 || u === "tbsp" && (a > 24 || a < .25) || (u === "lb" || u === "oz") && a < .1) continue;
-        out.push([show(a, b, u), note]);
+        out.push([show(a, b, u), note, u]);
       }
     };
     if (m.dim === "v") { add(TV, ""); if (m.d) { const g = { f: m.d / 236.588 }; addX(g, TW, "by weight"); } }
@@ -136,7 +136,7 @@
         if (US.has(u) && u !== "tsp" && u !== "tbsp" && u !== "cup") continue;
         if (u === "kg" && a < .1 || (u === "lb" || u === "oz") && a < .1) continue;
         if (u === "tsp" && a > 6 || u === "tbsp" && (a < .5 || a > 8) || u === "cup" && a < .2) continue;
-        out.push([show(a, b, u), "≈ " + note]);
+        out.push([show(a, b, u), "≈ " + note, "x" + u]);
       }
     }
     return out;
@@ -189,12 +189,16 @@
       s.className = "uc"; s.setAttribute("role", "button"); s.tabIndex = 0;
       s.setAttribute("aria-haspopup", "menu"); s.setAttribute("aria-label", mt[0].trim() + ", tap to convert");
       s.dataset.ui = String(MS.length); MS.push(m); s.dataset.o = mt[0];
+      s.dataset.key = m.dim + ":" + (m.u || m.lab || ""); s.dataset.ctx = after.split(/[\n•]/)[0].slice(0, 40).toLowerCase().replace(/[^a-z]+/g, " ").trim().slice(0, 40);
       s.textContent = mt[0];
       frag.appendChild(s); last = mt.index + mt[0].length;
     }
     if (!frag) return;
     frag.appendChild(document.createTextNode(t.slice(last)));
-    node.parentNode.replaceChild(frag, node);
+    const par = node.parentNode;
+    par.replaceChild(frag, node);
+    const rid = ridOf(par);
+    if (rid != null) { const sv = memGet()[rid]; if (sv) par.querySelectorAll(".uc[data-key]:not([data-c])").forEach(el => { const tk = sv[keyOf(el, rid)]; if (!tk) return; const o = options(MS[+el.dataset.ui]).find(x => x[2] === tk); if (o) pick(el, o[0]); }); }
   }
   function scan(root) {
     if (!root) return;
@@ -209,18 +213,59 @@
   }
   /* styles */
   const css = document.createElement("style");
-  css.textContent = `.uc{cursor:pointer;border-bottom:1px dashed currentColor;border-bottom-color:color-mix(in srgb,currentColor 45%,transparent);white-space:nowrap;border-radius:3px;-webkit-tap-highlight-color:transparent}
-.uc::after{content:"▾";font-size:.75em;margin-left:2px;opacity:.6;display:inline-block;transform:translateY(-1px)}
-.uc:hover,.uc:focus-visible,.uc.open{background:color-mix(in srgb,currentColor 10%,transparent);outline:none}
-.uc.cv{font-weight:600}
-.ucm{position:fixed;z-index:100000;min-width:180px;max-width:min(320px,calc(100vw - 16px));max-height:min(60vh,420px);overflow:auto;background:var(--card,var(--bg,#fff));color:var(--ink,var(--fg,#222));border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.22);padding:6px;font-size:15px;line-height:1.3}
-.ucm .uch{font-size:12px;opacity:.7;padding:4px 10px 6px}
-.ucm button{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;padding:9px 10px;border-radius:8px;cursor:pointer;min-height:40px;align-items:center}
-.ucm button:hover,.ucm button:focus-visible{background:color-mix(in srgb,currentColor 9%,transparent);outline:none}
-.ucm button.on{font-weight:700}
-.ucm button small{opacity:.65;font-size:12px;white-space:nowrap}
-.ucm hr{border:0;border-top:1px solid color-mix(in srgb,currentColor 12%,transparent);margin:4px 0}`;
+  css.textContent = `.uc{display:inline-flex;align-items:center;gap:3px;vertical-align:baseline;cursor:pointer;white-space:nowrap;padding:0 5px 0 7px;margin:0 1px;line-height:1.45;border:1px solid color-mix(in srgb,currentColor 24%,transparent);border-radius:999px;background:color-mix(in srgb,currentColor 4%,transparent);font:inherit;-webkit-tap-highlight-color:transparent;transition:background .15s,border-color .15s;position:relative}
+.uc::before{content:"";position:absolute;inset:-7px -2px}
+.uc::after{content:"";width:5px;height:5px;margin:0 1px 2px 2px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg);opacity:.55;flex:none}
+.uc:hover,.uc:focus-visible,.uc.open{border-color:color-mix(in srgb,currentColor 45%,transparent);background:color-mix(in srgb,currentColor 9%,transparent);outline:none}
+.uc.cv{border-color:color-mix(in srgb,var(--acc,#B0523A) 60%,transparent);background:color-mix(in srgb,var(--acc,#B0523A) 11%,transparent);font-weight:600}
+.uc.cv::after{opacity:.85}
+.ucm{position:fixed;z-index:100000;min-width:200px;max-width:min(320px,calc(100vw - 16px));max-height:min(60vh,420px);overflow:auto;background:var(--card,var(--bg,#fff));color:var(--ink,var(--fg,#222));border:1px solid color-mix(in srgb,currentColor 14%,transparent);border-radius:14px;box-shadow:0 12px 34px rgba(40,20,20,.22),0 2px 6px rgba(0,0,0,.08);padding:6px;font-size:15px;line-height:1.3}
+.ucm .uch{font:600 11px/1.2 inherit;letter-spacing:.06em;text-transform:uppercase;opacity:.6;padding:6px 10px 6px}
+.ucm button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;padding:9px 10px 9px 28px;border-radius:9px;cursor:pointer;min-height:42px;position:relative}
+.ucm button:hover,.ucm button:focus-visible{background:color-mix(in srgb,currentColor 8%,transparent);outline:none}
+.ucm button.on{font-weight:700;background:color-mix(in srgb,var(--acc,#B0523A) 10%,transparent)}
+.ucm button.on::before{content:"✓";position:absolute;left:10px;color:var(--acc,#B0523A);font-weight:700}
+.ucm button small{opacity:.6;font-size:12px;white-space:nowrap}
+.ucm button.ucr{color:var(--acc,#B0523A);font-size:14px}
+.ucm hr{border:0;border-top:1px solid color-mix(in srgb,currentColor 12%,transparent);margin:4px 2px}`;
   document.head.appendChild(css);
+  /* remembered choices, per recipe */
+  function memGet() { try { if (typeof S === "object" && S) { if (!S.uconv || typeof S.uconv !== "object") S.uconv = {}; return S.uconv; } } catch (e) {} return {}; }
+  function memSave() { try { if (typeof save === "function") save(); } catch (e) {} }
+  function memSet(rid, key, tk) {
+    const all = memGet(), r = all[rid] || (all[rid] = {});
+    if (tk) r[key] = tk; else { delete r[key]; if (!Object.keys(r).length) delete all[rid]; }
+    memSave();
+  }
+  function memReset(rid) {
+    const all = memGet(); delete all[rid]; memSave();
+    document.querySelectorAll(".uc[data-c]").forEach(el => { if (ridOf(el) === rid) pick(el, null); });
+  }
+  /* stable id for one measurement: unit + the recipe ingredient it belongs to (else the words after it) */
+  function keyOf(el, rid) {
+    let item = "";
+    try {
+      const r = typeof R_ === "function" ? R_(rid) : null, par = el.parentElement;
+      const nz = x => " " + String(x || "").toLowerCase().replace(/[^a-z]+/g, " ").trim() + " ";
+      const find = t => { let best = ""; t = nz(t); for (const g of r.i) { const it = nz(g.item).trim(); if (it && it.length > best.length && t.includes(" " + it + " ")) best = it; } return best; };
+      if (r && par && el.dataset.key.charAt(0) !== "t") {
+        const ctx = el.dataset.ctx || "";
+        if (ctx) item = find(ctx); // words right after the amount ("2 cups flour")
+        else item = find([...par.childNodes].map(n => (n.nodeType === 3 || n === el) ? n.textContent : "").join(" ")); // amount ends the line ("beans, about 3 cups")
+        if (!item && !ctx) { const row = par.closest("li,p,div"); if (row && !row.querySelector(".sing")) { const tw = document.createTreeWalker(row, NodeFilter.SHOW_TEXT); let t = "", n; while ((n = tw.nextNode())) t += " " + n.nodeValue; item = find(t); } }
+      }
+    } catch (e) {}
+    return el.dataset.key + ":" + (item ? "i=" + item : el.dataset.ctx || "");
+  }
+  function ridOf(el) {
+    try {
+      if (!el || !el.closest) el = el && el.parentElement; if (!el) return null;
+      const bp = el.closest(".bpg"); if (bp) { const d = bp.querySelector("[data-id]"); return d ? +d.dataset.id : null; }
+      if (el.closest("#cook") && typeof ck !== "undefined" && ck) return ck.id;
+      if (el.closest("#sheet") && typeof det !== "undefined" && det && typeof sheetKind !== "undefined" && sheetKind === "detail") return det.id;
+    } catch (e) {}
+    return null;
+  }
   /* menu */
   let menu = null, owner = null;
   function closeMenu() { if (menu) { menu.remove(); menu = null; } if (owner) { owner.classList.remove("open"); owner.setAttribute("aria-expanded", "false"); owner = null; } }
@@ -237,17 +282,21 @@
     const cur = el.dataset.c || null;
     let h = `<div class="uch">Convert ${escH(el.dataset.o.trim())}</div><button role="menuitem" data-k="-1" class="${cur ? "" : "on"}"><span>${escH(el.dataset.o.trim())}</span><small>Original</small></button><hr>`;
     opts.forEach((o, i) => { h += `<button role="menuitem" data-k="${i}" class="${cur === o[0] ? "on" : ""}"><span>${escH(o[0])}</span><small>${escH(o[1])}</small></button>`; });
+    const rid0 = ridOf(el), sv0 = rid0 != null ? memGet()[rid0] : null;
+    if (sv0 && Object.keys(sv0).length) h += `<hr><button role="menuitem" data-k="reset" class="ucr"><span>Reset conversions</span><small>this recipe</small></button>`;
     menu.innerHTML = h;
     document.body.appendChild(menu);
     const r = el.getBoundingClientRect(), mw = menu.offsetWidth, mh = menu.offsetHeight;
     let x = Math.min(Math.max(8, r.left), innerWidth - mw - 8), y = r.bottom + 6;
-    if (y + mh > innerHeight - 8) y = Math.max(8, r.top - mh - 6);
+    const sT = window.RSAFE ? RSAFE.safeTop() : 0; if (y + mh > innerHeight - 8) y = Math.max(sT + 8, r.top - mh - 6);
     menu.style.left = x + "px"; menu.style.top = y + "px";
     owner = el; el.classList.add("open"); el.setAttribute("aria-expanded", "true");
     menu.addEventListener("click", e => {
       e.stopPropagation(); e.preventDefault();
       const b = e.target.closest("button[data-k]"); if (!b) return;
-      const k = +b.dataset.k; pick(el, k < 0 ? null : opts[k][0]); closeMenu(); el.focus({ preventScroll: true });
+      if (b.dataset.k === "reset") { closeMenu(); memReset(rid0); return; }
+      const k = +b.dataset.k; pick(el, k < 0 ? null : opts[k][0]);
+      const rid = ridOf(el); if (rid != null && el.dataset.key) memSet(rid, keyOf(el, rid), k < 0 ? null : opts[k][2]); closeMenu(); el.focus({ preventScroll: true });
     });
     const f = menu.querySelector("button.on") || menu.querySelector("button"); if (f) f.focus({ preventScroll: true });
   }
@@ -281,5 +330,12 @@
     if (!sched && pend.size) { sched = true; setTimeout(flush, 0); }
   }).observe(document.body, { childList: true, subtree: true, characterData: true });
   scan(document.body);
-  window.UNITCONV = { scan, options, parse: s => { RX.lastIndex = 0; const mt = RX.exec(s); return mt ? parse(mt, s.slice(mt.index + mt[0].length)) : null; } };
+  /* plain text with this recipe's saved conversions applied (for sharing) */
+  function convertText(rid, text) {
+    const sv = memGet()[rid]; if (!sv || !text) return text;
+    const d = document.createElement("div"); d.textContent = text; wrapText(d.firstChild);
+    d.querySelectorAll(".uc[data-key]").forEach(el => { const tk = sv[keyOf(el, rid)]; if (!tk) return; const o = options(MS[+el.dataset.ui]).find(x => x[2] === tk); if (o) el.textContent = o[0]; });
+    return d.textContent;
+  }
+  window.UNITCONV = { scan, options, convertText, parse: s => { RX.lastIndex = 0; const mt = RX.exec(s); return mt ? parse(mt, s.slice(mt.index + mt[0].length)) : null; } };
 })();
