@@ -20,7 +20,7 @@ function nutOf(r) {
   const tot = [0, 0, 0, 0, 0, 0, 0], miss = [], opt = [], taste = [], used = [];
   r.i.forEach((g, k) => {
     const L = (r.ilv && r.ilv[k]) || "U";
-    if (SKIP.has(g.item)) return;
+    if (g.item === "water" || g.item === "warm water") return; // only plain water has no nutrition; salt, oil, sugar still count
     if (g.q == null) { if (/taste|pinch|sprinkl|garnish|serving|as needed|splash|drizzle|dash|dust|optional|for frying|to fry|greasing/i.test((g.note || "") + " " + g.u) || /^(salt|black pepper|pepper|water|ice)$/.test(g.item)) taste.push(g.item); else miss.push(g.item + " (no quantity)"); return; }
     if (L === "O") { opt.push(g.item); return; }
     const m = nutFood(g.item); if (!m) { miss.push(g.item); return; }
