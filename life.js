@@ -41,7 +41,7 @@ function validateBackup(o) {
   if (!st) return { ok: false, errs: ["No saved data found in this file."] };
   if (st.schema && st.schema > SCHEMA) return { ok: false, errs: ["This backup was made by a newer version of the app (data format " + st.schema + "). Update the app first."] };
   if (o.format && o.format > 2) return { ok: false, errs: ["Unsupported backup format."] };
-  const arr = ["fav", "cooked", "pantry", "mine", "extras", "left", "log"], obj = ["plan", "basket", "notes", "rating", "tk", "photos"];
+  const arr = ["fav", "cooked", "pantry", "onhand", "mine", "extras", "left", "log"], obj = ["plan", "basket", "notes", "rating", "tk", "photos"];
   arr.forEach(k => { if (st[k] != null && !Array.isArray(st[k])) errs.push(k + " should be a list"); });
   obj.forEach(k => { if (st[k] != null && typeof st[k] !== "object") errs.push(k + " should be an object"); });
   const photos = o.photos && typeof o.photos === "object" ? Object.fromEntries(Object.entries(o.photos).filter(([k, v]) => typeof v === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(v))) : {};
