@@ -47,12 +47,13 @@ ingRow = function (r, g, k, f) {
 const UFR = { "½": .5, "⅓": 1 / 3, "⅔": 2 / 3, "¼": .25, "¾": .75, "⅛": .125 };
 function numOf(s) { s = String(s).trim(); if (UFR[s] != null) return UFR[s]; const m = s.match(/^(\d+)\s+(\d+)\/(\d+)$/); if (m) return +m[1] + m[2] / m[3]; const f = s.match(/^(\d+)\/(\d+)$/); if (f) return f[1] / f[2]; return parseFloat(s); }
 const QRX = /(\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?|[½⅓⅔¼¾⅛])(\s*(?:-|–|to)\s*(\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?))?(\s*)(cups?|tablespoons?|tbsps?|teaspoons?|tsps?|ounces?|oz|pounds?|lbs?|grams?|g|kg|kilograms?|ml|millilit(?:er|re)s?|lit(?:er|re)s?|l|cloves?|cans?|sticks?|eggs?)\b/gi;
+function plU(u, x) { const one = x <= 1 + 1e-9; if (/^(cups?|tablespoons?|teaspoons?|ounces?|pounds?|grams?|kilograms?|cloves?|cans?|sticks?|eggs?|lit(?:er|re)s?|millilit(?:er|re)s?)$/i.test(u)) { const base = u.replace(/s$/i, ""); return one ? base : base + "s"; } return u; }
 function scaleText(t, f) {
   t = String(t || ""); if (!f || Math.abs(f - 1) < 1e-6) return esc(t);
   let out = "", last = 0;
   t.replace(QRX, (m, a, rng, b, sp, u, off) => {
     out += esc(t.slice(last, off)); const x = numOf(a) * f, y = b ? numOf(b) * f : null;
-    out += `<b class="scq" title="Original: ${esc(m)}">${fmtQ(x)}${y != null ? "–" + fmtQ(y) : ""}${sp}${esc(u)}</b>`; last = off + m.length; return m;
+    out += `<b class="scq" title="Original: ${esc(m)}">${fmtQU(x, u)}${y != null ? "–" + fmtQU(y, u) : ""}${sp}${esc(plU(u, y != null ? y : x))}</b>`; last = off + m.length; return m;
   });
   return out + esc(t.slice(last));
 }

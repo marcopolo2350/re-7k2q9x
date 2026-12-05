@@ -84,6 +84,27 @@
     A.lCopyWeek(); ok("planner", "copy last week works", true);
     /* ---------- scaling, timers, timeline ---------- */
     ok("scaling", "quantities scale, times and temperatures don't", /<b class="scq"[^>]*>3 cups<\/b>/.test(scaleText("Add 1 1/2 cups broth and bake at 350°F for 20 minutes", 2)) && scaleText("Bake 20 minutes at 400°F", 3) === esc("Bake 20 minutes at 400°F"));
+    /* ---------- recipe accuracy (v5.22): list, directions, reader, share and grocery stay in step ---------- */
+    { const r = R_(3006), semo = r.i.findIndex(g => /semolina/.test(g.item));
+      const sc = [.5, 1, 2, 3].every(f => { const li = ingText(r.i[semo], f), st = scaleText(r.st[1], f).replace(/<[^>]+>/g, "");
+        const want = { .5: ["1 cup", "½ cup sugar"], 1: ["2 cups", "1 cup sugar"], 2: ["4 cups", "2 cups sugar"], 3: ["6 cups", "3 cups sugar"] }[f];
+        return li.startsWith(want[0]) && st.includes(want[1]) && /10 minutes/.test(st); });
+      ok("recipe accuracy", "Basbousa list and directions agree at half, original, double and triple servings", sc);
+      for (let w = 0; w < 100 && !window.RSHARE_TEXT; w++) await new Promise(y => setTimeout(y, 100)); const d0 = typeof det !== "undefined" ? det : null; det = { id: 3006, s: 8 }; const tx = window.RSHARE_TEXT ? RSHARE_TEXT(r) : ""; det = d0;
+      ok("recipe accuracy", "shared recipe text scales the directions with the servings", /1 cup semolina/.test(tx) && /½ cup sugar, coconut/.test(tx), tx.split("\n").find(l => /^2\./.test(l)));
+      const box = document.createElement("div"); box.innerHTML = `<ul id="bi-3006"></ul><ol id="bs-3006"></ol><span id="sv-3006"></span>`; document.body.appendChild(box);
+      const b0 = bServ[3006]; bServ[3006] = 16; A.bkS({ dataset: { id: "3006", v: "-8" } });
+      ok("recipe accuracy", "cookbook reader updates the directions when servings change", /½ cup sugar/.test($("#bs-3006").textContent) && /1 cup/.test($("#bi-3006").textContent), $("#bs-3006").textContent.slice(0, 90));
+      box.remove(); if (b0 == null) delete bServ[3006]; else bServ[3006] = b0; }
+    ok("recipe accuracy", "metric amounts are shown exactly, never as kitchen fractions", ingText({ q: 1.2, u: "kg", item: "chicken" }, 1) === "1.2 kg chicken" && ingText({ q: .1, u: "l", item: "milk" }, 1) === "0.1 l milk" && ingText({ q: 250, u: "g", item: "flour" }, .5) === "125 g flour" && ingText({ q: 1.5, u: "cup", item: "sugar" }, 1) === "1 ½ cups sugar");
+    ok("recipe accuracy", "verified source corrections are applied", typeof AUDITFIX === "object" && Object.keys(AUDITFIX).length > 100 && /375°F/.test(R_(200129).st[0]) && /180°C/.test(R_(200075).st[0]));
+    { const ids = [3006, 3322, 52816, 200129, 210122].filter(R_), snap = () => JSON.stringify(ids.map(i => { const r = R_(i); return [r.ilv, r.cf && r.cf.sub, r.cf && r.cf.w, r.i.length, r.st]; }));
+      const before = snap(), oh = S.onhand.slice(); S.onhand = oh.filter(x => x !== "@butter" && x !== "@flour").concat("eggs"); render(); const mid = snap(); S.onhand = oh; render();
+      ok("recipe accuracy", "changing always-on-hand staples never changes importance, substitutions, tips or corrected recipes", before === mid && snap() === before); }
+    { await new Promise((y, n) => { if (window.RECIPE_AUDIT) return y(); const sc = document.createElement("script"); sc.src = "recipeaudit.js?v=" + Date.now(); sc.onload = y; sc.onerror = n; document.head.appendChild(sc); });
+      const A2 = RECIPE_AUDIT(); const open = A2.filter(x => x.flags.some(f => f.sev === "conflict") && !(AUDITFIX[x.id]));
+      ok("recipe accuracy", "every recipe the consistency audit marks as self-contradictory has been reviewed (corrected, explained or flagged to the cook)", open.length === 0, open.slice(0, 5).map(x => x.id + " " + x.n + ": " + x.flags.filter(f => f.sev === "conflict").map(f => f.d).join("; ")).join(" | "));
+      ok("recipe accuracy", "all 5,088 recipes are present and audited", A2.length >= 5088, A2.length); }
     S.timers = []; startTimer(5, "Test"); const tm = S.timers[0]; A.kTP({ dataset: { u: tm.uid } }); tm.end = Date.now() - 1; tickTimers(); ok("timers", "paused timer never fires", !tm.fired);
     A.kTP({ dataset: { u: tm.uid } }); tm.end = Date.now() - 1; tickTimers(); ok("timers", "alarm shows Stop and Snooze", tm.fired && /Stop alarm/.test($("#alarm").innerText) && /Snooze/.test($("#alarm").innerText));
     A.kSnooze(); ok("timers", "snooze restarts 1 minute", !tm.fired && Math.abs(tm.end - Date.now() - 6e4) < 2000); S.timers = []; tickTimers();

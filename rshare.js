@@ -18,11 +18,14 @@
     const conv = t => (window.UNITCONV && UNITCONV.convertText ? UNITCONV.convertText(r.id, t) : t);
     let t = r.n + "\n";
     if (r.d) t += r.d + "\n";
+    if (window.RNOTES) RNOTES(r).forEach(x => { t += "Note: " + x + "\n"; });
     t += "\nIngredients (serves " + sv + ")\n" + r.i.map(g => "• " + conv(ingText(g, f))).join("\n");
-    t += "\n\nDirections\n" + r.st.map((s, k) => (k + 1) + ". " + conv(s)).join("\n");
+    const plain = h => { const d = document.createElement("div"); d.innerHTML = h; return d.textContent; };
+    t += "\n\nDirections\n" + r.st.map((s, k) => (k + 1) + ". " + conv(typeof scaleText === "function" ? plain(scaleText(s, f)) : s)).join("\n");
     if (withLink && pub(r)) t += "\n\n" + link(r.id);
     return t;
   }
+  window.RSHARE_TEXT = recipeText;
   async function nativeShare(data) {
     if (navigator.share) { try { await navigator.share(data); return true; } catch (e) { return e && e.name === "AbortError"; } }
     return false;
