@@ -96,6 +96,18 @@
       const b0 = bServ[3006]; bServ[3006] = 16; A.bkS({ dataset: { id: "3006", v: "-8" } });
       ok("recipe accuracy", "cookbook reader updates the directions when servings change", /½ cup sugar/.test($("#bs-3006").textContent) && /1 cup/.test($("#bi-3006").textContent), $("#bs-3006").textContent.slice(0, 90));
       box.remove(); if (b0 == null) delete bServ[3006]; else bServ[3006] = b0; }
+    /* v5.23: choosing grams for an ingredient converts the same ingredient in the directions, from each line's own amount */
+    if (window.UNITCONV) { const u0 = S.uconv[3006]; delete S.uconv[3006]; const wt = ms => new Promise(y => setTimeout(y, ms));
+      const pg = document.createElement("div"); pg.className = "bpg"; pg.style.cssText = "position:fixed;left:-9999px;top:0";
+      pg.innerHTML = `<span data-id="3006"></span><ul><li>2 cups semolina, fine</li></ul><ol><li>Stir in 1 cup semolina and 1 cup sugar.</li><li>Swap 2 cups semolina with 2 cups fine yellow cornmeal.</li></ol>`;
+      document.body.appendChild(pg); await wt(60);
+      const q = () => [...pg.querySelectorAll(".uc[data-key]")].map(e => e.textContent), L = pg.querySelector("ul .uc");
+      L.click(); await wt(30); const g = [...document.querySelectorAll(".ucm button")].find(b => /^\d+ g$/.test(b.querySelector("span").textContent)); if (g) g.click(); await wt(30);
+      const live = q(); const li2 = document.createElement("li"); li2.textContent = "Add 4 cups semolina."; pg.querySelector("ol").appendChild(li2); await wt(60);
+      const shared = UNITCONV.convertText(3006, "3. Add 1 cup semolina.");
+      ok("recipe accuracy", "grams chosen for an ingredient also convert it in the directions (own amounts kept), on re-render and in shared text",
+        live[0] === "334 g" && live[1] === "167 g" && live[2] === "1 cup" && live[3] === "334 g" && live[4] === "2 cups" && q()[5] === "668 g" && /167 g semolina/.test(shared), JSON.stringify([live, q()[5], shared]));
+      pg.remove(); if (u0) S.uconv[3006] = u0; else delete S.uconv[3006]; }
     ok("recipe accuracy", "metric amounts are shown exactly, never as kitchen fractions", ingText({ q: 1.2, u: "kg", item: "chicken" }, 1) === "1.2 kg chicken" && ingText({ q: .1, u: "l", item: "milk" }, 1) === "0.1 l milk" && ingText({ q: 250, u: "g", item: "flour" }, .5) === "125 g flour" && ingText({ q: 1.5, u: "cup", item: "sugar" }, 1) === "1 ½ cups sugar");
     ok("recipe accuracy", "verified source corrections are applied", typeof AUDITFIX === "object" && Object.keys(AUDITFIX).length > 100 && /375°F/.test(R_(200129).st[0]) && /180°C/.test(R_(200075).st[0]));
     { const ids = [3006, 3322, 52816, 200129, 210122].filter(R_), snap = () => JSON.stringify(ids.map(i => { const r = R_(i); return [r.ilv, r.cf && r.cf.sub, r.cf && r.cf.w, r.i.length, r.st]; }));
@@ -105,6 +117,28 @@
       const A2 = RECIPE_AUDIT(); const open = A2.filter(x => x.flags.some(f => f.sev === "conflict") && !(AUDITFIX[x.id]));
       ok("recipe accuracy", "every recipe the consistency audit marks as self-contradictory has been reviewed (corrected, explained or flagged to the cook)", open.length === 0, open.slice(0, 5).map(x => x.id + " " + x.n + ": " + x.flags.filter(f => f.sev === "conflict").map(f => f.d).join("; ")).join(" | "));
       ok("recipe accuracy", "all 5,088 recipes are present and audited", A2.length >= 5088, A2.length); }
+    /* v5.23 layout: sheets keep navigation in their own header row; nothing overlaps the heading */
+    { await new Promise(y => { if (window.LAYOUT_OVERLAPS) return y(); const sc = document.createElement("script"); sc.src = "tools/overlap.js?v=" + Date.now(); sc.onload = y; sc.onerror = y; document.head.appendChild(sc); });
+      const sk0 = typeof sheetKind !== "undefined" ? sheetKind : null; settings(); await new Promise(y => setTimeout(y, 350));
+      const bar = $("#shbar"), h = $("#sheetIn .d-t, #sheetIn h2"), x = $("#shbar .sx"), xr = x && x.getBoundingClientRect();
+      const ov = window.LAYOUT_OVERLAPS ? LAYOUT_OVERLAPS($("#sheet")) : ["overlap.js missing"];
+      ok("layout", "Settings: Close sits in its own header row above the heading, at least 44 x 44, nothing overlapping",
+        !!bar && !!h && bar.getBoundingClientRect().bottom <= h.getBoundingClientRect().top + 1 && getComputedStyle(x).float === "none" && xr.width >= 44 && xr.height >= 44 && !ov.length, JSON.stringify(ov.slice(0, 3)));
+      closeSheet(); if (sk0 === "detail" && typeof det !== "undefined" && det) openDetail(det.id); }
+    /* v5.23 Remove recipe: hidden from cookbook, search and suggestions; restorable; never deleted from the library */
+    { const id = 3006, h0 = S.hidden.slice(), f0 = S.fav.slice(); S.hidden = h0.filter(x => x !== id).concat(id); syncMine();
+      const rc0 = S.recent, bm0 = S.bm, rs0 = S.resume; S.recent = [id]; S.bm = [id]; S.resume = { part: 0, id, at: 1 };
+      const rb = typeof readingBox === "function" ? readingBox() : ""; S.recent = rc0; S.bm = bm0; S.resume = rs0;
+      const rcm = typeof recommend === "function" ? recommend("basbousa semolina", 300) : { top: [], all: [] };
+      const gone = !RECIPES.some(r => r.id === id) && !!RID[id] && BASE.some(r => r.id === id) && !rb.includes('data-id="' + id + '"') && ![...(rcm.top || []), ...(rcm.all || [])].some(x => (x.r || x).id === id);
+      S.hidden = h0.filter(x => x !== id); syncMine(); const back = RECIPES.some(r => r.id === id);
+      S.hidden = h0; S.fav = f0; syncMine();
+      ok("remove recipe", "a removed recipe leaves the cookbook, recently viewed, bookmarks, search and suggestions, stays in the master library, and Restore brings it back", gone && back);
+      ok("remove recipe", "removed recipes travel with backups", typeof CODE_FIELDS === "undefined" || /removed/.test(CODE_FIELDS.hidden || "")); }
+    if (window.RNOTES) { const N = id => (R_(id) ? RNOTES(R_(id)) : ["missing"]).filter(x => /^Food safety/.test(x)).join(" ");
+      const t = [[3011, /organ meats to 160°F/], [3082, /eaten raw/], [200168, /pasteurized eggs/], [53487, /^$/], [210184, /^$/], [210510, /^$/], [3006, /^$/], [201882, /^$/], [201043, /fish to 145°F/], [52840, /shells open/]];
+      const bad = t.filter(([i, re]) => !re.test(N(i)));
+      ok("recipe accuracy", "food safety screening: right guidance for organ meats, raw dishes, raw eggs, fish and shellfish; none on dishes it doesn't apply to", !bad.length, bad.map(([i]) => i + ": " + N(i)).join(" | ")); }
     S.timers = []; startTimer(5, "Test"); const tm = S.timers[0]; A.kTP({ dataset: { u: tm.uid } }); tm.end = Date.now() - 1; tickTimers(); ok("timers", "paused timer never fires", !tm.fired);
     A.kTP({ dataset: { u: tm.uid } }); tm.end = Date.now() - 1; tickTimers(); ok("timers", "alarm shows Stop and Snooze", tm.fired && /Stop alarm/.test($("#alarm").innerText) && /Snooze/.test($("#alarm").innerText));
     A.kSnooze(); ok("timers", "snooze restarts 1 minute", !tm.fired && Math.abs(tm.end - Date.now() - 6e4) < 2000); S.timers = []; tickTimers();

@@ -125,7 +125,10 @@
 .rsh.bk .rsl{display:none}
 .rsm .rsn{font-size:12px;opacity:.7;padding:6px 10px 4px;max-width:260px}
 .sheet{max-height:min(92%,calc(100% - env(safe-area-inset-top) - 14px))}
-.sx{float:left;top:max(10px,env(safe-area-inset-top));margin:10px 0 -54px 12px;width:auto;min-width:48px;height:44px;padding:0 15px 0 12px;border-radius:22px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font:600 15px -apple-system,system-ui,sans-serif;background:rgba(255,253,248,.94);color:#3B1D24;box-shadow:0 2px 10px rgba(0,0,0,.18);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.sheet{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+/* v5.23: navigation lives in its own header row that takes real layout space; the page heading starts below it, nothing scrolls under it */
+.shbar{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:8px;min-height:56px;box-sizing:border-box;padding:6px 12px;margin:0;background:var(--bg,#FBF5EC);border-radius:24px 24px 0 0;box-shadow:0 1px 0 rgba(0,0,0,.07)}
+.sx{position:static;float:none;margin:0;width:auto;min-width:48px;min-height:44px;height:auto;padding:0 15px 0 12px;border-radius:22px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font:600 15px -apple-system,system-ui,sans-serif;background:rgba(255,253,248,.94);color:#3B1D24;border:1px solid rgba(0,0,0,.1);box-shadow:none}
 body.night .sx{background:rgba(40,28,26,.92);color:#F3E3CF}
 .chev{width:9px;height:9px;border-left:2.2px solid currentColor;border-bottom:2.2px solid currentColor;transform:rotate(45deg);margin-left:3px;flex:none}
 .shfoot{padding:14px 18px 4px;clear:both}

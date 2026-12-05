@@ -235,3 +235,18 @@ body.night .art.cover.k-soup,body.night .art.cover.k-sweet,body.night .art.cover
 .pmrow .pn small{color:var(--mut);font-size:12px}
 .pmrow .pmdel{min-width:36px;min-height:36px}
 .pmsh{margin-top:12px}
+
+/* ===== v5.23 layout: navigation in real rows, 44 x 44 targets, nothing drawn over headings ===== */
+.ibtn{min-height:44px;min-width:44px;height:auto;justify-content:center}
+.top{min-height:calc(env(safe-area-inset-top) + 60px)}
+.top .brand{min-width:0;overflow:hidden;flex:0 1 auto}
+@media (max-width:374px){.top .brand{display:none}.top{gap:6px}}
+.tabs{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+.tabs button{min-width:44px}
+.bk-toc,.bk-bar select,.bk-bar button{min-height:44px;min-width:44px}
+#book.port .bk-hint{bottom:calc(env(safe-area-inset-bottom) + 66px)}.bk-hint{white-space:normal;text-align:center;max-width:calc(100% - 32px)}
+/* narrow screens and large text: the tab bar scrolls sideways instead of squeezing targets below 44 px; Cook mode's title gets its own line */
+@media (max-width:359px){.tabs{overflow-x:auto;justify-content:flex-start;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tabs button{flex:1 0 46px;font-size:9.5px;letter-spacing:0}}
+@media (max-width:374px){.ck-top{flex-wrap:wrap;row-gap:6px}.ck-top .ck-t{order:-1;flex:1 0 100%;text-align:center}}
+@media (max-width:359px){.bk-bar #bkCnt{display:none}.bk-bar{gap:4px}}
+.bk-bar .bk-toc{flex:none;white-space:nowrap}.bk-bar select{flex:1 1 auto;max-width:100%}

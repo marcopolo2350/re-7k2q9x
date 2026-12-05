@@ -10,7 +10,7 @@
 function freshInstall() { const s = fresh(); s.schema = SCHEMA; migrate(s); if (!Array.isArray(s.books)) s.books = []; return s; }
 
 /* ---------- 1. sharing codes ---------- */
-const CODE_FIELDS = { fav: "favorites", cooked: "cooked recipes", bm: "bookmarks", hidden: "deleted recipes", recent: "recently viewed",
+const CODE_FIELDS = { fav: "favorites", cooked: "cooked recipes", bm: "bookmarks", hidden: "removed recipes", recent: "recently viewed",
   pantry: "pantry items", soon: "use-soon items", myIng: "my ingredients", basket: "recipes on the grocery list", checked: "grocery ticks",
   extras: "grocery extras", plan: "planned meals", tk: "TikTok links", rating: "ratings", notes: "notes", photos: "recipe photos",
   gone: "used-up grocery items", mine: "own recipes", books: "personal cookbooks", left: "leftovers", log: "cooking log entries",

@@ -50,6 +50,7 @@ async function main() {
     else if (s.swipe) { await __cdpVisible("before swipe"); const [x1, y, x2] = s.swipe; const pts = s.pts || 8; await send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: x1, y }] }); for (let i = 1; i <= pts; i++) { await send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x1 + (x2 - x1) * i / pts, y }] }); if (!s.fast) await sleep(16); } await send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await sleep(s.pause || 1300); console.log("swipe " + x1 + "->" + x2); }
     else if (s.type != null) { await send("Input.insertText", { text: s.type }); await sleep(s.pause || 300); }
     else if (s.sh) { const { execSync } = await import("node:child_process"); try { console.log("sh: " + execSync(s.sh, { shell: "powershell.exe", encoding: "utf8" }).trim()); } catch (e) { console.log("sh error: " + e.message.slice(0, 200)); } }
+    else if (s.cdp) { try { await send(s.cdp.method, s.cdp.params || {}); console.log("cdp ok " + s.cdp.method); } catch (e) { console.log("cdp error " + s.cdp.method + " " + e.message.slice(0, 160)); } }
     else if (s.offline != null) { await send("Network.enable"); await send("Network.emulateNetworkConditions", { offline: !!s.offline, latency: 0, downloadThroughput: -1, uploadThroughput: -1 }); console.log("offline=" + s.offline); }
   }
 }

@@ -74,7 +74,8 @@
   /* Photo restoration (v5.11.2+): coverage never drops below the restored level, every library photo is credited,
      and every local photo file actually loads (no broken image references). */
   { const lib = RECIPES.filter(r => !r.mine), shown = lib.filter(r => realImg(r));
-    ok("photo coverage: at least 4,849 library recipes show a real photo", shown.length >= 4849, shown.length + " of " + lib.length + " (" + Math.round(100 * shown.length / lib.length) + "%)");
+    /* v5.23: 64 photos that show a different dish are hidden on purpose (docs/photo-hidden-v5.23.md); 4,788 is the floor from then on */
+    ok("photo coverage: at least 4,788 library recipes show a real photo", shown.length >= 4788, shown.length + " of " + lib.length + " (" + Math.round(100 * shown.length / lib.length) + "%)");
     ok("every displayed library photo has a credit (TheMealDB or a licence line)", shown.every(r => realImg(r) === r.mdb || (PHOTO_SRC[r.id] && PHOTO[r.id] === realImg(r))), shown.filter(r => !(realImg(r) === r.mdb || (PHOTO_SRC[r.id] && PHOTO[r.id] === realImg(r)))).map(r => r.id).slice(0, 5).join(","));
     /* Bulk photo-file integrity (existence, size, valid image, production hashes) moved out of the browser suite to
        tools/asset_verify.py, which checks every referenced file directly. Navigation assertions above and below are unchanged. */

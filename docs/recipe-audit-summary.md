@@ -1,37 +1,57 @@
-# Rose's EATS recipe accuracy audit (v5.22.0, 2026-12-04)
+# Rose's EATS recipe accuracy audit (v5.22.0 → v5.23.0)
 
-Register: `recipe-audit-register.csv` (one row per recipe, all 5,088).
-Corrections data: `auditfix.js`. Audit code: `recipeaudit.js` (same as `tools/recipe_audit.js`).
+Register: `recipe-audit-register.csv` has one row per recipe for all 5,088, with review round, review basis, findings, evidence, corrections, cook note, food-safety lines, photo check and status.
+Corrections data: `auditfix.js`. Food-safety screening: `auditnote.js`. Audit code: `recipeaudit.js` (same as `tools/recipe_audit.js`).
 
-## Root causes found
-1. **Cookbook reader**: changing servings scaled the ingredient list but not the directions
-   (e.g. Basbousa at 8 servings: list said 1 cup semolina, directions still said 1 cup sugar = the 16-serving amount).
-2. **Shared recipe text**: directions were never scaled to the chosen servings.
-3. **Metric amounts shown as kitchen fractions**: 1.2 kg displayed as "1 ¼ kg", 0.1 l as "⅛ l" (about 2,500 lines).
-4. **Wikibooks import** dropped `{{convert}}` templates: "Preheat the oven to .", "3/4 cup () water", missing pan sizes (51 recipes).
-5. **Kochwiki import** dropped `{{B|a|b}}` fraction templates: "½ tsp salt" became "tsp salt, quantity missing in source",
-   "1 ½ hours" became "1 hour" (197 recipes).
-6. Original source errors (TheMealDB / Wikibooks): steps using ingredients missing from the list, typos such as "11/2 tsp",
-   swapped fan/conventional oven temperatures.
+## Reconciled counts (v5.23.0)
 
-Not a cause: the stored ingredient and direction data for Basbousa itself is consistent at its original 16 servings;
-saved unit conversions keyed per measurement were already correct.
+| | Recipes |
+|---|---|
+| In the library (none deleted) | 5,088 |
+| Automated consistency audit | 5,088 |
+| Automated audit flagged at least one finding | 874 |
+| Automated audit flagged nothing | 4,214 |
+| Contextual review in v5.22 (flagged recipes plus the two import-bug repairs) | 1,061 |
+| Contextual review in v5.23 (every recipe not reviewed in v5.22) | 4,027 |
+| **Contextually reviewed in total** | **5,088** |
+| Status: reviewed, no error found | 4,265 |
+| Status: corrected | 547 |
+| Status: corrected, with a remaining issue shown to the cook | 32 |
+| Status: unresolved, with a warning shown to the cook | 244 |
 
-## Method (one consolidated job)
-- Deterministic audit of all 5,088 recipes: quantity conflicts between list and directions (unit-aware, partial/divided aware),
-  unit mismatches, missing and unused ingredients, duplicates, °F/°C conversion errors, missing oven temperatures,
-  time inconsistencies, ratio checks, zero quantities, thin directions, meat/poultry doneness cues.
-- Contextual review of every flagged recipe (874) by parallel reviewers, each checking the original source
-  (TheMealDB API, Wikibooks and Kochwiki by exact revision) before any correction; plus restoration passes for the
-  two import bugs (16 Wikibooks + 174 Kochwiki recipes from cached sources); final validation of every edit.
-- Rules: no invented quantities, temperatures or times; list and directions treated as equally suspect;
-  unresolvable cases get a visible note in the recipe instead of a guess; no recipes deleted.
+Recipe sources: 2,493 Wikibooks, 896 Kochwiki (German, translated), 780 TheMealDB, and 919 written for the app (141 originals and 778 chef recipes).
 
-## Food safety
-Recipes with poultry, ground meat or pork whose directions give no doneness cue now show a USDA safe internal
-temperature line (poultry 165°F/74°C, ground meat 160°F/71°C, whole pork cuts 145°F/63°C + 3 min rest).
+Review basis: 1,288 recipes were checked against their original source. 919 app-written recipes have no external source and were reviewed against their own text and standard cooking practice. The other 2,881 had a contextual review only; their original source was not opened because nothing looked wrong.
 
-## Permanent checks (selftest "full")
-Basbousa list/directions agree at ½×, 1×, 2×, 3×; reader and shared text scale directions; metric shown exactly;
-corrections applied; staples changes never alter importance/substitutions/corrections; every recipe the audit marks
-as self-contradictory has been reviewed; all 5,088 recipes present.
+Corrections to earlier reports:
+- v5.22 described the 4,027 unreviewed recipes as "874 the audit didn't flag". That was wrong: 874 is the number of flagged recipes. The 4,027 were the recipes not yet contextually reviewed, and they have all been reviewed now.
+- v5.22 said 897 app-written recipes. The correct number is 919.
+
+## v5.23 work
+- **The 80 recipes that still had warnings:** re-reviewed against cached sources, then searched for the published originals the TheMealDB and Kochwiki recipes were copied from. 4 are now fully corrected, each with the source page recorded. The other 76 keep their warnings because the original genuinely lacks the information; 2 of them also gained a partial correction from the source. Ten proposed rewrites of those warnings were rejected for adding guidance the source doesn't give.
+- **The other 4,027 recipes:** reviewed in 81 parallel batches, baking, pastry, dessert, meat, seafood and app-written recipes first. Every proposed correction, warning and photo change was then checked by a second, adversarial reviewer before it was applied. Results:
+  - 258 recipes corrected (5 invalid edits were dropped by the validator).
+  - 179 new warnings shown to the cook.
+  - 45 proposals rejected by the verifier.
+  - 64 photos hidden because they clearly show a different dish. The image files are kept.
+- **Warning wording:** every warning that quoted a number not found in its recipe was re-checked. 22 were rewritten to remove figures the source does not state.
+
+## Food safety (USDA FSIS safe minimum temperatures; FDA guidance on raw seafood, eggs and leftovers)
+A line is added only when the recipe's own directions give no doneness cue, and never where it would contradict the dish's method:
+- Poultry: 165°F.
+- Ground meat and sausages: 160°F. Organ meats: 160°F.
+- Whole cuts of beef, lamb, veal, goat and pork: 145°F plus a 3-minute rest. Skipped for long braises and for cured or dried meats.
+- Fish: 145°F, or until opaque. Shellfish: until the shells open.
+- Raw dishes (ceviche, carpaccio, poke, kitfo, gravlax): advice on sourcing and on higher-risk groups.
+- Uncooked-egg dishes (mousse, mayonnaise, tiramisu): use pasteurized eggs.
+- Leftovers: refrigerate within 2 hours, eat within 3–4 days, reheat to 165°F. Only added to savoury dishes that mention storing or reheating.
+
+Totals: 1,041 lines across 939 recipes.
+
+## Measurement synchronization
+- Choosing a unit for an ingredient converts that same ingredient wherever it appears: the list, the directions, swaps, the reader, Cook mode and shared text. Each line converts from its own amount, so partial quantities are kept.
+- Choices persist through re-renders and serving changes.
+- Weight conversions use the ingredient named first after the amount, so "2 cups semolina with 2 cups cornmeal" converts semolina at semolina's weight.
+
+## Permanent checks
+`selftest.js` "recipe accuracy", "layout" and "remove recipe" groups, plus `tools/layout.mjs` and `tools/overlap.js`.

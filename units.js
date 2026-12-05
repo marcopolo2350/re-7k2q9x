@@ -67,7 +67,8 @@
     "bread crumbs": 108, "panko": 50, "spinach": 30, "molokhia": 60, "pasta": 100, "macaroni": 105, "noodles": 80
   };
   const DKEYS = Object.keys(DENS).sort((a, b) => b.length - a.length);
-  const densFor = s => { s = " " + String(s || "").toLowerCase() + " "; for (const k of DKEYS) if (s.includes(k)) return DENS[k]; return null; };
+  /* the ingredient named first after the amount wins ("2 cups semolina with 2 cups cornmeal" is semolina); longest name on a tie */
+  const densFor = s => { s = " " + String(s || "").toLowerCase() + " "; let bi = Infinity, bk = null; for (const k of DKEYS) { const i = s.indexOf(k); if (i >= 0 && (i < bi || (i === bi && k.length > bk.length))) { bi = i; bk = k; } } return bk ? DENS[bk] : null; };
   /* targets offered per dimension */
   const TV = [["tsp", 4.92892], ["tbsp", 14.7868], ["fl oz", 29.5735], ["cup", 236.588], ["pint", 473.176], ["quart", 946.353], ["gallon", 3785.41], ["ml", 1], ["L", 1000]];
   const TW = [["g", 1], ["kg", 1000], ["oz", 28.3495], ["lb", 453.592]];
@@ -296,7 +297,13 @@
       const b = e.target.closest("button[data-k]"); if (!b) return;
       if (b.dataset.k === "reset") { closeMenu(); memReset(rid0); return; }
       const k = +b.dataset.k; pick(el, k < 0 ? null : opts[k][0]);
-      const rid = ridOf(el); if (rid != null && el.dataset.key) memSet(rid, keyOf(el, rid), k < 0 ? null : opts[k][2]); closeMenu(); el.focus({ preventScroll: true });
+      const rid = ridOf(el);
+      if (rid != null && el.dataset.key) {
+        const kk = keyOf(el, rid), tk = k < 0 ? null : opts[k][2]; memSet(rid, kk, tk);
+        /* same ingredient + same unit elsewhere on screen (list <-> directions): convert each from its own amount */
+        if (kk.includes(":i=")) document.querySelectorAll(".uc[data-key]").forEach(x => { if (x === el || ridOf(x) !== rid || keyOf(x, rid) !== kk) return; if (!tk) { pick(x, null); return; } const o = options(MS[+x.dataset.ui]).find(y => y[2] === tk); if (o) pick(x, o[0]); });
+      }
+      closeMenu(); el.focus({ preventScroll: true });
     });
     const f = menu.querySelector("button.on") || menu.querySelector("button"); if (f) f.focus({ preventScroll: true });
   }
