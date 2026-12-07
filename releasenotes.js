@@ -11,6 +11,16 @@
    icon is a name from nav.js ICONS. */
 const RELEASE_NOTES = [
   {
+    v: "5.24.2", date: "2026-12-07", title: "The Enchanted Rose, red Favorites heart, hearts fully visible, iPad layouts, Got it / Remind me later",
+    items: [
+      ["heart", "The Enchanted Rose", "Saving a recipe now plays an eight-second story: the heart beats ruby red inside spreading rings of gold, a long golden vine grows across the screen and roses bloom along it, the great central rose opens to reveal a large crystal ruby heart, the heart sweeps across the screen to Favorites, and the tab becomes a ruby jewel in a golden wreath as rose petals fall. The recipe is saved straight away, and you can keep scrolling and tapping while it plays. With Reduce Motion on, only the heart changes.", "new"],
+      ["heart", "A red heart for your Favorites", "The Favorites tab shows a solid ruby heart whenever you have saved recipes, on every screen, and an outline when the collection is empty.", "new"],
+      ["heart", "Hearts fully visible", "The hearts on small recipe photos, such as Recommended for you, were cut off by the photo's rounded corners. On those cards the heart now has its own corner, and every heart shows in full and is easier to tap.", "fixed"],
+      ["book", "Made for iPad", "On iPad and other wide screens, recipes open wider with the ingredients beside the directions, search shows three columns, and the week plan, pantry, grocery aisles and recommendations sit side by side.", "better"],
+      ["check", "Got it or Remind me later", "Announcements like this one end with two choices: Got it — Don't show again, or Remind me later, which shows it again the next time you open the app. Closing with the X also means later.", "new"]
+    ]
+  },
+  {
     v: "5.24.1", date: "2026-12-07", explore: "history", title: "Update history, Favorites hearts and a save animation",
     items: [
       ["star", "What's New — Update History", "Settings now keeps every release announcement, newest first. Tap a release to see what it brought. It works offline, and reading it never brings back an announcement you already closed.", "new"],

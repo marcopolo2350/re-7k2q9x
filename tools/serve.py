@@ -25,6 +25,9 @@ class Server(http.server.ThreadingHTTPServer):
 
 class Handler(http.server.SimpleHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
+    # v5.24.2: WebKit opens speculative connections that may never send a request; without a limit such a connection
+    # could leave the server waiting indefinitely (seen during WebKit runs). Idle connections now close after 20 s.
+    timeout = 20
 
     def log_message(self, *a):
         pass

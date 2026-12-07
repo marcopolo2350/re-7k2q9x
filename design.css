@@ -354,39 +354,56 @@ body.night .wn,body.night .dt-card,body.night .dt-occ,body.night .dt-filt{backgr
 .uh-b{padding:0 14px 8px 31px}
 .uh-k{margin:8px 0 0;color:var(--wine);font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
 body.night .uh-r{background:#2A201C;border-color:#4A3A32}
-/* v5.24.1 one Favorites heart everywhere (nav.js favSync): solid red = saved, outline = not saved; same in dark mode */
+/* v5.24.1/2 one Favorites heart everywhere (nav.js favSync): solid red = saved, outline = not saved; same in dark mode */
 :root{--heart:#C8102E}
 body.night{--heart:#FF5C6E}
 :is([data-a="fav"],[data-a="dFav"])[data-id] .ico{fill:none}
 :is([data-a="fav"],[data-a="dFav"])[data-id] .fh{display:inline-grid;place-items:center;line-height:0}
 :is([data-a="fav"],[data-a="dFav"])[data-id] .fh .ico{width:1.15em;height:1.15em;vertical-align:-.18em}
-:is(.hrt,.thrt,.dt-h)[data-id] .fh .ico{width:18px;height:18px}
 :is([data-a="fav"],[data-a="dFav"])[data-id].fav-on .ico{fill:var(--heart);color:var(--heart);stroke:var(--heart)}
 :is(.hrt,.thrt,.dt-h)[data-id].fav-on{color:var(--heart)}
-:is(.hrt,.thrt)[data-id]{display:grid;place-items:center;padding:0;line-height:0}
-/* v5.24.1 signature Favorites animation (nav.js favFx): rose-red and champagne-gold, never blocks touches */
-:is([data-a="fav"],[data-a="dFav"])[data-id] .ico{transition:fill .22s ease,color .22s ease,stroke .22s ease}
-.fav-pop .ico{animation:favBeat .62s cubic-bezier(.3,1.4,.5,1)}
+/* v5.24.2 photo hearts: the button is a 44 x 44 touch target with no background of its own; the visible white circle is the
+   inner .fh. Small thumbnails (.mini.lg) no longer clip their contents (only the photo inside keeps the rounded corners),
+   so the whole circle shows, 3 px in from the corner. Animation particles live in a fixed layer and are never clipped. */
+:is(.hrt,.thrt)[data-id]{position:absolute;width:44px;height:44px;padding:0;margin:0;border:0;border-radius:50%;background:none;box-shadow:none;display:grid;place-items:center;line-height:0;color:#B23A48;z-index:3;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:is(.hrt,.thrt)[data-id]::before{content:none}
+:is(.hrt,.thrt)[data-id] .fh{width:34px;height:34px;border-radius:50%;background:rgba(255,253,248,.94);box-shadow:0 2px 6px rgba(0,0,0,.18)}
+:is(.hrt,.thrt,.dt-h)[data-id] .fh .ico{width:18px;height:18px;vertical-align:0}
+.hrt[data-id]{top:3px;right:3px}
+.art .thrt[data-id],.thrt[data-id]{top:1px;right:1px}
+.mini.lg{overflow:visible}
+.mini.lg>i{border-radius:inherit}
+.mini.lg .thrt[data-id]{top:-6px;right:-6px;width:44px;height:44px;font-size:inherit}
+.mini.lg .thrt[data-id] .fh{width:26px;height:26px}
+.mini.lg .thrt[data-id] .fh .ico{width:14px;height:14px}
+body.night :is(.hrt,.thrt)[data-id] .fh{background:rgba(42,32,28,.94);box-shadow:0 2px 6px rgba(0,0,0,.4)}
+/* v5.24.2 signature Favorites animation (nav.js favFx), about 2.5 s: rose-red and champagne-gold, never blocks touches */
+:is([data-a="fav"],[data-a="dFav"])[data-id] .ico{transition:fill .35s ease-in,color .35s ease-in,stroke .35s ease-in}
+.fav-pop .ico{animation:favBeat 1s cubic-bezier(.3,1.2,.5,1);filter:drop-shadow(0 0 5px rgba(200,16,46,.45))}
 .fav-unpop .ico{animation:favOff .3s ease-out}
-@keyframes favBeat{0%{transform:scale(1)}18%{transform:scale(.8)}44%{transform:scale(1.34)}64%{transform:scale(.94)}82%{transform:scale(1.07)}100%{transform:scale(1)}}
+@keyframes favBeat{0%{transform:scale(1)}12%{transform:scale(1.42)}24%{transform:scale(1.04)}36%{transform:scale(1.34)}55%{transform:scale(.98)}68%{transform:scale(1.2)}82%{transform:scale(.98)}100%{transform:scale(1)}}
 @keyframes favOff{0%{transform:scale(1)}45%{transform:scale(.82)}100%{transform:scale(1)}}
 .fxl{position:fixed;inset:0;pointer-events:none;z-index:9600;overflow:hidden;contain:strict}
 .fxb{position:absolute;width:0;height:0}
-.fxh,.fxs{position:absolute;left:0;top:0;opacity:0;will-change:transform,opacity}
-.fxh{width:11px;height:11px;margin:-5.5px 0 0 -5.5px;color:#E8899B;animation:fxOut .62s cubic-bezier(.2,.75,.3,1) var(--d) both}
+.fxh,.fxs,.fxt{position:absolute;opacity:0;will-change:transform,opacity}
+.fxh{left:0;top:0;width:16px;height:16px;margin:-8px 0 0 -8px;color:#E8899B;filter:drop-shadow(0 1px 2px rgba(110,30,47,.25));animation:fxFloat .8s cubic-bezier(.16,.7,.3,1) var(--d) both}
 .fxh:nth-child(even){color:var(--heart)}
-.fxh .ico{display:block;width:11px;height:11px;fill:currentColor;stroke:currentColor}
-.fxs{width:8px;height:8px;margin:-4px 0 0 -4px;background:#E2C27A;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);animation:fxOut .56s ease-out var(--d) both}
-@keyframes fxOut{0%{opacity:0;transform:translate(0,0) scale(.3)}22%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1)}}
-.fxf{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;color:var(--heart);will-change:transform,opacity;filter:drop-shadow(0 2px 4px rgba(110,30,47,.35))}
-.fxf .ico{display:block;width:22px;height:22px;fill:currentColor;stroke:currentColor}
-#tabs button.fav-pulse .i{animation:tabPulse .3s ease-out}
+.fxh .ico{display:block;width:16px;height:16px;fill:currentColor;stroke:currentColor}
+.fxs{left:0;top:0;width:12px;height:12px;margin:-6px 0 0 -6px;background:#E2B95C;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);animation:fxTwinkle .72s ease-out var(--d) both}
+.fxs.fxe{animation-duration:.4s}
+@keyframes fxFloat{0%{opacity:0;transform:translate(0,0) scale(.3) rotate(0)}18%{opacity:1}70%{opacity:.95}100%{opacity:0;transform:translate(var(--dx),calc(var(--dy) - 14px)) scale(1) rotate(var(--rot,0deg))}}
+@keyframes fxTwinkle{0%{opacity:0;transform:translate(0,0) scale(.2)}25%{opacity:1;transform:translate(calc(var(--dx)*.5),calc(var(--dy)*.5)) scale(1.15)}60%{opacity:.9}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.4) rotate(45deg)}}
+.fxt{width:9px;height:9px;margin:-4.5px 0 0 -4.5px;background:#EED49A;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);animation:fxTrail .6s ease-out both}
+@keyframes fxTrail{0%{opacity:0;transform:scale(.3)}30%{opacity:1;transform:scale(1.2)}100%{opacity:0;transform:scale(.2) rotate(60deg)}}
+.fxf{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;color:var(--heart);will-change:transform,opacity;filter:drop-shadow(0 0 6px rgba(230,60,80,.75)) drop-shadow(0 0 14px rgba(226,194,122,.5))}
+.fxf .ico{display:block;width:30px;height:30px;fill:currentColor;stroke:currentColor}
+#tabs button.fav-pulse .i{animation:tabPulse .42s ease-out}
 #tabs button.fav-pulse{color:var(--heart)}
-@keyframes tabPulse{0%{transform:scale(1)}45%{transform:scale(1.22)}100%{transform:scale(1)}}
+@keyframes tabPulse{0%{transform:scale(1)}40%{transform:scale(1.26)}70%{transform:scale(.96)}100%{transform:scale(1)}}
 #toast.tfav .fh{display:inline-grid;vertical-align:-3px;margin-right:2px}
 #toast.tfav .fh .ico{width:16px;height:16px;fill:#FF5C6E;stroke:#FF5C6E}
-body.night .fxs{background:#EBCB86}
-@media (prefers-reduced-motion:reduce){.fav-pop .ico,.fav-unpop .ico,#tabs button.fav-pulse .i{animation:none}.fxl{display:none}:is([data-a="fav"],[data-a="dFav"])[data-id] .ico{transition:none}}
+body.night .fxs,body.night .fxt{background:#EBCB86}
+@media (prefers-reduced-motion:reduce){.fav-pop .ico,.fav-unpop .ico,#tabs button.fav-pulse .i{animation:none;filter:none}.fxl{display:none}:is([data-a="fav"],[data-a="dFav"])[data-id] .ico{transition:none}}
 /* v5.24.1 combined announcement: clear section headings */
 .wn-h{font-family:var(--serif);font-size:17px;color:var(--wine);margin:16px 0 2px;padding-top:12px;border-top:1px solid var(--line)}
 .wn-body .wn-h:first-of-type{border-top:0;padding-top:0;margin-top:6px}
@@ -394,3 +411,58 @@ body.night .fxs{background:#EBCB86}
 .wn-it.wn-one .ico{width:22px;height:22px;margin-top:0}
 .wn-it.wn-one b{font-weight:600;font-size:15px;line-height:1.35}
 body.night .wn-h{color:#E8A9B5;border-color:#4A3A32}
+/* v5.24.2 What's New acknowledgement footer: stays put while the announcement scrolls, clear of the home indicator */
+.wn-act{flex:none;padding:10px 18px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--paper);border-radius:0 0 0 0}
+@media (min-width:600px){.wn-act{border-radius:0 0 20px 20px}}
+.wn-note{margin:2px 0 0;text-align:center;color:var(--mut);font-size:12.5px;line-height:1.35}
+.wn-more{margin:14px 0 6px;text-align:center}
+.wn-more .link{min-height:44px;font-weight:600;color:var(--wine)}
+.wn-h.wn-big{color:var(--ink);font-size:15px;letter-spacing:0;text-transform:none}
+body.night .wn-act{background:#2A201C;border-color:#4A3A32}
+body.night .wn-more .link{color:#E8A9B5}
+@media (orientation:landscape) and (max-height:500px){.wn-act{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wn-act .wn-note{grid-column:1/-1}}
+/* v5.24.2 The Enchanted Rose (nav.js favFx): one screen-level SVG overlay that ignores touches */
+.er-svg{position:absolute;inset:0;overflow:visible;pointer-events:none}
+.er-svg *{pointer-events:none}
+#tabs button.er-jewel-on .i{opacity:0;transition:opacity .15s}
+#tabs button.er-jewel-on{color:var(--heart)}
+/* ===== v5.24.2 iPad and wide screens: use the space instead of stretching the phone layout =====
+   Phones are unchanged. From 900 px (iPad portrait, iPad landscape, wide Split View windows): recipe, search and holiday
+   panels widen; the recipe page shows ingredients beside the directions; plan days, pantry items and grocery aisles sit
+   in columns; Home pairs its recommendation cards. From 1180 px the main column widens again. */
+.d-cols{display:block}
+@media (min-width:900px){
+  #shw[data-kind="detail"] .sheet,#shw[data-kind="search"] .sheet,#shw[data-kind="occasions"] .sheet,#shw[data-kind="toc"] .sheet{max-width:min(1120px,94vw)}
+  #shw[data-kind="detail"] .d-body,#shw[data-kind="search"] .d-body,#shw[data-kind="occasions"] .d-body,#shw[data-kind="toc"] .d-body{max-width:1060px}
+  #shw[data-kind="detail"] .d-art .art{height:min(46vh,440px)}
+  .d-cols{display:grid;grid-template-columns:minmax(300px,5fr) 7fr;gap:0 36px;align-items:start}
+  .d-ing{position:sticky;top:70px;max-height:calc(100vh - 150px);overflow-y:auto;overscroll-behavior:contain;padding-right:4px}
+  .d-dir>h3:first-child{margin-top:14px}
+  .d-dir .steps li{font-size:17px;line-height:1.6}
+  #shw[data-kind="search"] .dt-list{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+  main :is(.card.day){display:inline-block;vertical-align:top;width:calc(50% - 6px);margin-right:8px}
+  main .card.day:nth-of-type(2n){margin-right:0}
+  main div:has(> .pmrow){display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+  main:has(> .gsec){display:grid;grid-template-columns:1fr 1fr;column-gap:22px;align-items:start}
+  main:has(> .gsec)>:not(.gsec){grid-column:1/-1}
+  main:has(> .gsec)>.gsec{margin-top:0}
+  .dash:has(> .card.rec){display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .dash:has(> .card.rec)>:not(.card.rec){grid-column:1/-1}
+  .dash>.card.rec{margin:0}
+  .strip .rc{flex:0 0 196px}
+}
+@media (min-width:1180px){
+  main{max-width:1160px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+  #shw[data-kind="search"] .dt-list{grid-template-columns:repeat(3,1fr)}
+}
+/* v5.24.2 small-card hearts in their own corner, and the Favorites tab heart */
+.has-side-heart{position:relative;padding-right:50px!important}
+.thrt.thrt-side[data-id]{top:0;right:0}
+.thrt.thrt-side[data-id] .fh{width:34px;height:34px}
+.thrt.thrt-side[data-id] .fh .ico{width:18px;height:18px}
+#tabs [data-t="favorites"].fav-has .i .ico{fill:url(#tabRuby);stroke:#a50930}
+body.night #tabs [data-t="favorites"].fav-has .i .ico{stroke:#ed4562}
+/* v5.24.2: Home's count row wraps instead of pushing the page sideways on narrow screens with large text */
+.hfoot{flex-wrap:wrap}
+.hfoot button{min-width:min(100%,64px);flex:1 1 64px}

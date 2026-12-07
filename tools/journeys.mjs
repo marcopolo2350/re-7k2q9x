@@ -167,10 +167,13 @@ shot("j9-settings");
 /* J12 (v5.24) large result set: search -> automatic loading -> Load more -> open -> Back to the same place */
 go();
 tap('.top [data-a="gSearch"]', null, 600); S.push({ eval: "(()=>{const i=document.getElementById('gq');i.value='';i.dispatchEvent(new Event('input',{bubbles:true}));return 1})()" }); wait(400); type("cookies"); wait(1200);
-check("J12 cookies shows only cookies, with an accurate counter", "(()=>{const L=DISC.compute().L;return [L.length>100&&L.every(r=>DISC.hasTag(r,'cookies'))&&/Showing 30 of /.test(document.querySelector('.dt-count').textContent), document.querySelector('.dt-count').textContent]})()");
+/* v5.24.2: on wide screens 30 results may not fill the panel, so the next ones load at once; the counter must match what is shown */
+check("J12 cookies shows only cookies, with an accurate counter", "(()=>{const L=DISC.compute().L;const m=document.querySelector('.dt-count').textContent.match(/Showing (\\d+) of (\\d+)/);return [L.length>100&&L.every(r=>DISC.hasTag(r,'cookies'))&&!!m&&+m[1]===document.querySelectorAll('.dt-card').length&&+m[2]===L.length, document.querySelector('.dt-count').textContent]})()");
 S.push({ eval: "(()=>{const s=document.getElementById('sheet');s.scrollTop=s.scrollHeight;return 1})()" }); wait(1500);
 check("J12 scrolling to the end loads more results automatically", "[document.querySelectorAll('.dt-card').length>30, document.querySelectorAll('.dt-card').length]");
-tap("#dtMore", null, 800);
+/* v5.24.2: results load by themselves while the button is in view, so on wide screens the button keeps moving down as rows
+   arrive; a tap aimed at it can land on a new card. The fallback button is pressed directly here. */
+S.push({ eval: "(()=>{const b=document.getElementById('dtMore');if(b){b.scrollIntoView({block:'center'});b.click()}return document.querySelectorAll('.dt-card').length})()" }); wait(1200);
 check("J12 Load more adds the next recipes with no duplicates or gaps", "(()=>{const ids=[...document.querySelectorAll('.dt-card')].map(x=>x.dataset.id);const L=DISC.compute().L.map(r=>String(r.id));return [ids.length>=90&&new Set(ids).size===ids.length&&ids.every((x,i)=>x===L[i]), ids.length]})()");
 S.push({ eval: "(()=>{const cs=[...document.querySelectorAll('.dt-card')];const c=cs[cs.length-3];c.scrollIntoView({block:'center'});window.__y=document.getElementById('sheet').scrollTop;window.__n=cs.length;window.__id=c.dataset.id;return 1})()" });
 S.push({ eval: "(()=>{document.querySelector('.dt-card[data-id=\"'+window.__id+'\"]').click();return 1})()" }); wait(800);

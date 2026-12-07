@@ -187,6 +187,32 @@ rCook = function () { const v = _rCook_c.apply(this, arguments); try { const b =
 
 window.COOKBOOK = { tkQuery, resumeTarget, ribbons, FRONT, showResumePop };
 
+/* ---- v5.24.2 iPad and wide screens ----
+   The recipe page groups its ingredients and directions into two columns (.d-ing / .d-dir in .d-cols). On phones the
+   columns stack exactly as before; from 900 px wide (iPad portrait and up, and wide multitasking windows) design.css
+   puts them side by side with the ingredients kept in view while the directions scroll. Panels record what they show
+   (#shw data-kind) so recipe, search and holiday panels can use the full width while forms stay comfortably narrow. */
+function detailCols(h) {
+  try {
+    if (!h || h.indexOf("Directions") < 0) return h;
+    const t = document.createElement("template"); t.innerHTML = h;
+    const body = t.content.querySelector(".d-body"); if (!body || body.querySelector(".d-cols")) return h;
+    const kids = [...body.children], head = e => e.matches("h3") ? e : e.querySelector(":scope > h3");
+    const ii = kids.findIndex(e => { const x = head(e); return x && /^\s*Ingredients\b/.test(x.textContent); });
+    const di = kids.findIndex((e, i) => i > ii && e.matches("h3") && /^\s*Directions\b/.test(e.textContent));
+    if (ii < 0 || di < 0) return h;
+    let end = di + 1; while (end < kids.length && !kids[end].matches("ol")) end++;
+    if (end >= kids.length) return h;
+    const cols = document.createElement("div"); cols.className = "d-cols";
+    const a = document.createElement("div"); a.className = "d-ing"; const b = document.createElement("div"); b.className = "d-dir";
+    body.insertBefore(cols, kids[ii]); cols.append(a, b);
+    kids.slice(ii, di).forEach(e => a.appendChild(e)); kids.slice(di, end + 1).forEach(e => b.appendChild(e));
+    return t.innerHTML;
+  } catch (e) { return h; }
+}
+{ const _dDetail_w = dDetail; dDetail = function () { return detailCols(_dDetail_w.apply(this, arguments)); }; }
+{ const _sheet_w = sheet; sheet = function (html, kind) { const r = _sheet_w.apply(this, arguments); const w = document.getElementById("shw"); if (w) w.dataset.kind = kind || ""; return r; }; }
+
 /* ---- application readiness (moved here from bookwindow.js in v5.24: this is now the last script) ---- */
 window.APP_READY = true;
 document.body.classList.add("app-ready");

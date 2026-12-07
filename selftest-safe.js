@@ -202,9 +202,21 @@
         { const w = document.getElementById("wnW"); if (w) w.remove(); }
         DISC.wnShow(L, false); const w = document.getElementById("wnW");
         const hs = w ? [...w.querySelectorAll(".wn-h")].map(h => h.textContent) : [];
-        ok("people who last saw " + seen + " get one combined announcement with three sections and a Close button", !!an && document.querySelectorAll("#wnW").length === 1 && hs.join("|") === "New Additions|New Features|Bug Fixes & Improvements" && /What's New in Rose's EATS/.test(w.textContent) && w.querySelector('.wn-act .btn.gold[data-a="wnClose"]') && /218 new dessert recipes, including 90 new cookie/.test(w.textContent), hs.join("|"));
+        const tail = hs.slice(-3).join("|"), foot = w && w.querySelector(".wn-act");
+        ok("people who last saw " + seen + " get one popup: the combined announcement (three sections) with v5.24.2 above it, and the Got it / Remind me later footer", !!an && document.querySelectorAll("#wnW").length === 1 && tail === "New Additions|New Features|Bug Fixes & Improvements" && /Version 5\.24\.2/.test(hs.join("|")) && /218 new dessert recipes, including 90 new cookie/.test(w.textContent) && !!foot.querySelector('.btn.gold[data-a="wnAck"]') && /Got it — Don't show again/.test(foot.textContent) && !!foot.querySelector('[data-a="wnLater"]') && /Settings → What's New/.test(foot.textContent) && w.querySelector(".wn-x").dataset.a === "wnLater", hs.join("|"));
         if (w) w.remove();
       }
+      /* v5.24.2: Remind me later (and the X) hide it for this session only; Got it acknowledges for good */
+      { const w = document.getElementById("wnW"); if (w) w.remove(); }
+      closeSheet(); if (typeof ck !== "undefined") ck = null; /* the popup waits while a panel such as Settings is open */
+      S.seenRelease = "v5.24.1"; try { sessionStorage.removeItem(DISC.WN_LATER); } catch (e) {}
+      { const g = document.getElementById("gate"), gd = g ? g.style.display : ""; if (g) g.style.display = "none";
+        DISC.wnMaybe(); const shown = !!document.getElementById("wnW"); DISC.wnLater();
+        const again = (DISC.wnMaybe(), !!document.getElementById("wnW"));
+        ok("Remind me later hides the announcement for this session without acknowledging it", shown && !again && S.seenRelease === "v5.24.1" && sessionStorage.getItem(DISC.WN_LATER) === RELEASE);
+        sessionStorage.removeItem(DISC.WN_LATER); DISC.wnMaybe(); const back = !!document.getElementById("wnW"); DISC.wnAck();
+        ok("a new session shows it again; Got it acknowledges this release for good", back && S.seenRelease === RELEASE && JSON.parse(localStorage.getItem(KEY)).seenRelease === RELEASE && (DISC.wnMaybe(), !document.getElementById("wnW")));
+        if (g) g.style.display = gd; }
       S.seenRelease = seenH;
     }
     /* v5.24.1: the new desserts file under their source's dish type */
@@ -232,8 +244,20 @@
       const sh = document.querySelector(`.dt-h[data-id="${pb.id}"]`); if (sh) sh.click(); await sleep(50);
       ok("saving from search results updates the result and Home together", !!sh && isFav(pb.id) && !audit().length && [...document.querySelectorAll(`[data-a="fav"][data-id="${pb.id}"]`)].every(e => e.classList.contains("fav-on")));
       ok("the saved state is stored in the one Favorites list", JSON.parse(localStorage.getItem(KEY)).fav.includes(pb.id));
-      closeSheet(); await sleep(1000); render(true); await sleep(100);
+      closeSheet(); await sleep(8800); render(true); await sleep(100);
       ok("redrawing a screen never plays the save animation (only taps do)", !document.querySelector(".fav-pop, .fav-unpop") && !(document.querySelector(".fxl") && document.querySelector(".fxl").children.length));
+      /* v5.24.2: photo hearts are whole (never clipped by a rounded photo) and 44 x 44 to tap */
+      { go("home"); await sleep(300); const bad = []; let n = 0;
+        document.querySelectorAll(".hrt[data-id], .thrt[data-id]").forEach(b => { if (!b.getClientRects().length) return; n++; const br = b.getBoundingClientRect(), c = (b.querySelector(".fh") || b).getBoundingClientRect();
+          if (Math.round(br.width) < 44 || Math.round(br.height) < 44) bad.push("target " + Math.round(br.width));
+          for (let a = b.parentElement; a && a !== document.body; a = a.parentElement) { const cs = getComputedStyle(a); if (cs.overflowX === "visible" && cs.overflowY === "visible") continue; const r = a.getBoundingClientRect(), H = /auto|scroll/.test(cs.overflowX), V = /auto|scroll/.test(cs.overflowY); if ((!H && (c.left < r.left - .5 || c.right > r.right + .5)) || (!V && (c.top < r.top - .5 || c.bottom > r.bottom + .5))) { bad.push("clipped by " + (a.className || a.tagName)); break; } } });
+        ok("every photo heart on Home (Christmas strip, Recommended for you) is whole and 44 x 44 to tap", n >= 4 && !bad.length && !!document.querySelector(".card.rec .thrt[data-id]"), n + " hearts; " + bad.slice(0, 3).join("; ")); }
+      /* v5.24.2: the Favorites tab heart follows the collection on every screen */
+      { const tabF = () => document.querySelector('#tabs [data-t="favorites"]');
+        S.fav = []; save(); go("home"); await sleep(150); const empty = !tabF().classList.contains("fav-has") && getComputedStyle(tabF().querySelector(".i .ico")).fill === "none";
+        S.fav = [3006]; save(); go("pantry"); await sleep(150); const red = tabF().classList.contains("fav-has") && getComputedStyle(tabF().querySelector(".i .ico")).fill !== "none" && !tabF().classList.contains("on");
+        A.fav({ dataset: { id: "3006" } }); await sleep(100); const back = !tabF().classList.contains("fav-has");
+        ok("the Favorites tab heart is solid red whenever Favorites holds a recipe (on any screen) and an outline when it is empty", empty && red && back, [empty, red, back].join(" ")); await sleep(8800); }
       S.fav = fav0; save(); render(true);
     }
     closeSheet();

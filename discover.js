@@ -641,32 +641,35 @@ const noteText = t => String(t).replace("@NEWCOUNT@", NEWCOUNT());
 function notesSince(seen) { const cur = typeof RELEASE !== "undefined" ? RELEASE : "0"; return (typeof RELEASE_NOTES !== "undefined" ? RELEASE_NOTES : []).filter(n => n.popup !== false && vcmp(n.v, seen || "0") > 0 && vcmp(n.v, cur) <= 0); }
 function wnItems(list) { return list.map(n => `${list.length > 1 ? `<p class="wn-v">Version ${esc(n.v)} · ${esc(fmtLong(n.date))}</p>` : ""}${n.items.map(([i, t, d]) => `<div class="wn-it">${ic(i)}<div><b>${esc(t)}</b><p>${esc(noteText(d))}</p></div></div>`).join("")}`).join(""); }
 const fmtLong = d => { try { return new Date(d + "T12:00:00").toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" }); } catch (e) { return d; } };
-/* a release can carry one combined announcement (`announce`) covering every release after `since`; it is used when it
-   covers everything this phone hasn't seen yet, so people get one popup, never two in a row */
-function wnAnnounce(list) { const top = list[0]; return top && top.announce && list.every(n => vcmp(n.v, top.announce.since) > 0) ? top.announce : null; }
-function wnShow(list, history) {
+/* a release can carry one combined announcement (`announce`) covering every release after `since`. The newest unseen
+   release that has one is used when it covers every older unseen release; anything newer than it is shown above it, so
+   people always get one popup, never two in a row. */
+function wnAnnounce(list) { const k = list.findIndex(n => n.announce); if (k < 0) return null; const an = list[k].announce; return list.slice(k).every(n => vcmp(n.v, an.since) > 0) ? an : null; }
+function wnParts(list) { const k = list.findIndex(n => n.announce); const an = wnAnnounce(list); return an ? { an, base: list[k], newer: list.slice(0, k) } : { an: null, base: null, newer: list }; }
+const WN_LATER = "re-wn-later";
+const exploreLabel = x => x === "new" ? "Explore the new recipes" : x === "history" ? "See the full update history" : x === "occasions" ? "Browse holidays & occasions" : "Explore what's new";
+/* v5.24.2: every announcement ends in a sticky footer: "Got it — Don't show again" acknowledges this release for good
+   (S.seenRelease, kept through restarts, offline use, backups and updates); "Remind me later" and the X only hide it until
+   the app is next opened (sessionStorage). A newer release needs its own acknowledgement. */
+function wnShow(list) {
   if (!list.length || document.getElementById("wnW")) return;
-  const an = !history && wnAnnounce(list);
-  if (an) {
-    const w = document.createElement("div"); w.className = "wn-w"; w.id = "wnW";
-    w.innerHTML = `<div class="wn" role="dialog" aria-modal="true" aria-labelledby="wnT"><div class="wn-top"><b id="wnT">${esc(an.title)}</b><button class="wn-x" data-a="wnClose" aria-label="Close">${ic("x")}</button></div>
-<div class="wn-body"><p class="wn-v">Version ${esc(list[0].v)} · ${esc(fmtLong(list[0].date))} · everything since version ${esc(an.since)}</p>${an.sections.map(([h, its]) => `<h3 class="wn-h">${esc(h)}</h3>${its.map(([i, t, d]) => `<div class="wn-it${d ? "" : " wn-one"}">${ic(i)}<div><b>${esc(noteText(t))}</b>${d ? `<p>${esc(noteText(d))}</p>` : ""}</div></div>`).join("")}`).join("")}</div>
-<div class="wn-act"><button class="btn gold full" data-a="wnClose">Close</button><button class="btn ghost full" data-a="wnExplore" data-x="new">Explore the new recipes</button></div></div>`;
-    document.body.appendChild(w); w.dataset.hist = "";
-    setTimeout(() => { const b = w.querySelector(".wn-act .btn"); if (b) b.focus(); }, 50);
-    return;
-  }
-  const top = list[0];
+  const { an, base, newer } = wnParts(list), top = list[0];
+  const one = n => `${newer.length > 1 || an ? `<h3 class="wn-h">Version ${esc(n.v)} · ${esc(fmtLong(n.date))}</h3>` : ""}${n.items.map(([i, t, d]) => `<div class="wn-it">${ic(i)}<div><b>${esc(t)}</b><p>${esc(noteText(d))}</p></div></div>`).join("")}`;
+  const anHTML = an ? `${newer.length ? `<h3 class="wn-h wn-big">Everything since version ${esc(an.since)}</h3>` : ""}${an.sections.map(([h, its]) => `<h3 class="wn-h">${esc(h)}</h3>${its.map(([i, t, d]) => `<div class="wn-it${d ? "" : " wn-one"}">${ic(i)}<div><b>${esc(noteText(t))}</b>${d ? `<p>${esc(noteText(d))}</p>` : ""}</div></div>`).join("")}`).join("")}` : "";
+  const ex = (an ? base.explore && "new" : "") || (list.find(n => n.explore) || {}).explore || "";
   const w = document.createElement("div"); w.className = "wn-w"; w.id = "wnW";
-  w.innerHTML = `<div class="wn" role="dialog" aria-modal="true" aria-labelledby="wnT"><div class="wn-top"><b id="wnT">${history ? "Release history" : "What's new in Rose's EATS"}</b><button class="wn-x" data-a="wnClose" aria-label="Close">${ic("x")}</button></div>
-<div class="wn-body">${history ? "" : `<p class="wn-v">Version ${esc(top.v)} · ${esc(fmtLong(top.date))}${list.length > 1 ? ` · includes ${list.length} updates` : ""}</p>`}${history ? list.map(n => `<h3 style="margin:10px 0 2px">Version ${esc(n.v)}</h3><p class="wn-v">${esc(fmtLong(n.date))}</p>${wnItems([n])}`).join("") : wnItems(list)}</div>
-<div class="wn-act">${!history && list.some(n => n.explore) ? `<button class="btn gold full" data-a="wnExplore" data-x="${esc((list.find(n => n.explore) || {}).explore || "")}">Explore what's new</button>` : ""}<button class="btn ghost full" data-a="wnClose">Close</button></div></div>`;
-  document.body.appendChild(w); w.dataset.hist = history ? "1" : "";
-  setTimeout(() => { const b = w.querySelector(".wn-act .btn"); if (b) b.focus(); }, 50);
+  w.innerHTML = `<div class="wn" role="dialog" aria-modal="true" aria-labelledby="wnT"><div class="wn-top"><b id="wnT">${esc(an ? an.title : "What's New in Rose's EATS")}</b><button class="wn-x" data-a="wnLater" aria-label="Close for now (remind me later)">${ic("x")}</button></div>
+<div class="wn-body"><p class="wn-v">Version ${esc(top.v)} · ${esc(fmtLong(top.date))}${an ? ` · everything since version ${esc(an.since)}` : list.length > 1 ? ` · includes ${list.length} updates` : ""}</p>${newer.map(one).join("")}${anHTML}${ex ? `<p class="wn-more"><button class="link" data-a="wnExplore" data-x="${esc(ex)}">${esc(exploreLabel(ex))}</button></p>` : ""}</div>
+<div class="wn-act"><button class="btn gold full" data-a="wnAck">Got it — Don't show again</button><button class="btn ghost full" data-a="wnLater">Remind me later</button><p class="wn-note">You can always revisit updates in Settings → What's New.</p></div></div>`;
+  document.body.appendChild(w);
+  setTimeout(() => { const b = w.querySelector(".wn-act .btn"); if (b) b.focus({ preventScroll: true }); }, 50);
 }
-function wnAck() { const w = document.getElementById("wnW"); const hist = w && w.dataset.hist; if (w) w.remove(); if (!hist) { S.seenRelease = typeof RELEASE !== "undefined" ? RELEASE : S.seenRelease; save(); } }
-A.wnClose = () => wnAck();
-A.wnExplore = el => { const x = el.dataset.x; wnAck(); if (x === "new") { DS.q = ""; DS.chips = []; DS.f = { cu: "", course: "", mn: "", method: "", time: 0, pantry: "", occ: "", fav: false, nu: true }; DS.lim = 30; openDisc(); } else if (x === "occasions") A.occAll(); else if (x === "search") A.gSearch(); else if (x === "history") A.relHist(); };
+function wnAck() { const w = document.getElementById("wnW"); if (w) w.remove(); S.seenRelease = typeof RELEASE !== "undefined" ? RELEASE : S.seenRelease; save(); try { sessionStorage.removeItem(WN_LATER); } catch (e) {} }
+function wnLater() { const w = document.getElementById("wnW"); if (w) w.remove(); try { sessionStorage.setItem(WN_LATER, typeof RELEASE !== "undefined" ? RELEASE : ""); } catch (e) {} }
+A.wnAck = () => wnAck();
+A.wnLater = () => wnLater();
+A.wnClose = () => wnLater();
+A.wnExplore = el => { const x = el.dataset.x; wnLater(); /* only "Got it" acknowledges for good */ if (x === "new") { DS.q = ""; DS.chips = []; DS.f = { cu: "", course: "", mn: "", method: "", time: 0, pantry: "", occ: "", fav: false, nu: true }; DS.lim = 30; openDisc(); } else if (x === "occasions") A.occAll(); else if (x === "search") A.gSearch(); else if (x === "history") A.relHist(); };
 /* Settings → What's New — Update History: every announcement in RELEASE_NOTES, newest first. Read-only: it never changes
    S.seenRelease, so it can't bring back a popup that was closed. Ships in the precache, so it works offline. */
 const UH_KIND = [["new", "New features"], ["recipes", "Recipes"], ["photos", "Photos"], ["better", "Improvements"], ["fixed", "Fixes"]];
@@ -686,6 +689,7 @@ function wnMaybe() {
   { const g = document.getElementById("gate"); if (g) { const cs = getComputedStyle(g); if (cs.display !== "none" && cs.visibility !== "hidden") return false; } } /* wait for the passcode */
   if (busy() || ($("#shw") && $("#shw").classList.contains("open") && sheetKind !== "search")) return false;
   if (S.seenRelease && vcmp(S.seenRelease, typeof RELEASE !== "undefined" ? RELEASE : "0") >= 0) return true;
+  try { if (sessionStorage.getItem(WN_LATER) === RELEASE) return true; } catch (e) {} /* "Remind me later": not again until the app is next opened */
   const list = notesSince(S.seenRelease); if (!list.length) { S.seenRelease = RELEASE; save(); return true; }
   wnShow(list, false); return true;
 }
@@ -709,6 +713,6 @@ if (typeof cleanImport === "function") { const _ci_d = cleanImport; cleanImport 
 if (typeof AUDITFIX !== "undefined") [220125, 220185, 220229, 220074, 220190, 220039, 220079, 220080].forEach(k => { if (!AUDITFIX[k]) AUDITFIX[k] = { ok: 1, reviewed: "v5.24 source check" }; });
 if (typeof LIB3_NOTE !== "undefined" && typeof AUDITFIX !== "undefined") for (const [k, n] of Object.entries(LIB3_NOTE)) if (!AUDITFIX[k]) AUDITFIX[k] = { ok: 1, note: n };
 /* expose for tests */
-window.DISC = { wnMaybe, wnShow, wnAnnounce, notesSince, histList, histHTML, vcmp, classify, tagsOf, hasTag, subOf, DTAG, OCC, occDate, nextOcc, upcoming, easterW, easterO, parseQ, compute: () => compute(), DS: () => DS, STACK, busy, applyUpdate, UPD, seasonal, chipList: () => chipList(compute().base) };
+window.DISC = { wnMaybe, wnShow, wnAnnounce, wnAck, wnLater, WN_LATER, notesSince, histList, histHTML, vcmp, classify, tagsOf, hasTag, subOf, DTAG, OCC, occDate, nextOcc, upcoming, easterW, easterO, parseQ, compute: () => compute(), DS: () => DS, STACK, busy, applyUpdate, UPD, seasonal, chipList: () => chipList(compute().base) };
 /* Home was drawn before this file loaded: draw it again so the seasonal collection appears */
 try { if (typeof tab !== "undefined" && tab === "home" && !(typeof ck !== "undefined" && ck)) render(true); } catch (e) {}

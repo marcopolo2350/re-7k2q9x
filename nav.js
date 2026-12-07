@@ -191,52 +191,274 @@ function favSync(root) {
     }
   });
 }
-/* ---- v5.24.1: the signature Favorites animation ----
-   Plays only when someone taps a heart (it is started from the A.fav action, never from rendering), after the toggle has
-   been saved, on whatever copy of that heart is on screen. Saving: the heart fills ruby red with a heartbeat bounce,
-   small rose hearts and champagne-gold sparkles burst out, a heart floats to the Favorites tab (when the tab bar is
-   visible) and the tab pulses; about 800 ms. Removing: a short, quiet shrink back to the outline. CSS + SVG + the
-   browser's own Web Animations, in a layer that ignores touches; a new tap cancels the previous run. With Reduce Motion,
-   only the heart's state changes. Vibration is used only where the browser supports it (not iPhone Safari). */
+/* ---- v5.24.2: "The Enchanted Rose", the signature Favorites animation (about 8 s; stage plan in favFx below) ----
+   Starts only when someone taps a heart to save (from the A.fav action, never from rendering), after the favorite is
+   already saved. Five distinct stages, drawn in one screen-level SVG overlay that ignores touches:
+     1 Heartbeat        0.0-1.0 s  the heart beats ruby red, golden rings expand across the screen with a soft glow,
+                                   a ripple crosses the recipe photo and a gold light traces the card
+     2 Enchanted Bloom  1.0-3.0 s  a long golden vine draws itself across the screen with tendrils and 12 leaves; three
+                                   roses bloom along it, growing in size, then the large central rose
+     3 Crystal Heart    3.0-4.5 s  the central rose opens to reveal a large faceted ruby heart (about 40% of the screen's
+                                   shorter side, capped on tablets) with slowly turning ribbons, floating petals, shimmer
+     4 Magical Journey  4.5-6.5 s  the heart sweeps across the screen to the Favorites tab; the vine dissolves into 140
+                                   points of stardust; petals, ruby hearts, gold motes and a ribbon of light follow
+     5 Grand Finale     6.5-8.3 s  the Favorites icon becomes a ruby jewel in a large golden wreath, a ring of light and a
+                                   wave cross the screen and tab bar, rose petals fall slowly, and the tab is left showing
+                                   its solid red heart
+   No text, toast or sound. Removing a favorite is a quiet return to the outline. A new tap, unsaving, or moving to
+   another screen fades a running animation out within a quarter second. If the tab bar is hidden (a panel or the book
+   is open) the heart rises and dissolves into stardust and petals instead of stage 5. With Reduce Motion, only the
+   heart changes. All positions come from the real screen size and element positions (portrait, landscape, iPad). */
 const favRM = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } };
-let favLayer = null;
+let favLayer = null; const FXRUN = new Set();
 function favFxLayer() { if (!favLayer || !favLayer.isConnected) { favLayer = document.createElement("div"); favLayer.className = "fxl"; favLayer.setAttribute("aria-hidden", "true"); document.body.appendChild(favLayer); } return favLayer; }
 function favNearest(id, rect) {
   let best = null, bd = 1e9;
   document.querySelectorAll(`[data-a="fav"][data-id="${id}"],[data-a="dFav"][data-id="${id}"]`).forEach(e => { const r = e.getBoundingClientRect(); if (!r.width || !r.height) return; const d = rect ? Math.hypot(r.left - rect.left, r.top - rect.top) : 0; if (d < bd) { bd = d; best = e; } });
   return bd < 160 ? best : null;
 }
+const ER_NS = "http://www.w3.org/2000/svg";
+function erEl(tag, at, parent) { const e = document.createElementNS(ER_NS, tag); if (at) for (const k in at) e.setAttribute(k, at[k]); if (parent) parent.appendChild(e); return e; }
+const ER_PETAL = "M0 0 C-13 -3 -17 -20 -8 -27 C-3 -31 3 -31 8 -27 C17 -20 13 -3 0 0Z"; /* broad, rounded rose petal */
+const ER_LEAF = "M0 0 C6 -7 16 -7 22 0 C16 7 6 7 0 0Z";
+const ER_HEART = "M0 18 C-26 2 -30 -14 -16 -22 C-8 -27 -2 -22 0 -15 C2 -22 8 -27 16 -22 C30 -14 26 2 0 18Z";
+function erDefs(svg) {
+  const d = erEl("defs", null, svg);
+  d.innerHTML = `<linearGradient id="erGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF3C8"/><stop offset=".45" stop-color="#E8C066"/><stop offset="1" stop-color="#B8862E"/></linearGradient>
+<radialGradient id="erPetal" cx="0" cy="-4" r="30" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#5E0B1C"/><stop offset=".45" stop-color="#B5132F"/><stop offset=".82" stop-color="#E0465F"/><stop offset="1" stop-color="#F7A9B7"/></radialGradient>
+<radialGradient id="erPetal2" cx="0" cy="-2" r="22" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#4A0716"/><stop offset=".6" stop-color="#9E1029"/><stop offset="1" stop-color="#D8354F"/></radialGradient>
+<linearGradient id="erLoose" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7B3C0"/><stop offset=".6" stop-color="#D23A55"/><stop offset="1" stop-color="#8E1430"/></linearGradient>
+<linearGradient id="erLeaf" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#B98F37"/><stop offset=".5" stop-color="#E9CF86"/><stop offset="1" stop-color="#C9A04A"/></linearGradient>
+<radialGradient id="erRuby" cx="-8" cy="-12" r="34" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FF8396"/><stop offset=".35" stop-color="#E0193C"/><stop offset=".75" stop-color="#9C0C26"/><stop offset="1" stop-color="#5A0614"/></radialGradient>
+<radialGradient id="erRipple"><stop offset="0" stop-color="#FFF1C4" stop-opacity=".75"/><stop offset=".55" stop-color="#E8C066" stop-opacity=".32"/><stop offset="1" stop-color="#E8C066" stop-opacity="0"/></radialGradient>
+<radialGradient id="erHalo"><stop offset="0" stop-color="#FFE9B0" stop-opacity=".8"/><stop offset=".5" stop-color="#F3B6C2" stop-opacity=".25"/><stop offset="1" stop-color="#F3B6C2" stop-opacity="0"/></radialGradient>
+<linearGradient id="erShine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#FFF6DA" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="erWave" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#F3D38A" stop-opacity="0"/><stop offset=".5" stop-color="#F3D38A" stop-opacity=".7"/><stop offset="1" stop-color="#F3D38A" stop-opacity="0"/></linearGradient>
+<filter id="erSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+<clipPath id="erHeartClip"><path d="${ER_HEART}"/></clipPath>`;
+}
+/* a layered rose drawn around (0,0): outer, middle and inner petal rings and a curled centre */
+function erRose(parent, x, y, s, big) {
+  const pos = erEl("g", { transform: `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(3)})`, class: big ? "er-rose er-big" : "er-rose" }, parent);
+  const halo = erEl("circle", { r: 40, fill: "url(#erHalo)", class: "er-halo" }, pos);
+  /* overlapping rings, each turned against the last, with pink-lit petal edges: outer, middle, inner, then a cupped centre */
+  const rings = [[5, 1, 0, "url(#erPetal)", "#F7A9B7"], [5, .76, 36, "url(#erPetal)", "#F08BA0"], [5, .54, 12, "url(#erPetal2)", "#E86A82"], [4, .36, 50, "url(#erPetal2)", "#D9506B"]].map(([n, k, off, f, edge]) => {
+    const g = erEl("g", { class: "er-ring" }, pos);
+    for (let i = 0; i < n; i++) erEl("path", { d: ER_PETAL, fill: f, stroke: edge, "stroke-opacity": .75, "stroke-width": .9 / k, transform: `rotate(${off + i * 360 / n}) scale(${k})` }, g);
+    return g;
+  });
+  const c = erEl("g", { class: "er-ring" }, pos);
+  erEl("circle", { r: 5.5, fill: "#5A0818" }, c);
+  ["M-4 1 C-5 -5 4 -7 5 -1", "M-2.5 -1.5 C-2 -4 2.5 -4 2.6 -1 C2.6 1.6 -0.4 2.4 -1.2 0.4", "M-6 3 C-7 6 -1 8 3 6"].forEach(d => erEl("path", { d, fill: "none", stroke: "#F07A90", "stroke-width": 1.1, "stroke-linecap": "round" }, c));
+  rings.push(c);
+  return { pos, rings, halo };
+}
+function erCrystal(parent, x, y, s) {
+  const pos = erEl("g", { transform: `translate(${x.toFixed(1)} ${y.toFixed(1)})`, class: "er-crystal" }, parent);
+  const jr = erEl("g", null, pos), fl = erEl("g", null, jr), body = erEl("g", { transform: `scale(${s.toFixed(3)})` }, fl);
+  erEl("circle", { r: 34, fill: "url(#erHalo)" }, body);
+  erEl("path", { d: ER_HEART, fill: "url(#erRuby)", stroke: "url(#erGold)", "stroke-width": 1.4, "stroke-linejoin": "round" }, body);
+  /* facets: light from the upper left, shade lower right */
+  [["M0 -15 L-16 -22 L-8 0Z", "rgba(255,255,255,.28)"], ["M0 -15 L-8 0 L0 18Z", "rgba(255,255,255,.12)"], ["M0 -15 L16 -22 L8 0Z", "rgba(255,255,255,.08)"], ["M0 -15 L8 0 L0 18Z", "rgba(60,0,15,.22)"],
+   ["M-16 -22 L-26 -6 L-8 0Z", "rgba(255,200,210,.22)"], ["M16 -22 L26 -6 L8 0Z", "rgba(60,0,15,.18)"], ["M-26 -6 L0 18 L-8 0Z", "rgba(80,0,20,.12)"], ["M26 -6 L0 18 L8 0Z", "rgba(50,0,12,.3)"]]
+    .forEach(([d, f]) => erEl("path", { d, fill: f, stroke: "rgba(255,230,200,.25)", "stroke-width": .4 }, body));
+  erEl("ellipse", { cx: -11, cy: -14, rx: 5, ry: 2.6, fill: "rgba(255,255,255,.85)", transform: "rotate(-30 -11 -14)" }, body);
+  const shineClip = erEl("g", { "clip-path": "url(#erHeartClip)" }, body);
+  const shine = erEl("rect", { x: -6, y: -30, width: 12, height: 60, fill: "url(#erShine)", transform: "skewX(-20)" }, shineClip);
+  const rib = erEl("g", { class: "er-ribbons" }, fl);
+  const ribbons = [-18, 24].map(a => erEl("ellipse", { rx: 46 * s, ry: 12 * s, fill: "none", stroke: "url(#erGold)", "stroke-width": 1.8, "stroke-linecap": "round", pathLength: 100, "stroke-dasharray": "26 74", transform: `rotate(${a})`, class: "er-ribbon", opacity: .9 }, rib));
+  return { pos, jr, fl, body, shine, ribbons, rib };
+}
+function favFxCancel(fast) {
+  FXRUN.forEach(run => { run.dead = true; run.t.forEach(clearTimeout); run.a.forEach(a => { try { a.cancel(); } catch (e) {} });
+    if (run.tab) run.tab.classList.remove("er-jewel-on", "fav-pulse");
+    const svg = run.svg; if (!svg) return; if (fast || !svg.animate) { svg.remove(); return; }
+    const f = svg.animate([{ opacity: getComputedStyle(svg).opacity }, { opacity: 0 }], { duration: 250, fill: "forwards" }); f.onfinish = () => svg.remove(); setTimeout(() => svg.remove(), 400); });
+  FXRUN.clear();
+}
 function favFx(id, rect, on) {
+  favFxCancel(false);
   const btn = favNearest(id, rect); if (!btn) return;
   try { if (navigator.vibrate) navigator.vibrate(on ? 12 : 6); } catch (e) {}
+  btn.classList.remove("fav-pop", "fav-unpop");
   if (favRM()) return;
-  const L = favFxLayer(); L.querySelectorAll(`[data-fx="${id}"]`).forEach(n => n.remove());
-  btn.classList.remove("fav-pop", "fav-unpop"); void btn.offsetWidth; btn.classList.add(on ? "fav-pop" : "fav-unpop");
-  clearTimeout(btn._fxT); btn._fxT = setTimeout(() => btn.classList.remove("fav-pop", "fav-unpop"), 900);
+  void btn.offsetWidth; btn.classList.add(on ? "fav-pop" : "fav-unpop");
+  clearTimeout(btn._fxT); btn._fxT = setTimeout(() => btn.classList.remove("fav-pop", "fav-unpop"), on ? 1100 : 400);
   if (!on) return;
-  const ico = btn.querySelector(".ico"), box = (ico || btn).getBoundingClientRect(), cx = box.left + box.width / 2, cy = box.top + box.height / 2;
-  const b = document.createElement("div"); b.className = "fxb"; b.dataset.fx = id; b.style.left = cx + "px"; b.style.top = cy + "px";
-  let h = "";
-  for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 - Math.PI / 2 + .26, r = 30 + (i % 2) * 9; h += `<i class="fxh" style="--dx:${(Math.cos(a) * r).toFixed(1)}px;--dy:${(Math.sin(a) * r).toFixed(1)}px;--d:${i * 16}ms">${ic("heart")}</i>`; }
-  for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2, r = 21 + (i % 2) * 11; h += `<i class="fxs" style="--dx:${(Math.cos(a) * r).toFixed(1)}px;--dy:${(Math.sin(a) * r).toFixed(1)}px;--d:${30 + i * 18}ms"></i>`; }
-  b.innerHTML = h; L.appendChild(b); setTimeout(() => b.remove(), 900);
-  const tabB = document.querySelector('#tabs [data-t="favorites"]');
-  if (!tabB || !tabB.animate) return;
-  const tr = tabB.getBoundingClientRect(); if (!tr.width || tr.top < 0 || tr.bottom > innerHeight + 1) return;
-  const hit = document.elementFromPoint(tr.left + tr.width / 2, tr.top + tr.height / 2); if (!hit || !tabB.contains(hit)) return;
-  const f = document.createElement("div"); f.className = "fxf"; f.dataset.fx = id; f.innerHTML = ic("heart"); f.style.left = cx + "px"; f.style.top = cy + "px"; L.appendChild(f);
-  const tx = tr.left + tr.width / 2 - cx, ty = tr.top + tr.height * .32 - cy;
-  const an = f.animate([{ transform: "translate(0,0) scale(.5)", opacity: 0 }, { transform: "translate(0,-8px) scale(1.1)", opacity: 1, offset: .2 }, { transform: `translate(${tx * .45}px,${ty * .45 - 36}px) scale(.9)`, opacity: 1, offset: .55 }, { transform: `translate(${tx}px,${ty}px) scale(.42)`, opacity: .15 }], { duration: 600, delay: 90, easing: "cubic-bezier(.45,0,.25,1)", fill: "both" });
-  an.onfinish = () => { f.remove(); tabB.classList.remove("fav-pulse"); void tabB.offsetWidth; tabB.classList.add("fav-pulse"); setTimeout(() => tabB.classList.remove("fav-pulse"), 320); };
+  /* sizes: decoration scale k, and the central rose / crystal heart at about 40% of the screen's shorter side
+     (capped on tablets so it stays a centrepiece, not a wall) */
+  const W = innerWidth, H = innerHeight, S0 = Math.min(W, H), k = Math.max(.9, Math.min(1.6, S0 / 390));
+  const D = Math.max(140, Math.min(360, Math.min(W, H * .8) * .42));
+  const run = { t: [], a: [], dead: false }; FXRUN.add(run);
+  const at = (ms, f) => run.t.push(setTimeout(() => { if (!run.dead) f(); }, ms));
+  const anim = (el, kf, o) => { if (!el || !el.animate) return null; const a = el.animate(kf, Object.assign({ fill: "both" }, o)); run.a.push(a); return a; };
+  const f = n => n.toFixed(1), cl = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const ico = btn.querySelector(".ico"), hb = (ico || btn).getBoundingClientRect(), hx = hb.left + hb.width / 2, hy = hb.top + hb.height / 2;
+  const svg = erEl("svg", { class: "er-svg", width: W, height: H, viewBox: `0 0 ${W} ${H}` }); svg.dataset.fx = id; run.svg = svg; erDefs(svg); favFxLayer().appendChild(svg);
+  const where = () => [typeof tab !== "undefined" ? tab : "", typeof sheetKind !== "undefined" ? sheetKind : "", (document.getElementById("book") || { classList: { contains: () => false } }).classList.contains("open")].join("|");
+  const w0 = where(); const watch = setInterval(() => { if (run.dead || !svg.isConnected) { clearInterval(watch); return; } if (where() !== w0) { clearInterval(watch); favFxCancel(false); } }, 150); run.t.push(watch);
+  const petal = (x, y, dxp, dyp, dur, dl, big) => { const g = erEl("g", { transform: `translate(${f(x)} ${f(y)}) scale(${(big ? 1.5 : 1) * k})`, class: "er-petal" }, svg); const p = erEl("path", { d: "M0 0 C-5 -4 -6 -12 0 -16 C6 -12 5 -4 0 0Z", fill: "url(#erLoose)", style: "transform-origin:0 -8px" }, g);
+    const rot = (dxp > 0 ? 1 : -1) * (160 + Math.random() * 200), sx = dxp / ((big ? 1.5 : 1) * k), sy = dyp / ((big ? 1.5 : 1) * k);
+    anim(p, [{ transform: "translate(0,0) rotate(0) scale(.6)", opacity: 0 }, { opacity: .95, offset: .1 }, { transform: `translate(${f(sx * .35 + 12)}px,${f(sy * .3)}px) rotate(${f(rot * .35)}deg) scale(1)`, offset: .4 }, { transform: `translate(${f(sx * .7 - 10)}px,${f(sy * .68)}px) rotate(${f(rot * .7)}deg) scale(.95)`, offset: .75 }, { transform: `translate(${f(sx)}px,${f(sy)}px) rotate(${f(rot)}deg) scale(.8)`, opacity: 0 }], { duration: dur, delay: dl, easing: "cubic-bezier(.3,.1,.5,1)" }); at(dl + dur + 40, () => g.remove()); };
+
+  /* ---------- 1 HEARTBEAT 0-1 s: ruby heartbeat, expanding golden rings, luminous glow, photo ripple, card trace ---------- */
+  const touch = erEl("g", { class: "er-touch" }, svg);
+  const glow = erEl("circle", { cx: hx, cy: hy, r: 70 * k, fill: "url(#erHalo)", style: `transform-origin:${f(hx)}px ${f(hy)}px` }, touch);
+  anim(glow, [{ transform: "scale(.2)", opacity: 0 }, { transform: "scale(1.1)", opacity: 1, offset: .2 }, { transform: "scale(.8)", opacity: .7, offset: .45 }, { transform: "scale(1.2)", opacity: .9, offset: .65 }, { transform: "scale(1.6)", opacity: 0 }], { duration: 1150, easing: "ease-out" });
+  const RR = Math.min(S0 * .55, 300 * k);
+  [0, 260, 520].forEach((dl, i) => { const g = erEl("g", { transform: `translate(${f(hx)} ${f(hy)})`, style: "transform-origin:0 0" }, touch);
+    erEl("circle", { r: RR, fill: "none", stroke: "#F3D38A", "stroke-width": (12 - i * 2) * k, opacity: .3 }, g);
+    erEl("circle", { r: RR, fill: "none", stroke: i === 1 ? "#E8B54A" : "url(#erGold)", "stroke-width": (3.6 - i * .8) * k, class: "er-ring" }, g);
+    anim(g, [{ transform: "scale(.05)", opacity: 0 }, { transform: "scale(.25)", opacity: 1, offset: .2 }, { transform: "scale(1)", opacity: 0 }], { duration: 950, delay: dl, easing: "cubic-bezier(.2,.6,.3,1)" }); });
+  const card = btn.closest(".rc, .card, .dt-card, [data-a='open'], .rq, .qa, .btn") || btn;
+  const photo = btn.closest(".art, .mini") || card.querySelector(".art, .mini, .dt-img, img") || null;
+  const cr = card.getBoundingClientRect(), pr = photo ? photo.getBoundingClientRect() : null;
+  const rad = el => Math.min(30, parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0);
+  if (pr && pr.width > 20) {
+    const cp = erEl("clipPath", { id: "erPhoto" + id }, svg.querySelector("defs")); erEl("rect", { x: pr.left, y: pr.top, width: pr.width, height: pr.height, rx: rad(photo) }, cp);
+    const g = erEl("g", { "clip-path": `url(#erPhoto${id})` }, touch), R = Math.max(...[[pr.left, pr.top], [pr.right, pr.top], [pr.left, pr.bottom], [pr.right, pr.bottom]].map(([x, y]) => Math.hypot(x - hx, y - hy)));
+    const c = erEl("circle", { cx: hx, cy: hy, r: R, fill: "url(#erRipple)", class: "er-ripple", style: `transform-origin:${f(hx)}px ${f(hy)}px` }, g);
+    anim(c, [{ transform: "scale(.04)", opacity: 0 }, { transform: "scale(.4)", opacity: 1, offset: .3 }, { transform: "scale(1)", opacity: 0 }], { duration: 900, easing: "ease-out" });
+  }
+  const trace = erEl("g", { class: "er-trace" }, touch), rr = { x: cr.left + .5, y: cr.top + .5, width: Math.max(1, cr.width - 1), height: Math.max(1, cr.height - 1), rx: rad(card) };
+  [[6, .3, "#F3D38A"], [1.8, 1, "url(#erGold)"]].forEach(([w, o, st]) => { const r = erEl("rect", Object.assign({ fill: "none", stroke: st, "stroke-width": w, opacity: o, pathLength: 100, "stroke-dasharray": "100 100" }, rr), trace); anim(r, [{ strokeDashoffset: 100 }, { strokeDashoffset: 0 }], { duration: 800, easing: "cubic-bezier(.4,0,.2,1)" }); });
+  anim(trace, [{ opacity: 1 }, { opacity: 1, offset: .6 }, { opacity: 0 }], { duration: 1800 });
+  at(1900, () => touch.remove());
+
+  /* the bloom point B: the centre of the screen area away from the heart, with room for the large rose */
+  const M = 30 * k, half = D / 2 + 12;
+  let bx = W / 2, by = hy > H * .5 ? H * .34 : H * .6;
+  bx = cl(bx, half + M, W - half - M); by = cl(by, half + M + 40, H - half - 120);
+  const dx = bx - hx, dy = by - hy, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, nx = -uy, ny = ux, sd = hx < W / 2 ? 1 : -1;
+  const LX = Math.max(L, W * .8); /* sideways swings follow the screen width, so the vine crosses the screen */
+  const P = (a, b) => [cl(hx + ux * L * a + nx * LX * b * sd, M, W - M), cl(hy + uy * L * a + ny * LX * b * sd, M, H - M)];
+  const pts = [[hx, hy], P(.06, .75), P(.32, .62), P(.42, .02), P(.52, -.62), P(.78, -.7), P(.86, -.18), P(.9, .25), P(.98, .22), [bx, by]];
+  const seg = (a, b, c, d) => `C${f(a[0])} ${f(a[1])} ${f(b[0])} ${f(b[1])} ${f(c[0])} ${f(c[1])}`;
+  const vineD = `M${f(pts[0][0])} ${f(pts[0][1])} ${seg(pts[1], pts[2], pts[3])} ${seg(pts[4], pts[5], pts[6])} ${seg(pts[7], pts[8], pts[9])}`;
+  const vineG = erEl("g", { class: "er-vine" });
+  const vGlow = erEl("path", { d: vineD, fill: "none", stroke: "#F7DE9C", "stroke-width": 11 * k, "stroke-linecap": "round", opacity: .32 }, vineG); /* glow as a wide soft stroke: no blur filter, cheap to draw */
+  const vine = erEl("path", { d: vineD, fill: "none", stroke: "url(#erGold)", "stroke-width": 3.4 * k, "stroke-linecap": "round" }, vineG);
+  const roses = [];
+
+  /* ---------- 2 ENCHANTED BLOOM 1-3 s: a long golden vine, leaves, three roses and the large central rose ---------- */
+  at(1000, () => {
+    svg.appendChild(vineG);
+    const len = vine.getTotalLength(), pt = t => vine.getPointAtLength(len * t);
+    const ang = t => { const a = pt(Math.max(0, t - .01)), b = pt(Math.min(1, t + .01)); return Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI; };
+    [vine, vGlow].forEach(p => { p.setAttribute("stroke-dasharray", `${len} ${len}`); anim(p, [{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: 1600, easing: "cubic-bezier(.4,.05,.35,1)" }); });
+    const grow = u => 1600 * u; /* when the vine reaches fraction u */
+    [[.18, 1], [.36, -1], [.55, 1], [.7, -1], [.86, 1]].forEach(([t, s2]) => at(grow(t), () => {
+      const p = pt(t), a = ang(t) * Math.PI / 180, n = [-Math.sin(a) * s2, Math.cos(a) * s2], q = (u, v) => `${f(p.x + Math.cos(a) * u * k + n[0] * v * k)} ${f(p.y + Math.sin(a) * u * k + n[1] * v * k)}`;
+      const tp = erEl("path", { d: `M${f(p.x)} ${f(p.y)} C${q(5, 18)} ${q(24, 30)} ${q(27, 13)} C${q(28, 4)} ${q(18, 3)} ${q(17, 10)}`, fill: "none", stroke: "url(#erGold)", "stroke-width": 1.8 * k, "stroke-linecap": "round", class: "er-tendril" }, vineG); const tl = tp.getTotalLength();
+      tp.setAttribute("stroke-dasharray", `${tl} ${tl}`); anim(tp, [{ strokeDashoffset: tl }, { strokeDashoffset: 0 }], { duration: 500, easing: "ease-out" }); }));
+    [.08, .14, .22, .29, .38, .45, .52, .6, .66, .74, .81, .9].forEach((t, i) => at(grow(t), () => {
+      const p = pt(t), a = ang(t) + (i % 2 ? 58 : -58), g = erEl("g", { transform: `translate(${f(p.x)} ${f(p.y)}) rotate(${a.toFixed(0)}) scale(${(k * (1 + (i % 3) * .18)).toFixed(2)})`, class: "er-leaf" }, vineG);
+      const l = erEl("g", { style: "transform-origin:0 0" }, g); erEl("path", { d: ER_LEAF, fill: "url(#erLeaf)", stroke: "rgba(140,100,30,.5)", "stroke-width": .5 }, l); erEl("path", { d: "M1 0 L20 0", stroke: "rgba(255,245,210,.8)", "stroke-width": .6 }, l);
+      anim(l, [{ transform: "scale(0) rotate(-30deg)", opacity: 0 }, { transform: "scale(1.12) rotate(4deg)", opacity: 1, offset: .7 }, { transform: "scale(1) rotate(0)", opacity: 1 }], { duration: 420, easing: "ease-out" }); }));
+    const bloom = (r, big) => { r.halo.style.transformOrigin = "0 0"; anim(r.halo, [{ opacity: 0, transform: "scale(.3)" }, { opacity: 1, transform: "scale(1)" }], { duration: big ? 800 : 560, easing: "ease-out" });
+      r.rings.forEach((g, j) => { g.style.transformOrigin = "0 0"; anim(g, [{ transform: "scale(.08) rotate(-80deg)", opacity: 0 }, { transform: "scale(1.06) rotate(6deg)", opacity: 1, offset: .75 }, { transform: "scale(1) rotate(0)", opacity: 1 }], { duration: big ? 560 : 520, delay: (4 - j) * (big ? 55 : 70), easing: "cubic-bezier(.2,.8,.3,1)" }); }); };
+    /* three roses along the vine, growing in size; the large central rose where the vine ends */
+    [[.3, .42, 450], [.55, .5, 750], [.8, .58, 1050]].forEach(([t, s, ms]) => at(ms, () => { const p = pt(t), r = erRose(vineG, p.x, p.y, s * D / 60, false); roses.push(r); bloom(r, false);
+      for (let i = 0; i < 3; i++) petal(p.x, p.y, (i % 2 ? 1 : -1) * (40 + i * 30) * k, (80 + i * 40) * k, 2400 + i * 200, 300 + i * 160); }));
+    at(1250, () => { const r = erRose(vineG, bx, by, D / 60, true); roses.push(r); run.big = r; bloom(r, true); });
+  });
+
+  /* ---------- 3 CRYSTAL HEART 3-4.5 s: the central rose opens to reveal a large faceted ruby heart ---------- */
+  let crystal = null; const CS = D * .86 / 56;
+  at(3000, () => {
+    const big = run.big; if (!big) return;
+    big.rings.forEach((g, j) => anim(g, [{ transform: "scale(1) rotate(0)", opacity: 1 }, { transform: `scale(${(1.45 - j * .08).toFixed(2)}) rotate(${j % 2 ? 26 : -26}deg)`, opacity: 0 }], { duration: 800 + j * 80, easing: "cubic-bezier(.3,.6,.4,1)" }));
+    at(900, () => big.pos.remove());
+    crystal = erCrystal(svg, bx, by, CS); [crystal.jr, crystal.fl, crystal.rib].forEach(g => { g.style.transformOrigin = "0 0"; });
+    anim(crystal.body, [{ transform: `scale(${f(CS * .2)})`, opacity: 0 }, { transform: `scale(${(CS * 1.1).toFixed(3)})`, opacity: 1, offset: .7 }, { transform: `scale(${CS.toFixed(3)})`, opacity: 1 }], { duration: 650, delay: 120, easing: "ease-out" });
+    anim(crystal.fl, [{ transform: "translate(0,0) rotate(-6deg) scale(1,1)" }, { transform: "translate(0,-8px) rotate(4deg) scale(.82,1)", offset: .3 }, { transform: "translate(0,-3px) rotate(-3deg) scale(1,1)", offset: .6 }, { transform: "translate(0,-7px) rotate(5deg) scale(.88,1)" }], { duration: 1500, delay: 200, easing: "ease-in-out" });
+    anim(crystal.shine, [{ transform: "skewX(-20deg) translateX(-34px)" }, { transform: "skewX(-20deg) translateX(34px)" }], { duration: 650, delay: 400, iterations: 2, easing: "ease-in-out" });
+    crystal.ribbons.forEach((e, i) => anim(e, [{ strokeDashoffset: i ? 0 : 100 }, { strokeDashoffset: i ? 100 : 0 }], { duration: 1500, delay: 250, iterations: Infinity, easing: "linear" }));
+    anim(crystal.rib, [{ opacity: 0, transform: "rotate(0)" }, { opacity: 1, transform: "rotate(25deg)", offset: .2 }, { opacity: 1, transform: "rotate(-30deg)" }], { duration: 3200, delay: 250, easing: "ease-in-out" });
+    /* floating petals and shimmering light around it */
+    for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; petal(bx + Math.cos(a) * D * .45, by + Math.sin(a) * D * .45, Math.cos(a) * 60 * k, Math.sin(a) * 40 * k + 50 * k, 2200, 300 + i * 120); }
+    const sh = erEl("g", { class: "er-shimmer" }, svg);
+    for (let i = 0; i < 16; i++) { const a = Math.random() * Math.PI * 2, r = D * (.45 + Math.random() * .25), c = erEl("circle", { cx: f(bx + Math.cos(a) * r), cy: f(by + Math.sin(a) * r), r: (1.2 + Math.random() * 1.6) * k, fill: i % 3 ? "#FFF1C9" : "#F6B7C4", style: "transform-origin:center" }, sh);
+      anim(c, [{ opacity: 0, transform: "scale(.3)" }, { opacity: 1, transform: "scale(1.3)", offset: .4 }, { opacity: 0, transform: "scale(.4)" }], { duration: 900, delay: 250 + i * 70, iterations: 1, easing: "ease-in-out" }); }
+    at(1650, () => sh.remove());
+  });
+
+  /* ---------- 4 MAGICAL JOURNEY 4.5-6.5 s: a sweeping flight to the Favorites tab with a long magical trail ---------- */
+  const tabB = document.querySelector('#tabs [data-t="favorites"]'), tr = tabB && tabB.getBoundingClientRect();
+  const tabOk = !!(tabB && tr.width && tr.top >= 0 && tr.bottom <= H + 1 && (() => { const e = document.elementFromPoint(tr.left + tr.width / 2, tr.top + tr.height / 2); return !!e && tabB.contains(e); })());
+  const ix = tabB && tabB.querySelector(".i"), ir = ix ? ix.getBoundingClientRect() : tr;
+  const tx = tabOk ? ir.left + ir.width / 2 : bx, ty = tabOk ? ir.top + ir.height / 2 : -60;
+  const jx = tx - bx, jy = ty - by, side = bx < W / 2 ? 1 : -1;
+  const c1 = [side * W * .34, -H * .16], c2 = [jx - side * W * .42, jy - H * .3];
+  const J = t => { const u = 1 - t; return [3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t * t * t * jx, 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t * t * t * jy]; };
+  const ease = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+  const endS = tabOk ? Math.max(.12, 30 / (56 * CS)) : .4;
+  at(4500, () => {
+    if (!crystal) return;
+    crystal.pos.classList.add("er-journey");
+    const kf = []; for (let i = 0; i <= 32; i++) { const u = i / 32, [x, y] = J(ease(u)); kf.push({ transform: `translate(${f(x)}px,${f(y)}px) scale(${(1 - (1 - endS) * u).toFixed(3)}) rotate(${f(Math.sin(u * Math.PI * 2) * 10)}deg)`, opacity: tabOk ? 1 : 1 - .9 * u }); }
+    anim(crystal.jr, kf, { duration: 2000, easing: "linear" });
+    const len = vine.getTotalLength(), dust = erEl("g", { class: "er-dust" }, svg);
+    for (let i = 0; i < 140; i++) { const t = i / 139, p = vine.getPointAtLength(len * t), d = erEl("circle", { cx: f(p.x + (Math.random() - .5) * 8), cy: f(p.y + (Math.random() - .5) * 8), r: ((1 + Math.random() * 1.6) * k).toFixed(2), fill: i % 4 ? "#FFF1C9" : "#F6B7C4" }, dust);
+      anim(d, [{ opacity: 0, transform: "translate(0,0)" }, { opacity: 1, offset: .25 }, { opacity: 0, transform: `translate(${f((Math.random() - .5) * 34)}px,${f(-14 - Math.random() * 40)}px)` }], { duration: 1100, delay: t * 900, easing: "ease-out" }); }
+    anim(vineG, [{ opacity: 1 }, { opacity: 0 }], { duration: 1100, easing: "ease-in" });
+    at(2100, () => { vineG.remove(); dust.remove(); });
+    for (let i = 1; i <= 26; i++) at(i * 72, () => { const [x, y] = J(ease(Math.max(0, i * 72 / 2000 - .03))), X = bx + x, Y = by + y;
+      if (i % 3 === 0) petal(X, Y, (i % 2 ? 1 : -1) * 40 * k, 70 * k, 1400, 0, true);
+      else { const g = erEl("g", { transform: `translate(${f(X)} ${f(Y)})`, class: "er-trail" }, svg); const n = i % 3 === 1 ? erEl("path", { d: ER_HEART, fill: "url(#erRuby)", transform: `scale(${(.3 * k).toFixed(2)})` }, erEl("g", { style: "transform-origin:0 0" }, g)).parentNode : erEl("circle", { r: 3.2 * k, fill: "#FFE7A8", style: "transform-origin:0 0" }, g);
+        anim(n, [{ opacity: 0, transform: "scale(.4)" }, { opacity: 1, transform: "scale(1)", offset: .2 }, { opacity: 0, transform: `translate(${f((Math.random() - .5) * 26)}px,${f(10 + Math.random() * 22)}px) scale(.5)` }], { duration: 1000, easing: "ease-out" }); at(1050, () => g.remove()); } });
+    const rd = []; for (let i = 0; i <= 28; i++) { const [x, y] = J(ease(i / 28)); rd.push(`${f(bx + x)} ${f(by + y)}`); }
+    [[8 * k, .25, "#F7DE9C"], [2.4 * k, .85, "url(#erGold)"]].forEach(([w, o, st]) => { const ribbon = erEl("path", { d: "M" + rd.join(" L"), fill: "none", stroke: st, "stroke-width": w, "stroke-linecap": "round", opacity: o, class: "er-path" }, svg); const rl = ribbon.getTotalLength();
+      ribbon.setAttribute("stroke-dasharray", `${f(rl * .28)} ${f(rl)}`); anim(ribbon, [{ strokeDashoffset: rl * .28 }, { strokeDashoffset: -rl }], { duration: 2100, easing: "cubic-bezier(.65,0,.35,1)" }); at(2150, () => ribbon.remove()); });
+  });
+
+  /* ---------- 5 GRAND FINALE 6.5-8 s: the jewel lands in a large golden wreath, a wave of light, a slow petal shower ---------- */
+  at(6500, () => {
+    if (crystal) crystal.pos.remove();
+    const shower = n => { for (let i = 0; i < n; i++) { const x = W * (.05 + .9 * Math.random()), y = -20 - Math.random() * H * .15; petal(x, y, (Math.random() - .5) * 120 * k, H * (.6 + Math.random() * .3), 1100 + Math.random() * 200, i * 16, true); } };
+    if (!tabOk) { const g = erEl("g", { class: "er-dust" }, svg); for (let i = 0; i < 30; i++) { const c = erEl("circle", { cx: f(bx + jx * .9 + (Math.random() - .5) * 60), cy: f(Math.max(10, by + jy * .9) + Math.random() * 40), r: 1.6 * k, fill: "#FFF1C9" }, g); anim(c, [{ opacity: 0 }, { opacity: 1, offset: .3 }, { opacity: 0, transform: `translate(0,${f(-20 - Math.random() * 30)}px)` }], { duration: 900, delay: i * 14 }); }
+      shower(14); at(1550, () => { svg.remove(); FXRUN.delete(run); clearInterval(watch); }); return; }
+    run.tab = tabB; tabB.classList.add("er-jewel-on");
+    const wr = erEl("g", { transform: `translate(${f(tx)} ${f(ty)})`, class: "er-wreath" }, svg), inner = erEl("g", { style: "transform-origin:0 0" }, wr), WR = 1.6 * k;
+    erEl("circle", { r: 46 * WR, fill: "url(#erHalo)" }, inner);
+    const wreath = erEl("g", { transform: `scale(${WR.toFixed(2)})` }, inner);
+    for (let i = 0; i < 16; i++) erEl("path", { d: ER_LEAF, fill: "url(#erLeaf)", transform: `rotate(${i * 22.5}) translate(16 0) rotate(${i % 2 ? 32 : -32}) scale(.55)` }, wreath);
+    for (let i = 0; i < 8; i++) { const a = i * 45 + 22, r = erRose(wreath, Math.cos(a * Math.PI / 180) * 23, Math.sin(a * Math.PI / 180) * 23, .2, false); r.halo.remove(); }
+    const jewel = erEl("g", { transform: "scale(.5)" }, wreath);
+    erEl("path", { d: ER_HEART, fill: "url(#erRuby)", stroke: "url(#erGold)", "stroke-width": 2 }, jewel);
+    erEl("path", { d: "M0 -15 L-16 -22 L-8 0Z", fill: "rgba(255,255,255,.3)" }, jewel); erEl("ellipse", { cx: -11, cy: -14, rx: 5, ry: 2.6, fill: "rgba(255,255,255,.85)" }, jewel);
+    anim(inner, [{ transform: "scale(.15) rotate(-50deg)", opacity: 0 }, { transform: "scale(1.15) rotate(6deg)", opacity: 1, offset: .55 }, { transform: "scale(1) rotate(0)", opacity: 1 }], { duration: 520, easing: "cubic-bezier(.2,.8,.3,1)" });
+    /* a radiant ring of light from the tab, and a wave across the tab bar */
+    const ring = erEl("circle", { cx: f(tx), cy: f(ty), r: Math.max(W, H) * .5, fill: "none", stroke: "#F3D38A", "stroke-width": 3 * k, style: `transform-origin:${f(tx)}px ${f(ty)}px`, class: "er-ring" }, svg);
+    anim(ring, [{ transform: "scale(.05)", opacity: .9 }, { transform: "scale(1)", opacity: 0 }], { duration: 1000, delay: 120, easing: "cubic-bezier(.2,.6,.3,1)" });
+    const bar = document.getElementById("tabs"), brc = bar ? bar.getBoundingClientRect() : { left: 0, top: tr.top - 8, width: W, height: tr.height + 16 };
+    const wave = erEl("rect", { x: brc.left - 200, y: brc.top, width: 200, height: brc.height, fill: "url(#erWave)", class: "er-wave" }, svg);
+    anim(wave, [{ transform: "translateX(0)", opacity: 0 }, { opacity: 1, offset: .2 }, { transform: `translateX(${f(brc.width + 200)}px)`, opacity: 0 }], { duration: 850, delay: 200, easing: "cubic-bezier(.4,0,.2,1)" });
+    at(150, () => shower(24));
+    at(950, () => { anim(inner, [{ opacity: 1, transform: "scale(1)" }, { opacity: 0, transform: "scale(1.35)" }], { duration: 450, easing: "ease-in" }); for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; petal(tx + Math.cos(a) * 30 * k, ty + Math.sin(a) * 30 * k, Math.cos(a) * 60 * k, -60 * k - Math.abs(Math.sin(a)) * 40, 900, i * 20); } });
+    at(1300, () => { tabB.classList.remove("er-jewel-on"); favTab(); });
+    at(1800, () => { svg.remove(); FXRUN.delete(run); clearInterval(watch); });
+  });
 }
-/* the toast for saving gets a filled heart; any other toast clears that style */
-{ const _toastF = toast; toast = function (t) { const el = document.getElementById("toast"); if (el) el.classList.remove("tfav"); return _toastF.apply(this, arguments); }; }
+
+/* saving a favorite shows the Enchanted Rose instead of a message (removing one keeps its short message) */
+let favQuiet = false;
+{ const _toastF = toast; toast = function (t) { if (favQuiet && /saved to favou?rites/i.test(String(t))) return; const el = document.getElementById("toast"); if (el) el.classList.remove("tfav"); return _toastF.apply(this, arguments); }; }
 { const _favT = A.fav; if (_favT) A.fav = function (el) {
   const id = el && el.dataset ? +el.dataset.id : 0, rect = el && el.getBoundingClientRect ? el.getBoundingClientRect() : null;
-  const r = _favT.apply(this, arguments); favSync(document);
-  if (id) { const on = isFav(id); if (on) { const t = document.getElementById("toast"); if (t) { t.innerHTML = `<span class="ei fh">${ic("heart")}</span> Saved to Favorites`; t.classList.add("tfav"); } } setTimeout(() => { favSync(document); favFx(id, rect, on); }, 0); }
+  favQuiet = true; let r; try { r = _favT.apply(this, arguments); } finally { favQuiet = false; } favSync(document); favTab();
+  if (id) { const on = isFav(id); setTimeout(() => { favSync(document); favFx(id, rect, on); }, 0); }
   return r;
 }; }
+/* v5.24.2: the Favorites tab's heart shows the collection: solid ruby red while it holds any recipe (on every screen),
+   an outline when it is empty; the selected-tab styling stays separate */
+function favTab() {
+  const t = document.querySelector('#tabs [data-t="favorites"]'); if (!t) return;
+  const has = typeof S !== "undefined" && Array.isArray(S.fav) && S.fav.some(id => RID[id] && !(S.hidden || []).includes(id));
+  const svg = t.querySelector(".i svg");
+  if (svg && !svg.querySelector("#tabRuby")) svg.insertAdjacentHTML("afterbegin", '<defs><linearGradient id="tabRuby" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ed4562"/><stop offset="1" stop-color="#a50930"/></linearGradient></defs>');
+  t.classList.toggle("fav-has", has);
+}
 function heartify(root) {
   if (!root || typeof isFav !== "function") return;
   root.querySelectorAll('[data-a="open"][data-id]').forEach(el => {
@@ -244,12 +466,16 @@ function heartify(root) {
     const th = el.matches(".art, .mini.lg") ? el : el.querySelector(".art, .mini.lg");
     const id = +el.dataset.id;
     if (!th || !RID[id]) return;
-    let b = th.querySelector(":scope > .thrt");
-    if (!b) { b = document.createElement("button"); b.className = "thrt"; b.dataset.a = "fav"; b.dataset.id = id; th.appendChild(b); }
+    /* v5.24.2: on small thumbnails (Recommended for you and other compact cards) the heart gets its own space in the
+       card's upper-right corner instead of covering the small photo; large photos keep the overlay heart */
+    const small = th.matches(".mini.lg"), host = small ? (el === th ? (th.parentElement || th) : el) : th;
+    if (small) { const old = th.querySelector(":scope > .thrt"); if (old) old.remove(); host.classList.add("has-side-heart"); }
+    let b = host.querySelector(":scope > .thrt");
+    if (!b) { b = document.createElement("button"); b.className = small ? "thrt thrt-side" : "thrt"; b.dataset.a = "fav"; b.dataset.id = id; host.appendChild(b); }
     const on = isFav(id);
     if (b.dataset.on !== String(on)) { b.dataset.on = String(on); b.classList.toggle("on", on); }
   });
-  favSync(root);
+  favSync(root); favTab();
 }
 const _renderNav = render;
 /* v5.24.1: a redraw of the same tab (for example after saving a favorite) keeps each sideways-scrolling strip where it was,
