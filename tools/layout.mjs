@@ -37,7 +37,9 @@ const SCREENS = [
   ["occasions", "closeAll(); A.occAll()", "#sheet"],
   ["holiday", "closeAll(); A.dOcc({dataset:{k:'christmas'}})", "#sheet"],
   ["contents", "closeAll(); S.bm=[3006]; A.tocOpen()", "#sheet"],
-  ["whats-new", "closeAll(); DISC.wnShow(RELEASE_NOTES,false)", "#wnW"],
+  ["whats-new", "closeAll(); DISC.wnShow(DISC.notesSince(\"0\"),false)", "#wnW"],
+  ["update-history", "closeAll(); A.relHist()", "#sheet"],
+  ["update-history-older", "closeAll(); A.relHist(); setTimeout(()=>{const d=document.querySelectorAll('#uhist details.uh-r')[1];d.open=true;d.scrollIntoView({block:'start'})},500)", "#sheet"],
   ["book-continue", "closeAll(); saveResume(0,3006); S.resume.page=PG0+2; openBook(); setTimeout(()=>COOKBOOK.showResumePop(COOKBOOK.resumeTarget()),700)", "#book"],
 ];
 const prep = `window.closeAll=()=>{try{document.querySelectorAll('.ucm,#wnW,#bkPop').forEach(e=>e.remove());document.getElementById('book').classList.remove('bkpop-on');if(document.getElementById('cook').style.display==='flex'||document.getElementById('cook').classList.contains('open'))closeCook()}catch(e){}try{if(document.getElementById('book').classList.contains('open'))closeBook()}catch(e){}try{closeSheet()}catch(e){}};1`;

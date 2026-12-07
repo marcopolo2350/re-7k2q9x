@@ -165,6 +165,78 @@ appBuild().then(({ running, latest }) => { if (running && latest && running !== 
    Added to every large clickable thumbnail (art and large mini) outside the book and the recipe sheet. Recipe cards
    (.rc) already carry their own heart. The heart is a button with data-a="fav", so the global click handler toggles the
    favorite instead of opening the recipe. */
+/* ---- v5.24.1: one Favorites heart everywhere ----
+   Every favorite button (data-a="fav" or "dFav" with data-id) shows the state of S.fav: a solid red heart when saved, an
+   outlined heart when not. Screens used to draw "♥"/"♡" text, and iconify() turned "♥" into the outline icon while "♡"
+   stayed text, so a saved recipe looked unsaved. favSync() replaces those glyphs with one heart icon and sets the
+   "fav-on" class from isFav(); CSS fills the icon only for fav-on. It runs on every render and DOM change (via heartify)
+   and right after every toggle, so all copies of a recipe's heart change together. */
+const HEART_SEL = '[data-a="fav"][data-id],[data-a="dFav"][data-id]';
+function favSync(root) {
+  if (!root || typeof isFav !== "function") return;
+  (root.matches && root.matches(HEART_SEL) ? [root] : root.querySelectorAll(HEART_SEL)).forEach(el => {
+    const id = +el.dataset.id, on = isFav(id);
+    if (!el.querySelector(".ico")) {
+      const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); const ts = []; while (tw.nextNode()) ts.push(tw.currentNode);
+      let done = false;
+      ts.forEach(t => { if (/[♥♡]/.test(t.nodeValue)) { const parts = t.nodeValue.split(/[♥♡]️?/); const f = document.createDocumentFragment(); parts.forEach((p, i) => { if (i) { if (!done) { const s = document.createElement("span"); s.className = "ei fh"; s.innerHTML = ic("heart"); f.appendChild(s); done = true; } } if (p) f.appendChild(document.createTextNode(p)); }); t.parentNode.replaceChild(f, t); } });
+      if (!done && !el.textContent.trim()) { const s = document.createElement("span"); s.className = "ei fh"; s.innerHTML = ic("heart"); el.appendChild(s); }
+    }
+    if (el.classList.contains("fav-on") !== on || el.getAttribute("aria-pressed") !== String(on)) {
+      el.classList.toggle("fav-on", on); el.setAttribute("aria-pressed", String(on));
+      if (el.matches(".dt-h, .qa")) el.classList.toggle("on", on);
+      if (el.matches(".btn")) { el.classList.toggle("rose", on); el.classList.toggle("ghost", !on); }
+      for (const t of el.childNodes) if (t.nodeType === 3 && /^\s*Saved?\s*$/.test(t.nodeValue)) t.nodeValue = t.nodeValue.replace(/Saved?/, on ? "Saved" : "Save");
+      if (!el.textContent.trim() || el.matches(".hrt, .thrt, .dt-h")) el.setAttribute("aria-label", on ? "Remove from favorites" : "Save to favorites");
+    }
+  });
+}
+/* ---- v5.24.1: the signature Favorites animation ----
+   Plays only when someone taps a heart (it is started from the A.fav action, never from rendering), after the toggle has
+   been saved, on whatever copy of that heart is on screen. Saving: the heart fills ruby red with a heartbeat bounce,
+   small rose hearts and champagne-gold sparkles burst out, a heart floats to the Favorites tab (when the tab bar is
+   visible) and the tab pulses; about 800 ms. Removing: a short, quiet shrink back to the outline. CSS + SVG + the
+   browser's own Web Animations, in a layer that ignores touches; a new tap cancels the previous run. With Reduce Motion,
+   only the heart's state changes. Vibration is used only where the browser supports it (not iPhone Safari). */
+const favRM = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } };
+let favLayer = null;
+function favFxLayer() { if (!favLayer || !favLayer.isConnected) { favLayer = document.createElement("div"); favLayer.className = "fxl"; favLayer.setAttribute("aria-hidden", "true"); document.body.appendChild(favLayer); } return favLayer; }
+function favNearest(id, rect) {
+  let best = null, bd = 1e9;
+  document.querySelectorAll(`[data-a="fav"][data-id="${id}"],[data-a="dFav"][data-id="${id}"]`).forEach(e => { const r = e.getBoundingClientRect(); if (!r.width || !r.height) return; const d = rect ? Math.hypot(r.left - rect.left, r.top - rect.top) : 0; if (d < bd) { bd = d; best = e; } });
+  return bd < 160 ? best : null;
+}
+function favFx(id, rect, on) {
+  const btn = favNearest(id, rect); if (!btn) return;
+  try { if (navigator.vibrate) navigator.vibrate(on ? 12 : 6); } catch (e) {}
+  if (favRM()) return;
+  const L = favFxLayer(); L.querySelectorAll(`[data-fx="${id}"]`).forEach(n => n.remove());
+  btn.classList.remove("fav-pop", "fav-unpop"); void btn.offsetWidth; btn.classList.add(on ? "fav-pop" : "fav-unpop");
+  clearTimeout(btn._fxT); btn._fxT = setTimeout(() => btn.classList.remove("fav-pop", "fav-unpop"), 900);
+  if (!on) return;
+  const ico = btn.querySelector(".ico"), box = (ico || btn).getBoundingClientRect(), cx = box.left + box.width / 2, cy = box.top + box.height / 2;
+  const b = document.createElement("div"); b.className = "fxb"; b.dataset.fx = id; b.style.left = cx + "px"; b.style.top = cy + "px";
+  let h = "";
+  for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 - Math.PI / 2 + .26, r = 30 + (i % 2) * 9; h += `<i class="fxh" style="--dx:${(Math.cos(a) * r).toFixed(1)}px;--dy:${(Math.sin(a) * r).toFixed(1)}px;--d:${i * 16}ms">${ic("heart")}</i>`; }
+  for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2, r = 21 + (i % 2) * 11; h += `<i class="fxs" style="--dx:${(Math.cos(a) * r).toFixed(1)}px;--dy:${(Math.sin(a) * r).toFixed(1)}px;--d:${30 + i * 18}ms"></i>`; }
+  b.innerHTML = h; L.appendChild(b); setTimeout(() => b.remove(), 900);
+  const tabB = document.querySelector('#tabs [data-t="favorites"]');
+  if (!tabB || !tabB.animate) return;
+  const tr = tabB.getBoundingClientRect(); if (!tr.width || tr.top < 0 || tr.bottom > innerHeight + 1) return;
+  const hit = document.elementFromPoint(tr.left + tr.width / 2, tr.top + tr.height / 2); if (!hit || !tabB.contains(hit)) return;
+  const f = document.createElement("div"); f.className = "fxf"; f.dataset.fx = id; f.innerHTML = ic("heart"); f.style.left = cx + "px"; f.style.top = cy + "px"; L.appendChild(f);
+  const tx = tr.left + tr.width / 2 - cx, ty = tr.top + tr.height * .32 - cy;
+  const an = f.animate([{ transform: "translate(0,0) scale(.5)", opacity: 0 }, { transform: "translate(0,-8px) scale(1.1)", opacity: 1, offset: .2 }, { transform: `translate(${tx * .45}px,${ty * .45 - 36}px) scale(.9)`, opacity: 1, offset: .55 }, { transform: `translate(${tx}px,${ty}px) scale(.42)`, opacity: .15 }], { duration: 600, delay: 90, easing: "cubic-bezier(.45,0,.25,1)", fill: "both" });
+  an.onfinish = () => { f.remove(); tabB.classList.remove("fav-pulse"); void tabB.offsetWidth; tabB.classList.add("fav-pulse"); setTimeout(() => tabB.classList.remove("fav-pulse"), 320); };
+}
+/* the toast for saving gets a filled heart; any other toast clears that style */
+{ const _toastF = toast; toast = function (t) { const el = document.getElementById("toast"); if (el) el.classList.remove("tfav"); return _toastF.apply(this, arguments); }; }
+{ const _favT = A.fav; if (_favT) A.fav = function (el) {
+  const id = el && el.dataset ? +el.dataset.id : 0, rect = el && el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+  const r = _favT.apply(this, arguments); favSync(document);
+  if (id) { const on = isFav(id); if (on) { const t = document.getElementById("toast"); if (t) { t.innerHTML = `<span class="ei fh">${ic("heart")}</span> Saved to Favorites`; t.classList.add("tfav"); } } setTimeout(() => { favSync(document); favFx(id, rect, on); }, 0); }
+  return r;
+}; }
 function heartify(root) {
   if (!root || typeof isFav !== "function") return;
   root.querySelectorAll('[data-a="open"][data-id]').forEach(el => {
@@ -175,11 +247,21 @@ function heartify(root) {
     let b = th.querySelector(":scope > .thrt");
     if (!b) { b = document.createElement("button"); b.className = "thrt"; b.dataset.a = "fav"; b.dataset.id = id; th.appendChild(b); }
     const on = isFav(id);
-    if (b.dataset.on !== String(on)) { b.dataset.on = String(on); b.classList.toggle("on", on); b.textContent = on ? "♥" : "♡"; b.setAttribute("aria-label", on ? "Remove from favorites" : "Save to favorites"); b.setAttribute("aria-pressed", String(on)); }
+    if (b.dataset.on !== String(on)) { b.dataset.on = String(on); b.classList.toggle("on", on); }
   });
+  favSync(root);
 }
 const _renderNav = render;
-render = function (k) { _renderNav(k); heartify(document.body); iconify(document.body); };
+/* v5.24.1: a redraw of the same tab (for example after saving a favorite) keeps each sideways-scrolling strip where it was,
+   so the card you tapped stays under your finger */
+const hScrollers = v => [...v.querySelectorAll("div, ul, section")].filter(e => e.scrollWidth > e.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(e).overflowX));
+render = function (k) {
+  const v = document.getElementById("view"), t0 = tab; let sx = null;
+  try { if (v) { sx = hScrollers(v).map(e => e.scrollLeft); if (!sx.some(x => x > 0)) sx = null; } } catch (e) { sx = null; }
+  _renderNav(k);
+  if (sx && tab === t0) try { const L = hScrollers(v); if (L.length === sx.length) L.forEach((e, i) => { e.scrollLeft = sx[i]; }); } catch (e) {}
+  heartify(document.body); iconify(document.body);
+};
 if (!TABS.some(t => t[0] === tab)) tab = "home";
 render(true);
 document.body.classList.add("navready");

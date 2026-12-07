@@ -110,6 +110,7 @@ function heatSteps(S) { return /oven|bake|baking|roast|boil|simmer|fry|frying|sa
 const SAVORY = /chicken|\bham\b|leek|zucchini|courgette|spinach|cheese(?!cake)|meat|beef|pork|fish|onion|mushroom|vegetable|potato|tomato|\beggs?\b|bacon|sausage|salmon|tuna|turkey|lamb|goat|feta|chard|herb|pigeon|kidney|steak|venison|asparagus|broccoli|cabbage|lentil|bean|\bpeas?\b|\bcorn\b|quiche/;
 const TAGS = new Map();
 function rtext(r) { return { T: (r.n || "").toLowerCase(), K: (r.keys || []).join(" | ").toLowerCase(), S: (r.st || []).join(" ").toLowerCase(), D: (r.d || "").toLowerCase() }; }
+const LIB3_TYPE = { cookies: "cookies", cakes: "cakes", "brownies-bars": "brownies", "pies-tarts": "pies", cheesecakes: "cheesecakes", pastries: "pastries" };
 function classify(r) {
   const { T, K, S, D } = rtext(r); const t = new Set(); const mn = r.mn || []; const c = r.c, cu = (r.cu || "").toLowerCase();
   const TK = T + " " + K;
@@ -216,6 +217,15 @@ function classify(r) {
   occasions(r, t, { T, K, S, D, cu, dessert, bread, bfast, drink, app, side, soup, salad });
   /* explicit holiday tags carried by recipes added for v5.24 */
   if (Array.isArray(r.occ)) r.occ.forEach(o => { if (DTAG[o]) t.add(o); });
+  /* v5.24.1: the new desserts carry the dish type their source recipe was filed under (LIB3_GROUP in desserts.js). It wins
+     over the title rules, which missed cookies such as Peanut Butter Blossoms and filed two chocolate-dipped cookies as dips */
+  const grp = typeof LIB3_GROUP !== "undefined" && LIB3_GROUP[r.id];
+  if (grp) {
+    ["breads", "breakfast", "drinks", "sauces", "soups", "mains", "sides", "appetizers", "snacks", "salads", "stews", "vegetarian", "spicy", "creamy", "tomato"].forEach(k => t.delete(k));
+    t.add("desserts");
+    const k = LIB3_TYPE[grp];
+    if (k) { ["cookies", "cakes", "cupcakes", "brownies", "pies", "cheesecakes", "pastries"].forEach(x => { if (x !== k) t.delete(x); }); t.add(k); }
+  }
   return t;
 }
 function occasions(r, t, z) {
@@ -627,11 +637,25 @@ const vnum = v => String(v || "0").replace(/^v/, "").split(".").map(n => +n || 0
 const vcmp = (a, b) => { const x = vnum(a), y = vnum(b); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; };
 const NEWCOUNT = () => RECIPES.filter(r => r.isNew).length;
 const noteText = t => String(t).replace("@NEWCOUNT@", NEWCOUNT());
-function notesSince(seen) { const cur = typeof RELEASE !== "undefined" ? RELEASE : "0"; return (typeof RELEASE_NOTES !== "undefined" ? RELEASE_NOTES : []).filter(n => vcmp(n.v, seen || "0") > 0 && vcmp(n.v, cur) <= 0); }
+/* the popup announces only releases made for it (popup !== false); older releases live in the Settings history only */
+function notesSince(seen) { const cur = typeof RELEASE !== "undefined" ? RELEASE : "0"; return (typeof RELEASE_NOTES !== "undefined" ? RELEASE_NOTES : []).filter(n => n.popup !== false && vcmp(n.v, seen || "0") > 0 && vcmp(n.v, cur) <= 0); }
 function wnItems(list) { return list.map(n => `${list.length > 1 ? `<p class="wn-v">Version ${esc(n.v)} · ${esc(fmtLong(n.date))}</p>` : ""}${n.items.map(([i, t, d]) => `<div class="wn-it">${ic(i)}<div><b>${esc(t)}</b><p>${esc(noteText(d))}</p></div></div>`).join("")}`).join(""); }
 const fmtLong = d => { try { return new Date(d + "T12:00:00").toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" }); } catch (e) { return d; } };
+/* a release can carry one combined announcement (`announce`) covering every release after `since`; it is used when it
+   covers everything this phone hasn't seen yet, so people get one popup, never two in a row */
+function wnAnnounce(list) { const top = list[0]; return top && top.announce && list.every(n => vcmp(n.v, top.announce.since) > 0) ? top.announce : null; }
 function wnShow(list, history) {
   if (!list.length || document.getElementById("wnW")) return;
+  const an = !history && wnAnnounce(list);
+  if (an) {
+    const w = document.createElement("div"); w.className = "wn-w"; w.id = "wnW";
+    w.innerHTML = `<div class="wn" role="dialog" aria-modal="true" aria-labelledby="wnT"><div class="wn-top"><b id="wnT">${esc(an.title)}</b><button class="wn-x" data-a="wnClose" aria-label="Close">${ic("x")}</button></div>
+<div class="wn-body"><p class="wn-v">Version ${esc(list[0].v)} · ${esc(fmtLong(list[0].date))} · everything since version ${esc(an.since)}</p>${an.sections.map(([h, its]) => `<h3 class="wn-h">${esc(h)}</h3>${its.map(([i, t, d]) => `<div class="wn-it${d ? "" : " wn-one"}">${ic(i)}<div><b>${esc(noteText(t))}</b>${d ? `<p>${esc(noteText(d))}</p>` : ""}</div></div>`).join("")}`).join("")}</div>
+<div class="wn-act"><button class="btn gold full" data-a="wnClose">Close</button><button class="btn ghost full" data-a="wnExplore" data-x="new">Explore the new recipes</button></div></div>`;
+    document.body.appendChild(w); w.dataset.hist = "";
+    setTimeout(() => { const b = w.querySelector(".wn-act .btn"); if (b) b.focus(); }, 50);
+    return;
+  }
   const top = list[0];
   const w = document.createElement("div"); w.className = "wn-w"; w.id = "wnW";
   w.innerHTML = `<div class="wn" role="dialog" aria-modal="true" aria-labelledby="wnT"><div class="wn-top"><b id="wnT">${history ? "Release history" : "What's new in Rose's EATS"}</b><button class="wn-x" data-a="wnClose" aria-label="Close">${ic("x")}</button></div>
@@ -642,8 +666,21 @@ function wnShow(list, history) {
 }
 function wnAck() { const w = document.getElementById("wnW"); const hist = w && w.dataset.hist; if (w) w.remove(); if (!hist) { S.seenRelease = typeof RELEASE !== "undefined" ? RELEASE : S.seenRelease; save(); } }
 A.wnClose = () => wnAck();
-A.wnExplore = el => { const x = el.dataset.x; wnAck(); if (x === "new") { DS.q = ""; DS.chips = []; DS.f = { cu: "", course: "", mn: "", method: "", time: 0, pantry: "", occ: "", fav: false, nu: true }; DS.lim = 30; openDisc(); } else if (x === "occasions") A.occAll(); else if (x === "search") A.gSearch(); };
-A.relHist = () => wnShow((typeof RELEASE_NOTES !== "undefined" ? RELEASE_NOTES : []).filter(n => vcmp(n.v, typeof RELEASE !== "undefined" ? RELEASE : "0") <= 0), true);
+A.wnExplore = el => { const x = el.dataset.x; wnAck(); if (x === "new") { DS.q = ""; DS.chips = []; DS.f = { cu: "", course: "", mn: "", method: "", time: 0, pantry: "", occ: "", fav: false, nu: true }; DS.lim = 30; openDisc(); } else if (x === "occasions") A.occAll(); else if (x === "search") A.gSearch(); else if (x === "history") A.relHist(); };
+/* Settings → What's New — Update History: every announcement in RELEASE_NOTES, newest first. Read-only: it never changes
+   S.seenRelease, so it can't bring back a popup that was closed. Ships in the precache, so it works offline. */
+const UH_KIND = [["new", "New features"], ["recipes", "Recipes"], ["photos", "Photos"], ["better", "Improvements"], ["fixed", "Fixes"]];
+function histList() { const cur = typeof RELEASE !== "undefined" ? RELEASE : "0"; return (typeof RELEASE_NOTES !== "undefined" ? RELEASE_NOTES : []).filter(n => vcmp(n.v, cur) <= 0).slice().sort((a, b) => vcmp(b.v, a.v) || String(b.date).localeCompare(String(a.date))); }
+function histHTML() {
+  const L = histList();
+  const one = (n, i) => {
+    const by = UH_KIND.map(([k, lab]) => [lab, n.items.filter(it => (it[3] || "new") === k)]).filter(([, a]) => a.length);
+    const body = by.map(([lab, a]) => `<p class="uh-k">${esc(lab)}</p>${a.map(([ico, t, d]) => `<div class="wn-it">${ic(ico)}<div><b>${esc(t)}</b><p>${esc(noteText(d))}</p></div></div>`).join("")}`).join("");
+    return `<details class="uh-r"${i === 0 ? " open" : ""}><summary><span class="uh-h"><span class="uh-l1"><b>Version ${esc(n.v)}</b>${i === 0 ? `<span class="uh-badge">Latest Update</span>` : ""}</span><span class="uh-d">${esc(fmtLong(n.date))}</span>${n.title ? `<span class="uh-t">${esc(n.title)}</span>` : ""}</span></summary><div class="uh-b">${body}</div></details>`;
+  };
+  return `<section class="uh" id="uhist" aria-labelledby="uhT"><h3 id="uhT">What's New — Update History</h3><p class="mut small">Every release, newest first. Tap a release to open or close it. Updates install by themselves; this list is just for reading.</p>${L.map(one).join("")}</section>`;
+}
+A.relHist = () => { if (sheetKind !== "settings" || !document.getElementById("uhist")) settings(); setTimeout(() => { const e = document.getElementById("uhist"); if (e) e.scrollIntoView({ block: "start" }); }, 250); };
 function wnMaybe() {
   if (typeof S === "undefined" || document.getElementById("wnW")) return false;
   { const g = document.getElementById("gate"); if (g) { const cs = getComputedStyle(g); if (cs.display !== "none" && cs.visibility !== "hidden") return false; } } /* wait for the passcode */
@@ -659,7 +696,7 @@ const _settings_d = settings;
 settings = function () {
   const r = _settings_d.apply(this, arguments);
   const box = document.querySelector("#sheetIn .verbox");
-  if (box) box.outerHTML = `<section class="verbox" aria-label="App version" style="border:0;padding:6px 0;text-align:center"><div class="mut small">Rose's EATS ${esc(RELEASE)} · ${RECIPES.length} recipes · updates install automatically</div><button class="link small" data-a="relHist">Release history</button></section>`;
+  if (box) box.outerHTML = `<section class="verbox" aria-label="App version" style="border:0;padding:6px 0;text-align:center"><div class="mut small">Rose's EATS ${esc(RELEASE)} · ${RECIPES.length} recipes · updates install automatically</div></section>${histHTML()}`;
   return r;
 };
 
@@ -672,6 +709,6 @@ if (typeof cleanImport === "function") { const _ci_d = cleanImport; cleanImport 
 if (typeof AUDITFIX !== "undefined") [220125, 220185, 220229, 220074, 220190, 220039, 220079, 220080].forEach(k => { if (!AUDITFIX[k]) AUDITFIX[k] = { ok: 1, reviewed: "v5.24 source check" }; });
 if (typeof LIB3_NOTE !== "undefined" && typeof AUDITFIX !== "undefined") for (const [k, n] of Object.entries(LIB3_NOTE)) if (!AUDITFIX[k]) AUDITFIX[k] = { ok: 1, note: n };
 /* expose for tests */
-window.DISC = { wnMaybe, wnShow, notesSince, vcmp, classify, tagsOf, hasTag, subOf, DTAG, OCC, occDate, nextOcc, upcoming, easterW, easterO, parseQ, compute: () => compute(), DS: () => DS, STACK, busy, applyUpdate, UPD, seasonal, chipList: () => chipList(compute().base) };
+window.DISC = { wnMaybe, wnShow, wnAnnounce, notesSince, histList, histHTML, vcmp, classify, tagsOf, hasTag, subOf, DTAG, OCC, occDate, nextOcc, upcoming, easterW, easterO, parseQ, compute: () => compute(), DS: () => DS, STACK, busy, applyUpdate, UPD, seasonal, chipList: () => chipList(compute().base) };
 /* Home was drawn before this file loaded: draw it again so the seasonal collection appears */
 try { if (typeof tab !== "undefined" && tab === "home" && !(typeof ck !== "undefined" && ck)) render(true); } catch (e) {}

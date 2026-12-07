@@ -336,3 +336,61 @@ body.night .wn,body.night .dt-card,body.night .dt-occ,body.night .dt-filt{backgr
 .toc-c[open]>summary::before{transform:rotate(45deg)}
 #book.bkpop-on #stage{visibility:hidden}
 #book.bkpop-on .bk-nav,#book.bkpop-on .bk-hint{visibility:hidden}
+/* v5.24.1 Settings → What's New — Update History */
+.uh{margin:18px 0 8px;border-top:1px solid var(--line);padding-top:14px;scroll-margin-top:84px}
+.uh>h3{font-family:var(--serif);font-size:19px;margin:0 0 4px}
+.uh>p{margin:0 0 10px}
+.uh-r{border:1px solid var(--line);border-radius:14px;background:var(--paper);margin:0 0 8px}
+.uh-r>summary{list-style:none;display:flex;align-items:flex-start;gap:10px;min-height:44px;padding:10px 12px;cursor:pointer}
+.uh-r>summary::-webkit-details-marker{display:none}
+.uh-r>summary::before{content:"";flex:none;width:9px;height:9px;margin-top:6px;border-right:2px solid var(--wine);border-bottom:2px solid var(--wine);transform:rotate(-45deg);transition:transform .2s}
+.uh-r[open]>summary::before{transform:rotate(45deg)}
+.uh-h{display:flex;flex-direction:column;gap:2px;min-width:0}
+.uh-l1{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.uh-l1 b{font-size:15px}
+.uh-badge{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--wine);color:#fff;font-size:12px;font-weight:600;line-height:1.4}
+.uh-d{color:var(--mut);font-size:13px}
+.uh-t{font-size:14px;line-height:1.35}
+.uh-b{padding:0 14px 8px 31px}
+.uh-k{margin:8px 0 0;color:var(--wine);font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+body.night .uh-r{background:#2A201C;border-color:#4A3A32}
+/* v5.24.1 one Favorites heart everywhere (nav.js favSync): solid red = saved, outline = not saved; same in dark mode */
+:root{--heart:#C8102E}
+body.night{--heart:#FF5C6E}
+:is([data-a="fav"],[data-a="dFav"])[data-id] .ico{fill:none}
+:is([data-a="fav"],[data-a="dFav"])[data-id] .fh{display:inline-grid;place-items:center;line-height:0}
+:is([data-a="fav"],[data-a="dFav"])[data-id] .fh .ico{width:1.15em;height:1.15em;vertical-align:-.18em}
+:is(.hrt,.thrt,.dt-h)[data-id] .fh .ico{width:18px;height:18px}
+:is([data-a="fav"],[data-a="dFav"])[data-id].fav-on .ico{fill:var(--heart);color:var(--heart);stroke:var(--heart)}
+:is(.hrt,.thrt,.dt-h)[data-id].fav-on{color:var(--heart)}
+:is(.hrt,.thrt)[data-id]{display:grid;place-items:center;padding:0;line-height:0}
+/* v5.24.1 signature Favorites animation (nav.js favFx): rose-red and champagne-gold, never blocks touches */
+:is([data-a="fav"],[data-a="dFav"])[data-id] .ico{transition:fill .22s ease,color .22s ease,stroke .22s ease}
+.fav-pop .ico{animation:favBeat .62s cubic-bezier(.3,1.4,.5,1)}
+.fav-unpop .ico{animation:favOff .3s ease-out}
+@keyframes favBeat{0%{transform:scale(1)}18%{transform:scale(.8)}44%{transform:scale(1.34)}64%{transform:scale(.94)}82%{transform:scale(1.07)}100%{transform:scale(1)}}
+@keyframes favOff{0%{transform:scale(1)}45%{transform:scale(.82)}100%{transform:scale(1)}}
+.fxl{position:fixed;inset:0;pointer-events:none;z-index:9600;overflow:hidden;contain:strict}
+.fxb{position:absolute;width:0;height:0}
+.fxh,.fxs{position:absolute;left:0;top:0;opacity:0;will-change:transform,opacity}
+.fxh{width:11px;height:11px;margin:-5.5px 0 0 -5.5px;color:#E8899B;animation:fxOut .62s cubic-bezier(.2,.75,.3,1) var(--d) both}
+.fxh:nth-child(even){color:var(--heart)}
+.fxh .ico{display:block;width:11px;height:11px;fill:currentColor;stroke:currentColor}
+.fxs{width:8px;height:8px;margin:-4px 0 0 -4px;background:#E2C27A;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);animation:fxOut .56s ease-out var(--d) both}
+@keyframes fxOut{0%{opacity:0;transform:translate(0,0) scale(.3)}22%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1)}}
+.fxf{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;color:var(--heart);will-change:transform,opacity;filter:drop-shadow(0 2px 4px rgba(110,30,47,.35))}
+.fxf .ico{display:block;width:22px;height:22px;fill:currentColor;stroke:currentColor}
+#tabs button.fav-pulse .i{animation:tabPulse .3s ease-out}
+#tabs button.fav-pulse{color:var(--heart)}
+@keyframes tabPulse{0%{transform:scale(1)}45%{transform:scale(1.22)}100%{transform:scale(1)}}
+#toast.tfav .fh{display:inline-grid;vertical-align:-3px;margin-right:2px}
+#toast.tfav .fh .ico{width:16px;height:16px;fill:#FF5C6E;stroke:#FF5C6E}
+body.night .fxs{background:#EBCB86}
+@media (prefers-reduced-motion:reduce){.fav-pop .ico,.fav-unpop .ico,#tabs button.fav-pulse .i{animation:none}.fxl{display:none}:is([data-a="fav"],[data-a="dFav"])[data-id] .ico{transition:none}}
+/* v5.24.1 combined announcement: clear section headings */
+.wn-h{font-family:var(--serif);font-size:17px;color:var(--wine);margin:16px 0 2px;padding-top:12px;border-top:1px solid var(--line)}
+.wn-body .wn-h:first-of-type{border-top:0;padding-top:0;margin-top:6px}
+.wn-it.wn-one{padding:6px 0;align-items:center}
+.wn-it.wn-one .ico{width:22px;height:22px;margin-top:0}
+.wn-it.wn-one b{font-weight:600;font-size:15px;line-height:1.35}
+body.night .wn-h{color:#E8A9B5;border-color:#4A3A32}

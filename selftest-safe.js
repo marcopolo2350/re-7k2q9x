@@ -177,7 +177,65 @@
     /* v5.24: updates install themselves; Settings keeps only a quiet version line and the release history */
     closeSheet(); settings(); await sleep(300);
     const vb = document.querySelector("#sheetIn .verbox");
-    ok("Settings has no manual update controls, only the version and Release history", !!vb && !vb.querySelector('[data-a="appUpdate"]') && /updates install automatically/.test(vb.textContent) && !!vb.querySelector('[data-a="relHist"]'), vb && vb.textContent);
+    ok("Settings has no manual update controls, only the version line", !!vb && !vb.querySelector('[data-a="appUpdate"]') && !vb.querySelector('[data-a="relHist"]') && /updates install automatically/.test(vb.textContent), vb && vb.textContent);
+    /* v5.24.1: What's New — Update History, from the same RELEASE_NOTES as the popup */
+    {
+      const seenH = S.seenRelease; S.seenRelease = RELEASE;
+      const uh = document.querySelector("#sheetIn #uhist"), rs = uh ? [...uh.querySelectorAll("details.uh-r")] : [];
+      const want = RELEASE_NOTES.filter(n => DISC.vcmp(n.v, RELEASE) <= 0).length;
+      const vers = rs.map(d => (d.querySelector(".uh-l1 b").textContent.match(/Version (\S+)/) || [])[1]);
+      ok("Settings shows What's New — Update History with every release announcement", !!uh && /What's New — Update History/.test(uh.textContent) && rs.length === want && want >= 40, rs.length + " of " + want);
+      ok("the history is newest first", vers.every((v, i) => i === 0 || DISC.vcmp(vers[i - 1], v) > 0) && DISC.vcmp(vers[0], RELEASE) === 0, vers.slice(0, 4).join(", "));
+      ok("only the newest release has the Latest Update badge and starts open", uh.querySelectorAll(".uh-badge").length === 1 && !!rs[0].querySelector(".uh-badge") && /Latest Update/.test(rs[0].textContent) && rs[0].open && rs.slice(1).every(d => !d.open));
+      ok("each release shows its date, version and summary", rs.every(d => /Version \S+/.test(d.textContent) && /20\d\d/.test(d.querySelector(".uh-d").textContent) && d.querySelector(".uh-t") && d.querySelector(".wn-it")));
+      const r524 = rs[vers.indexOf("5.24.0")];
+      ok("the complete v5.24.0 announcement is in the history, dated December 7, 2026", !!r524 && RELEASE_NOTES.find(n => n.v === "5.24.0").date === "2026-12-07" && r524.querySelectorAll(".wn-it").length >= 12 && /TikTok/.test(r524.textContent) && /Holidays/.test(r524.textContent), r524 && r524.querySelector(".uh-d").textContent);
+      const s1 = rs[1].querySelector("summary"); s1.click(); const opened = rs[1].open; s1.click();
+      ok("a release opens and closes when tapped", opened === true && rs[1].open === false);
+      ok("reading the history never changes what was seen or brings back the popup", S.seenRelease === RELEASE && !document.getElementById("wnW") && DISC.notesSince(RELEASE).length === 0);
+      ok("the popup only ever announces releases made for it, never the older history", DISC.notesSince("0").every(n => n.popup !== false) && DISC.notesSince("0").length < RELEASE_NOTES.length && DISC.notesSince("v5.23.0").every(n => DISC.vcmp(n.v, "5.24.0") >= 0));
+      const swTxt = await (await fetch("sw.js", { cache: "no-store" })).text();
+      ok("the release notes are stored for offline use", /"releasenotes\.js\?v=\d+":"[0-9a-f]{64}"/.test(swTxt));
+      /* one combined announcement for 5.24.0 + 5.24.1, never two popups */
+      for (const seen of ["v5.24.0", "v5.23.0"]) {
+        const L = DISC.notesSince(seen), an = DISC.wnAnnounce(L);
+        { const w = document.getElementById("wnW"); if (w) w.remove(); }
+        DISC.wnShow(L, false); const w = document.getElementById("wnW");
+        const hs = w ? [...w.querySelectorAll(".wn-h")].map(h => h.textContent) : [];
+        ok("people who last saw " + seen + " get one combined announcement with three sections and a Close button", !!an && document.querySelectorAll("#wnW").length === 1 && hs.join("|") === "New Additions|New Features|Bug Fixes & Improvements" && /What's New in Rose's EATS/.test(w.textContent) && w.querySelector('.wn-act .btn.gold[data-a="wnClose"]') && /218 new dessert recipes, including 90 new cookie/.test(w.textContent), hs.join("|"));
+        if (w) w.remove();
+      }
+      S.seenRelease = seenH;
+    }
+    /* v5.24.1: the new desserts file under their source's dish type */
+    {
+      const N = RECIPES.filter(r => typeof LIB3_GROUP !== "undefined" && LIB3_GROUP[r.id]);
+      const T = { cookies: "Cookies", cakes: "Cakes", "brownies-bars": "Brownies & bars", "pies-tarts": "Pies & tarts", cheesecakes: "Cheesecakes", pastries: "Pastries" };
+      const bad = N.filter(r => !DISC.hasTag(r, "desserts") || (T[LIB3_GROUP[r.id]] && DISC.subOf(r) !== T[LIB3_GROUP[r.id]]));
+      ok("every new dessert is a dessert and shows its source's dish type (90 cookies)", N.length === 218 && !bad.length && N.filter(r => LIB3_GROUP[r.id] === "cookies" && DISC.subOf(r) === "Cookies").length === 90, bad.slice(0, 3).map(r => r.n + " -> " + DISC.subOf(r)).join("; "));
+    }
+    /* v5.24.1: one Favorites heart everywhere, from S.fav */
+    {
+      const fav0 = S.fav.slice(); closeSheet();
+      /* any recipe with a heart on Home today (the holiday strip rotates daily) */
+      S.fav = []; save(); go("home"); await sleep(400);
+      const h0 = [...document.querySelectorAll('#view [data-a="fav"][data-id]')].find(e => e.getClientRects().length);
+      const pb = R_(+(h0 ? h0.dataset.id : 3006)); S.fav = [pb.id]; save(); render(true); await sleep(300);
+      const audit = () => [...document.querySelectorAll('[data-a="fav"][data-id],[data-a="dFav"][data-id]')].filter(e => e.getClientRects().length).filter(e => { const on = isFav(+e.dataset.id), i = e.querySelector(".ico"); return !i || (getComputedStyle(i).fill !== "none") !== on || e.classList.contains("fav-on") !== on || /[♥♡]/.test(e.textContent); });
+      const hs = [...document.querySelectorAll(`[data-a="fav"][data-id="${pb.id}"]`)];
+      ok("a saved recipe shows a solid red heart on Home and unsaved ones an outline", hs.length >= 1 && hs.every(e => e.classList.contains("fav-on")) && !audit().length, hs.length + " / bad " + audit().length);
+      openDetail(pb.id); await sleep(300);
+      ok("the recipe page heart matches Favorites", !audit().length);
+      A.fav({ dataset: { id: String(pb.id) } }); await sleep(50);
+      ok("removing a favorite updates every heart for that recipe at once (recipe page and Home behind it)", !isFav(pb.id) && [...document.querySelectorAll(`[data-a="fav"][data-id="${pb.id}"]`)].every(e => !e.classList.contains("fav-on")) && !audit().length);
+      closeSheet(); A.gSearch(); await sleep(200); { const i = document.getElementById("gq"); i.value = pb.n; i.dispatchEvent(new Event("input", { bubbles: true })); } await sleep(500);
+      const sh = document.querySelector(`.dt-h[data-id="${pb.id}"]`); if (sh) sh.click(); await sleep(50);
+      ok("saving from search results updates the result and Home together", !!sh && isFav(pb.id) && !audit().length && [...document.querySelectorAll(`[data-a="fav"][data-id="${pb.id}"]`)].every(e => e.classList.contains("fav-on")));
+      ok("the saved state is stored in the one Favorites list", JSON.parse(localStorage.getItem(KEY)).fav.includes(pb.id));
+      closeSheet(); await sleep(1000); render(true); await sleep(100);
+      ok("redrawing a screen never plays the save animation (only taps do)", !document.querySelector(".fav-pop, .fav-unpop") && !(document.querySelector(".fxl") && document.querySelector(".fxl").children.length));
+      S.fav = fav0; save(); render(true);
+    }
     closeSheet();
     /* never reloads into a new version while cooking, typing or with a form open */
     const realCk = ck; ck = { id: RECIPES[0].id, i: 0, s: 2, got: {}, done: {} };

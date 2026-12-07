@@ -1,18 +1,334 @@
-/* Release notes shown once in "What's new" after an update installs, and in Settings → Release history.
+/* Release notes: one list used by the automatic "What's new" popup and by Settings → What's New — Update History.
    To announce a future release: add one entry at the TOP with the same version as release.js (tools/release.py release vX).
-   Plain language only, and only things that really shipped. `explore` names what "Explore what's new" opens:
-   "new" (recipes added in that release), "occasions", "search", or nothing. icon is a name from nav.js ICONS. */
+   It then appears once in the popup after the update installs, and permanently in the history (newest first).
+   Plain language only, and only things that really shipped.
+   Fields: v (version), date (YYYY-MM-DD), title (one-line summary), items [[icon, heading, text, kind]].
+   kind groups the history: "new" (new features), "recipes", "photos", "better" (improvements), "fixed" (fixes).
+   explore: what "Explore what's new" opens: "new" (recipes added in that release), "occasions", "search", "history", or nothing.
+   popup:false = history only. Releases before 5.24.0 are history only (they predate the popup), written from the release
+   notes, tag messages and docs/RELEASE-*.md of the time. Pre-release test builds (v5.0, v5.1) and the internal v5.4.1
+   service-worker change are left out; nothing undocumented is described.
+   icon is a name from nav.js ICONS. */
 const RELEASE_NOTES = [
   {
-    v: "5.24.0", date: "2026-12-06", explore: "new",
+    v: "5.24.1", date: "2026-12-07", explore: "history", title: "Update history, Favorites hearts and a save animation",
     items: [
-      ["star", "More sweet treats", "@NEWCOUNT@ new desserts, most of them cookies, plus cakes, pies, brownies, cheesecakes, pastries, puddings and Middle Eastern sweets. Each one names the published recipe it is based on."],
-      ["cal", "Holidays & occasions", "Browse recipes for Christmas, Thanksgiving, Easter, Coptic Christmas and Easter, Ramadan, the Eids, birthdays, game day and more. Home shows the next holiday automatically."],
-      ["search", "Better recipe discovery", "Search results now have photos, cooking times and what you already have. Tap a group like Cookies or Grilled to narrow them, or open Filters and Sort for more."],
-      ["bookmark", "Pick up where you left off", "Open a recipe from your results and go back: you return to the same search, filters and spot in the list."],
-      ["book", "A cookbook you can read straight through", "Swipe from the cover through the Contents to the last page. The book offers to continue where you stopped, and the ribbon on each recipe page bookmarks it."],
-      ["play", "TikTok on every recipe", "Every recipe has a TikTok button: Find on TikTok searches for that dish, and a video you save on a recipe becomes Watch on TikTok."],
-      ["check", "Automatic updates", "The cookbook now updates itself in the background at a quiet moment. You don't need to visit Settings any more."]
+      ["star", "What's New — Update History", "Settings now keeps every release announcement, newest first. Tap a release to see what it brought. It works offline, and reading it never brings back an announcement you already closed.", "new"],
+      ["heart", "A signature save animation", "Saving a recipe fills its heart ruby red with a little heartbeat, a few rose hearts and gold sparkles, and a heart that floats to the Favorites tab. Removing one is a quiet return to the outline. With Reduce Motion on, only the heart changes.", "new"],
+      ["heart", "Favorites hearts", "A saved recipe now shows a solid red heart everywhere: Home, holiday collections, search, the recipe page, the cookbook and Favorites. Before, some saved recipes showed an empty heart.", "fixed"],
+      ["heart", "Hearts stay in step", "Saving or removing a favorite updates every heart for that recipe at once, on every screen.", "fixed"],
+      ["home", "Your place on Home", "Saving a favorite from a sideways list on Home no longer jumps the list back to its first card.", "fixed"],
+      ["check", "The full v5.24.0 announcement", "If you missed or closed the v5.24.0 announcement, the complete list of what v5.24.0 brought is in the history.", "better"]
+    ],
+    /* the popup for this release: one combined announcement for everything since 5.23.0 (v5.24.0 + v5.24.1), shown once
+       even to people who already closed the v5.24.0 popup; the dated entries above stay in the Settings history */
+    announce: {
+      since: "5.23.0", title: "What's New in Rose's EATS",
+      sections: [
+        ["New Additions", [
+          ["star", "@NEWCOUNT@ new dessert recipes, including 90 new cookie recipes"],
+          ["book", "5,306 recipes now available"],
+          ["star", "118 new dessert photographs"],
+          ["cal", "20 holiday and occasion collections"],
+          ["bowl", "New dessert subcategories, including cookies, cakes, pies, brownies, cheesecakes and pastries"]
+        ]],
+        ["New Features", [
+          ["cal", "Holidays & Occasions", "Discover recipes for holidays, celebrations and special gatherings."],
+          ["search", "Improved Recipe Search", "Browse photographs, subcategories, filters and sorting options."],
+          ["book", "Animated Cookbook", "Swipe continuously from the front cover to the back cover."],
+          ["book", "Expanded Table of Contents", "Browse chapters, subchapters, recipe thumbnails and page numbers."],
+          ["bookmark", "Continue Reading", "Pick up exactly where you left off in the cookbook."],
+          ["bookmark", "Cookbook Bookmarks", "Save your favorite pages and return to them easily."],
+          ["play", "TikTok Recipe Videos", "Watch or search for cooking demonstrations directly from every recipe."],
+          ["heart", "Signature Favorites Animation", "Saving a recipe fills its heart ruby red with a heartbeat, rose hearts and gold sparkles, and sends a heart to your Favorites tab."],
+          ["check", "Automatic Updates", "Receive improvements automatically without visiting Settings."],
+          ["star", "What's New Notifications", "See a one-time announcement whenever the app is updated."],
+          ["gear", "Permanent Update History", "Revisit previous announcements anytime in Settings."]
+        ]],
+        ["Bug Fixes & Improvements", [
+          ["check", "Corrected unrelated recipes appearing in search results and dessert categories"],
+          ["search", "Removed search result limits so every matching recipe is accessible"],
+          ["bookmark", "Fixed Back navigation to restore your exact search results and scrolling position"],
+          ["book", "Fixed cookbook swiping through the Table of Contents and between chapters"],
+          ["check", "Checked every screen on small iPhones so buttons and navigation controls never overlap"],
+          ["shield", "Improved automatic update reliability and offline protection"],
+          ["heart", "Fixed Favorites hearts so saved recipes display a solid red heart throughout the app"],
+          ["heart", "Improved Favorites synchronization across recipe collections and screens"]
+        ]]
+      ]
+    }
+  },
+  {
+    v: "5.24.0", date: "2026-12-07", explore: "new", title: "Desserts, holidays, smarter search, a continuous cookbook, TikTok and automatic updates",
+    items: [
+      ["star", "More sweet treats", "@NEWCOUNT@ new desserts, most of them cookies, plus cakes, brownies and bars, pies, cheesecakes, pastries, puddings and Middle Eastern sweets. Each one names the published recipe it is based on, and 118 have openly licensed photos.", "recipes"],
+      ["cal", "Holidays & occasions", "Browse recipes for Christmas, Thanksgiving, Halloween, Easter, Coptic Christmas and Easter, Ramadan, the Eids, Valentine's Day, New Year's Eve, birthdays, game day, BBQs and more, grouped by course and dish. Movable dates are worked out each year.", "new"],
+      ["home", "Seasonal collection on Home", "Home shows recipes for the next holiday automatically, with a link to every occasion.", "new"],
+      ["search", "Search results with photos", "Each result shows its photo, name, type of dish, cooking time, what you already have and a heart. Tap anywhere on a result to open it.", "new"],
+      ["signal", "Groups, filters and sorting", "Tap a group like Cookies or Grilled to narrow the results. Filters covers cuisine, dish type, main ingredient, cooking method, time, pantry match, holiday and Favorites, and Sort orders by best match, A to Z, quickest, fewest ingredients or best pantry match.", "new"],
+      ["down", "Every result is reachable", "More results load as you scroll, with a Load more button, and the counter shows how many of the total you are seeing. Searches are no longer cut off at 200.", "fixed"],
+      ["check", "Recipes in the right group", "Search groups now come from each recipe's own dish type, so a Christmas pork loin is under Christmas and Main dishes, not Cookies.", "fixed"],
+      ["bookmark", "Pick up where you left off", "Open a recipe from your results and go back: you return to the same search, filters and spot in the list. The tabs keep their place too.", "better"],
+      ["book", "Swipe through the whole cookbook", "Swiping now works everywhere in the book, from the cover through the Contents to the last page. Before, swipes that started on a link or button did nothing.", "fixed"],
+      ["book", "A rebuilt Contents", "Desserts has its own sections, like Cookies, Cakes and Pies. Every recipe shows a small photo and its page number, plus sections for Continue reading, your bookmarks and holidays.", "better"],
+      ["play", "Continue reading and bookmarks", "The book offers to continue exactly where you stopped. The ribbon on each recipe page bookmarks it, separately from your Favorites.", "new"],
+      ["play", "TikTok on every recipe", "Every recipe has a TikTok button on its page, in the book and in Cook mode. Find on TikTok searches for that dish, and a video you save on a recipe becomes Watch on TikTok.", "new"],
+      ["check", "Automatic updates", "The cookbook updates itself in the background and switches over at a quiet moment, never while you cook, run a timer or type. Every file is checked first, so a broken download is never used.", "better"],
+      ["gear", "What's new, once", "After an update, a short announcement appears once. The Update button in Settings is gone because you no longer need it.", "new"]
+    ]
+  },
+  {
+    v: "5.23.0", date: "2026-12-05", popup: false, title: "Every recipe reviewed, clearer screens, Remove recipe",
+    items: [
+      ["check", "All 5,088 recipes reviewed", "The remaining recipes were reviewed in context, with a second reviewer checking every correction. 80 recipes were re-checked against their original sources: 4 corrected, 76 keep a visible warning.", "recipes"],
+      ["shield", "More food-safety notes", "Safety notes now also cover fish, shellfish, raw dishes, raw eggs, organ meats, whole cuts and leftovers.", "better"],
+      ["edit", "Units follow through", "Choosing a unit for an ingredient converts the same ingredient in the directions too.", "better"],
+      ["gear", "Clearer screens", "Panels have a proper header row, buttons are easier to tap, and the tab bar and Cook header fit narrow screens and large text.", "better"],
+      ["trash", "Remove recipe", "You can remove a recipe you don't want, and bring it back from Settings → Removed recipes.", "new"],
+      ["warn", "Mismatched photos hidden", "64 photos that didn't show their dish are hidden.", "photos"]
+    ]
+  },
+  {
+    v: "5.22.0", date: "2026-12-04", popup: false, title: "Recipe accuracy audit",
+    items: [
+      ["check", "Accuracy audit of all 5,088 recipes", "Amounts in the ingredients and directions were checked against each other. Corrections were checked against the original sources, and cook notes were added where a source is unclear.", "recipes"],
+      ["edit", "Directions scale too", "Changing servings now also scales amounts in the reader and in shared recipe text.", "fixed"],
+      ["edit", "Exact metric amounts", "Metric amounts show as exact numbers instead of fractions.", "fixed"]
+    ]
+  },
+  {
+    v: "5.21.0", date: "2026-12-04", popup: false, title: "Your own Always on hand list",
+    items: [["jar", "Always on hand", "In Pantry you can now choose which staples always count as on hand, and add your own.", "new"]]
+  },
+  {
+    v: "5.20.3", date: "2026-12-04", popup: false, title: "Flour and butter always on hand",
+    items: [["jar", "Flour and butter", "Flour and butter count as always on hand.", "better"]]
+  },
+  {
+    v: "5.20.2", date: "2026-12-04", popup: false, title: "Everyday staples count as on hand",
+    items: [["jar", "Staples are never missing", "Tap water, ice, salt, black pepper, everyday oil and plain sugar count as always on hand: never shown as missing and never added to the grocery list.", "better"]]
+  },
+  {
+    v: "5.20.1", date: "2026-12-03", popup: false, title: "Remembered conversions and recipe sharing",
+    items: [
+      ["edit", "Conversions are remembered", "A unit you choose on a recipe is remembered, and kept in backups.", "better"],
+      ["globe", "Share a recipe", "Recipes can be shared with a direct link.", "new"],
+      ["check", "Back and Close", "Back and Close stay clear of the iPhone's notch and home bar.", "fixed"]
+    ]
+  },
+  {
+    v: "5.20.0", date: "2026-12-03", popup: false, title: "Tap a measurement to convert it",
+    items: [["edit", "Unit conversion", "Tap any measurement to convert it: °F and °C, gas mark, US and metric volume, weight, length, and cups to grams by ingredient.", "new"]]
+  },
+  {
+    v: "5.19.0", date: "2026-12-03", popup: false, title: "More recipe photos",
+    items: [["star", "8 more photos", "8 openly licensed photos, licences checked at the source. 4,849 of 5,088 recipes now have a photo.", "photos"]]
+  },
+  {
+    v: "5.18.0", date: "2026-12-03", popup: false, title: "More recipe photos",
+    items: [["star", "32 more photos", "4,841 of 5,088 recipes now have a photo, including 193 of the 225 Egyptian recipes.", "photos"]]
+  },
+  {
+    v: "5.17.0", date: "2026-12-02", popup: false, title: "More recipe photos",
+    items: [["star", "54 more photos", "4,809 of 5,088 recipes now have a photo, including 187 of the 225 Egyptian recipes.", "photos"]]
+  },
+  {
+    v: "5.16.0", date: "2026-12-02", popup: false, title: "More recipe photos",
+    items: [["star", "93 more photos", "4,755 of 5,088 recipes now have a photo.", "photos"]]
+  },
+  {
+    v: "5.15.0", date: "2026-12-02", popup: false, title: "My Pantry and Add Groceries",
+    items: [
+      ["jar", "My Pantry", "Pantry opens on just what you have, with search, a category filter, sorting, Edit and Remove.", "new"],
+      ["cart", "Add Groceries", "Adding groceries is its own view: search, filter by aisle, and tap to add or remove.", "new"],
+      ["star", "241 more photos", "4,662 of 5,088 recipes now have a photo.", "photos"]
+    ]
+  },
+  {
+    v: "5.14.2", date: "2026-12-01", popup: false, title: "Photo correction",
+    items: [["star", "Corrected photo", "A recipe now shows its replacement photo, which had been left out of the previous release.", "fixed"]]
+  },
+  {
+    v: "5.14.1", date: "2026-12-01", popup: false, title: "677 more photos",
+    items: [["star", "677 more photos", "4,172 of 5,088 recipes now have a photo, each reviewed and credited to its photographer.", "photos"]]
+  },
+  {
+    v: "5.14.0", date: "2026-12-01", popup: false, title: "A Favorites screen",
+    items: [["heart", "Favorites", "A Favorites tab and a Favorites button on Home open every saved recipe with its photo, with search, a category filter and sorting. Tap the heart to remove one.", "new"]]
+  },
+  {
+    v: "5.13.8", date: "2026-12-01", popup: false, title: "More recipe photos",
+    items: [["star", "19 more photos", "From Openverse, each credited to its photographer.", "photos"]]
+  },
+  {
+    v: "5.13.7", date: "2026-12-01", popup: false, title: "More recipe photos",
+    items: [["star", "7 more photos", "From Pexels, each credited to its photographer.", "photos"]]
+  },
+  {
+    v: "5.13.6", date: "2026-11-30", popup: false, title: "More Egyptian photos",
+    items: [["star", "8 Egyptian photos", "Found by searching Arabic dish names, licences checked at the source. 100 of the 225 Egyptian recipes now have a photo.", "photos"]]
+  },
+  {
+    v: "5.13.5", date: "2026-11-30", popup: false, title: "Shared photos for the same dish",
+    items: [["star", "7 more photos", "Dishes that are the same under another spelling now share a photo.", "photos"]]
+  },
+  {
+    v: "5.13.4", date: "2026-11-30", popup: false, title: "More recipe photos",
+    items: [["star", "20 more photos", "Found with a search in several languages.", "photos"]]
+  },
+  {
+    v: "5.13.3", date: "2026-11-30", popup: false, title: "More recipe photos",
+    items: [["star", "9 more photos", "Found with a search in several languages.", "photos"]]
+  },
+  {
+    v: "5.13.2", date: "2026-11-30", popup: false, title: "Egyptian photos",
+    items: [["star", "5 Egyptian photos", "Aish Shamsi, Meshabek, Termes, Shorbet Ful Nabet and Farasheeh now have photos.", "photos"]]
+  },
+  {
+    v: "5.13.1", date: "2026-11-30", popup: false, title: "More recipe photos",
+    items: [["star", "49 more photos", "Mostly for the recipes translated from KochWiki.", "photos"]]
+  },
+  {
+    v: "5.13", date: "2026-11-30", popup: false, title: "5,088 recipes",
+    items: [
+      ["globe", "896 recipes from KochWiki", "Translated and adapted from the German KochWiki, credited per page, with US measures and Fahrenheit added.", "recipes"],
+      ["globe", "41 more Egyptian recipes", "Researched Egyptian recipes with their sources listed, bringing the Egyptian collection to 225. They are marked AI-assisted and not kitchen-tested.", "recipes"],
+      ["star", "Photo replacements", "319 photos whose rights could not be confirmed were replaced by openly licensed photos.", "photos"]
+    ]
+  },
+  {
+    v: "5.12.4", date: "2026-11-30", popup: false, title: "Photos added and corrected",
+    items: [["star", "28 more photos, 9 corrected", "9 recipes whose photo showed a different dish now show the right one.", "photos"]]
+  },
+  {
+    v: "5.12.3", date: "2026-11-30", popup: false, title: "342 more photos and a smoother book",
+    items: [
+      ["star", "342 more photos", "Including new, matching photos for 21 recipes whose photo had been hidden.", "photos"],
+      ["book", "Smoother page turns", "The book does less work on each page turn.", "better"]
+    ]
+  },
+  {
+    v: "5.12.2", date: "2026-11-29", popup: false, title: "506 more photos",
+    items: [["star", "506 more photos", "For the recipes added in 5.12, each viewed next to its recipe before use.", "photos"]]
+  },
+  {
+    v: "5.12.1", date: "2026-11-29", popup: false, title: "More photos for the new recipes",
+    items: [["star", "79 more photos", "For the recipes added in 5.12.", "photos"]]
+  },
+  {
+    v: "5.12", date: "2026-11-29", popup: false, title: "4,151 recipes",
+    items: [
+      ["book", "2,493 recipes from the Wikibooks Cookbook", "Each credited to its source page, with kitchen guidance and food-safety notes.", "recipes"],
+      ["globe", "71 more Egyptian recipes", "The Egyptian collection grew from 110 to 184.", "recipes"],
+      ["book", "Better chapters", "Recipes are placed in chapters by name, source and main ingredient, and large sections are split by region.", "better"]
+    ]
+  },
+  {
+    v: "5.11.4", date: "2026-11-29", popup: false, title: "343 more photos",
+    items: [["star", "343 more photos", "Openly licensed and checked against each recipe.", "photos"]]
+  },
+  {
+    v: "5.11.3", date: "2026-11-29", popup: false, title: "104 more photos",
+    items: [["star", "104 more photos", "Openly licensed and checked against each recipe.", "photos"]]
+  },
+  {
+    v: "5.11.2", date: "2026-11-29", popup: false, title: "Original photos restored",
+    items: [["star", "Original photos back", "The original photos for the world recipes were reviewed and restored, credited on each recipe.", "photos"]]
+  },
+  {
+    v: "5.11.1", date: "2026-11-29", popup: false, title: "Safer sharing, reset and updates",
+    items: [
+      ["shield", "Sharing codes only add", "Importing a sharing code merges it in and never erases anything, with a preview and Undo.", "fixed"],
+      ["gear", "Reset everything", "Reset now starts exactly like a fresh install.", "fixed"],
+      ["check", "Update now", "Update now waited for the new version and checked it before switching.", "fixed"]
+    ]
+  },
+  {
+    v: "5.11", date: "2026-11-28", popup: false, title: "Tidier chapters and recipe screen",
+    items: [
+      ["book", "Chapter corrections", "Pork is split into four sections, and recipes in the wrong chapter were moved.", "better"],
+      ["pot", "Cooking Mode returns to the recipe", "Closing Cooking Mode takes you back to the recipe you started from.", "fixed"],
+      ["plate", "Clearer recipe screen", "The dish, its facts and Start cooking come first, then Favorite, Plan, Shop and Book.", "better"]
+    ]
+  },
+  {
+    v: "5.10", date: "2026-11-28", popup: false, title: "Smoother cookbook and fixes",
+    items: [
+      ["book", "Turning back on iPhone", "Turning back a page in the book works on iPhone.", "fixed"],
+      ["book", "Meat & Game", "\"Beef & Lamb\" became Meat & Game, and large vegetable sections were split.", "better"],
+      ["pot", "Cooking Mode and print fixes", "Cooking Mode panels, the header and printing were tidied.", "fixed"]
+    ]
+  },
+  {
+    v: "5.9", date: "2026-11-28", popup: false, title: "16 chapters, personal cookbooks and the recipe importer",
+    items: [
+      ["book", "16 chapters and a printed-style Contents", "The cookbook is organised in 16 chapters with a Contents page like a printed book.", "new"],
+      ["edit", "Recipe importer", "Paste a recipe's text to add it as your own, with your own photo.", "new"],
+      ["book", "Personal cookbooks", "Make your own cookbooks with a title, cover, chapters and notes, and save them as a PDF.", "new"],
+      ["search", "Search quick actions", "Search results had Book, Cook, Favorite, Bookmark, Plan and Shop buttons.", "new"]
+    ]
+  },
+  {
+    v: "5.7", date: "2026-11-27", popup: false, title: "The animated cookbook is back",
+    items: [
+      ["book", "One-tap Cookbook and Pantry", "The page-turn Cookbook and Pantry tabs are back, with doors on Home.", "fixed"],
+      ["gear", "A warmer look", "Drawn icons replace emojis, with a warm theme, and the release number shows in Settings.", "better"]
+    ]
+  },
+  {
+    v: "5.6", date: "2026-11-27", popup: false, title: "Continue reading",
+    items: [["bookmark", "Continue reading", "Continue reading, bookmarks and recently viewed lists, which survive restarting the app, and swiping between recipes.", "new"]]
+  },
+  {
+    v: "5.5", date: "2026-11-27", popup: false, title: "Reader navigation",
+    items: [["book", "Previous and next", "Move to the previous or next recipe and chapter, with bookmarks and recently viewed.", "new"]]
+  },
+  {
+    v: "5.4", date: "2026-11-27", popup: false, title: "36 Egyptian recipes",
+    items: [["globe", "Egyptian batch 1", "36 Egyptian recipes, bringing the collection to 110.", "recipes"]]
+  },
+  {
+    v: "5.3", date: "2026-11-27", popup: false, title: "Search and Contents",
+    items: [
+      ["search", "Search everywhere", "One search for recipes, chapters, cuisines, pantry and the grocery list.", "new"],
+      ["book", "Contents by chapter", "Chapters with expandable sections and recipe counts, plus an Egyptian collection.", "new"]
+    ]
+  },
+  {
+    v: "5.2", date: "2026-11-27", popup: false, title: "Household sharing",
+    items: [["shield", "Household sharing", "Share the household's cookbook data between phones using files, set up with a 12-word code and a 4-digit check number. No account and no internet service involved.", "new"]]
+  },
+  {
+    v: "5.0.1", date: "2026-11-27", popup: false, title: "Settings fix",
+    items: [["gear", "Settings after a restore", "Settings no longer crashes after restoring an older backup.", "fixed"]]
+  },
+  {
+    v: "3.1", date: "2026-11-26", popup: false, title: "Unverified photos removed",
+    items: [["star", "Photo clean-up", "Photos that could not be verified were removed, and those recipes show an illustration instead.", "photos"]]
+  },
+  {
+    v: "3.0", date: "2026-11-26", popup: false, title: "Your cooking history and kitchen",
+    items: [
+      ["edit", "Cooking history", "Cooking history with photos, recipe versions you can compare, and collections.", "new"],
+      ["dice", "Pick for me", "Suggestions, Use What We Have, and leftovers with storage advice.", "new"],
+      ["jar", "Pantry and planning", "Pantry amounts, aisle order, prep plans and a more flexible planner.", "new"],
+      ["box", "Safer backups", "Backups are checked, previewed and can be undone, and include photos.", "better"]
+    ]
+  },
+  {
+    v: "2.0", date: "2026-11-26", popup: false, title: "Kitchen assistant",
+    items: [
+      ["help", "Kitchen guidance", "Storage, reheating, make-ahead, doneness and common mistakes for each recipe, and \"Help! My dish went wrong\".", "new"],
+      ["pot", "Cooking mode and timers", "Step-by-step cooking mode with progress and read-aloud, and timers you can pause, adjust and name.", "new"],
+      ["timer", "Meal timeline", "Plan several dishes together on one timeline.", "new"]
+    ]
+  },
+  {
+    v: "1.0", date: "2026-11-26", popup: false, title: "Chef notes and smarter pantry",
+    items: [
+      ["knife", "Chef notes", "Which ingredients matter, swaps and tips for every recipe.", "new"],
+      ["cart", "Smarter grocery list", "The grocery list is split into must buy, recommended and optional.", "new"],
+      ["timer", "Alarms", "Timer alarms repeat until you stop them.", "better"]
     ]
   }
 ];
