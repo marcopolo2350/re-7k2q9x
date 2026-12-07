@@ -170,25 +170,30 @@
     ok("reset uses the same fields as a genuine fresh installation", Object.keys(genuine).every(k => k in fi), Object.keys(genuine).filter(k => !(k in fi)).join(","));
     go("home");
 
-    /* 10. Update now */
+    /* 10. automatic updates (v5.24) */
     const ctrl = navigator.serviceWorker && navigator.serviceWorker.controller;
     const v = await swVersion(ctrl), served = ((await (await fetch("sw.js", { cache: "no-store" })).text()).match(/VERSION="([^"]+)"/) || [])[1];
     ok("the running build is read from the worker that controls the page", v && v === served, v + " / " + served);
-    const realBuild = appBuild, realWait = UPD_WAIT;
-    settings(); await sleep(200);
-    appBuild = async () => ({ running: "aaaaaaaaaa", latest: "bbbbbbbbbb" }); UPD_WAIT = 1500;
+    /* v5.24: updates install themselves; Settings keeps only a quiet version line and the release history */
     closeSheet(); settings(); await sleep(300);
     const vb = document.querySelector("#sheetIn .verbox");
-    ok("when a newer build exists, Settings → About this app shows the Update now button", !!(vb && vb.querySelector('[data-a="appUpdate"]')) && /About this app/.test(vb.textContent), vb && vb.textContent);
-    const p1 = A.appUpdate(), p2 = A.appUpdate();
-    ok("repeated Update now taps run one update", p1 === p2);
-    const r1 = await p1;
-    const vl = (document.getElementById("verLine") || {}).textContent || "";
-    ok("if the new version cannot take over, there is no reload and the status says which build is still running", r1 === false && /didn't finish installing/.test(vl) && /Still running build aaaaaaaaaa/.test(vl) && /Try again/.test(vl), vl);
-    appBuild = async () => ({ running: "aaaaaaaaaa", latest: "" });
-    const r2 = await A.appUpdate();
-    ok("without a connection Update now reports it and offers a retry", r2 === false && /Couldn't reach the site/.test((document.getElementById("verLine") || {}).textContent || ""));
-    appBuild = realBuild; UPD_WAIT = realWait; closeSheet();
+    ok("Settings has no manual update controls, only the version and Release history", !!vb && !vb.querySelector('[data-a="appUpdate"]') && /updates install automatically/.test(vb.textContent) && !!vb.querySelector('[data-a="relHist"]'), vb && vb.textContent);
+    closeSheet();
+    /* never reloads into a new version while cooking, typing or with a form open */
+    const realCk = ck; ck = { id: RECIPES[0].id, i: 0, s: 2, got: {}, done: {} };
+    ok("an update never takes over during Cook mode", DISC.busy() === "cooking");
+    ck = realCk;
+    DISC.UPD.pending = true; const was = location.href; ck = { id: RECIPES[0].id, i: 0, s: 2, got: {}, done: {} }; DISC.applyUpdate("test"); ck = realCk;
+    ok("a pending update waits instead of reloading while busy", DISC.UPD.pending === true && location.href === was);
+    DISC.UPD.pending = false;
+    const swText = await (await fetch("sw.js", { cache: "no-store" })).text();
+    ok("the service worker verifies every downloaded file before switching versions", /const HASH=\{"index\.html":"[0-9a-f]{64}"/.test(swText) && /checksum/.test(swText) && /if\(!had\)await caches\.delete\(SHELL\)/.test(swText));
+    /* What's New: shown once for each installed release, remembered permanently */
+    const seen0 = S.seenRelease;
+    S.seenRelease = "v5.23.0"; ok("What's New lists releases newer than the last one seen", DISC.notesSince("v5.23.0").length >= 1 && DISC.notesSince(RELEASE).length === 0);
+    { const w = document.getElementById("wnW"); if (w) w.remove(); closeSheet(); if (typeof ck !== "undefined") ck = null; }
+    { const g = document.getElementById("gate"), gd = g ? g.style.display : ""; if (g) g.style.display = "none"; S.seenRelease = RELEASE; const r = DISC.wnMaybe(); if (g) g.style.display = gd; ok("an acknowledged release is never announced again", r === true && !document.getElementById("wnW"), "wnMaybe=" + r + " busy=" + DISC.busy()); }
+    S.seenRelease = seen0;
   } catch (e) { ok("tests ran to the end", false, e && e.stack || e); }
   finally { if (ORIG != null) localStorage.setItem(KEY, ORIG); else localStorage.removeItem(KEY); S = load(); syncMine(); try { closeSheet(); render(); } catch (e) {} }
   const pass = out.filter(x => x.pass).length;

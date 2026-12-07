@@ -2,7 +2,7 @@
    or text, headings over buttons, images over text. Used by selftest-layout.js and the layout harness at many widths.
    LAYOUT_OVERLAPS(root?) -> [{a, b, area}] ; LAYOUT_TARGETS(root?) -> controls smaller than 44 x 44. */
 (function () {
-  const vis = e => { const d = e.closest("details:not([open])"); if (d && !e.closest("summary")) return false; const s = getComputedStyle(e); if (s.visibility === "hidden" || s.display === "none" || +s.opacity === 0) return false; const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth; };
+  const vis = e => { /* hidden if any closed <details> above it, at any level, contains it outside its own summary */ for (let x = e, d; x && (d = x.closest("details:not([open])")); x = d.parentElement) { const sum = d.querySelector(":scope > summary"); if (!sum || !sum.contains(e)) return false; } const s = getComputedStyle(e); if (s.visibility === "hidden" || s.display === "none" || +s.opacity === 0) return false; const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth; };
   const ownText = e => [...e.childNodes].some(n => n.nodeType === 3 && n.nodeValue.trim());
   const name = e => (e.tagName.toLowerCase() + (e.id ? "#" + e.id : "") + (typeof e.className === "string" && e.className.trim() ? "." + e.className.trim().split(/\s+/).slice(0, 2).join(".") : "") + " “" + (e.getAttribute("aria-label") || e.textContent || e.alt || "").trim().replace(/\s+/g, " ").slice(0, 30) + "”");
   /* text rectangles: the actual glyph boxes, so a wide block with short text does not count as covering its whole width */

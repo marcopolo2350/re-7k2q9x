@@ -40,7 +40,7 @@ async function main() {
   check("switching away hides the app tab and stops animation frames (test precondition)", v === "hidden" && rf === false, v + ", frame fired " + rf);
 
   /* 2. opening the cookbook while hidden: it must be ready, at the right page, when the user comes back */
-  await ev("openBook(0);1"); await sleep(2500);
+  await ev("S.resume=null;openBook(0);1"); await sleep(2500);
   const s1 = await state();
   await show(); await sleep(1500);
   const s2 = await state();
@@ -86,7 +86,7 @@ async function main() {
 
   /* 5. reading position survives backgrounding: close the book while hidden, reopen when back */
   await hide(); await ev("closeBook();1"); await sleep(800); await show(); await sleep(500);
-  await ev("openBook(0);1"); await sleep(2000);
+  await ev("S.resume=null;openBook(0);1"); await sleep(2000);
   const s7 = await state();
   check("the book reopens and is usable after being closed in the background", s7.open && s7.built && s7.st === "read", JSON.stringify(s7));
   console.log(JSON.stringify({ RESULT: { pass, fail, width: W, height: H } }));

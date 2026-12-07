@@ -44,13 +44,13 @@ go();
 tap('.top [data-a="gSearch"]', null, 600);
 check("J2 search opens from the header with the keyboard field focused", "document.activeElement&&document.activeElement.id==='gq'");
 type("koshari"); wait(700);
-check("J2 typing shows matching recipes", "[document.querySelectorAll('#sheetIn .sres').length>0, document.querySelectorAll('#sheetIn .sres').length+' results']");
+check("J2 typing shows matching recipes with thumbnails", "[document.querySelectorAll('#sheetIn .dt-card').length>0&&!!document.querySelector('#sheetIn .dt-card .dt-img'), document.querySelectorAll('#sheetIn .dt-card').length+' results']");
 shot("j2-results");
-tap('#sheetIn .sres [data-a="gOpen"]', null, 700);
+tap('#sheetIn .dt-card', null, 700);
 check("J2 a result opens the recipe", "sheetKind==='detail'&&/oshar/i.test(document.querySelector('#sheetIn .d-t').textContent)");
 tap('#sheetIn [data-a="gBack"]', null, 600);
-check("J2 Back to results returns to the same search", "sheetKind==='search'&&document.getElementById('gq').value==='koshari'&&document.querySelectorAll('#sheetIn .sres').length>0");
-tap('#sheetIn .sres [data-a="bookAt"]', null, 1600);
+check("J2 Back to results returns to the same search", "sheetKind==='search'&&document.getElementById('gq').value==='koshari'&&document.querySelectorAll('#sheetIn .dt-card').length>0");
+tap('#sheetIn .dt-card', null, 700); tap('#sheetIn [data-a="bookAt"]', null, 1600);
 check("J2 Book opens the recipe's page in the animated book", `[document.getElementById('book').classList.contains('open')&&/oshar/i.test(${bookPage}), ${bookPage}]`);
 shot("j2-book");
 
@@ -161,8 +161,47 @@ check("J8 Bookmark this recipe saves a bookmark", "[(S.bm||[]).includes(RECIPES[
 /* J9 settings */
 go();
 tap('.top [data-a="settings"]', null, 900);
-check("J9 Settings shows the release and build", "[/Release v/.test(document.getElementById('sheetIn').textContent), (document.querySelector('#sheetIn .verbox')||{}).textContent]");
+check("J9 Settings shows the release quietly, with no manual update controls", "[((document.querySelector('#sheetIn .verbox')||{}).textContent||'').includes('updates install automatically')&&!document.querySelector('#sheetIn [data-a=appUpdate]'), (document.querySelector('#sheetIn .verbox')||{}).textContent]");
 shot("j9-settings");
+
+/* J12 (v5.24) large result set: search -> automatic loading -> Load more -> open -> Back to the same place */
+go();
+tap('.top [data-a="gSearch"]', null, 600); S.push({ eval: "(()=>{const i=document.getElementById('gq');i.value='';i.dispatchEvent(new Event('input',{bubbles:true}));return 1})()" }); wait(400); type("cookies"); wait(1200);
+check("J12 cookies shows only cookies, with an accurate counter", "(()=>{const L=DISC.compute().L;return [L.length>100&&L.every(r=>DISC.hasTag(r,'cookies'))&&/Showing 30 of /.test(document.querySelector('.dt-count').textContent), document.querySelector('.dt-count').textContent]})()");
+S.push({ eval: "(()=>{const s=document.getElementById('sheet');s.scrollTop=s.scrollHeight;return 1})()" }); wait(1500);
+check("J12 scrolling to the end loads more results automatically", "[document.querySelectorAll('.dt-card').length>30, document.querySelectorAll('.dt-card').length]");
+tap("#dtMore", null, 800);
+check("J12 Load more adds the next recipes with no duplicates or gaps", "(()=>{const ids=[...document.querySelectorAll('.dt-card')].map(x=>x.dataset.id);const L=DISC.compute().L.map(r=>String(r.id));return [ids.length>=90&&new Set(ids).size===ids.length&&ids.every((x,i)=>x===L[i]), ids.length]})()");
+S.push({ eval: "(()=>{const cs=[...document.querySelectorAll('.dt-card')];const c=cs[cs.length-3];c.scrollIntoView({block:'center'});window.__y=document.getElementById('sheet').scrollTop;window.__n=cs.length;window.__id=c.dataset.id;return 1})()" });
+S.push({ eval: "(()=>{document.querySelector('.dt-card[data-id=\"'+window.__id+'\"]').click();return 1})()" }); wait(800);
+tap(".sx", null, 900);
+check("J12 Back returns to the same results, all loaded rows and the same scroll position", "[sheetKind==='search'&&Math.abs(document.getElementById('sheet').scrollTop-window.__y)<3&&document.querySelectorAll('.dt-card').length>=window.__n&&!!document.querySelector('.dt-card[data-id=\"'+window.__id+'\"]'), document.getElementById('sheet').scrollTop+' / '+window.__y]");
+shot("j12-back");
+
+/* J13 (v5.24) the book turns page by page from the cover, through the Contents, into the first chapter.
+   Portrait shows one page per turn; a wide screen shows two-page spreads (cover, then pages 1-2 with the Contents on the right). */
+const LAND = "(innerWidth>innerHeight)";
+go();
+S.push({ eval: "(()=>{S.resume=null;save();openBook(0);return 1})()" }); wait(2500);
+S.push({ swipe: [330, 420, 40], pts: 12 }); wait(1700);
+S.push({ eval: `(()=>{if(!${LAND})return 0;return 1})()` });
+S.push({ swipe: [330, 420, 40], pts: 12, label: "2nd" }); wait(1700);
+check("J13 swiping from the cover reaches the Contents (or the spread after it)", `[${LAND}?curPage()===3:curPage()===2, curPage()]`);
+S.push({ eval: "window.__c=curPage();1" });
+S.push({ swipe: [330, 700, 40], pts: 12 }); wait(1700);
+check("J13 the next swipe turns forward into the recipes", "[curPage()>window.__c&&curPage()>=3, curPage()]");
+S.push({ eval: "window.__c=curPage();1" });
+{ const X = "(innerWidth>innerHeight?innerWidth*0.75:innerWidth/2)"; S.push({ eval: `window.__vx=Math.round(${X});1` }); }
+/* a real vertical drag in the middle of the page, as when scrolling a long recipe */
+for (const [t, y] of [["touchStart", 300], ["touchMove", 380], ["touchMove", 460], ["touchMove", 540], ["touchEnd", 540]]) S.push({ cdp: { method: "Input.dispatchTouchEvent", params: { type: t, touchPoints: t === "touchEnd" ? [] : [{ x: 300, y }] } } });
+wait(1200);
+check("J13 a vertical drag does not turn the page", "[curPage()===window.__c, curPage()]");
+/* starts 120 px in: a swipe from the very edge is the browser's own Back gesture in the test browser */
+S.push({ swipe: [120, 420, 360], pts: 12 }); wait(1700);
+check("J13 swiping right turns back", "[curPage()<window.__c, curPage()]");
+S.push({ eval: "(()=>{pf.turnToPage(2);syncCnt(2);return 1})()" }); wait(1200);
+S.push({ swipe: [330, 700, 40], pts: 12 }); wait(1700);
+check("J13 a swipe that starts on the Contents page's chapter list turns the page", "[curPage()>=3, curPage()]");
 
 fs.writeFileSync(out + "/journeys.json", JSON.stringify({ width: 390, height: 844, mobile: true, scale: 2, profile: "journeys", steps: S }));
 console.log(out + "/journeys.json", S.length, "steps");

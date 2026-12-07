@@ -155,9 +155,21 @@ def build():
         with open(P(f), "rb") as fh:
             h.update(fh.read())
     v = h.hexdigest()[:10]
+    # per-file SHA-256 so the service worker can verify every downloaded file before switching versions
+    hashes = {}
+    for u in pre:
+        f = u.split("?")[0]
+        if f == "./":
+            continue
+        with open(P(f), "rb") as fh:
+            hashes[u] = hashlib.sha256(fh.read()).hexdigest()
+    hj = json.dumps(hashes, separators=(",", ":"))
     new = re.sub(r'const VERSION="[^"]*";', f'const VERSION="{v}";', sw, count=1)
-    if re.sub(r'const VERSION="[^"]*";', "", new) != re.sub(r'const VERSION="[^"]*";', "", sw):
-        raise SystemExit("refusing to write sw.js: more than VERSION would change")
+    if "const HASH=" in new:
+        new = re.sub(r"const HASH=\{[^\n]*\};", lambda m: f"const HASH={hj};", new, count=1)
+    strip = lambda t: re.sub(r"const HASH=\{[^\n]*\};", "", re.sub(r'const VERSION="[^"]*";', "", t))
+    if strip(new) != strip(sw):
+        raise SystemExit("refusing to write sw.js: more than VERSION and HASH would change")
     if new != sw:
         write("sw.js", new)
     print(f"VERSION={v}")

@@ -13,7 +13,7 @@
   const B = BASE, sl = ms => new Promise(r => setTimeout(r, ms));
   try {
     /* ---------- data ---------- */
-    ok("data", "1551 original plus the Egyptian batch and the v5.12 library recipes", B.length === 1551 + (typeof EGYPT !== "undefined" ? EGYPT.length : 0) + (typeof LIB2 !== "undefined" ? LIB2.length : 0), B.length);
+    ok("data", "1551 original plus the Egyptian batch, the v5.12 library and the v5.24 desserts", B.length === 1551 + (typeof EGYPT !== "undefined" ? EGYPT.length : 0) + (typeof LIB2 !== "undefined" ? LIB2.length : 0) + (typeof LIB3 !== "undefined" ? LIB3.length : 0), B.length);
     ok("data", "unique recipe ids", new Set(B.map(r => r.id)).size === B.length);
     ok("data", "ingredients and steps on every recipe", B.every(r => r.i.length && r.st.length));
     ok("data", "photo on every recipe", B.every(r => r.img), B.filter(r => !r.img).length + " missing");
@@ -135,6 +135,25 @@
       S.hidden = h0; S.fav = f0; syncMine();
       ok("remove recipe", "a removed recipe leaves the cookbook, recently viewed, bookmarks, search and suggestions, stays in the master library, and Restore brings it back", gone && back);
       ok("remove recipe", "removed recipes travel with backups", typeof CODE_FIELDS === "undefined" || /removed/.test(CODE_FIELDS.hidden || "")); }
+    /* v5.24 permanent checks: TikTok on every recipe, discovery classification, occasions, the book's contents, new desserts */
+    if (window.DISC && window.COOKBOOK) {
+      const allR = RECIPES.concat((S.mine || []).map(m => R_(m.id)).filter(Boolean));
+      const tkBad = allR.filter(r => { const u = tkUrl(r); return !(typeof u === "string" && (u.indexOf("https://www.tiktok.com/search?q=") === 0 && decodeURIComponent(u.split("q=")[1]).trim().length > 2 || validTk(u))); });
+      ok("tiktok", "every recipe has a TikTok video link or a dish-specific TikTok search", !tkBad.length, tkBad.length + " without; e.g. " + tkBad.slice(0, 3).map(r => r.n).join(", "));
+      { const id = RECIPES.find(r => r.isNew).id; det = { id, s: R_(id).s, tk: false }; const h = dDetail(); ok("tiktok", "the recipe page always shows a labelled TikTok button", /data-a="tiktok"/.test(h) && /(Find|Watch) on TikTok/.test(h)); }
+      ok("tiktok", "native names are searched for titles like 'Name (English description)'", COOKBOOK.tkQuery({ n: "Barazek (Syrian Sesame Cookies)", cu: "Syrian", d: "" }) === "Barazek recipe");
+      const noCourse = RECIPES.filter(r => ![...DISC.tagsOf(r)].some(k => DISC.DTAG[k] && DISC.DTAG[k][0] === "course"));
+      ok("discovery", "almost every recipe has a course for browsing", noCourse.length < RECIPES.length * 0.03, noCourse.length + " without a course");
+      ok("discovery", "dessert subcategories exist for cookies, cakes, pies, brownies, cheesecakes, pastries, puddings and frozen desserts", ["cookies", "cakes", "pies", "brownies", "cheesecakes", "pastries", "puddings", "frozen"].every(k => RECIPES.some(r => DISC.hasTag(r, k))));
+      ok("occasions", "movable dates are calculated per year", DISC.easterW(2027).toDateString() === new Date(2027, 2, 28).toDateString() && DISC.easterO(2027).toDateString() === new Date(2027, 4, 2).toDateString() && DISC.occDate("thanksgiving", 2027).getDate() === 25);
+      ok("occasions", "every holiday and occasion has recipes", DISC.OCC.every(([k]) => RECIPES.some(r => DISC.hasTag(r, k))), DISC.OCC.filter(([k]) => !RECIPES.some(r => DISC.hasTag(r, k))).map(x => x[0]).join(","));
+      const B = ORG.book(); const vis = RECIPES.filter(r => !(S.hidden || []).includes(r.id));
+      ok("book", "the contents and the book include every recipe exactly once", B.total === vis.length && new Set(B.order).size === B.order.length, B.total + " / " + vis.length);
+      const dch = B.chapters.find(c => c.k === "desserts"); const secN = dch ? dch.secs.map(s => s.name.split(" · ")[0]) : [];
+      ok("book", "Desserts has its own sections for cookies, cakes, pies, brownies, cheesecakes and pastries", ["Cookies", "Cakes & cupcakes", "Pies, tarts & cobblers", "Brownies & bars", "Cheesecakes", "Pastries & doughnuts"].every(n => secN.includes(n)), secN.join(" | "));
+      if (typeof LIB3 !== "undefined") ok("desserts", "every v5.24 dessert names its published source and is listed as new", LIB3.every(a => RID[a[0]] && RID[a[0]].isNew && LIB3_SRC[a[0]] && /^https?:\/\//.test(LIB3_SRC[a[0]][4][0][2])));
+      ok("book", "Continue reading falls back to the nearest page when its recipe is gone", (() => { const s0 = S.resume; S.resume = { part: 0, id: 99999999, pos: 5, at: 1 }; const t = COOKBOOK.resumeTarget(); S.resume = s0; return t && !t.exact && RID[t.id]; })());
+    }
     if (window.RNOTES) { const N = id => (R_(id) ? RNOTES(R_(id)) : ["missing"]).filter(x => /^Food safety/.test(x)).join(" ");
       const t = [[3011, /organ meats to 160°F/], [3082, /eaten raw/], [200168, /pasteurized eggs/], [53487, /^$/], [210184, /^$/], [210510, /^$/], [3006, /^$/], [201882, /^$/], [201043, /fish to 145°F/], [52840, /shells open/]];
       const bad = t.filter(([i, re]) => !re.test(N(i)));

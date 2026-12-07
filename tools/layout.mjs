@@ -31,8 +31,16 @@ const SCREENS = [
   ["cook-step2", "closeAll(); openCook(3006); setTimeout(()=>{const b=[...document.querySelectorAll('#cook button')].find(b=>/next/i.test(b.textContent));b&&b.click()},300)", "#cook"],
   ["book", "closeAll(); openBook()", "#book"],
   ["book-recipe", "closeAll(); openBook(3006)", "#book"],
+  /* v5.24 screens */
+  ["search-results", "closeAll(); DISC.DS().q='cookies'; DISC.DS().chips=[]; A.gSearch(); setTimeout(()=>{const i=document.getElementById('gq');i.value='cookies';i.dispatchEvent(new Event('input',{bubbles:true}))},100)", "#sheet"],
+  ["search-filters", "closeAll(); DISC.DS().q='chicken'; DISC.DS().chips=[]; A.gSearch(); setTimeout(()=>document.querySelector('[data-a=dFilt]').click(),400)", "#sheet"],
+  ["occasions", "closeAll(); A.occAll()", "#sheet"],
+  ["holiday", "closeAll(); A.dOcc({dataset:{k:'christmas'}})", "#sheet"],
+  ["contents", "closeAll(); S.bm=[3006]; A.tocOpen()", "#sheet"],
+  ["whats-new", "closeAll(); DISC.wnShow(RELEASE_NOTES,false)", "#wnW"],
+  ["book-continue", "closeAll(); saveResume(0,3006); S.resume.page=PG0+2; openBook(); setTimeout(()=>COOKBOOK.showResumePop(COOKBOOK.resumeTarget()),700)", "#book"],
 ];
-const prep = `window.closeAll=()=>{try{document.querySelectorAll('.ucm').forEach(e=>e.remove());if(document.getElementById('cook').style.display==='flex'||document.getElementById('cook').classList.contains('open'))closeCook()}catch(e){}try{if(document.getElementById('book').classList.contains('open'))closeBook()}catch(e){}try{closeSheet()}catch(e){}};1`;
+const prep = `window.closeAll=()=>{try{document.querySelectorAll('.ucm,#wnW,#bkPop').forEach(e=>e.remove());document.getElementById('book').classList.remove('bkpop-on');if(document.getElementById('cook').style.display==='flex'||document.getElementById('cook').classList.contains('open'))closeCook()}catch(e){}try{if(document.getElementById('book').classList.contains('open'))closeBook()}catch(e){}try{closeSheet()}catch(e){}};1`;
 for (const c of CASES) {
   const S = [];
   S.push({ go: base + "?testenv=1&r=" + Date.now(), settle: 1200 }, { until: "window.APP_READY===true", ms: 60000, label: "ready" });

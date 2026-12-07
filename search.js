@@ -74,13 +74,13 @@ const SEARCH = (() => {
     return s;
   }
   /* ---------- search ---------- */
-  function run(qs, filt) {
+  function run(qs, filt, nocap) {
     const q = parse(qs), ix = index(), res = { recipes: [], chapters: [], cuisines: [], pantry: [], grocery: [], plans: [], history: [], q };
     if (!q.raw) return res;
     const want = t => !filt || filt === "all" || filt === t;
     if (want("recipes")) {
       const sc = ix.map(e => [score(e, q), e]).filter(([s]) => s > 0).sort((a, b) => b[0] - a[0] || a[1].title.localeCompare(b[1].title) || a[1].id - b[1].id);
-      res.recipes = sc.slice(0, 200).map(([s, e]) => ({ id: e.id, s, e: e }));
+      res.recipes = (nocap ? sc : sc.slice(0, 200)).map(([s, e]) => ({ id: e.id, s, e: e }));
     }
     const tok = q.words.join(" ");
     if (tok && want("chapters")) res.chapters = ORG.CH.filter(([k, n]) => q.words.every(w => norm(n).includes(w) || (ORG.SUB[k] || []).some(([sn]) => norm(sn).includes(w)))).map(([k, n, e]) => ({ k, n, e }));

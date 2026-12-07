@@ -55,3 +55,14 @@ Totals: 1,041 lines across 939 recipes.
 
 ## Permanent checks
 `selftest.js` "recipe accuracy", "layout" and "remove recipe" groups, plus `tools/layout.mjs` and `tools/overlap.js`.
+
+## v5.24.0: 218 new desserts
+- The register now has 5,306 rows: the 5,088 above, unchanged, plus 218 desserts (ids 220001–220230).
+- **Sourcing:** each dessert is based on one named published recipe, credited on the recipe. Amounts, temperatures, times, pan sizes and yields are as published. Directions are written in new words. The recipes are not kitchen-tested.
+- **Second check:** a second reviewer reopened every source page.
+  - 170 confirmed, 50 corrected and 12 rejected.
+  - Of the rejected, 10 were near-duplicates of existing recipes, and 2 had a source that omits a needed sub-recipe or amount.
+  - The reviewer's page reader returns a processed version of each page, so word-for-word copying was checked only approximately.
+- **Cook notes:** 42 desserts show the cook a note where the source itself is inconsistent, for example two different bake times or a typo.
+- **Consistency audit:** it flagged 8 desserts. All were checked by hand and are not errors: the step uses part of a larger amount, or the second listing of an ingredient. They are marked as reviewed in `discover.js`.
+- **Photos:** 118 desserts have an openly licensed Wikimedia Commons photo. Each was viewed and matched to its recipe, and none is reused. 100 desserts have no photo.

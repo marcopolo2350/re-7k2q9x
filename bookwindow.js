@@ -83,6 +83,5 @@ window.__bookwin = BW;
    This is the last script. When it has run, every part of the app exists: the library, organisation, search, the book,
    sharing and the screens. Controls stay hidden until then (design.css), and test suites start on this signal
    instead of after a fixed delay. */
-window.APP_READY = true;
-document.body.classList.add("app-ready");
-dispatchEvent(new Event("app-ready"));
+/* v5.24: the ready signal moved to cookbook.js, which now loads last (after discover.js), so nothing can open the book
+   or start a test before the v5.24 chapter order, search and updater exist */

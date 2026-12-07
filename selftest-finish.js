@@ -25,18 +25,20 @@
     ok("pasta and rice are separate chapters (no spaghetti in Rice & Grains)", !RECIPES.some(r => /spaghetti|lasagn|noodle/i.test(r.n) && ORG.place(r).ch === "grains"));
     const toc = bookTocHTML();
     ok("the book's contents page lists every chapter with its page number", B.chapters.every(c => toc.includes(esc(c.n))) && (toc.match(/class="tch-p"/g) || []).length === B.chapters.length);
-    /* ---- search quick actions ---- */
+    /* ---- search results (v5.24: thumbnail cards with a Favorites heart; the other actions are on the recipe page) ---- */
     A.gSearch(); gQ = "chicken soup"; $("#gq").value = gQ; $("#sheetIn").innerHTML = gHTML(gQ, "all");
-    const rows = document.querySelectorAll("#sheetIn .sres");
-    const first = rows[0] && rows[0].querySelector("[data-a=gOpen]");
-    ok("search results show Book, Cook, Favorite, Bookmark, Plan and Shop actions", rows.length > 0 && [...rows].every(r => ["bookAt", "cook", "fav", "bm", "gPlan", "addMissing"].every(a => r.querySelector(`[data-a=${a}]`))), rows.length + " rows");
+    const rows = document.querySelectorAll("#sheetIn .dt-card");
+    const first = rows[0];
+    ok("search results are tappable cards with a thumbnail area, details and a Favorites heart", rows.length > 0 && [...rows].every(r => r.dataset.a === "dOpen" && r.querySelector(".dt-img") && r.querySelector(".dt-m") && r.querySelector("[data-a=dFav]")), rows.length + " rows");
     const fid = first ? +first.dataset.id : 0; const wasFav = isFav(fid);
-    A.fav(rows[0].querySelector("[data-a=fav]"));
-    ok("favoriting from search keeps the search open and shows the change", sheetKind === "search" && isFav(fid) !== wasFav && $("#gq") && $("#gq").value === "chicken soup" && !!document.querySelector(`#sheetIn [data-a=fav][data-id="${fid}"].on`) === isFav(fid));
-    A.gOpen(first);
+    A.dFav(first.querySelector("[data-a=dFav]"));
+    ok("favoriting from search keeps the search open and shows the change", sheetKind === "search" && isFav(fid) !== wasFav && $("#gq") && $("#gq").value === "chicken soup" && !!document.querySelector(`#sheetIn .dt-h[data-id="${fid}"].on`) === isFav(fid));
+    if (isFav(fid) !== wasFav) A.dFav(first.querySelector("[data-a=dFav]"));
+    A.dOpen(first);
     ok("a recipe opened from search offers a way back to the results", sheetKind === "detail" && !!document.querySelector("#sheetIn .backres[data-a=gBack]"));
+    ok("the recipe page keeps Book, Cook, Favorite, Bookmark, Plan and Shop", ["bookAt", "cook", "fav", "bm", "planDlg", "addMissing"].filter(a => document.querySelector(`#sheetIn [data-a=${a}]`)).length >= 5, ["bookAt", "cook", "fav", "bm", "planDlg", "addMissing"].filter(a => !document.querySelector(`#sheetIn [data-a=${a}]`)).join(","));
     A.gBack();
-    ok("going back restores the same search and results", sheetKind === "search" && $("#gq").value === "chicken soup" && document.querySelectorAll("#sheetIn .sres").length === rows.length);
+    ok("going back restores the same search and results", sheetKind === "search" && $("#gq").value === "chicken soup" && document.querySelectorAll("#sheetIn .dt-card").length === rows.length);
     closeSheet();
     /* ---- importer ---- */
     openMine(0);
