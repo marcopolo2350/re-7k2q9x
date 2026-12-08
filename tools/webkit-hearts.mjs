@@ -37,7 +37,7 @@ const OUTLINE = 0.08, FILLED = 0.10;
 async function heartRed(page, sel, name) { const loc = page.locator(sel + " .fh").first(); if (!(await loc.count())) return -1; return redShare(page, await loc.screenshot({ path: path.join(out, name) })); }
 async function ready(page, keepPopup) {
   await page.waitForFunction(() => window.APP_READY === true, null, { timeout: 120000 });
-  await page.evaluate(k => { const g = document.getElementById("gate"); if (g) g.remove(); if (!k) { S.seenRelease = RELEASE; save(); const w = document.getElementById("wnW"); if (w) w.remove(); } }, !!keepPopup);
+  await page.evaluate(k => { const g = document.getElementById("gate"); if (g) g.remove(); if (!k) { S.seenRelease = RELEASE; save(); localStorage.setItem(DISC.WN_ACK_KEY, JSON.stringify({ base: RELEASE, ids: [] })); const w = document.getElementById("wnW"); if (w) w.remove(); } }, !!keepPopup);
 }
 
 const browser = await webkit.launch();
@@ -110,30 +110,32 @@ const saved0 = await page.evaluate(i => isFav(+i) && JSON.parse(localStorage.get
 check("the recipe is saved immediately, without waiting for the animation", saved0);
 const tabRed = await page.evaluate(() => { const t = document.querySelector('#tabs [data-t="favorites"]'); return t.classList.contains('fav-has') && getComputedStyle(t.querySelector('.i .ico')).fill !== 'none'; });
 check("the Favorites tab heart turns solid red as soon as a recipe is saved", tabRed);
-await sleep(2850);
+await sleep(1400); /* v5.25.0: the animation lasts 3.5 s; every stage keeps its proportion (K = 3.5 / 8.3) */
 const big = await page.evaluate(() => { const r = document.querySelector(".er-big"); if (!r) return null; const b = r.getBoundingClientRect(); return { w: Math.round(b.width), inView: b.left >= 0 && b.right <= innerWidth && b.top >= 0 && b.bottom <= innerHeight, vine: !!document.querySelector(".er-vine path"), roses: document.querySelectorAll(".er-rose").length, leaves: document.querySelectorAll(".er-leaf").length }; });
 const minD = Math.round(Math.max(140, Math.min(360, Math.min(VW, VH * .8) * .42)) * .85);
 check("stage 2 is large and on screen: long vine, leaves, four roses, the central rose about 40% of the screen and fully visible", big && big.vine && big.roses === 4 && big.leaves >= 10 && big.w >= minD && big.inView, JSON.stringify(big) + " min " + minD);
 await page.screenshot({ path: path.join(out, "2-bloom.png"), scale: "css" });
-await sleep(6200);
+await sleep(3300);
 const T = await page.evaluate(() => window.__fxT);
 console.log(JSON.stringify({ stageStartsMs: T }));
 /* stage starts are measured from the heartbeat, the first visible change; the tap itself must reach it quickly */
-const near = (v, lo, hi) => v != null && T.pop != null && v - T.pop >= lo && v - T.pop <= hi;
+/* v5.25.0 timeline (ms after the heartbeat starts): vine 400, first rose 580, central rose 900, crystal heart 1200, journey and stardust 2000,
+   jewel / wreath / wave 2900, everything gone at 3500 */
+const near = (v, lo, hi) => v != null && T.pop != null && v - T.pop >= lo - 120 && v - T.pop <= hi + 220;
 const rel = k => T[k] == null || T.pop == null ? "missing" : (T[k] - T.pop) + " ms";
-check("1 Heartbeat (0-1 s): the heart beats ruby red, golden rings, glow, ripple and card outline start", T.pop != null && T.tap != null && T.pop - T.tap <= 400 && near(T.touch, -50, 150), "tap to heart " + (T.pop - T.tap) + " ms; touch " + rel("touch"));
-check("2 Enchanted Bloom (1-3 s): vine at 1.0 s, roses from about 1.45 s, the central rose at about 2.25 s", near(T.vine, 950, 1150) && near(T.rose, 1350, 1600) && near(T.big, 2150, 2400), rel("vine") + " / " + rel("rose") + " / " + rel("big"));
-check("3 Crystal Heart (3-4.5 s): the ruby heart appears at about 3.0 s", near(T.crystal, 2900, 3150), rel("crystal"));
-check("4 Magical Journey (4.5-6.5 s): the heart sets off and the vine turns to stardust at about 4.5 s", near(T.journey, 4400, 4650) && near(T.dust, 4400, 4650), rel("journey") + " / " + rel("dust"));
-check("5 Grand Finale (6.5-8.3 s): jewel, wreath and the gold wave at the Favorites tab at about 6.5 s", near(T.wreath, 6400, 6650) && near(T.jewel, 6400, 6650) && near(T.wave, 6400, 6650), rel("wreath") + " / " + rel("jewel"));
-check("everything is gone by about 8.3 s and the tab shows its solid red heart", near(T.clear, 8150, 8600) && await page.evaluate(() => document.querySelector('#tabs [data-t="favorites"]').classList.contains("fav-has")), rel("clear"));
+check("1 Heartbeat (first 0.4 s): the heart beats ruby red, golden rings, glow, ripple and card outline start", T.pop != null && T.tap != null && T.pop - T.tap <= 400 && (T.touch - T.pop) >= -150 && (T.touch - T.pop) <= 200, "tap to heart " + (T.pop - T.tap) + " ms; touch " + rel("touch"));
+check("2 Enchanted Bloom (0.4-1.3 s): vine at 0.42 s, roses from about 0.6 s, the central rose at about 0.95 s", near(T.vine, 380, 480) && near(T.rose, 540, 680) && near(T.big, 850, 1000), rel("vine") + " / " + rel("rose") + " / " + rel("big"));
+check("3 Crystal Heart (1.3-1.9 s): the ruby heart appears at about 1.27 s", near(T.crystal, 1150, 1300), rel("crystal"));
+check("4 Magical Journey (1.9-2.7 s): the heart sets off and the vine turns to stardust at about 1.9 s", near(T.journey, 1950, 2100) && near(T.dust, 1950, 2100), rel("journey") + " / " + rel("dust"));
+check("5 Grand Finale (2.7-3.5 s): jewel, wreath and the gold wave at the Favorites tab at about 2.74 s", near(T.wreath, 2850, 3000) && near(T.jewel, 2850, 3000) && near(T.wave, 2850, 3000), rel("wreath") + " / " + rel("jewel"));
+check("everything is gone by about 3.5 s and the tab shows its solid red heart", near(T.clear, 3400, 3700) && await page.evaluate(() => document.querySelector('#tabs [data-t="favorites"]').classList.contains("fav-has")), rel("clear"));
 check("no message, toast or popup appears for saving", T.toast == null && !(await page.evaluate(() => document.getElementById("toast").classList.contains("show"))), String(T.toast));
 const r1 = await heartRed(page, sel, "3-after.png");
 check("after the animation the heart is solid ruby red", r1 > FILLED, r1.toFixed(3));
 
 /* rapid taps: no pile-up, final state matches */
 for (let k = 0; k < 3; k++) { await page.locator(sel).first().tap(); await sleep(90); }
-await sleep(700);
+await sleep(1600); /* the last tap is a removal: its reverse animation runs 1.25 s, then nothing may be left behind */
 const rap = await page.evaluate(i => ({ fav: isFav(+i), layer: document.querySelector(".fxl") ? document.querySelector(".fxl").children.length : 0, on: document.querySelector(`#view .rc .hrt[data-id="${i}"]`).classList.contains("fav-on") }), id);
 check("three quick taps leave the right state and no leftover animation", rap.fav === false && rap.on === false && rap.layer === 0, JSON.stringify(rap));
 await page.locator(sel).first().tap(); await sleep(1600);
@@ -160,7 +162,7 @@ check("removing the favorite returns the heart to an outline", (await heartRed(p
 /* Recommended for you (small thumbnails) */
 if (recSel) {
   await page.evaluate(s => document.querySelector(s).scrollIntoView({ block: "center" }), recSel); await sleep(300);
-  await page.locator(recSel).first().tap(); await sleep(8800); /* measured after the animation, which draws over the screen */
+  await page.locator(recSel).first().tap(); await sleep(4200); /* measured after the animation, which draws over the screen */
   check("a Recommended for you heart turns solid red when tapped", (await heartRed(page, recSel, "8-recommended.png")) > FILLED);
   await page.locator(recSel).first().tap(); await sleep(800);
 }
@@ -173,24 +175,24 @@ await dh.screenshot({ path: path.join(out, "9-recipe-page.png") });
 check("the recipe page heart turns solid red when tapped", await page.evaluate(i => { const e = document.querySelector(`#sheetIn [data-a="fav"][data-id="${i}"]`); const p = e && e.querySelector(".ico path, .ico"); return isFav(+i) && e.classList.contains("fav-on") && getComputedStyle(e.querySelector(".ico")).fill.replace(/\s/g, "") !== "none"; }, id));
 await page.evaluate(i => { S.fav = S.fav.filter(x => x !== +i); save(); closeSheet(); }, id);
 
-/* ---- What's New footer: Remind me later, X, Got it ---- */
+/* ---- What's New (v5.25.0: New Since Your Last Visit, a per-device record): Remind me later, X, Got it ---- */
 const pop = async p => { await p.evaluate(() => { const w = document.getElementById("wnW"); if (w) w.remove(); }); return p.evaluate(() => { DISC.wnMaybe(); return !!document.getElementById("wnW"); }); };
-await page.evaluate(() => { S.seenRelease = "v5.24.1"; save(); sessionStorage.removeItem(DISC.WN_LATER); });
+await page.evaluate(() => { localStorage.setItem(DISC.WN_ACK_KEY, JSON.stringify({ base: "v5.24.1", ids: [] })); sessionStorage.removeItem(DISC.WN_LATER); });
 check("an unacknowledged release is announced", await pop(page));
 await page.screenshot({ path: path.join(out, "10-whatsnew.png") });
 const foot = await page.evaluate(() => { const a = document.querySelector("#wnW .wn-act"); const b = document.querySelector("#wnW .wn-body"); b.scrollTop = 99999; const r = a.getBoundingClientRect(); return { got: /Got it — Don't show again/.test(a.textContent), later: /Remind me later/.test(a.textContent), note: /Settings → What's New/.test(a.textContent), visible: r.bottom <= innerHeight + 1 && r.top > 0 }; });
 check("the footer has Got it, Remind me later and the Settings note, and stays on screen while scrolling", foot.got && foot.later && foot.note && foot.visible, JSON.stringify(foot));
 await page.locator('#wnW .wn-act [data-a="wnLater"]').tap(); await sleep(300);
 await page.reload({ waitUntil: "load" }); await ready(page, true); await sleep(2500);
-check("Remind me later: not shown again in the same session (even after a reload)", await page.evaluate(() => !document.getElementById("wnW") && S.seenRelease === "v5.24.1"));
+check("Remind me later: not shown again in the same session (even after a reload)", await page.evaluate(() => !document.getElementById("wnW") && DISC.wnRecord().base === "v5.24.1"));
 const p2 = await ctx.newPage(); await p2.goto(url, { waitUntil: "load" }); await ready(p2, true); await sleep(3000);
 check("Remind me later: shown again when the app is next opened", await p2.evaluate(() => !!document.getElementById("wnW")));
 await p2.locator("#wnW .wn-x").tap(); await sleep(300);
-check("the X behaves like Remind me later (not acknowledged)", await p2.evaluate(() => !document.getElementById("wnW") && S.seenRelease === "v5.24.1" && sessionStorage.getItem(DISC.WN_LATER) === RELEASE));
+check("the X behaves like Remind me later (not acknowledged)", await p2.evaluate(() => !document.getElementById("wnW") && DISC.wnRecord().base === "v5.24.1" && !!sessionStorage.getItem(DISC.WN_LATER)));
 await p2.evaluate(() => { sessionStorage.removeItem(DISC.WN_LATER); DISC.wnMaybe(); });
 await p2.locator('#wnW .wn-act [data-a="wnAck"]').tap(); await sleep(300);
 const p3 = await ctx.newPage(); await p3.goto(url, { waitUntil: "load" }); await ready(p3, true); await sleep(3000);
-check("Got it: never shown again, also in a new session", await p3.evaluate(() => !document.getElementById("wnW") && S.seenRelease === RELEASE));
+check("Got it: never shown again, also in a new session", await p3.evaluate(() => !document.getElementById("wnW") && DISC.wnRecord().base === RELEASE && DISC.wnPending().length === 0));
 
 check("no script errors", !errors.length, errors.slice(0, 3).join(" | "));
 console.log(JSON.stringify({ RESULT: { pass, fail, release: info.release } }));

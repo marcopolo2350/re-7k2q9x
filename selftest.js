@@ -40,22 +40,33 @@
     if (innerWidth < 200) out.push({ sys: "render", name: "all six tabs render without horizontal overflow", pass: null, info: "skipped: page hidden, width not measurable" }); else ok("render", "all six tabs render without horizontal overflow", tb === 0, tw.join(" "));
     if (!FULL) { const reg = navigator.serviceWorker && await Promise.race([navigator.serviceWorker.ready, new Promise(r => setTimeout(() => r(null), 20000))]); ok("offline", "service worker active", reg && reg.active); /* waits for the worker to finish installing (fresh profile), up to 20 s */ throw "diag-done"; }
     /* ---------- filters and counts (restored full Phase 1 coverage) ---------- */
-    tab = "recipes"; render();
-    const base = { q: "", cat: "all", part: 0, time: 0, fav: false, lim: 99999, cu: "", mn: "", eq: false };
-    const cats = ["all", ...Object.keys(CATS)], cus = [...new Set(RECIPES.map(r => r.cu).filter(Boolean))], mns = ["", ...MAINS.map(m => m[0])];
-    let ft = 0, ff = 0;
-    const chk = o => { Object.assign(F, base, o); fillGrid(); ft++; const exp = RECIPES.filter(r => (F.cat === "all" || r.c === F.cat) && (!F.cu || r.cu === F.cu) && (!F.mn || (r.mn || []).includes(F.mn)) && (!F.time || r.t <= F.time) && (!F.q || [r.n, r.d, r.cu || "", CATS[r.c].n, ...r.keys].join("|").toLowerCase().includes(F.q.toLowerCase())) && (!F.eq || !missingEq(r).length)).length; if (parseInt($("#rcnt").textContent) !== exp || (exp > 0 && $("#rgrid").children.length !== exp)) ff++; };
-    for (const c of cats) for (const u of ["", ...cus]) chk({ cat: c, cu: u });
-    for (const c of cats) for (const m of mns) chk({ cat: c, mn: m });
-    for (const u of cus) for (const m of mns) chk({ cu: u, mn: m });
-    for (const c of cats) for (const u of cus.slice(0, 25)) for (const m of ["chicken", "veg", "dessert"]) chk({ cat: c, cu: u, mn: m });
-    for (const q of ["chicken", "egg", "lamb", "koshari", "cake", "rice", "zzzz", "soup", "bread"]) { chk({ q }); for (const u of ["Egyptian", "Italian", "American"]) chk({ q, cu: u }); chk({ q, cat: "sides" }); chk({ q, mn: "chicken", cat: "soup" }); }
-    chk({ time: 30 }); chk({ time: 30, cu: "Egyptian" }); chk({ time: 15, cat: "quick", mn: "chicken" });
-    for (const c of cats) chk({ cat: c, eq: true });
-    ok("filters", "filter counts match shown recipes", ff === 0, `${ft} combinations, ${ff} wrong`);
-    let dd = 0, ddf = 0; for (const c of cats) for (const m of mns) { Object.assign(F, base, { lim: 24, cat: c, mn: m }); render(); for (const o of document.querySelectorAll("select[data-ch=fcu] option")) { if (!o.value) continue; dd++; if (+o.textContent.match(/\((\d+)\)/)[1] !== filtered(true).filter(r => r.cu === o.value).length) ddf++; } }
-    ok("filters", "cuisine dropdown counts (per category x ingredient)", ddf === 0, `${dd} options, ${ddf} wrong`);
-    Object.assign(F, base, { lim: 24 });
+    /* v5.25.0: the Recipes tab replaced the old recipe list. Every filter combination is checked against an independent
+       count of the library, and the shown count must equal the result list */
+    if (window.V525) {
+      tab = "recipes"; render();
+      const RS = V525.RS(), keep = JSON.stringify(RS);
+      const cus = [...new Set(RECIPES.map(r => r.cu).filter(Boolean))], mns = ["", ...MAINS.map(m => m[0])], courses = ["", ...Object.keys(DTAG).filter(k => DTAG[k][0] === "course")];
+      let ft = 0, ff = 0, fx = [];
+      const chk = o => { RS.q = ""; RS.chips = []; RS.f = Object.assign({ cu: "", course: "", mn: "", method: "", time: 0, pantry: "", occ: "", fav: false, nu: false, eq: false, part: 0 }, o); ft++;
+        const got = V525.rsCompute().L.length;
+        const exp = RECIPES.filter(r => (!o.cu || r.cu === o.cu) && (!o.mn || (r.mn || []).includes(o.mn)) && (!o.time || (r.t && r.t <= o.time)) && (!o.course || DISC.hasTag(r, o.course)) && (!o.eq || !missingEq(r).length) && (!o.part || (r.mine ? MINE_P : r.p) === o.part)).length;
+        if (got !== exp) { ff++; if (fx.length < 5) fx.push(JSON.stringify(o) + " " + got + "/" + exp); } };
+      for (const c of courses) for (const u of ["", ...cus]) chk({ course: c, cu: u });
+      for (const c of courses) for (const m of mns) chk({ course: c, mn: m });
+      for (const u of cus) for (const m of mns) chk({ cu: u, mn: m });
+      for (const c of courses) for (const u of cus.slice(0, 25)) for (const m of ["chicken", "veg", "dessert"]) chk({ course: c, cu: u, mn: m });
+      chk({ time: 30 }); chk({ time: 30, cu: "Egyptian" }); chk({ time: 15, mn: "chicken" });
+      for (const c of courses) chk({ course: c, eq: true });
+      for (let p = 1; p <= 8; p++) chk({ part: p });
+      ok("filters", "Recipes tab: every filter combination matches an independent count", ff === 0, `${ft} combinations, ${ff} wrong ${fx.join("; ")}`);
+      /* the shown count and the cuisine choices' counts */
+      RS.f = Object.assign(RS.f, { cu: "", course: "", mn: "", time: 0, eq: false, part: 0 }); RS.lim = 30; render();
+      const shown = +($(".rs-count").textContent.match(/(\d+) recipes/) || [])[1];
+      ok("filters", "Recipes tab: the count shows the whole library", shown === RECIPES.length, shown + " / " + RECIPES.length);
+      A.rFilt(); let dd = 0, ddf = 0; for (const o of document.querySelectorAll('select[data-ch=rF][data-k=cu] option')) { if (!o.value) continue; dd++; const n = +(o.textContent.match(/\((\d+)\)/) || [])[1]; if (n !== RECIPES.filter(r => r.cu === o.value).length) ddf++; } A.rFilt();
+      ok("filters", "Recipes tab: cuisine choice counts", dd > 20 && ddf === 0, `${dd} options, ${ddf} wrong`);
+      const k0 = JSON.parse(keep); Object.keys(k0).forEach(k => RS[k] = k0[k]);
+    }
     /* ---------- pantry ---------- */
     let pa = 0, pb = 0, pc = 0, pd = 0, pe = 0;
     for (const r of B) {

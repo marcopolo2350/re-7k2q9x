@@ -7,6 +7,8 @@
    usage: node tools/layout.mjs <baseUrl> <outdir>   then run tools/cdp.mjs on each written file. */
 import fs from "node:fs";
 const base = process.argv[2] || "http://localhost:8792/", out = process.argv[3] || "layout";
+/* v5.25.0: LAYOUT_LANG=ar runs every case with the Arabic (right-to-left) interface; case names get an "ar-" prefix */
+const AR = process.env.LAYOUT_LANG === "ar";
 fs.mkdirSync(out, { recursive: true });
 const CASES = [];
 for (const w of [320, 375, 390, 430]) CASES.push({ n: `p${w}`, w, h: Math.round(w * 2.16), ins: { top: 47, bottom: 34, left: 0, right: 0 } });
@@ -44,9 +46,13 @@ const SCREENS = [
   ["recipe-scrolled", "closeAll(); openDetail(3006); setTimeout(()=>{document.getElementById('sheet').scrollTop=900},200)", "#sheet"],
   ["remove-confirm", "closeAll(); openDetail(3006); setTimeout(()=>document.querySelector('#sheetIn [data-a=delRec]').click(),300)", "#sheet"],
   ["unit-menu", "closeAll(); openDetail(3006); setTimeout(()=>{const u=[...document.querySelectorAll('#sheetIn .uc')].find(x=>x.offsetParent&&!x.closest('details:not([open])'));u.scrollIntoView({block:'center'});setTimeout(()=>u.click(),400)},400)", ".ucm"],
-  ["search", "closeAll(); document.querySelector('.top [aria-label*=Search]').click()", "#sheet"],
+  ["search", "closeAll(); A.gSearch()", "#sheet"],
+  /* v5.25.0: the Recipes tab and its filters */
+  ["recipes-tab", "closeAll(); go('recipes')", "#view"],
+  ["recipes-filters", "closeAll(); go('recipes'); setTimeout(()=>{A.rFilt();document.getElementById('rsFilt').scrollIntoView({block:'start'})},300)", "#view"],
+  ["recipes-list", "closeAll(); V525.RS().view='list'; go('recipes'); setTimeout(()=>scrollTo(0,700),300)", "#view"],
   ["cook", "closeAll(); openCook(3006)", "#cook"],
-  ["cook-step2", "closeAll(); openCook(3006); setTimeout(()=>{const b=[...document.querySelectorAll('#cook button')].find(b=>/next/i.test(b.textContent));b&&b.click()},300)", "#cook"],
+  ["cook-step2", "closeAll(); openCook(3006); setTimeout(()=>{const b=[...document.querySelectorAll('#cook [data-a=ckGo]')].find(b=>b.dataset.v==='1'&&!b.disabled)||[...document.querySelectorAll('#cook button')].find(b=>/next/i.test(b.textContent));b&&b.click()},300)", "#cook"],
   ["book", "closeAll(); openBook()", "#book"],
   ["book-recipe", "closeAll(); openBook(3006)", "#book"],
   /* v5.24 screens */
@@ -66,6 +72,7 @@ for (const c of CASES) {
   S.push({ go: base + "?testenv=1&r=" + Date.now(), settle: 1200 }, { until: "window.APP_READY===true", ms: 60000, label: "ready" });
   S.push({ cdp: { method: "Emulation.setSafeAreaInsetsOverride", params: { insets: c.ins } } });
   S.push({ eval: "document.getElementById('gate')&&document.getElementById('gate').remove();" + "" + "1" });
+  if (AR) S.push({ eval: "LANG.set('ar').then(()=>document.documentElement.dir)", await: true }, { wait: 800 });
   S.push({ eval: `new Promise((y,n)=>{const s=document.createElement('script');s.src='tools/overlap.js?'+Date.now();s.onload=()=>y(1);s.onerror=n;document.head.appendChild(s)})`, await: true });
   S.push({ eval: prep });
   S.push({ label: "CHECK " + c.n + " safe-area simulation", eval: `(()=>{const p=document.createElement('div');p.style.cssText='position:fixed;top:0;left:0;width:env(safe-area-inset-left);height:env(safe-area-inset-top)';document.body.appendChild(p);const r=[p.offsetWidth,p.offsetHeight];p.remove();return {ok:r[0]===${c.ins.left}&&r[1]===${c.ins.top},info:r.join('x')}})()` });
@@ -81,7 +88,7 @@ for (const c of CASES) {
     S.push({ shot: `${out}/${c.n}-${n}.png` });
   }
   /* Safari's text size (page zoom) shrinks the CSS viewport: 320 px at 130% lays out like 246 px */
-  const z = c.zoom || 1, cfg = { width: Math.round(c.w / z), height: Math.round(c.h / z), mobile: true, scale: 2 * z, profile: "layout_" + c.n, steps: S };
-  fs.writeFileSync(`${out}/layout-${c.n}.json`, JSON.stringify(cfg));
+  const z = c.zoom || 1, cfg = { width: Math.round(c.w / z), height: Math.round(c.h / z), mobile: true, scale: 2 * z, profile: (AR ? "layout_ar_" : "layout_") + c.n, steps: S };
+  fs.writeFileSync(`${out}/layout-${AR ? "ar-" : ""}${c.n}.json`, JSON.stringify(cfg));
 }
 console.log(CASES.map(c => c.n).join(" "));

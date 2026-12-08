@@ -30,12 +30,29 @@
     [/^(?:inch(?:es)?|in\.)$/i, "len", 2.54, "in"],
     [/^(?:centimet(?:er|re)s?|cm)$/i, "len", 1, "cm"],
     [/^(?:millimet(?:er|re)s?|mm)$/i, "len", .1, "mm"],
-    [/^sticks?$/i, "v", 118.294, "stick"]
+    [/^sticks?$/i, "v", 118.294, "stick"],
+    /* v5.25.0: the Arabic unit words used by the Arabic recipe text (i18n.js) */
+    [/^(?:أونصة سائلة|أونصات سائلة)$/, "v", 29.5735, "fl oz"],
+    [/^(?:كوب|أكواب|كوبًا|كوبا)$/, "v", 236.588, "cup"],
+    [/^(?:ملعقة كبيرة|ملاعق كبيرة)$/, "v", 14.7868, "tbsp"],
+    [/^(?:ملعقة صغيرة|ملاعق صغيرة)$/, "v", 4.92892, "tsp"],
+    [/^(?:أونصة|أونصات)$/, "w", 28.3495, "oz"],
+    [/^(?:رطل|أرطال)$/, "w", 453.592, "lb"],
+    [/^(?:كيلوجرام|كيلوجرامات|كجم)$/, "w", 1000, "kg"],
+    [/^(?:جرام|جرامات|جم)$/, "w", 1, "g"],
+    [/^(?:مل|ملليلتر)$/, "v", 1, "ml"],
+    [/^(?:لتر|لترات)$/, "v", 1000, "L"],
+    [/^(?:بوصة|بوصات)$/, "len", 2.54, "in"],
+    [/^سم$/, "len", 1, "cm"],
+    [/^مم$/, "len", .1, "mm"],
+    [/^باينت$/, "v", 473.176, "pint"],
+    [/^كوارت$/, "v", 946.353, "quart"],
+    [/^(?:جالون|جالونات)$/, "v", 3785.41, "gallon"]
   ];
-  const UW = "fluid\\s+ounces?|fl\\.?\\s*oz\\.?|teaspoons?|tablespoons?|tbsps?\\.?|tbls?\\.?|tbs\\.?|tsps?\\.?|cups?|pints?|pt\\.|quarts?|qts?\\.?|gallons?|gal\\.?|millilit(?:er|re)s?|centilit(?:er|re)s?|decilit(?:er|re)s?|lit(?:er|re)s?|mls?|cl|dl|l|kilograms?|kilos?|kg|grams?|gr|g|ounces?|oz\\.?|pounds?|lbs?\\.?|inch(?:es)?|in\\.|centimet(?:er|re)s?|millimet(?:er|re)s?|cm|mm|sticks?";
+  const UW = "أونصة سائلة|أونصات سائلة|ملعقة كبيرة|ملاعق كبيرة|ملعقة صغيرة|ملاعق صغيرة|كيلوجرامات|كيلوجرام|كجم|جرامات|جرام|جم|ملليلتر|مل|لترات|لتر|أكواب|كوبًا|كوبا|كوب|أونصات|أونصة|أرطال|رطل|بوصات|بوصة|سم|مم|باينت|كوارت|جالونات|جالون|fluid\\s+ounces?|fl\\.?\\s*oz\\.?|teaspoons?|tablespoons?|tbsps?\\.?|tbls?\\.?|tbs\\.?|tsps?\\.?|cups?|pints?|pt\\.|quarts?|qts?\\.?|gallons?|gal\\.?|millilit(?:er|re)s?|centilit(?:er|re)s?|decilit(?:er|re)s?|lit(?:er|re)s?|mls?|cl|dl|l|kilograms?|kilos?|kg|grams?|gr|g|ounces?|oz\\.?|pounds?|lbs?\\.?|inch(?:es)?|in\\.|centimet(?:er|re)s?|millimet(?:er|re)s?|cm|mm|sticks?";
   const TEMP = `(?:\\s*°\\s*|\\s*º\\s*|\\s+degrees?\\s+|\\s*degrees?\\s*)(F(?:ahrenheit|arenheit|arenheight|ahrenheight)?|C(?:elsius|elcius|entigrade)?)?(?![a-z])`;
   const RX = new RegExp(
-    `(${NUM})(?:\\s*(-|–|to|x|×)\\s*(${NUM}))?(?:(${TEMP})|(?:\\s*-\\s*|\\s*)(${UW})(?![a-zA-Z])|(?=\\s+(?:(?:baking|glass|metal|square|round|rectangular|casserole|cake|loaf|springform|tart|pie|sheet|roasting)\\s+)*(?:pans?|dish(?:es)?|tins?)\\b))`, "gi");
+    `(${NUM})(?:\\s*(-|–|to|إلى|x|×)\\s*(${NUM}))?(?:(${TEMP})|(?:\\s*-\\s*|\\s*)(${UW})(?![a-zA-Z\u0600-\u06FF])|(?=\\s+(?:(?:baking|glass|metal|square|round|rectangular|casserole|cake|loaf|springform|tart|pie|sheet|roasting)\\s+)*(?:pans?|dish(?:es)?|tins?)\\b))`, "gi");
   const QUICK = new RegExp(`[0-9${FRC}]`);
   const numOf = s => {
     s = String(s).trim(); let m;
@@ -68,7 +85,9 @@
   };
   const DKEYS = Object.keys(DENS).sort((a, b) => b.length - a.length);
   /* the ingredient named first after the amount wins ("2 cups semolina with 2 cups cornmeal" is semolina); longest name on a tie */
-  const densFor = s => { s = " " + String(s || "").toLowerCase() + " "; let bi = Infinity, bk = null; for (const k of DKEYS) { const i = s.indexOf(k); if (i >= 0 && (i < bi || (i === bi && k.length > bk.length))) { bi = i; bk = k; } } return bk ? DENS[bk] : null; };
+  /* v5.25.0: Arabic names for the most common entries, so conversions by weight work in Arabic too */
+  const DAR = [["دقيق متعدد الاستخدامات", "all-purpose flour"], ["دقيق", "flour"], ["سكر بودرة", "powdered sugar"], ["سكر بني", "brown sugar"], ["سكر", "sugar"], ["زبدة", "butter"], ["سمنة", "ghee"], ["زيت", "oil"], ["حليب مكثف", "condensed milk"], ["حليب", "milk"], ["ماء", "water"], ["مياه", "water"], ["كريمة", "cream"], ["زبادي", "yogurt"], ["عسل", "honey"], ["أرز", "rice"], ["رز", "rice"], ["سميد", "semolina"], ["نشا", "cornstarch"], ["كاكاو", "cocoa"], ["شوفان", "oats"], ["ملح", "salt"], ["مرق", "broth"], ["عصير", "juice"], ["خل", "vinegar"], ["عدس", "lentils"], ["برغل", "bulgur"], ["كسكسي", "couscous"], ["بيكنج صودا", "baking soda"], ["بيكنج باودر", "baking powder"], ["فريك", "freekeh"]];
+  const densFor = s => { if (/[؀-ۿ]/.test(s || "")) { const t = String(s); let bi = Infinity, bk = null; for (const [a, e] of DAR) { const i = t.indexOf(a); if (i >= 0 && i < bi) { bi = i; bk = e; } } return bk && DENS[bk] != null ? DENS[bk] : null; } s = " " + String(s || "").toLowerCase() + " "; let bi = Infinity, bk = null; for (const k of DKEYS) { const i = s.indexOf(k); if (i >= 0 && (i < bi || (i === bi && k.length > bk.length))) { bi = i; bk = k; } } return bk ? DENS[bk] : null; };
   /* targets offered per dimension */
   const TV = [["tsp", 4.92892], ["tbsp", 14.7868], ["fl oz", 29.5735], ["cup", 236.588], ["pint", 473.176], ["quart", 946.353], ["gallon", 3785.41], ["ml", 1], ["L", 1000]];
   const TW = [["g", 1], ["kg", 1000], ["oz", 28.3495], ["lb", 453.592]];

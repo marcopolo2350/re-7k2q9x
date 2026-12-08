@@ -45,15 +45,19 @@ ingRow = function (r, g, k, f) {
 };
 /* ---------- quantities in text: scaling ---------- */
 const UFR = { "½": .5, "⅓": 1 / 3, "⅔": 2 / 3, "¼": .25, "¾": .75, "⅛": .125 };
-function numOf(s) { s = String(s).trim(); if (UFR[s] != null) return UFR[s]; const m = s.match(/^(\d+)\s+(\d+)\/(\d+)$/); if (m) return +m[1] + m[2] / m[3]; const f = s.match(/^(\d+)\/(\d+)$/); if (f) return f[1] / f[2]; return parseFloat(s); }
-const QRX = /(\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?|[½⅓⅔¼¾⅛])(\s*(?:-|–|to)\s*(\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?))?(\s*)(cups?|tablespoons?|tbsps?|teaspoons?|tsps?|ounces?|oz|pounds?|lbs?|grams?|g|kg|kilograms?|ml|millilit(?:er|re)s?|lit(?:er|re)s?|l|cloves?|cans?|sticks?|eggs?)\b/gi;
+function numOf(s) { s = String(s).trim(); if (UFR[s] != null) return UFR[s]; const mx = s.match(/^(\d+)\s*([½⅓⅔¼¾⅛])$/); if (mx) return +mx[1] + UFR[mx[2]]; /* v5.25.0: "1½" is one and a half, not one */ const m = s.match(/^(\d+)\s+(\d+)\/(\d+)$/); if (m) return +m[1] + m[2] / m[3]; const f = s.match(/^(\d+)\/(\d+)$/); if (f) return f[1] / f[2]; return parseFloat(s); }
+const QRX = /(\d+\s*[½⅓⅔¼¾⅛]|\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?|[½⅓⅔¼¾⅛])(\s*(?:-|–|to)\s*(\d+\s*[½⅓⅔¼¾⅛]|\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?))?(\s*)((?:(?:extra[- ]large|large|medium|small|jumbo|beaten|whole|more|additional|extra|heaping|heaped|level|rounded|scant|big)\s+)?(?:cups?|tablespoons?|tbsps?|teaspoons?|tsps?|ounces?|oz|pounds?|lbs?|grams?|g|kg|kilograms?|ml|millilit(?:er|re)s?|lit(?:er|re)s?|l|cloves?|cans?|sticks?|eggs?))\b/gi;
+/* v5.25.0: a word between the amount and the unit ("1 large egg", "2 more cups", "1 beaten egg") no longer stops the amount from scaling */
+const QADJ = /^((?:extra[- ]large|large|medium|small|jumbo|beaten|whole|more|additional|extra|heaping|heaped|level|rounded|scant|big)\s+)(.+)$/i;
 function plU(u, x) { const one = x <= 1 + 1e-9; if (/^(cups?|tablespoons?|teaspoons?|ounces?|pounds?|grams?|kilograms?|cloves?|cans?|sticks?|eggs?|lit(?:er|re)s?|millilit(?:er|re)s?)$/i.test(u)) { const base = u.replace(/s$/i, ""); return one ? base : base + "s"; } return u; }
 function scaleText(t, f) {
   t = String(t || ""); if (!f || Math.abs(f - 1) < 1e-6) return esc(t);
   let out = "", last = 0;
   t.replace(QRX, (m, a, rng, b, sp, u, off) => {
-    out += esc(t.slice(last, off)); const x = numOf(a) * f, y = b ? numOf(b) * f : null;
-    out += `<b class="scq" title="Original: ${esc(m)}">${fmtQU(x, u)}${y != null ? "–" + fmtQU(y, u) : ""}${sp}${esc(plU(u, y != null ? y : x))}</b>`; last = off + m.length; return m;
+    /* v5.25.0: never the second half of a fraction written with a space ("1 /4 tsp") */
+    if (off > 0 && /[\/\d.]/.test(t[off - 1])) return m;
+    out += esc(t.slice(last, off)); const x = numOf(a) * f, y = b ? numOf(b) * f : null; const qa = String(u).match(QADJ), adj = qa ? qa[1] : ""; u = qa ? qa[2] : u;
+    out += `<b class="scq" title="Original: ${esc(m)}">${fmtQU(x, u)}${y != null ? "–" + fmtQU(y, u) : ""}${sp}${esc(adj + plU(u, y != null ? y : x))}</b>`; last = off + m.length; return m;
   });
   return out + esc(t.slice(last));
 }

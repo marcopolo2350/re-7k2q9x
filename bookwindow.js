@@ -36,7 +36,7 @@ function bwBuild(g, animate) {
   const parts = bwPages(ka, kb);
   const pages = (a === 0 ? parts.front : []).concat(parts.rec, b === T ? parts.end : []);
   const el = document.createElement("div"); el.className = "fb"; el.innerHTML = pages.join(""); st.appendChild(el);
-  const inner = new St.PageFlip(el, { width: w, height: h, size: "fixed", showCover: a === 0, usePortrait: true, mobileScrollSupport: true, maxShadowOpacity: .55, flippingTime: 900, drawShadow: true, disableFlipByClick: true, clickEventForward: true, swipeDistance: 25, showPageCorners: true, startPage: g - a, autoSize: true, startZIndex: 0 });
+  const inner = new St.PageFlip(el, { width: w, height: h, size: "fixed", showCover: a === 0, usePortrait: true, mobileScrollSupport: true, maxShadowOpacity: .55, flippingTime: 900, drawShadow: true, disableFlipByClick: true, clickEventForward: true, swipeDistance: 25, showPageCorners: true, startPage: g - a, autoSize: true, startZIndex: 0, useMouseEvents: document.documentElement.dir !== "rtl" /* v5.25.0: in Arabic the app turns pages from its own right-to-left swipes (i18n-app.js) */ });
   inner.loadFromHTML(el.querySelectorAll(".bpg"));
   inner.on("flip", e => { const p = BW.a + e.data; syncCnt(p); bwMaybeShift(p); });
   BW.inner = inner;
@@ -64,13 +64,25 @@ function bwMaybeShift(p) {
 }
 const bwIn = g => g >= BW.a && g < BW.b;
 /* whole-book page numbers in, whole-book page numbers out */
+/* v5.25.0: on a portrait screen wider than one page (iPad portrait, from about 600 px) the page-flip engine ignores a turn that starts at
+   the top corner (its default); the same turn from the bottom corner works. A turn that moved nothing is therefore repeated once
+   from the bottom corner (the page turns were silent no-ops on iPad portrait in v5.24.x). */
+function bwTurn(name, g0) {
+  const inner = BW.inner; if (!inner) return;
+  inner[name]();
+  const still = () => BW.inner === inner && inner.getState() === "read" && BW.a + inner.getCurrentPageIndex() === g0;
+  setTimeout(() => { try { if (still()) inner[name]("bottom"); } catch (e) {} }, 160);
+  /* on the largest portrait screens (about 1000 px and wider) the engine lays the page out taller than the screen, so neither corner is
+     reachable; the page then turns without the curl, so the book can always be read */
+  setTimeout(() => { try { if (still()) { const to = g0 + (name === "flipNext" ? 1 : -1); if (to >= 0 && to < BW.total) bwProxy.turnToPage(to); } } catch (e) {} }, 650);
+}
 const bwProxy = {
   getCurrentPageIndex: () => BW.inner ? BW.a + BW.inner.getCurrentPageIndex() : 0,
   getPageCount: () => BW.total,
   flip(g) { g = +g; if (BW.inner && bwIn(g)) BW.inner.flip(g - BW.a); else bwBuild(g); },
   turnToPage(g) { g = +g; if (BW.inner && bwIn(g)) BW.inner.turnToPage(g - BW.a); else bwBuild(g); },
-  flipNext() { const g = this.getCurrentPageIndex(); if (BW.inner && (bwIn(g + 2) || BW.b === BW.total)) BW.inner.flipNext(); else { bwBuild(g); BW.inner && BW.inner.flipNext(); } },
-  flipPrev() { const g = this.getCurrentPageIndex(); if (BW.inner && (bwIn(g - 2) || BW.a === 0)) BW.inner.flipPrev(); else { bwBuild(g); BW.inner && BW.inner.flipPrev(); } },
+  flipNext() { const g = this.getCurrentPageIndex(); if (BW.inner && (bwIn(g + 2) || BW.b === BW.total)) bwTurn("flipNext", g); else { bwBuild(g); BW.inner && bwTurn("flipNext", g); } },
+  flipPrev() { const g = this.getCurrentPageIndex(); if (BW.inner && (bwIn(g - 2) || BW.a === 0)) bwTurn("flipPrev", g); else { bwBuild(g); BW.inner && bwTurn("flipPrev", g); } },
   getState: () => BW.inner ? BW.inner.getState() : "read",
   on() { return this; },
   destroy() { if (BW.inner) { try { BW.inner.destroy(); } catch (e) {} } BW.inner = null; }

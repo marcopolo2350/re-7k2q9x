@@ -35,7 +35,7 @@
     steps.forEach((s, k) => {
       const re = new RegExp(QRX.source, "gi"); let m;
       while ((m = re.exec(s))) {
-        const a = numOf(m[1]); const hi = m[3] ? numOf(m[3]) : a; const u = UNIT[m[5].toLowerCase()];
+        const a = numOf(m[1]); const hi = m[3] ? numOf(m[3]) : a; const u = UNIT[m[5].toLowerCase().replace(/^(?:extra[- ]large|large|medium|small|jumbo|beaten|whole|more|additional|extra|heaping|heaped|level|rounded|scant|big)\s+/, "")];
         const after = norm(s.slice(m.index + m[0].length).split(/[,;.:]|\band\b|\bthen\b|\bplus\b/)[0]).split(" ").slice(0, 5).map(sing);
         if (/^(of)$/.test(after[0])) after.shift();
         let hit = null;

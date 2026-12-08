@@ -379,7 +379,7 @@ body.night{--heart:#FF5C6E}
 body.night :is(.hrt,.thrt)[data-id] .fh{background:rgba(42,32,28,.94);box-shadow:0 2px 6px rgba(0,0,0,.4)}
 /* v5.24.2 signature Favorites animation (nav.js favFx), about 2.5 s: rose-red and champagne-gold, never blocks touches */
 :is([data-a="fav"],[data-a="dFav"])[data-id] .ico{transition:fill .35s ease-in,color .35s ease-in,stroke .35s ease-in}
-.fav-pop .ico{animation:favBeat 1s cubic-bezier(.3,1.2,.5,1);filter:drop-shadow(0 0 5px rgba(200,16,46,.45))}
+.fav-pop .ico{animation:favBeat .4s cubic-bezier(.3,1.2,.5,1);filter:drop-shadow(0 0 5px rgba(200,16,46,.45))}
 .fav-unpop .ico{animation:favOff .3s ease-out}
 @keyframes favBeat{0%{transform:scale(1)}12%{transform:scale(1.42)}24%{transform:scale(1.04)}36%{transform:scale(1.34)}55%{transform:scale(.98)}68%{transform:scale(1.2)}82%{transform:scale(.98)}100%{transform:scale(1)}}
 @keyframes favOff{0%{transform:scale(1)}45%{transform:scale(.82)}100%{transform:scale(1)}}
@@ -466,3 +466,81 @@ body.night #tabs [data-t="favorites"].fav-has .i .ico{stroke:#ed4562}
 /* v5.24.2: Home's count row wraps instead of pushing the page sideways on narrow screens with large text */
 .hfoot{flex-wrap:wrap}
 .hfoot button{min-width:min(100%,64px);flex:1 1 64px}
+
+/* ===== v5.25.0: TikTok links, Recipes tab, eight-tab navigation ===== */
+a.tt{text-decoration:none;color:#fff;box-sizing:border-box;margin:10px 0 4px;-webkit-tap-highlight-color:rgba(254,44,85,.25)}
+a.tt:active{transform:scale(.985)}
+.tt-alts{display:flex;flex-direction:column;gap:2px;margin:0 0 10px}
+a.tt-alt{display:flex;align-items:center;min-height:44px;padding:0 4px;color:var(--rose,#B23A48);font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.rd-main a.tt{margin-top:12px}
+/* eight tabs: equal shares from 360 px (at least 45 px each); below 360 px two rows of four so every tab keeps a 44 px target and a full label */
+.tabs button{min-width:0}
+.tabs button .i{line-height:1}
+@media (max-width:359px){.tabs{display:grid;grid-template-columns:repeat(4,1fr);overflow:visible;row-gap:2px}.tabs button{max-width:none;min-height:44px;font-size:10px}}
+@media (min-width:360px) and (max-width:419px){.tabs button{font-size:10px;letter-spacing:-.15px}}
+/* Recipes tab */
+.rs-search{margin:0 0 10px}.rs-search .search{width:100%;box-sizing:border-box}
+.rs-acts{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.rs-acts::-webkit-scrollbar{display:none}
+.rs-acts .chip{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px}.rs-acts .chip .ico,.rs-acts .chip .tki{width:18px;height:18px}
+.rs-cats{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}.rs-cats::-webkit-scrollbar{display:none}
+.rs-cats .chip,.rs-sub .chip{flex:none;min-height:44px}
+.rs-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rs-view{display:inline-flex;gap:4px;margin-inline-start:auto}
+.rs-vb{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card,#fff);color:var(--mut);display:grid;place-items:center}
+.rs-vb .ico{width:20px;height:20px}.rs-vb.on{background:var(--ink,#2B2320);color:var(--paper,#fff);border-color:transparent}
+.rg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (min-width:600px){.rg-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:900px){.rg-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}}
+@media (min-width:1180px){.rg-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.rg-card{position:relative;display:flex;flex-direction:column;background:var(--card,#fff);border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(43,35,32,.12);cursor:pointer;min-width:0}
+.rg-ph{position:relative;aspect-ratio:4/3;background:var(--rose2,#F6E7E4);overflow:hidden}
+.rg-ph img,.rg-ph .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:0;margin:0}
+.rg-b{display:flex;flex-direction:column;gap:3px;padding:9px 10px 11px;min-width:0}
+.rg-n{font-size:14.5px;line-height:1.25;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.rg-m{font-size:12px;color:var(--mut);overflow-wrap:anywhere}
+.rg-card .dt-av{align-self:flex-start}
+.dt-h.rg-h{position:absolute;top:4px;inset-inline-end:4px;width:44px;height:44px;background:rgba(255,255,255,.92);color:#6D5A4C;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+body.night .dt-h.rg-h{background:rgba(30,24,22,.88);color:#E8DCD4}
+.rs-new{margin:2px 0 14px}.rs-new h3{margin:0}
+.rs-strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(150px,42%);gap:12px;overflow-x:auto;padding:8px 2px 4px;scrollbar-width:none}.rs-strip::-webkit-scrollbar{display:none}
+@media (min-width:900px){.rs-strip{grid-auto-columns:200px}}
+.rs-basket{background:var(--rose2)}
+
+/* ===== v5.25.0 Arabic (العربية): typography and right-to-left ===== */
+html[lang=ar]{--serif:"Geeza Pro","SF Arabic","Noto Naskh Arabic","Segoe UI","Times New Roman",serif;--script:"Geeza Pro","SF Arabic","Noto Naskh Arabic","Segoe UI",serif}
+html[lang=ar] body{font-family:-apple-system,"SF Arabic","Geeza Pro","Noto Sans Arabic","Segoe UI",system-ui,sans-serif;line-height:1.6}
+/* Arabic letters join, so no letter spacing, no slanted (italic) text and no capitals styling */
+html[lang=ar] body :not(.brand):not(.brand *){letter-spacing:0!important;font-style:normal!important;text-transform:none!important}
+html[lang=ar] .d-t,html[lang=ar] .h1{line-height:1.35}
+html[lang=ar] .steps li,html[lang=ar] .d-desc,html[lang=ar] .tipbox p{line-height:1.75}
+/* amounts, temperatures and converted units read left to right inside Arabic sentences */
+html[dir=rtl] .uc,html[dir=rtl] .scq{direction:ltr;unicode-bidi:isolate}
+html[dir=rtl] .uc{padding:0 7px 0 5px}
+html[dir=rtl] .tt small{margin-left:0;margin-right:32px}
+html[dir=rtl] .tt{text-align:right}
+html[dir=rtl] .ucm button{text-align:right;padding:9px 28px 9px 10px}html[dir=rtl] .ucm button.on::before{left:auto;right:10px}
+/* the brand stays as designed */
+html[dir=rtl] .brand{direction:ltr}
+/* loading Arabic for the first time */
+body.lang-loading::after{content:"…";position:fixed;inset:0;z-index:99999;background:color-mix(in srgb,var(--bg) 70%,transparent)}
+/* Settings: Language */
+.lang-card h3{margin:0 0 10px}
+.lang-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lang-o{min-height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--card,#fff);color:var(--ink);font-size:16px;padding:8px 12px}
+.lang-o.on{border-color:var(--rose,#B23A48);background:color-mix(in srgb,var(--rose,#B23A48) 10%,var(--card,#fff));box-shadow:inset 0 0 0 1px var(--rose,#B23A48)}
+.lang-o[lang=ar] b{font-family:"Geeza Pro","SF Arabic","Noto Naskh Arabic","Segoe UI",sans-serif;font-size:17px}
+.lang-n{margin:10px 0 0}
+@media (max-width:359px){.lang-opts{grid-template-columns:1fr}}
+/* the animated book in Arabic opens from the right like an Arabic book: the page-turning stage is mirrored, each page's
+   content is mirrored back, so swipes, corner drags and the page-turn animation all run right to left */
+html[dir=rtl] #stage .fb{transform:scaleX(-1)}
+html[dir=rtl] #stage .bpg > *{transform:scaleX(-1)}
+/* Arabic book: Next is on the left, Previous on the right */
+html[dir=rtl] .bk-nav.l{left:auto;right:calc(env(safe-area-inset-right) + 4px)}
+html[dir=rtl] .bk-nav.r{right:auto;left:calc(env(safe-area-inset-left) + 4px)}
+.wn-range{margin:0 0 2px;font-weight:700;color:var(--ink)}.wn-vs{margin-top:0;opacity:.75}
+/* v5.25.0: amounts in a recipe's source that look wrong */
+.amt-warn{margin:12px 0;padding:12px 14px;border-radius:14px;background:#FFF4E0;border:1.5px solid #E0A33A;color:#5A3A08}
+.amt-warn b{display:block;margin-bottom:4px}.amt-warn p{margin:0 0 6px;font-size:14px}.amt-warn ul{margin:0;padding-inline-start:20px;font-size:14px}
+body.night .amt-warn{background:#3A2A10;color:#F5DDB0;border-color:#B07A20}
+.tt-copy{background:none;border:0;padding:0 4px;text-align:start;font:inherit;font-size:14px;cursor:pointer}

@@ -22,7 +22,7 @@ try { ORG.reset(); if (typeof FLAT !== "undefined") FLAT = null; if (typeof _CS 
     if (!on) return; on = false;
     const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy, dt = Date.now() - t0;
     if (Math.abs(dx) < 45 || Math.abs(dx) < 1.7 * Math.abs(dy) || dt > 1200) return;
-    const tryTurn = (n) => { if (!pf) return; let s = "read"; try { s = pf.getState(); } catch (x) {} if (s !== "read") { if (n < 8) setTimeout(() => tryTurn(n + 1), 120); return; } if (pf.getCurrentPageIndex() !== p0) return; if (dx < 0) A.bkNext ? A.bkNext() : pf.flipNext(); else A.bkPrev ? A.bkPrev() : pf.flipPrev(); };
+    const tryTurn = (n) => { if (!pf) return; let s = "read"; try { s = pf.getState(); } catch (x) {} if (s !== "read") { if (n < 8) setTimeout(() => tryTurn(n + 1), 120); return; } if (pf.getCurrentPageIndex() !== p0) return; if ((dx < 0) !== (document.documentElement.dir === "rtl") /* v5.25.0: Arabic books turn the other way */) A.bkNext ? A.bkNext() : pf.flipNext(); else A.bkPrev ? A.bkPrev() : pf.flipPrev(); };
     setTimeout(() => tryTurn(0), 140);
   }, { capture: true, passive: true });
 })();
@@ -213,7 +213,4 @@ function detailCols(h) {
 { const _dDetail_w = dDetail; dDetail = function () { return detailCols(_dDetail_w.apply(this, arguments)); }; }
 { const _sheet_w = sheet; sheet = function (html, kind) { const r = _sheet_w.apply(this, arguments); const w = document.getElementById("shw"); if (w) w.dataset.kind = kind || ""; return r; }; }
 
-/* ---- application readiness (moved here from bookwindow.js in v5.24: this is now the last script) ---- */
-window.APP_READY = true;
-document.body.classList.add("app-ready");
-dispatchEvent(new Event("app-ready"));
+/* ---- application readiness: moved to ready.js in v5.25.0 (ready.js is now the last script) ---- */

@@ -191,18 +191,18 @@ function favSync(root) {
     }
   });
 }
-/* ---- v5.24.2: "The Enchanted Rose", the signature Favorites animation (about 8 s; stage plan in favFx below) ----
+/* ---- v5.24.2: "The Enchanted Rose", the signature Favorites animation (3.5 s since v5.25.0; stage plan in favFx below) ----
    Starts only when someone taps a heart to save (from the A.fav action, never from rendering), after the favorite is
    already saved. Five distinct stages, drawn in one screen-level SVG overlay that ignores touches:
-     1 Heartbeat        0.0-1.0 s  the heart beats ruby red, golden rings expand across the screen with a soft glow,
+     1 Heartbeat        0.0-0.4 s  the heart beats ruby red, golden rings expand across the screen with a soft glow,
                                    a ripple crosses the recipe photo and a gold light traces the card
-     2 Enchanted Bloom  1.0-3.0 s  a long golden vine draws itself across the screen with tendrils and 12 leaves; three
+     2 Enchanted Bloom  0.4-1.2 s  a long golden vine draws itself across the screen with tendrils and 12 leaves; three
                                    roses bloom along it, growing in size, then the large central rose
-     3 Crystal Heart    3.0-4.5 s  the central rose opens to reveal a large faceted ruby heart (about 40% of the screen's
+     3 Crystal Heart    1.2-2.0 s  the central rose opens to reveal a large faceted ruby heart (about 40% of the screen's
                                    shorter side, capped on tablets) with slowly turning ribbons, floating petals, shimmer
-     4 Magical Journey  4.5-6.5 s  the heart sweeps across the screen to the Favorites tab; the vine dissolves into 140
+     4 Magical Journey  2.0-2.9 s  the heart sweeps across the screen to the Favorites tab; the vine dissolves into 140
                                    points of stardust; petals, ruby hearts, gold motes and a ribbon of light follow
-     5 Grand Finale     6.5-8.3 s  the Favorites icon becomes a ruby jewel in a large golden wreath, a ring of light and a
+     5 Grand Finale     2.9-3.5 s  the Favorites icon becomes a ruby jewel in a large golden wreath, a ring of light and a
                                    wave cross the screen and tab bar, rose petals fall slowly, and the tab is left showing
                                    its solid red heart
    No text, toast or sound. Removing a favorite is a quiet return to the outline. A new tap, unsaving, or moving to
@@ -276,22 +276,70 @@ function favFxCancel(fast) {
     const f = svg.animate([{ opacity: getComputedStyle(svg).opacity }, { opacity: 0 }], { duration: 250, fill: "forwards" }); f.onfinish = () => svg.remove(); setTimeout(() => svg.remove(), 400); });
   FXRUN.clear();
 }
+/* the Enchanted Rose, v5.25.0: stages start at 0, 0.4, 1.2, 2.0 and 2.9 s and it ends at 3.5 s (they were 0, 1.0, 3.0, 4.5, 6.5 and 8.3 s)
+   heartbeat + golden rings 0-0.4 | vine and roses 0.4-1.2 | crystal heart and ribbons 1.2-2.0 | flight to Favorites 2.0-2.9 | wreath, wave, petals 2.9-3.5 */
+const FX_OLD = [0, 1000, 3000, 4500, 6500, 8300], FX_NEW = [0, 400, 1200, 2000, 2900, 3500];
+const FX_F = FX_NEW.slice(1).map((n, i) => (n - FX_NEW[i]) / (FX_OLD[i + 1] - FX_OLD[i]));
+/* v5.25.0: the reverse of the save story. When a favorite is removed, a small ruby heart lifts off the Favorites tab, arcs up to the
+   heart that was tapped and dissolves there as that heart turns to an outline: about one second, no text or sound, drawn in the same
+   screen-level layer, never blocks touches. A new tap, or moving to another screen, ends it at once (favFxCancel). */
+function favOut(btn) {
+  const tab = document.querySelector('#tabs [data-t="favorites"]'), ti = tab && tab.querySelector(".i"); if (!ti) return;
+  const tr = ti.getBoundingClientRect(); if (!tr.width || !tr.height) return;
+  const tx = tr.left + tr.width / 2, ty = tr.top + tr.height / 2;
+  const hb = (btn.querySelector(".ico") || btn).getBoundingClientRect(); if (!hb.width) return;
+  const hx = hb.left + hb.width / 2, hy = hb.top + hb.height / 2;
+  const top = document.elementFromPoint(tx, ty), covered = !top || !top.closest("#tabs"); /* a panel covers the tab bar: then the heart is released where it was tapped, without the flight */
+  const W = innerWidth, H = innerHeight, k = Math.max(.9, Math.min(1.6, Math.min(W, H) / 390)), f = n => n.toFixed(1);
+  const run = { t: [], a: [], dead: false, tab }; FXRUN.add(run);
+  const svg = erEl("svg", { class: "er-svg", width: W, height: H, viewBox: `0 0 ${W} ${H}` }); svg.dataset.fx = "out"; run.svg = svg; erDefs(svg); favFxLayer().appendChild(svg);
+  const anim = (el, kf, o) => { if (!el || !el.animate) return null; const a = el.animate(kf, Object.assign({ fill: "both" }, o)); run.a.push(a); return a; };
+  const at = (ms, fn) => run.t.push(setTimeout(() => { if (!run.dead) fn(); }, ms));
+  const grp = (x, y) => erEl("g", { transform: `translate(${f(x)} ${f(y)})` }, svg);
+  const D0 = covered ? 0 : 650; /* when the arrival at the tapped heart begins */
+  if (!covered) { tab.classList.add("fav-pulse"); at(460, () => tab.classList.remove("fav-pulse")); }
+  /* a soft gold glow where the heart leaves the tab */
+  if (!covered) anim(erEl("circle", { r: 22 * k, fill: "url(#erHalo)" }, grp(tx, ty)), [{ transform: "scale(.3)", opacity: 0 }, { transform: "scale(1)", opacity: 1, offset: .35 }, { transform: "scale(1.5)", opacity: 0 }], { duration: 420, easing: "ease-out" });
+  /* the flight: up from the tab and over to the tapped heart on a curve, growing, then settling to the icon's size */
+  const lift = Math.max(70, Math.min(220, Math.abs(ty - hy) * .35 + 60)), cx = (tx + hx) / 2 + (hx < W / 2 ? 44 : -44) * k, cy = Math.min(ty, hy) - lift;
+  const P = u => ({ x: (1 - u) * (1 - u) * tx + 2 * (1 - u) * u * cx + u * u * hx, y: (1 - u) * (1 - u) * ty + 2 * (1 - u) * u * cy + u * u * hy });
+  const sz = u => (.3 + .34 * Math.min(1, u * 1.7) - .1 * Math.max(0, (u - .6) / .4)) * k;
+  const heart = covered ? grp(hx, hy) : grp(tx, ty), hp = erEl("path", { d: ER_HEART, fill: "url(#erRuby)", stroke: "url(#erGold)", "stroke-width": 1.8, "stroke-linejoin": "round" }, heart);
+  const kf = []; for (let i = 0; i <= 10; i++) { const u = i / 10, q = P(u); kf.push({ transform: `translate(${f(q.x - tx)}px,${f(q.y - ty)}px) rotate(${f(-18 + 30 * u)}deg) scale(${sz(u).toFixed(3)})`, opacity: i === 0 ? 0 : 1, offset: u }); }
+  if (!covered) anim(hp, kf, { duration: 600, delay: 60, easing: "cubic-bezier(.35,.1,.3,1)" });
+  /* arrival: the heart opens up and dissolves while a ring of light and a few gold motes and petals are released */
+  const end = covered ? `translate(0px,0px) rotate(12deg) scale(${sz(1).toFixed(3)})` : kf[10].transform;
+  anim(hp, [{ transform: end, opacity: 1 }, { transform: end.replace(/scale\([^)]*\)/, `scale(${(sz(1) * 1.3).toFixed(3)})`), opacity: .8, offset: .4 }, { transform: end.replace(/scale\([^)]*\)/, `scale(${(sz(1) * 1.9).toFixed(3)})`), opacity: 0 }], { duration: 340, delay: D0, easing: "ease-out" });
+  anim(erEl("circle", { r: 16 * k, fill: "none", stroke: "url(#erGold)", "stroke-width": 1.6 }, grp(hx, hy)), [{ transform: "scale(.2)", opacity: .9 }, { transform: "scale(1.7)", opacity: 0 }], { duration: 480, delay: D0 - 10, easing: "cubic-bezier(.2,.6,.3,1)" });
+  for (let i = 0; i < 5; i++) { const a2 = -Math.PI / 2 + (i - 2) * .75 + (Math.random() - .5) * .3, d = (24 + Math.random() * 22) * k;
+    anim(erEl("circle", { r: (1.6 + Math.random() * 1.4) * k, fill: "#F3D38A" }, grp(hx, hy)), [{ transform: "translate(0,0) scale(.4)", opacity: 0 }, { opacity: 1, offset: .25 }, { transform: `translate(${f(Math.cos(a2) * d)}px,${f(Math.sin(a2) * d)}px) scale(1)`, opacity: 0 }], { duration: 480, delay: D0 + 10 + i * 25, easing: "ease-out" }); }
+  for (let i = 0; i < 3; i++) { const sx = (i - 1) * 18 * k + (Math.random() - .5) * 10;
+    anim(erEl("ellipse", { rx: 3 * k, ry: 4.6 * k, fill: "url(#erLoose)" }, grp(hx, hy)), [{ transform: "translate(0,0) rotate(0)", opacity: 0 }, { opacity: .95, offset: .15 }, { transform: `translate(${f(sx)}px,${f((34 + Math.random() * 16) * k)}px) rotate(${f((Math.random() - .5) * 160)}deg)`, opacity: 0 }], { duration: 520, delay: D0 + 30 + i * 60, easing: "ease-in" }); }
+  at(D0 + 650, () => { svg.remove(); FXRUN.delete(run); });
+}
 function favFx(id, rect, on) {
   favFxCancel(false);
-  const btn = favNearest(id, rect); if (!btn) return;
+  let btn = favNearest(id, rect);
+  /* v5.25.0: when the list was rebuilt after the tap and the heart moved or is gone (sorted lists, removed cards), the story still
+     plays from where the heart was tapped instead of silently not starting */
+  if (!btn) { if (!rect) return; btn = { classList: { add() {}, remove() {} }, offsetWidth: 0, querySelector: () => null, getBoundingClientRect: () => rect }; }
   try { if (navigator.vibrate) navigator.vibrate(on ? 12 : 6); } catch (e) {}
   btn.classList.remove("fav-pop", "fav-unpop");
   if (favRM()) return;
   void btn.offsetWidth; btn.classList.add(on ? "fav-pop" : "fav-unpop");
-  clearTimeout(btn._fxT); btn._fxT = setTimeout(() => btn.classList.remove("fav-pop", "fav-unpop"), on ? 1100 : 400);
-  if (!on) return;
+  clearTimeout(btn._fxT); btn._fxT = setTimeout(() => btn.classList.remove("fav-pop", "fav-unpop"), on ? 480 : 400);
+  if (!on) { try { favOut(btn); } catch (e) {} return; }
   /* sizes: decoration scale k, and the central rose / crystal heart at about 40% of the screen's shorter side
      (capped on tablets so it stays a centrepiece, not a wall) */
   const W = innerWidth, H = innerHeight, S0 = Math.min(W, H), k = Math.max(.9, Math.min(1.6, S0 / 390));
   const D = Math.max(140, Math.min(360, Math.min(W, H * .8) * .42));
   const run = { t: [], a: [], dead: false }; FXRUN.add(run);
-  const at = (ms, f) => run.t.push(setTimeout(() => { if (!run.dead) f(); }, ms));
-  const anim = (el, kf, o) => { if (!el || !el.animate) return null; const a = el.animate(kf, Object.assign({ fill: "both" }, o)); run.a.push(a); return a; };
+  /* v5.25.0: the whole story runs in 3.5 s instead of 8.3 s. Each stage keeps all its effects but is compressed into its own
+     window of the new timeline (FX_NEW); times written inside a stage are multiplied by that stage's factor: */
+  let cur = FX_F[0];
+  const at = (ms, f) => { const sp = cur; run.t.push(setTimeout(() => { if (run.dead) return; const prev = cur; cur = sp; try { f(); } finally { cur = prev; } }, ms * sp)); };
+  const atStage = (n, f) => { const sp = FX_F[n]; run.t.push(setTimeout(() => { if (run.dead) return; const prev = cur; cur = sp; try { f(); } finally { cur = prev; } }, FX_NEW[n])); };
+  const anim = (el, kf, o) => { if (!el || !el.animate) return null; o = Object.assign({ fill: "both" }, o); if (o.duration != null) o.duration *= cur; if (o.delay) o.delay *= cur; const a = el.animate(kf, o); run.a.push(a); return a; };
   const f = n => n.toFixed(1), cl = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const ico = btn.querySelector(".ico"), hb = (ico || btn).getBoundingClientRect(), hx = hb.left + hb.width / 2, hy = hb.top + hb.height / 2;
   const svg = erEl("svg", { class: "er-svg", width: W, height: H, viewBox: `0 0 ${W} ${H}` }); svg.dataset.fx = id; run.svg = svg; erDefs(svg); favFxLayer().appendChild(svg);
@@ -341,7 +389,7 @@ function favFx(id, rect, on) {
   const roses = [];
 
   /* ---------- 2 ENCHANTED BLOOM 1-3 s: a long golden vine, leaves, three roses and the large central rose ---------- */
-  at(1000, () => {
+  atStage(1, () => {
     svg.appendChild(vineG);
     const len = vine.getTotalLength(), pt = t => vine.getPointAtLength(len * t);
     const ang = t => { const a = pt(Math.max(0, t - .01)), b = pt(Math.min(1, t + .01)); return Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI; };
@@ -365,7 +413,7 @@ function favFx(id, rect, on) {
 
   /* ---------- 3 CRYSTAL HEART 3-4.5 s: the central rose opens to reveal a large faceted ruby heart ---------- */
   let crystal = null; const CS = D * .86 / 56;
-  at(3000, () => {
+  atStage(2, () => {
     const big = run.big; if (!big) return;
     big.rings.forEach((g, j) => anim(g, [{ transform: "scale(1) rotate(0)", opacity: 1 }, { transform: `scale(${(1.45 - j * .08).toFixed(2)}) rotate(${j % 2 ? 26 : -26}deg)`, opacity: 0 }], { duration: 800 + j * 80, easing: "cubic-bezier(.3,.6,.4,1)" }));
     at(900, () => big.pos.remove());
@@ -393,7 +441,7 @@ function favFx(id, rect, on) {
   const J = t => { const u = 1 - t; return [3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t * t * t * jx, 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t * t * t * jy]; };
   const ease = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
   const endS = tabOk ? Math.max(.12, 30 / (56 * CS)) : .4;
-  at(4500, () => {
+  atStage(3, () => {
     if (!crystal) return;
     crystal.pos.classList.add("er-journey");
     const kf = []; for (let i = 0; i <= 32; i++) { const u = i / 32, [x, y] = J(ease(u)); kf.push({ transform: `translate(${f(x)}px,${f(y)}px) scale(${(1 - (1 - endS) * u).toFixed(3)}) rotate(${f(Math.sin(u * Math.PI * 2) * 10)}deg)`, opacity: tabOk ? 1 : 1 - .9 * u }); }
@@ -413,7 +461,7 @@ function favFx(id, rect, on) {
   });
 
   /* ---------- 5 GRAND FINALE 6.5-8 s: the jewel lands in a large golden wreath, a wave of light, a slow petal shower ---------- */
-  at(6500, () => {
+  atStage(4, () => {
     if (crystal) crystal.pos.remove();
     const shower = n => { for (let i = 0; i < n; i++) { const x = W * (.05 + .9 * Math.random()), y = -20 - Math.random() * H * .15; petal(x, y, (Math.random() - .5) * 120 * k, H * (.6 + Math.random() * .3), 1100 + Math.random() * 200, i * 16, true); } };
     if (!tabOk) { const g = erEl("g", { class: "er-dust" }, svg); for (let i = 0; i < 30; i++) { const c = erEl("circle", { cx: f(bx + jx * .9 + (Math.random() - .5) * 60), cy: f(Math.max(10, by + jy * .9) + Math.random() * 40), r: 1.6 * k, fill: "#FFF1C9" }, g); anim(c, [{ opacity: 0 }, { opacity: 1, offset: .3 }, { opacity: 0, transform: `translate(0,${f(-20 - Math.random() * 30)}px)` }], { duration: 900, delay: i * 14 }); }
@@ -457,7 +505,10 @@ function favTab() {
   const has = typeof S !== "undefined" && Array.isArray(S.fav) && S.fav.some(id => RID[id] && !(S.hidden || []).includes(id));
   const svg = t.querySelector(".i svg");
   if (svg && !svg.querySelector("#tabRuby")) svg.insertAdjacentHTML("afterbegin", '<defs><linearGradient id="tabRuby" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ed4562"/><stop offset="1" stop-color="#a50930"/></linearGradient></defs>');
-  t.classList.toggle("fav-has", has);
+  const was = t.classList.contains("fav-has"); t.classList.toggle("fav-has", has);
+  /* Safari can keep painting a gradient fill after the class that gave it is removed (a heart that 'stays red'); a forced repaint
+     of the icon when the state flips makes it follow the state every time */
+  if (was !== has && svg) { svg.style.visibility = "hidden"; void svg.getBoundingClientRect(); svg.style.visibility = ""; setTimeout(() => { const t2 = document.querySelector('#tabs [data-t="favorites"]'); if (t2 && t2.classList.contains("fav-has") !== has) t2.classList.toggle("fav-has", has); }, 60); }
 }
 function heartify(root) {
   if (!root || typeof isFav !== "function") return;

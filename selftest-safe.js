@@ -196,27 +196,27 @@
       ok("the popup only ever announces releases made for it, never the older history", DISC.notesSince("0").every(n => n.popup !== false) && DISC.notesSince("0").length < RELEASE_NOTES.length && DISC.notesSince("v5.23.0").every(n => DISC.vcmp(n.v, "5.24.0") >= 0));
       const swTxt = await (await fetch("sw.js", { cache: "no-store" })).text();
       ok("the release notes are stored for offline use", /"releasenotes\.js\?v=\d+":"[0-9a-f]{64}"/.test(swTxt));
-      /* one combined announcement for 5.24.0 + 5.24.1, never two popups */
-      for (const seen of ["v5.24.0", "v5.23.0"]) {
-        const L = DISC.notesSince(seen), an = DISC.wnAnnounce(L);
-        { const w = document.getElementById("wnW"); if (w) w.remove(); }
-        DISC.wnShow(L, false); const w = document.getElementById("wnW");
-        const hs = w ? [...w.querySelectorAll(".wn-h")].map(h => h.textContent) : [];
-        const tail = hs.slice(-3).join("|"), foot = w && w.querySelector(".wn-act");
-        ok("people who last saw " + seen + " get one popup: the combined announcement (three sections) with v5.24.2 above it, and the Got it / Remind me later footer", !!an && document.querySelectorAll("#wnW").length === 1 && tail === "New Additions|New Features|Bug Fixes & Improvements" && /Version 5\.24\.2/.test(hs.join("|")) && /218 new dessert recipes, including 90 new cookie/.test(w.textContent) && !!foot.querySelector('.btn.gold[data-a="wnAck"]') && /Got it — Don't show again/.test(foot.textContent) && !!foot.querySelector('[data-a="wnLater"]') && /Settings → What's New/.test(foot.textContent) && w.querySelector(".wn-x").dataset.a === "wnLater", hs.join("|"));
-        if (w) w.remove();
-      }
-      /* v5.24.2: Remind me later (and the X) hide it for this session only; Got it acknowledges for good */
-      { const w = document.getElementById("wnW"); if (w) w.remove(); }
-      closeSheet(); if (typeof ck !== "undefined") ck = null; /* the popup waits while a panel such as Settings is open */
-      S.seenRelease = "v5.24.1"; try { sessionStorage.removeItem(DISC.WN_LATER); } catch (e) {}
-      { const g = document.getElementById("gate"), gd = g ? g.style.display : ""; if (g) g.style.display = "none";
-        DISC.wnMaybe(); const shown = !!document.getElementById("wnW"); DISC.wnLater();
-        const again = (DISC.wnMaybe(), !!document.getElementById("wnW"));
-        ok("Remind me later hides the announcement for this session without acknowledging it", shown && !again && S.seenRelease === "v5.24.1" && sessionStorage.getItem(DISC.WN_LATER) === RELEASE);
+      /* v5.25.0 "New Since Your Last Visit": per-device record, one consolidated popup, Got it / Remind me later */
+      { const K = DISC.WN_ACK_KEY, keepRec = localStorage.getItem(K), setBase = v => localStorage.setItem(K, JSON.stringify({ base: v, ids: [] }));
+        const g = document.getElementById("gate"), gd = g ? g.style.display : ""; if (g) g.style.display = "none";
+        closeSheet(); if (typeof ck !== "undefined") ck = null; { const w = document.getElementById("wnW"); if (w) w.remove(); }
+        setBase("v5.23.0"); const P = DISC.wnPending();
+        ok("a device away since v5.23.0 gets one summary in New Additions / New Features / Bug Fixes & Improvements", P.length > 15 && ["add", "feat", "fix"].every(k => P.some(c => c.sec === k)), P.length);
+        ok("changes to the same feature appear once, as the newest description", P.filter(c => /animation|Enchanted Rose/i.test(c.t)).length === 1 && P.some(c => c.t === "The Enchanted Rose, now 3.5 seconds") && !P.some(c => c.t === "The Enchanted Rose") && P.filter(c => /TikTok/.test(c.t)).length === 1, P.filter(c => /animation|Rose|TikTok/.test(c.t)).map(c => c.t).join(" | "));
+        ok("nothing newer than the installed release is announced", P.every(c => DISC.vcmp(c.v, RELEASE) <= 0));
+        setBase("v5.24.2"); const P2 = DISC.wnPending();
+        ok("a device that acknowledged v5.24.2 sees only what came after", P2.length > 0 && P2.every(c => DISC.vcmp(c.v, "5.24.2") > 0), P2.map(c => c.v + " " + c.t).join(" | "));
+        sessionStorage.removeItem(DISC.WN_LATER); DISC.wnMaybe(); const w = document.getElementById("wnW");
+        ok("the popup is titled New Since Your Last Visit, shows its date range and the two buttons", !!w && /New Since Your Last Visit/.test(w.textContent) && !!w.querySelector(".wn-range") && !!w.querySelector('[data-a="wnAck"]') && !!w.querySelector('[data-a="wnLater"]'));
+        DISC.wnLater(); const again = (DISC.wnMaybe(), !!document.getElementById("wnW"));
+        ok("Remind me later keeps it for the next session without acknowledging anything", !again && JSON.parse(localStorage.getItem(K)).base === "v5.24.2" && DISC.wnPending().length === P2.length);
         sessionStorage.removeItem(DISC.WN_LATER); DISC.wnMaybe(); const back = !!document.getElementById("wnW"); DISC.wnAck();
-        ok("a new session shows it again; Got it acknowledges this release for good", back && S.seenRelease === RELEASE && JSON.parse(localStorage.getItem(KEY)).seenRelease === RELEASE && (DISC.wnMaybe(), !document.getElementById("wnW")));
-        if (g) g.style.display = gd; }
+        ok("the next session shows it again; Got it acknowledges exactly those changes on this device", back && DISC.wnPending().length === 0 && DISC.vcmp(JSON.parse(localStorage.getItem(K)).base, RELEASE) === 0 && (sessionStorage.removeItem(DISC.WN_LATER), DISC.wnMaybe(), !document.getElementById("wnW")));
+        ok("opening the app never marks anything as read", (setBase("v5.24.2"), DISC.wnMaybe(), DISC.wnLater(), JSON.parse(localStorage.getItem(K)).base === "v5.24.2"));
+        ok("the acknowledgement is not part of backups or shared data", !JSON.stringify(S).includes("wnack") && K !== KEY);
+        try { if (typeof cleanImport === "function") { setBase("v5.25.0"); const n = cleanImport(JSON.stringify(Object.assign({}, S, { seenRelease: "v5.0" }))); ok("restoring an old backup never brings announcements back on this device", JSON.parse(localStorage.getItem(K)).base === "v5.25.0" && !!n); } } catch (e) { ok("restoring an old backup never brings announcements back on this device", false, e.message); }
+        if (keepRec != null) localStorage.setItem(K, keepRec); else localStorage.removeItem(K);
+        { const w2 = document.getElementById("wnW"); if (w2) w2.remove(); } if (g) g.style.display = gd; }
       S.seenRelease = seenH;
     }
     /* v5.24.1: the new desserts file under their source's dish type */
@@ -244,7 +244,7 @@
       const sh = document.querySelector(`.dt-h[data-id="${pb.id}"]`); if (sh) sh.click(); await sleep(50);
       ok("saving from search results updates the result and Home together", !!sh && isFav(pb.id) && !audit().length && [...document.querySelectorAll(`[data-a="fav"][data-id="${pb.id}"]`)].every(e => e.classList.contains("fav-on")));
       ok("the saved state is stored in the one Favorites list", JSON.parse(localStorage.getItem(KEY)).fav.includes(pb.id));
-      closeSheet(); await sleep(8800); render(true); await sleep(100);
+      closeSheet(); await sleep(4200); render(true); await sleep(100);
       ok("redrawing a screen never plays the save animation (only taps do)", !document.querySelector(".fav-pop, .fav-unpop") && !(document.querySelector(".fxl") && document.querySelector(".fxl").children.length));
       /* v5.24.2: photo hearts are whole (never clipped by a rounded photo) and 44 x 44 to tap */
       { go("home"); await sleep(300); const bad = []; let n = 0;
@@ -257,7 +257,7 @@
         S.fav = []; save(); go("home"); await sleep(150); const empty = !tabF().classList.contains("fav-has") && getComputedStyle(tabF().querySelector(".i .ico")).fill === "none";
         S.fav = [3006]; save(); go("pantry"); await sleep(150); const red = tabF().classList.contains("fav-has") && getComputedStyle(tabF().querySelector(".i .ico")).fill !== "none" && !tabF().classList.contains("on");
         A.fav({ dataset: { id: "3006" } }); await sleep(100); const back = !tabF().classList.contains("fav-has");
-        ok("the Favorites tab heart is solid red whenever Favorites holds a recipe (on any screen) and an outline when it is empty", empty && red && back, [empty, red, back].join(" ")); await sleep(8800); }
+        ok("the Favorites tab heart is solid red whenever Favorites holds a recipe (on any screen) and an outline when it is empty", empty && red && back, [empty, red, back].join(" ")); await sleep(4200); }
       S.fav = fav0; save(); render(true);
     }
     closeSheet();
@@ -270,12 +270,6 @@
     DISC.UPD.pending = false;
     const swText = await (await fetch("sw.js", { cache: "no-store" })).text();
     ok("the service worker verifies every downloaded file before switching versions", /const HASH=\{"index\.html":"[0-9a-f]{64}"/.test(swText) && /checksum/.test(swText) && /if\(!had\)await caches\.delete\(SHELL\)/.test(swText));
-    /* What's New: shown once for each installed release, remembered permanently */
-    const seen0 = S.seenRelease;
-    S.seenRelease = "v5.23.0"; ok("What's New lists releases newer than the last one seen", DISC.notesSince("v5.23.0").length >= 1 && DISC.notesSince(RELEASE).length === 0);
-    { const w = document.getElementById("wnW"); if (w) w.remove(); closeSheet(); if (typeof ck !== "undefined") ck = null; }
-    { const g = document.getElementById("gate"), gd = g ? g.style.display : ""; if (g) g.style.display = "none"; S.seenRelease = RELEASE; const r = DISC.wnMaybe(); if (g) g.style.display = gd; ok("an acknowledged release is never announced again", r === true && !document.getElementById("wnW"), "wnMaybe=" + r + " busy=" + DISC.busy()); }
-    S.seenRelease = seen0;
   } catch (e) { ok("tests ran to the end", false, e && e.stack || e); }
   finally { if (ORIG != null) localStorage.setItem(KEY, ORIG); else localStorage.removeItem(KEY); S = load(); syncMine(); try { closeSheet(); render(); } catch (e) {} }
   const pass = out.filter(x => x.pass).length;

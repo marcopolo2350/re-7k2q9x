@@ -171,9 +171,13 @@ tap('.top [data-a="gSearch"]', null, 600); S.push({ eval: "(()=>{const i=documen
 check("J12 cookies shows only cookies, with an accurate counter", "(()=>{const L=DISC.compute().L;const m=document.querySelector('.dt-count').textContent.match(/Showing (\\d+) of (\\d+)/);return [L.length>100&&L.every(r=>DISC.hasTag(r,'cookies'))&&!!m&&+m[1]===document.querySelectorAll('.dt-card').length&&+m[2]===L.length, document.querySelector('.dt-count').textContent]})()");
 S.push({ eval: "(()=>{const s=document.getElementById('sheet');s.scrollTop=s.scrollHeight;return 1})()" }); wait(1500);
 check("J12 scrolling to the end loads more results automatically", "[document.querySelectorAll('.dt-card').length>30, document.querySelectorAll('.dt-card').length]");
-/* v5.24.2: results load by themselves while the button is in view, so on wide screens the button keeps moving down as rows
-   arrive; a tap aimed at it can land on a new card. The fallback button is pressed directly here. */
-S.push({ eval: "(()=>{const b=document.getElementById('dtMore');if(b){b.scrollIntoView({block:'center'});b.click()}return document.querySelectorAll('.dt-card').length})()" }); wait(1200);
+/* v5.25.0: a real tap on Load more the moment it is brought into view (v5.24.2 pressed it from script, which hid a real
+   problem: results loaded by themselves while the button was on screen, so it moved away under the finger). Results now
+   load by themselves only while the button is still below the screen, so the tap must add exactly the next 30 and must
+   not open a recipe. */
+S.push({ eval: "(()=>{window.__n0=document.querySelectorAll('.dt-card').length;return window.__n0})()" });
+tap("#dtMore", null, 900);
+check("J12 a real tap on Load more adds exactly the next 30 and opens nothing else", "[sheetKind==='search'&&document.querySelectorAll('.dt-card').length===Math.min(window.__n0+30,DISC.compute().L.length), window.__n0+' -> '+document.querySelectorAll('.dt-card').length+' '+sheetKind]");
 check("J12 Load more adds the next recipes with no duplicates or gaps", "(()=>{const ids=[...document.querySelectorAll('.dt-card')].map(x=>x.dataset.id);const L=DISC.compute().L.map(r=>String(r.id));return [ids.length>=90&&new Set(ids).size===ids.length&&ids.every((x,i)=>x===L[i]), ids.length]})()");
 S.push({ eval: "(()=>{const cs=[...document.querySelectorAll('.dt-card')];const c=cs[cs.length-3];c.scrollIntoView({block:'center'});window.__y=document.getElementById('sheet').scrollTop;window.__n=cs.length;window.__id=c.dataset.id;return 1})()" });
 S.push({ eval: "(()=>{document.querySelector('.dt-card[data-id=\"'+window.__id+'\"]').click();return 1})()" }); wait(800);
