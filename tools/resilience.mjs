@@ -4,9 +4,10 @@
    backgrounds Safari): the page then gets no animation frames. Checks print as {"CHECK ...":{ok,info}}. Test copy only:
    ?testenv=1 and the passcode screen is hidden in this browser profile; no household data is touched. */
 import { spawn } from "node:child_process";
+import fs from "node:fs";
 const base = process.argv[2] || "http://localhost:8773/", W = +(process.argv[3] || 390), H = +(process.argv[4] || 844), MOB = (process.argv[5] || "1") === "1";
 const EDGE = "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe";
-const port = 9300 + Math.floor(Math.random() * 500), prof = (process.env.TEMP || ".") + "\\claude\\cdp_resil_" + port;
+const port = 9300 + Math.floor(Math.random() * 500), prof = (() => { const d = process.env.CDP_PROFILE_DIR || "G:\\cdp-profiles"; if (d) { try { fs.mkdirSync(d, { recursive: true }); fs.accessSync(d, fs.constants.W_OK); return d; } catch (e) {} } return (process.env.TEMP || ".") + "\\claude"; })() + "\\cdp_resil_" + port;
 const ed = spawn(EDGE, ["--headless=new", "--disable-gpu", "--remote-debugging-port=" + port, "--user-data-dir=" + prof, "--no-first-run", "about:blank"], { stdio: "ignore" });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let ws, id = 0; const pend = new Map(); let pass = 0, fail = 0;
