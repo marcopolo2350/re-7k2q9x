@@ -220,24 +220,43 @@
   const tipOfDay = () => { const a = allTips(); return a[Math.floor(Date.now() / 864e5) % a.length]; };
   A.kTips = () => {
     const body = TIPS.map(([en, ar, L2]) => `<h3 class="tg-h" data-noi18n>${esc(L(en, ar))}</h3>${L2.map(x => `<details class="help" data-noi18n><summary>${esc(L(x[0], x[1]))}</summary><p>${esc(L(x[2], x[3]))}</p></details>`).join("")}`).join("");
-    sheet(`<div class="d-body" style="padding-top:22px"><h2 class="d-t" data-noi18n>💡 ${L("Tips & tricks", "نصائح وحيل")}</h2><p class="mut small" data-noi18n>${L(`${allTips().length} tips from the kitchen. Tap one to open it.`, `${allTips().length} نصيحة من المطبخ. اضغط على أي واحدة لفتحها.`)}</p>${body}</div>`, "tips");
+    sheet(`<div class="d-body" style="padding-top:22px"><h2 class="d-t" data-noi18n>${SV.bulb} ${L("Tips & tricks", "نصائح وحيل")}</h2><p class="mut small" data-noi18n>${L(`${allTips().length} tips from the kitchen. Tap one to open it.`, `${allTips().length} نصيحة من المطبخ. اضغط على أي واحدة لفتحها.`)}</p>${body}</div>`, "tips");
   };
 
   /* ======================================================================================================== 4. The Cook tab */
+  /* refined line icons (one family: 24 px, thin round strokes) */
+  const svg = p => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+  const SV = {
+    timer: svg('<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.6 1.8M9.5 3h5M12 3v3M18.3 6.7l1.2-1.2"/>'),
+    help: svg('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.4"/><path d="M6 6l3.6 3.6M18 6l-3.6 3.6M6 18l3.6-3.6M18 18l-3.6-3.6"/>'),
+    knife: svg('<path d="M8.5 16.5C7 11.500 9 7.500 13 6l7.500-2c-.5 5.500-3.500 10-9.500 12.500z"/><path d="M8.500 16.500 4 21M11 9.500c1.200 1 2.200 2.200 3 3.800"/>'),
+    bulb: svg('<path d="M9 17.5h6M10 20.5h4M12 3.5a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3.5z"/>'),
+    prep: svg('<rect x="5" y="4.5" width="14" height="16" rx="2"/><path d="M9 4.5h6v2.5H9zM8.5 11.5l1.5 1.5 2.5-2.7M8.5 16.5h7"/>'),
+    voice: svg('<path d="M5 9.5v5M8.5 7v10M12 4.5v15M15.5 8v8M19 10.5v3"/>'),
+    stop: svg('<rect x="6.5" y="6.5" width="11" height="11" rx="2"/>'),
+    pot: svg('<path d="M4.5 10.5h15v5.5a3 3 0 0 1-3 3h-9a3 3 0 0 1-3-3zM2.8 10.5h18.4M9 6.5c0-1 .8-1.4.8-2.3M13 6.5c0-1 .8-1.4.8-2.3"/>')
+  };
   V.cook = function () {
     const ss = S.cookSess, r = ss && R_(ss.id), t = todayIso(), today = (S.plan[t] || []).map(e => R_(e.id)).filter(Boolean), tip = tipOfDay(), nt = (S.timers || []).length;
     const step = r ? (ss.i >= 0 ? L(`Step ${ss.i + 1} of ${r.st.length}`, `الخطوة ${ss.i + 1} من ${r.st.length}`) : L("Getting ingredients ready", "تجهيز المكونات")) : "";
     const pct = r ? Math.max(4, Math.round(100 * Math.max(0, ss.i + 1) / (r.st.length + 1))) : 0;
     const hero = r ? `<section class="ck-hero on"><div class="ck-hr">${mini(r, 1)}<div class="ck-hn"><small data-noi18n>${L("Cooking now", "تطبخ الآن")}</small><b>${esc(r.n)}</b><span data-noi18n>${step}</span></div></div>
 <div class="ck-bar"><i style="width:${pct}%"></i></div>
-<div class="ck-hb"><button class="btn big" data-a="kResume" data-noi18n>${L("Resume cooking", "متابعة الطبخ")}</button><button class="btn ghost" data-a="kStop" data-noi18n>⏹ ${L("Stop", "إيقاف")}</button></div></section>`
-      : `<section class="ck-hero"><div class="ck-hi" aria-hidden="true">👩‍🍳</div><b data-noi18n>${L("What are we cooking?", "ماذا سنطبخ اليوم؟")}</b><p class="mut" data-noi18n>${L("Pick any recipe and tap Start cooking for step-by-step mode with timers, swaps and read-aloud.", "اختر أي وصفة واضغط «ابدأ الطبخ» لوضع الخطوات مع المؤقّتات والبدائل والقراءة بالصوت.")}</p><button class="btn big" data-a="go" data-t="recipes" data-noi18n>${L("Browse recipes", "تصفّح الوصفات")}</button></section>`;
+<div class="ck-hb"><button class="btn big" data-a="kResume" data-noi18n>${L("Resume cooking", "متابعة الطبخ")}</button><button class="btn ghost" data-a="kStop" data-noi18n>${SV.stop} ${L("Stop", "إيقاف")}</button></div></section>`
+      : `<section class="ck-hero"><div class="ck-hi" aria-hidden="true">${SV.pot}</div><b data-noi18n>${L("What are we cooking?", "ماذا سنطبخ اليوم؟")}</b><p class="mut" data-noi18n>${L("Pick any recipe and tap Start cooking for step-by-step mode with timers, swaps and read-aloud.", "اختر أي وصفة واضغط «ابدأ الطبخ» لوضع الخطوات مع المؤقّتات والبدائل والقراءة بالصوت.")}</p><button class="btn big" data-a="go" data-t="recipes" data-noi18n>${L("Browse recipes", "تصفّح الوصفات")}</button></section>`;
     const tl = S.timeline ? `<section class="card ck-tl"><div><b data-noi18n>⏱ ${L("Tonight's plan", "خطة الليلة")}</b><div class="mut small" data-noi18n>${L("Eat at", "موعد الأكل")} ${hhmm(S.timeline.serveAt)}</div></div><button class="btn sm" data-a="kTLOpen" data-noi18n>${L("Open plan", "افتح الخطة")}</button></section>` : "";
     const td = today.length ? `<h2 class="ck-h" data-noi18n>${L("On today's plan", "في خطة اليوم")}</h2><div class="ck-today">${today.map(x => `<div class="ck-tc">${mini(x, 1)}<b>${esc(x.n)}</b><small>${x.t} ${L("min", "د")}</small><button class="btn sm" data-a="cook" data-id="${x.id}" data-noi18n>${L("Cook", "اطبخ")}</button></div>`).join("")}</div>` : "";
-    const tile = (a, ic0, en, ar, sub) => `<button class="ck-tile" data-a="${a}" data-noi18n><span class="ck-ti">${ic0}</span><b>${L(en, ar)}</b>${sub ? `<small>${sub}</small>` : ""}</button>`;
-    const tools = `<h2 class="ck-h" data-noi18n>${L("Kitchen tools", "أدوات المطبخ")}</h2><div class="ck-tools">${tile("timers", "⏱", "Timers", "المؤقّتات", nt ? L(nt + " running", nt + " جارٍ") : "")}${tile("kHelp", "🆘", "Kitchen help", "مساعدة المطبخ", "")}${tile("lTechAll", "🔪", "Techniques", "التقنيات", L(Object.keys(TECH).length + T2.length + " guides", Object.keys(TECH).length + T2.length + " دليلًا"))}${tile("kTips", "💡", "Tips & tricks", "نصائح وحيل", L(allTips().length + " tips", allTips().length + " نصيحة"))}${tile("lPrep", "🥣", "Prep plan", "خطة التحضير", "")}${tile("kVoice", "🗣", "Reading voice", "صوت القراءة", "")}</div>`;
-    const tp = `<section class="ck-tip" data-a="kTips" role="button" tabindex="0" data-noi18n><small>💡 ${L("Tip of the day", "نصيحة اليوم")}</small><b>${esc(L(tip[0], tip[1]))}</b><span>${esc(L(tip[2], tip[3]))}</span></section>`;
-    return `<div class="ck-hdr"><h1 class="h1">${L("Cooking", "الطبخ")}</h1><button class="chip ck-stop-tab" data-a="kStop" data-noi18n>⏹ ${L("Stop cooking", "إيقاف الطبخ")}</button></div>${hero}${tl}${td}${tools}${tp}`;
+    const tile = (a, ic0, en, ar, sub) => `<button class="ck-tile" data-a="${a}" data-noi18n><span class="ck-ti">${ic0}</span><b>${L(en, ar)}</b><small>${sub}</small></button>`;
+    const nTech = Object.keys(TECH).length + T2.length, nTip = allTips().length;
+    const tools = `<h2 class="ck-h" data-noi18n>${L("Kitchen tools", "أدوات المطبخ")}</h2><div class="ck-tools">${
+      tile("timers", SV.timer, "Timers", "المؤقّتات", (nt ? L(nt + " running · ", nt + " جارٍ · ") : "") + L("Count down several steps at once", "عدّ تنازلي لعدة خطوات معًا"))}${
+      tile("kHelp", SV.help, "Kitchen help", "مساعدة المطبخ", L("Dish went wrong? Find a quick fix", "الطبق لم ينجح؟ اعثر على حل سريع"))}${
+      tile("lTechAll", SV.knife, "Techniques", "التقنيات", L(nTech + " how-to guides, from dicing to baking", nTech + " دليلًا من التقطيع إلى الخَبز"))}${
+      tile("kTips", SV.bulb, "Tips & tricks", "نصائح وحيل", L(nTip + " small habits for better flavor", nTip + " عادة صغيرة لنكهة أفضل"))}${
+      tile("lPrep", SV.prep, "Prep plan", "خطة التحضير", L("Prep shared ingredients once for the week's meals", "جهّز المكونات المشتركة مرة واحدة لوجبات الأسبوع"))}${
+      tile("kVoice", SV.voice, "Reading voice", "صوت القراءة", L("Choose how steps sound when read aloud", "اختر كيف تُسمع الخطوات عند قراءتها"))}</div>`;
+    const tp = `<section class="ck-tip" data-a="kTips" role="button" tabindex="0" data-noi18n><small>${SV.bulb} ${L("Tip of the day", "نصيحة اليوم")}</small><b>${esc(L(tip[0], tip[1]))}</b><span>${esc(L(tip[2], tip[3]))}</span></section>`;
+    return `<div class="ck-hdr"><h1 class="h1">${L("Cooking", "الطبخ")}</h1><button class="chip ck-stop-tab" data-a="kStop" data-noi18n>${SV.stop} ${L("Stop cooking", "إيقاف الطبخ")}</button></div>${hero}${tl}${td}${tools}${tp}`;
   };
 
   /* ======================================================================================================== 5. A natural reading voice */
@@ -306,7 +325,7 @@
     const lang = AR() ? "ar" : "en", all = voices().filter(v => norm(v.lang).startsWith(lang)).filter(v => !BAD.test(v.name));
     const cur = pick(lang), sorted = lang === "en" ? all.slice().sort((a, b) => score(b) - score(a)).slice(0, 12) : all.slice(0, 12), r = rate();
     const rb = (v, en, ar) => `<button class="btn sm ${Math.abs(r - v) < .01 ? "" : "ghost"}" data-a="kVoiceRate" data-v="${v}" data-noi18n>${L(en, ar)}</button>`;
-    sheet(`<div class="d-body" style="padding-top:22px"><h2 class="d-t" data-noi18n>🗣 ${L("Reading voice", "صوت القراءة")}</h2>
+    sheet(`<div class="d-body" style="padding-top:22px"><h2 class="d-t" data-noi18n>${SV.voice} ${L("Reading voice", "صوت القراءة")}</h2>
 <p class="mut small" data-noi18n>${L("Pick the voice that sounds best to you. Tap one to hear it. Steps are read a sentence at a time, with natural pauses, and quantities are spoken the way you'd say them.", "اختر الصوت الذي يعجبك. اضغط على أي صوت لتسمعه. تُقرأ الخطوات جملة جملة مع وقفات طبيعية، وتُنطق الكميات كما تنطقها أنت.")}</p>
 <div class="row g8 wrap" style="margin:8px 0">${rb(.8, "Slower", "أبطأ")}${rb(.92, "Normal", "عادي")}${rb(1.05, "Faster", "أسرع")}</div>
 ${sorted.length ? sorted.map(v => `<button class="btn full ${cur && cur.name === v.name ? "" : "ghost"}" style="margin-top:6px;text-align:start" data-a="kVoiceSet" data-n="${esc(v.name)}" data-noi18n>${cur && cur.name === v.name ? "✓ " : ""}${esc(v.name)} <small>${esc(v.lang)}</small></button>`).join("") : `<p class="mut" data-noi18n>${L("This device has not shared any voices with the app yet. Close this and try again in a moment.", "لم يشارك هذا الجهاز أي أصوات مع التطبيق بعد. أغلق هذه النافذة وحاول بعد لحظة.")}</p>`}

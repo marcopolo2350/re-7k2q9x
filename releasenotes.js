@@ -11,6 +11,12 @@
    icon is a name from nav.js ICONS. */
 const RELEASE_NOTES = [
   {
+    v: "5.25.5", date: "2026-12-09", title: "Refined Cook tab icons and a line explaining each tool",
+    items: [
+      ["pot", "Refined icons and short explanations", "The Cook tab tools now have a matching set of fine line icons instead of emoji, and each tool says in one line what it is for. Tips & tricks and Reading voice, which had no icon on some phones, now show theirs.", "better"]
+    ]
+  },
+  {
     v: "5.25.4", date: "2026-12-09", title: "A cleaner Cook tab",
     items: [
       ["pot", "A cleaner Cook tab", "The Cook tab is redesigned: a big card for what you are cooking now (with a progress bar, Resume and Stop), today's planned meals as swipeable cards, and your kitchen tools as a tidy grid of tiles: timers, kitchen help, techniques, tips and tricks, prep plan and reading voice. Stop cooking stays at the top.", "better"]
