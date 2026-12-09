@@ -224,13 +224,21 @@
   };
 
   /* ======================================================================================================== 4. The Cook tab */
-  { const _v = V.cook; V.cook = function () {
-    let h = _v.apply(this, arguments);
-    const tip = tipOfDay();
-    h = h.replace(/(<div class="qa">[\s\S]*?)(<\/div>\s*<p class="mut small">)/, (m, a, b) => a + `<button class="qt" data-a="kTips" data-noi18n><span>💡</span>${L("Tips & tricks", "نصائح وحيل")}</button><button class="qt" data-a="kVoice" data-noi18n><span>🗣</span>${L("Reading voice", "صوت القراءة")}</button>` + b);
-    h = h.replace(/(<h1 class="h1">[^<]*<\/h1>)/, `$1<button class="btn full ghost ck-stop-tab" data-a="kStop" data-noi18n>⏹ ${L("Stop cooking", "إيقاف الطبخ")}</button><section class="card cook-tip" data-a="kTips" role="button" tabindex="0" data-noi18n><b>💡 ${L("Tip of the day", "نصيحة اليوم")}: ${esc(L(tip[0], tip[1]))}</b><div class="mut small">${esc(L(tip[2], tip[3]))}</div></section>`);
-    return h;
-  }; }
+  V.cook = function () {
+    const ss = S.cookSess, r = ss && R_(ss.id), t = todayIso(), today = (S.plan[t] || []).map(e => R_(e.id)).filter(Boolean), tip = tipOfDay(), nt = (S.timers || []).length;
+    const step = r ? (ss.i >= 0 ? L(`Step ${ss.i + 1} of ${r.st.length}`, `الخطوة ${ss.i + 1} من ${r.st.length}`) : L("Getting ingredients ready", "تجهيز المكونات")) : "";
+    const pct = r ? Math.max(4, Math.round(100 * Math.max(0, ss.i + 1) / (r.st.length + 1))) : 0;
+    const hero = r ? `<section class="ck-hero on"><div class="ck-hr">${mini(r, 1)}<div class="ck-hn"><small data-noi18n>${L("Cooking now", "تطبخ الآن")}</small><b>${esc(r.n)}</b><span data-noi18n>${step}</span></div></div>
+<div class="ck-bar"><i style="width:${pct}%"></i></div>
+<div class="ck-hb"><button class="btn big" data-a="kResume" data-noi18n>${L("Resume cooking", "متابعة الطبخ")}</button><button class="btn ghost" data-a="kStop" data-noi18n>⏹ ${L("Stop", "إيقاف")}</button></div></section>`
+      : `<section class="ck-hero"><div class="ck-hi" aria-hidden="true">👩‍🍳</div><b data-noi18n>${L("What are we cooking?", "ماذا سنطبخ اليوم؟")}</b><p class="mut" data-noi18n>${L("Pick any recipe and tap Start cooking for step-by-step mode with timers, swaps and read-aloud.", "اختر أي وصفة واضغط «ابدأ الطبخ» لوضع الخطوات مع المؤقّتات والبدائل والقراءة بالصوت.")}</p><button class="btn big" data-a="go" data-t="recipes" data-noi18n>${L("Browse recipes", "تصفّح الوصفات")}</button></section>`;
+    const tl = S.timeline ? `<section class="card ck-tl"><div><b data-noi18n>⏱ ${L("Tonight's plan", "خطة الليلة")}</b><div class="mut small" data-noi18n>${L("Eat at", "موعد الأكل")} ${hhmm(S.timeline.serveAt)}</div></div><button class="btn sm" data-a="kTLOpen" data-noi18n>${L("Open plan", "افتح الخطة")}</button></section>` : "";
+    const td = today.length ? `<h2 class="ck-h" data-noi18n>${L("On today's plan", "في خطة اليوم")}</h2><div class="ck-today">${today.map(x => `<div class="ck-tc">${mini(x, 1)}<b>${esc(x.n)}</b><small>${x.t} ${L("min", "د")}</small><button class="btn sm" data-a="cook" data-id="${x.id}" data-noi18n>${L("Cook", "اطبخ")}</button></div>`).join("")}</div>` : "";
+    const tile = (a, ic0, en, ar, sub) => `<button class="ck-tile" data-a="${a}" data-noi18n><span class="ck-ti">${ic0}</span><b>${L(en, ar)}</b>${sub ? `<small>${sub}</small>` : ""}</button>`;
+    const tools = `<h2 class="ck-h" data-noi18n>${L("Kitchen tools", "أدوات المطبخ")}</h2><div class="ck-tools">${tile("timers", "⏱", "Timers", "المؤقّتات", nt ? L(nt + " running", nt + " جارٍ") : "")}${tile("kHelp", "🆘", "Kitchen help", "مساعدة المطبخ", "")}${tile("lTechAll", "🔪", "Techniques", "التقنيات", L(Object.keys(TECH).length + T2.length + " guides", Object.keys(TECH).length + T2.length + " دليلًا"))}${tile("kTips", "💡", "Tips & tricks", "نصائح وحيل", L(allTips().length + " tips", allTips().length + " نصيحة"))}${tile("lPrep", "🥣", "Prep plan", "خطة التحضير", "")}${tile("kVoice", "🗣", "Reading voice", "صوت القراءة", "")}</div>`;
+    const tp = `<section class="ck-tip" data-a="kTips" role="button" tabindex="0" data-noi18n><small>💡 ${L("Tip of the day", "نصيحة اليوم")}</small><b>${esc(L(tip[0], tip[1]))}</b><span>${esc(L(tip[2], tip[3]))}</span></section>`;
+    return `<div class="ck-hdr"><h1 class="h1">${L("Cooking", "الطبخ")}</h1><button class="chip ck-stop-tab" data-a="kStop" data-noi18n>⏹ ${L("Stop cooking", "إيقاف الطبخ")}</button></div>${hero}${tl}${td}${tools}${tp}`;
+  };
 
   /* ======================================================================================================== 5. A natural reading voice */
   const BAD = /^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Wobble|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Zarvox|Fred|Junior|Ralph|Kathy|Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley)\b/i;
