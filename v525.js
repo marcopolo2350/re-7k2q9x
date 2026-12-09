@@ -157,7 +157,8 @@ function rgCard(r) {
   const f = isFav(r.id), u = realImg(r);
   return `<div class="rg-card" data-a="dOpen" data-id="${r.id}" role="button" tabindex="0" aria-label="${esc(r.n)}"><div class="rg-ph">${u ? `<img src="${u}" alt="" loading="lazy" decoding="async">` : art(r)}</div><div class="rg-b"><b class="rg-n">${esc(r.n)}</b><span class="rg-m">${esc(subOf(r))}${r.cu ? " · " + esc(r.cu) : ""}${r.t ? " · " + tmin(r.t) : ""}</span>${avail(r)}</div><button class="dt-h rg-h${f ? " on" : ""}" data-a="dFav" data-id="${r.id}" aria-pressed="${f}" aria-label="${f ? "Remove from favorites" : "Save to favorites"}">${ic("heart")}</button></div>`;
 }
-const rsCard = r => RS.view === "list" ? rcard(r) : rgCard(r);
+const rsNo = n => n ? `<i class="rs-no" data-noi18n aria-hidden="true">${n}</i>` : "";
+const rsCard = (r, n) => { if (RS.view === "list") return rcard(r).replace(/^(<[^>]*>)/, "$1" + rsNo(n)).replace(/^<div class="dt-card"/, '<div class="dt-card rs-numd"'); return rgCard(r).replace(/^(<[^>]*>)/, "$1" + rsNo(n)); };
 const rsCount = (n, shown) => n > shown ? `Showing ${shown} of ${n} recipes` : `${n} recipe${n === 1 ? "" : "s"}`;
 const rsActive = () => Object.entries(RS.f).filter(([k, v]) => v && !(k === "time" && !+v) && !(k === "part" && !+v)).length;
 function rsFilters(base) {
@@ -188,7 +189,7 @@ function rsResults() {
 <span class="rs-view" role="group" aria-label="Layout"><button class="rs-vb${RS.view === "grid" ? " on" : ""}" data-a="rView" data-v="grid" aria-pressed="${RS.view === "grid"}" aria-label="Large photos">${ic("grid")}</button><button class="rs-vb${RS.view === "list" ? " on" : ""}" data-a="rView" data-v="list" aria-pressed="${RS.view === "list"}" aria-label="List">${ic("list")}</button></span></div>
 ${RFOPEN ? rsFilters(base) : ""}
 <p class="mut small dt-count rs-count" aria-live="polite">${rsCount(n, shown)}</p>
-<div class="${RS.view === "list" ? "dt-list" : "rg-grid"}" id="rsList">${L.slice(0, shown).map(rsCard).join("")}</div>
+<div class="${RS.view === "list" ? "dt-list" : "rg-grid"}" id="rsList">${L.slice(0, shown).map((r, i) => rsCard(r, i + 1)).join("")}</div>
 ${n > shown ? `<button class="btn ghost full dt-more" data-a="rMore" id="rsMore">Load more recipes<small>${n - shown} more recipe${n - shown === 1 ? "" : "s"} available</small></button>` : ""}
 ${!n ? `<div class="empty">Nothing matches all of these. <button class="link" data-a="rFiltReset">Clear filters</button>${q ? `<br><a class="tt-alt" href="${esc(TKX.discover(q))}" target="_blank" rel="noopener noreferrer">Find “${esc(q)}” on TikTok</a>` : ""}</div>` : ""}`;
 }
@@ -229,7 +230,7 @@ A.rMore = () => {
   if (RMORE) RMORE.stop();
   const list = $("#rsList"); if (!list || !RLAST) { RS.lim += 30; rsRefresh(); return; }
   const have = list.children.length, n = RLAST.L.length, add = RLAST.L.slice(have, have + 30);
-  list.insertAdjacentHTML("beforeend", add.map(rsCard).join("")); RS.lim = have + add.length; rsSave();
+  list.insertAdjacentHTML("beforeend", add.map((r, i) => rsCard(r, have + i + 1)).join("")); RS.lim = have + add.length; rsSave();
   const c = document.querySelector("#rsRes .rs-count"); if (c) c.textContent = rsCount(n, RS.lim);
   const m = $("#rsMore"); if (m) { if (n > RS.lim) m.innerHTML = `Load more recipes<small>${n - RS.lim} more recipe${n - RS.lim === 1 ? "" : "s"} available</small>`; else m.remove(); }
   try { favSync(list); } catch (e) {}
@@ -259,3 +260,46 @@ let FAVTAP = false;
 { const _dFav = A.dFav; A.dFav = function (el) { const inTab = tab === "recipes" && !sheetKind && !!(el && el.closest && el.closest("#rsRes, .rs-new")); FAVTAP = inTab; let r; try { r = _dFav.apply(this, arguments); } finally { FAVTAP = false; } if (inTab && RS.f.fav) setTimeout(() => { if (tab === "recipes") rsRefresh(); }, 400); return r; }; }
 window.V525 = { TK: TKX, tkLink, smartMore, TOUCH, TKLOG, RS: () => RS, rsCompute, rsPool, addedRank, withRS };
 if (/[?&]selftest=v525/.test(location.search)) (f => window.APP_READY ? f() : addEventListener("app-ready", f, { once: true }))(() => { const b = document.createElement("script"); b.src = "selftest-v525.js?v=" + Date.now(); document.body.appendChild(b); });
+
+/* ===================================================================================================================
+   v5.25.1: keeping your place in a long Recipes list.
+   Every card carries its number in the current results. After scrolling past the search box, a button at the bottom
+   shows where you are ("Recipe 214 of 5306") and jumps to the top; once you are at the top, the same spot becomes
+   "Back to recipe 214", which returns to exactly where you were. Searching or filtering starts a new list and clears it.
+   =================================================================================================================== */
+const RP = { el: null, back: null, raf: 0 };
+const rpAr = () => typeof LANG !== "undefined" && LANG.cur() === "ar";
+function rpNow() {
+  const list = document.getElementById("rsList"); if (!list) return 0;
+  for (const c of list.children) { if (c.getBoundingClientRect().bottom > 90) { const i = c.querySelector(".rs-no"); return i ? +i.textContent : 0; } }
+  return 0;
+}
+function rpEnsure() {
+  if (RP.el) return RP.el;
+  const b = document.createElement("button"); b.type = "button"; b.className = "rs-jump"; b.hidden = true; b.setAttribute("data-noi18n", "");
+  b.addEventListener("click", () => {
+    if (RP.mode === "back" && RP.back) { const y = RP.back.y; RP.back = null; scrollTo({ top: y, behavior: "auto" }); }
+    else { RP.back = { y: scrollY, n: rpNow() }; scrollTo({ top: 0, behavior: "auto" }); }
+    rpUpdate();
+  });
+  document.body.appendChild(b); return (RP.el = b);
+}
+function rpUpdate() {
+  RP.raf = 0; const b = rpEnsure(), ar = rpAr();
+  const on = tab === "recipes" && !sheetKind && !!document.getElementById("rsList");
+  if (!on) { b.hidden = true; return; }
+  const tb = document.getElementById("tabs"); b.style.bottom = ((tb ? tb.offsetHeight : 64) + 12) + "px";
+  const total = RLAST && RLAST.L ? RLAST.L.length : 0;
+  if (scrollY > 700) {
+    const n = rpNow(); RP.mode = "top"; b.hidden = false;
+    b.textContent = ar ? `↑ إلى البحث · وصفة ${n} من ${total}` : `↑ Search · recipe ${n} of ${total}`;
+    b.setAttribute("aria-label", ar ? "العودة إلى أعلى القائمة للبحث" : "Jump to the top to search");
+  } else if (RP.back && RP.back.y - scrollY > 500) {
+    RP.mode = "back"; b.hidden = false;
+    b.textContent = ar ? `↓ العودة إلى الوصفة ${RP.back.n}` : `↓ Back to recipe ${RP.back.n}`;
+    b.setAttribute("aria-label", ar ? "العودة إلى مكانك في القائمة" : "Return to where you were in the list");
+  } else { if (RP.back && Math.abs(RP.back.y - scrollY) <= 500 && scrollY < 700) RP.back = null; b.hidden = true; }
+}
+addEventListener("scroll", () => { if (!RP.raf) RP.raf = requestAnimationFrame(rpUpdate); }, { passive: true });
+{ const _rr = rsRefresh; rsRefresh = function () { RP.back = null; const v = _rr.apply(this, arguments); rpUpdate(); return v; }; }
+{ const _rn = render; render = function () { const v = _rn.apply(this, arguments); if (tab !== "recipes") RP.back = null; rpUpdate(); return v; }; }

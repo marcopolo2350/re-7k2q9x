@@ -57,16 +57,43 @@
     for (const c of fresh) { const f = FEATURE[c.t] || "t:" + c.t.toLowerCase(); if (used.has(f)) { (keep.find(k => k.f === f) || {}).also = ((keep.find(k => k.f === f) || {}).also || []).concat(c.id); continue; } used.add(f); keep.push(Object.assign({ f }, c)); }
     return keep;
   }
-  const fmtLong = d => { try { return new Date(d + "T12:00:00").toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }); } catch (e) { return d; } };
+  const fmtLong = d => { try { return new Date(d + "T12:00:00").toLocaleDateString(typeof LANG !== "undefined" && LANG.cur() === "ar" ? "ar-EG-u-nu-latn" : "en-US", { year: "numeric", month: "long", day: "numeric" }); } catch (e) { return d; } };
+  /* v5.25.1: the popup is organised by release series. What is new on this device comes first and its pull-downs are
+     open; every earlier series since 5.24 (shown again, already read) sits in a closed pull-down below, so nothing
+     is hidden but the first screen stays short. Only the new changes are acknowledged by Got it. */
+  const SERIES_MIN = "5.24.0";
+  const seriesOf = v => String(v).replace(/^v/, "").split(".").slice(0, 2).join(".");
+  function groups(list) {
+    const newIds = new Set(list.flatMap(c => [c.id].concat(c.also || [])));
+    const all = list.map(c => Object.assign({ isNew: true }, c)), used = new Set(all.map(c => c.f));
+    const notes = (typeof RELEASE_NOTES !== "undefined" ? RELEASE_NOTES : []).filter(n => n.popup !== false && vc(n.v, SERIES_MIN) >= 0 && vc(n.v, cur()) <= 0).slice().sort((a, b) => vc(b.v, a.v));
+    for (const n of notes) for (const [i, t, d, k] of n.items) {
+      const f = FEATURE[t] || "t:" + t.toLowerCase(); if (used.has(f)) continue; used.add(f);
+      all.push({ f, id: n.v + ":" + t, v: n.v, date: n.date, sec: kindSec(k), icon: i, t, d: d || "", isNew: newIds.has(n.v + ":" + t) });
+    }
+    const G = new Map();
+    for (const c of all) { const k = seriesOf(c.v); if (!G.has(k)) G.set(k, []); G.get(k).push(c); }
+    return [...G.entries()].sort((a, b) => vc(b[0] + ".0", a[0] + ".0")).map(([k, items]) => ({ k, items, hasNew: items.some(c => c.isNew) }));
+  }
   function show(list) {
     if (!list.length || document.getElementById("wnW")) return false;
+    const ar = typeof LANG !== "undefined" && LANG.cur() === "ar", L = (en, a) => ar ? a : en;
+    const SECL = { add: L("New Additions", "إضافات جديدة"), feat: L("New Features", "ميزات جديدة"), fix: L("Bug Fixes & Improvements", "إصلاحات وتحسينات") };
     const dates = [...new Set(list.map(c => c.date))].sort(), vs = [...new Set(list.map(c => c.v))].sort(vc);
     const range = dates.length > 1 ? fmtLong(dates[0]) + " – " + fmtLong(dates[dates.length - 1]) : fmtLong(dates[0]);
-    const sec = k => { const a = list.filter(c => c.sec === k); return a.length ? `<h3 class="wn-h">${esc(SEC[k])}</h3>${a.map(c => `<div class="wn-it${c.d ? "" : " wn-one"}">${ic(c.icon)}<div><b>${esc(noteText(c.t))}</b>${c.d ? `<p>${esc(noteText(c.d))}</p>` : ""}</div></div>`).join("")}` : ""; };
+    const item = c => `<div class="wn-it${c.d ? "" : " wn-one"}">${ic(c.icon)}<div><b>${esc(noteText(c.t))}${c.isNew ? `<span class="wn-new" data-noi18n>${L("NEW", "جديد")}</span>` : ""}</b>${c.d ? `<p>${esc(noteText(c.d))}</p>` : ""}</div></div>`;
+    const sec = (items, k) => { const a = items.filter(c => c.sec === k); return a.length ? `<h3 class="wn-h">${esc(SECL[k])}</h3>${a.map(item).join("")}` : ""; };
+    const G = groups(list);
+    const gHTML = G.map(g => {
+      const ids = g.items.map(c => c.v).sort(vc), lo = ids[0], hi = ids[ids.length - 1], ds = g.items.map(c => c.date).sort();
+      const title = lo === hi ? L("Version ", "الإصدار ") + lo.replace(/^v/, "") : L("Versions ", "الإصدارات ") + lo.replace(/^v/, "") + " – " + hi.replace(/^v/, "");
+      const meta = `${fmtLong(ds[0])}${ds[ds.length - 1] !== ds[0] ? " – " + fmtLong(ds[ds.length - 1]) : ""} · ${g.items.length} ${L(g.items.length === 1 ? "change" : "changes", "تغيير")}`;
+      return `<details class="wn-g"${g.hasNew ? " open" : ""}><summary><span class="wn-gt" data-noi18n>${esc(title)}${g.hasNew ? `<span class="wn-new" data-noi18n>${L("NEW", "جديد")}</span>` : `<span class="wn-read" data-noi18n>${L("already seen", "تمت رؤيتها")}</span>`}</span><span class="wn-gm" data-noi18n>${esc(meta)}</span></summary>${sec(g.items, "add")}${sec(g.items, "feat")}${sec(g.items, "fix")}</details>`;
+    }).join("");
     const w = document.createElement("div"); w.className = "wn-w"; w.id = "wnW"; w.dataset.ids = JSON.stringify(list.flatMap(c => [c.id].concat(c.also || [])));
-    w.innerHTML = `<div class="wn" role="dialog" aria-modal="true" aria-labelledby="wnT"><div class="wn-top"><b id="wnT">New Since Your Last Visit</b><button class="wn-x" data-a="wnLater" aria-label="Close for now (remind me later)">${ic("x")}</button></div>
-<div class="wn-body"><p class="wn-range">${esc(range)}</p><p class="wn-v wn-vs">${vs.length > 1 ? "Versions " + esc(vs[0]) + " – " + esc(vs[vs.length - 1]) : "Version " + esc(vs[0])}</p>${sec("add")}${sec("feat")}${sec("fix")}</div>
-<div class="wn-act"><button class="btn gold full" data-a="wnAck">Got it — Don't show again</button><button class="btn ghost full" data-a="wnLater">Remind me later</button><p class="wn-note">You can always revisit updates in Settings → What's New.</p></div></div>`;
+    w.innerHTML = `<div class="wn" role="dialog" aria-modal="true" aria-labelledby="wnT"><div class="wn-top"><b id="wnT">New Since Your Last Visit</b><button class="wn-x" data-a="wnLater" aria-label="${L("Close for now (remind me later)", "إغلاق الآن (ذكّرني لاحقًا)")}">${ic("x")}</button></div>
+<div class="wn-body"><p class="wn-range" data-noi18n>${esc(range)}</p><p class="wn-v wn-vs" data-noi18n>${vs.length > 1 ? L("Versions ", "الإصدارات ") + esc(vs[0].replace(/^v/, "")) + " – " + esc(vs[vs.length - 1].replace(/^v/, "")) : L("Version ", "الإصدار ") + esc(vs[0].replace(/^v/, ""))}</p><p class="wn-hint" data-noi18n>${L("Tap a version to open or close its list of changes.", "اضغط على أي إصدار لفتح قائمة تغييراته أو إغلاقها.")}</p>${gHTML}</div>
+<div class="wn-act"><button class="btn gold full" data-a="wnAck" data-noi18n>${L("Got it — let me know about the next update", "فهمت — أخبرني بالتحديث القادم")}</button><button class="btn ghost full" data-a="wnLater" data-noi18n>${L("Remind me later", "ذكّرني لاحقًا")}</button><p class="wn-note" data-noi18n>${L("You can always revisit updates in Settings → What's New.", "يمكنك دائمًا مراجعة التحديثات من الإعدادات ← ما الجديد.")}</p></div></div>`;
     document.body.appendChild(w);
     setTimeout(() => { const b = w.querySelector(".wn-act .btn"); if (b) b.focus({ preventScroll: true }); }, 50);
     return true;

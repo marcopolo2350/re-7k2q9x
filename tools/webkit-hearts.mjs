@@ -180,7 +180,7 @@ const pop = async p => { await p.evaluate(() => { const w = document.getElementB
 await page.evaluate(() => { localStorage.setItem(DISC.WN_ACK_KEY, JSON.stringify({ base: "v5.24.1", ids: [] })); sessionStorage.removeItem(DISC.WN_LATER); });
 check("an unacknowledged release is announced", await pop(page));
 await page.screenshot({ path: path.join(out, "10-whatsnew.png") });
-const foot = await page.evaluate(() => { const a = document.querySelector("#wnW .wn-act"); const b = document.querySelector("#wnW .wn-body"); b.scrollTop = 99999; const r = a.getBoundingClientRect(); return { got: /Got it — Don't show again/.test(a.textContent), later: /Remind me later/.test(a.textContent), note: /Settings → What's New/.test(a.textContent), visible: r.bottom <= innerHeight + 1 && r.top > 0 }; });
+const foot = await page.evaluate(() => { const a = document.querySelector("#wnW .wn-act"); const b = document.querySelector("#wnW .wn-body"); b.scrollTop = 99999; const r = a.getBoundingClientRect(); return { got: /Got it — let me know about the next update/.test(a.textContent), later: /Remind me later/.test(a.textContent), note: /Settings → What's New/.test(a.textContent), visible: r.bottom <= innerHeight + 1 && r.top > 0 }; });
 check("the footer has Got it, Remind me later and the Settings note, and stays on screen while scrolling", foot.got && foot.later && foot.note && foot.visible, JSON.stringify(foot));
 await page.locator('#wnW .wn-act [data-a="wnLater"]').tap(); await sleep(300);
 await page.reload({ waitUntil: "load" }); await ready(page, true); await sleep(2500);

@@ -291,7 +291,7 @@ return`<h1 class="h1">This Week's Menu</h1>
 <div class="card"><div class="weeknav"><button class="btn sm ghost" data-a="wk" data-v="-1">‹ Prev</button><div class="wl">${nice(dates[0])} – ${nice(dates[6])}</div><button class="btn sm ghost" data-a="wk" data-v="1">Next ›</button></div>
 <div class="row sb" style="margin-top:10px"><span><b>${wk.length}</b> meal${wk.length===1?"":"s"} · <b>${serv}</b> servings</span>${S.week!==iso(curMon())?`<button class="link" data-a="wk" data-v="0">Today</button>`:""}</div>
 <button class="btn full big" style="margin-top:10px" data-a="showList" ${wk.length?"":"disabled"}>🛒 Show grocery list for all meals selected</button>
-<div class="row g8 wrap"><button class="btn sm ghost" data-a="fillWeek">🎲 Fill empty days with dinners</button><button class="btn sm ghost" data-a="copyLast">↻ Copy last week</button>${wk.length?`<button class="btn sm ghost" data-a="clearWeek">🗑 Clear week</button>`:""}</div></div>
+<div class="row g8 wrap"><button class="btn sm ghost" data-a="fillWeek">🎲 Fill empty days with dinners</button><button class="btn sm ghost" data-a="copyLast">↻ Copy last week</button>${wk.length?`<button class="btn sm ghost" data-a="clearWeek">🗑 Clear week</button>`:`<button class="btn sm ghost" data-a="go" data-t="recipes">📖 Browse recipes</button>`}</div></div>
 ${dates.map((d,k)=>{const E=S.plan[d]||[];return`<div class="card day ${d===t?"today":""}"><div class="row sb"><div class="dn">${DAYS[k]}<small>${nice(d)}</small>${d===t?`<span class="pill">Today</span>`:""}</div><button class="btn sm" data-a="planDlg" data-date="${d}">＋ Add</button></div>
 ${E.length?E.map(e=>{const r=R_(e.id);if(!r)return"";return`<div class="pe"><span data-a="open" data-id="${r.id}">${mini(r)}</span><span class="pn" data-a="open" data-id="${r.id}"><span class="mt">${MT[e.m]}</span>${e.lo?"🥡 ":""}${esc(r.n)}${e.lo?" <small>(leftovers)</small>":""}<small>Serves ${e.s} · ${r.t} min</small></span><button class="x" data-a="peEdit" data-date="${d}" data-u="${e.uid}" aria-label="Edit">✎</button><button class="x" data-a="peDel" data-date="${d}" data-u="${e.uid}" aria-label="Remove">✕</button></div>`}).join(""):`<div class="mut small pad">Nothing yet. ${EMPTYQ[k]}</div>`}</div>`}).join("")}`};
 /* ---------- GROCERIES ---------- */
@@ -402,7 +402,7 @@ spin:()=>spin(),
 rule:()=>{ruleI=(ruleI+1)%RULES.length;$("#rt").textContent=RULES[ruleI];$("#rn").textContent=ruleI+1},
 favs:()=>go("favorites"),
 fvcat:el=>{FV.cat=el.dataset.k;render(true)},
-fvReset:()=>{FV.q="";FV.cat="all";if(tab==="favorites")render(true);else go("recipes")},
+fvReset:()=>{FV.q="";FV.cat="all";if(tab==="favorites"&&S.fav.length)render(true);else go("recipes")},
 pantryMake:()=>{kSeg="make";go("pantry")},
 flex:el=>{S.flex=+el.dataset.v;save();render(true)},
 open:el=>openDetail(+el.dataset.id),

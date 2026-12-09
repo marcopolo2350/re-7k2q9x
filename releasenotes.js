@@ -11,6 +11,14 @@
    icon is a name from nav.js ICONS. */
 const RELEASE_NOTES = [
   {
+    v: "5.25.1", date: "2026-12-08", title: "Recipe numbers, a way back to your place, working Browse buttons, and a fuller What's New",
+    items: [
+      ["book", "Recipe numbers and a way back", "Every recipe in the Recipes tab now has a number, so you always know where you are in the list. Once you scroll past the search box, a button at the bottom shows your place, for example recipe 214 of 5306, and takes you to the top to search or open TikTok. At the top the same button becomes Back to recipe 214 and returns you to exactly where you were.", "new"],
+      ["check", "Browse recipes buttons work", "On the Favorites screen with nothing saved, the Browse recipes button did nothing. It now opens the Recipes tab, and an empty week in the Plan tab has a Browse recipes button too.", "fixed"],
+      ["star", "A fuller What's New", "The announcement now groups changes by version in pull-down lists: what is new for you is open and marked NEW, and earlier versions from 5.24 on are one tap away, so nothing is hidden. The button now reads Got it, let me know about the next update; Remind me later works as before.", "better"]
+    ]
+  },
+  {
     v: "5.25.0", date: "2026-12-07", title: "A Recipes tab, TikTok links that open, and English or Arabic",
     items: [
       ["book", "A Recipes tab", "The whole library has its own tab, right after Home: large photos or a list, search, categories and dish types, and filters for cuisine, holidays, main ingredient, cooking time and your pantry that work together. There is a Recently added row, and you can sort by relevance, A to Z, cooking time, newest or best pantry match. Coming back from a recipe keeps your search, filters, loaded results and place. The animated Cookbook stays as it was.", "new"],
