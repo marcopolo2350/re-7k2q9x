@@ -564,3 +564,5 @@ body.night .amt-warn{background:#3A2A10;color:#F5DDB0;border-color:#B07A20}
 
 .ck-stopw{text-align:center;padding:2px 0 calc(10px + env(safe-area-inset-bottom))}.ck-stopw .link{min-height:44px;opacity:.8}
 .tg-h{margin:16px 0 4px;font-size:15px}.cook-tip{cursor:pointer;background:var(--rose2,#f7e6e3)}.cook-tip b{display:block;margin-bottom:2px}
+
+.ck-stop-tab{margin:0 0 12px;min-height:48px;font-weight:700}

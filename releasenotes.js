@@ -11,6 +11,12 @@
    icon is a name from nav.js ICONS. */
 const RELEASE_NOTES = [
   {
+    v: "5.25.3", date: "2026-12-09", title: "Stop cooking is always in the Cook tab",
+    items: [
+      ["pot", "Stop cooking is always there", "The Cook tab now has a Stop cooking button at the top, whether or not a recipe is in progress. It asks first, then clears your place in the recipe and any running timers. If nothing is being cooked, it tells you so.", "fixed"]
+    ]
+  },
+  {
     v: "5.25.2", date: "2026-12-09", title: "Stop cooking, more techniques, tips and tricks, and a more natural reading voice",
     items: [
       ["pot", "Stop cooking", "The Cook tab now has a Stop cooking button next to Resume cooking, and cook mode has one at the bottom of every step. It asks first, then clears your place in that recipe. Your timers, saved recipes and notes are not touched.", "new"],

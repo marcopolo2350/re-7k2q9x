@@ -10,14 +10,17 @@
   function stopCooking() {
     try { speakAuto = false; } catch (e) {}
     try { speechSynthesis.cancel(); } catch (e) {}
-    delete S.cookSess; save();
+    delete S.cookSess; S.timers = []; save();
     if (typeof ck !== "undefined" && ck) closeCook(); else render(true);
-    toast(L("Cooking stopped. Your place was cleared.", "تم إيقاف الطبخ ومسح مكانك."));
+    try { if (typeof tAfter === "function") tAfter(); } catch (e) {}
+    toast(L("Cooking stopped. Your place and timers were cleared.", "تم إيقاف الطبخ ومسح مكانك والمؤقّتات."));
   }
   A.kStop = () => {
-    const ss = S.cookSess, id = (typeof ck !== "undefined" && ck) ? ck.id : (ss && ss.id), r = id ? R_(id) : null;
-    confirmDlg(L("Stop cooking?", "إيقاف الطبخ؟"),
-      L(`This clears your place${r ? " in " + r.n : ""}. Your timers, saved recipes and notes are not touched.`, `سيُمسح مكانك${r ? " في " + r.n : ""}. لا يتأثر المؤقّتون ولا الوصفات المحفوظة ولا الملاحظات.`),
+    const ss = S.cookSess, id = (typeof ck !== "undefined" && ck) ? ck.id : (ss && ss.id), r = id ? R_(id) : null, nt = (S.timers || []).length;
+    if (!r && !nt) { toast(L("Nothing is being cooked right now.", "لا يوجد طبخ جارٍ الآن.")); return; }
+    const en = [r ? "your place in " + r.n : "", nt ? nt + " running timer" + (nt > 1 ? "s" : "") : ""].filter(Boolean).join(" and ");
+    const ar = [r ? "مكانك في " + r.n : "", nt ? nt + " مؤقّت جارٍ" : ""].filter(Boolean).join(" و");
+    confirmDlg(L("Stop cooking?", "إيقاف الطبخ؟"), L(`This clears ${en}. Your saved recipes and notes are not touched.`, `سيُمسح ${ar}. لا تتأثر الوصفات المحفوظة ولا الملاحظات.`),
       L("Yes, stop cooking", "نعم، أوقف الطبخ"), stopCooking);
     try { if (typeof ck !== "undefined" && ck) $("#shw").style.zIndex = 300; } catch (e) {}
   };
@@ -224,9 +227,8 @@
   { const _v = V.cook; V.cook = function () {
     let h = _v.apply(this, arguments);
     const tip = tipOfDay();
-    h = h.replace('data-a="kResume">Resume cooking</button>', `data-a="kResume">Resume cooking</button> <button class="btn sm ghost" data-a="kStop" data-noi18n>${L("Stop cooking", "إيقاف الطبخ")}</button>`);
     h = h.replace(/(<div class="qa">[\s\S]*?)(<\/div>\s*<p class="mut small">)/, (m, a, b) => a + `<button class="qt" data-a="kTips" data-noi18n><span>💡</span>${L("Tips & tricks", "نصائح وحيل")}</button><button class="qt" data-a="kVoice" data-noi18n><span>🗣</span>${L("Reading voice", "صوت القراءة")}</button>` + b);
-    h = h.replace(/(<h1 class="h1">[^<]*<\/h1>)/, `$1<section class="card cook-tip" data-a="kTips" role="button" tabindex="0" data-noi18n><b>💡 ${L("Tip of the day", "نصيحة اليوم")}: ${esc(L(tip[0], tip[1]))}</b><div class="mut small">${esc(L(tip[2], tip[3]))}</div></section>`);
+    h = h.replace(/(<h1 class="h1">[^<]*<\/h1>)/, `$1<button class="btn full ghost ck-stop-tab" data-a="kStop" data-noi18n>⏹ ${L("Stop cooking", "إيقاف الطبخ")}</button><section class="card cook-tip" data-a="kTips" role="button" tabindex="0" data-noi18n><b>💡 ${L("Tip of the day", "نصيحة اليوم")}: ${esc(L(tip[0], tip[1]))}</b><div class="mut small">${esc(L(tip[2], tip[3]))}</div></section>`);
     return h;
   }; }
 
