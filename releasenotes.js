@@ -11,6 +11,15 @@
    icon is a name from nav.js ICONS. */
 const RELEASE_NOTES = [
   {
+    v: "5.25.2", date: "2026-12-09", title: "Stop cooking, more techniques, tips and tricks, and a more natural reading voice",
+    items: [
+      ["pot", "Stop cooking", "The Cook tab now has a Stop cooking button next to Resume cooking, and cook mode has one at the bottom of every step. It asks first, then clears your place in that recipe. Your timers, saved recipes and notes are not touched.", "new"],
+      ["book", "More techniques", "The technique guide grew from 22 to 50 techniques, grouped into knife skills, heat and browning, sauces and flavor, baking and dough, and doneness and safety. Each one has the common mistake to avoid. Everything is in English and Arabic.", "new"],
+      ["star", "Tips & tricks", "A new collection of kitchen tips in the Cook tab: flavor, prep, heat, rescuing a dish that went wrong, and food safety. The Cook tab also shows a tip of the day.", "new"],
+      ["check", "A more natural reading voice", "Read-aloud now picks the most natural voice your phone has, speaks one sentence at a time with natural pauses, and says quantities the way you would: one and a half cups, 350 degrees Fahrenheit, 3 to 5 minutes. Reading voice in the Cook tab lets you choose the voice and a slower or faster pace. The quality depends on the voices installed on your phone.", "better"]
+    ]
+  },
+  {
     v: "5.25.1", date: "2026-12-08", title: "Recipe numbers, a way back to your place, working Browse buttons, and a fuller What's New",
     items: [
       ["book", "Recipe numbers and a way back", "Every recipe in the Recipes tab now has a number, so you always know where you are in the list. Once you scroll past the search box, a button at the bottom shows your place, for example recipe 214 of 5306, and takes you to the top to search or open TikTok. At the top the same button becomes Back to recipe 214 and returns you to exactly where you were.", "new"],
