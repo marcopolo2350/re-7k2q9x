@@ -335,4 +335,18 @@ ${sorted.length ? sorted.map(v => `<button class="btn full ${cur && cur.name ===
   const sample = () => speakNice(L("Next, add the garlic and stir for thirty seconds, until it smells wonderful.", "بعد ذلك أضف الثوم وحرّك لمدة ثلاثين ثانية حتى تفوح رائحته الطيبة."));
   A.kVoiceSet = el => { try { localStorage.setItem(prefKey, el.dataset.n); } catch (e) {} A.kVoice(); sample(); };
   A.kVoiceRate = el => { try { localStorage.setItem(rateKey, el.dataset.v); } catch (e) {} A.kVoice(); sample(); };
+
+  /* ======================================================================================================== 6. Cookbook tab: open to a chapter
+     The old "Open to a part" list counted recipes by the original six parts (for example 21 "Rose's originals"), which no longer
+     describes the book: the book is ordered by chapter and section, like its Contents. The list now shows the real chapters
+     and the real counts, taken from the same source as the Contents. */
+  { const _cb = V.cookbook; V.cookbook = function () {
+    const h = _cb.apply(this, arguments); let B = null; try { B = ORG.book(); } catch (e) {} if (!B) return h;
+    const own = (S.mine || []).length;
+    const rows = `<div class="h2">${L("Open to a chapter", "افتح على فصل")}</div>` +
+      `<button class="prow" data-a="openBook" data-part="0"><span class="mini" style="--g1:#9B3450;--g2:#5A1626;color:#E8C48C;font:700 18px var(--serif)">★</span><span class="pn">${L("The whole book", "الكتاب كاملًا")}<small>${B.total} ${L("recipes in", "وصفة في")} ${B.chapters.length} ${L("chapters", "فصلًا")}</small></span></button>` +
+      B.chapters.map(c => `<button class="prow" data-a="gChapter" data-k="${c.k}"><span class="mini" style="--g1:#9B3450;--g2:#5A1626;color:#E8C48C;font:700 18px var(--serif)">${c.e || c.no}</span><span class="pn">${c.no}. ${esc(c.n)}<small>${c.count} ${L("recipes", "وصفة")}</small></span></button>`).join("") +
+      (own ? `<button class="prow" data-a="openBook" data-part="8"><span class="mini" style="--g1:#9B3450;--g2:#5A1626;color:#E8C48C;font:700 18px var(--serif)">♥</span><span class="pn">${L("Our own recipes", "وصفاتنا الخاصة")}<small>${own} ${L("recipes", "وصفة")}</small></span></button>` : "");
+    return h.replace(/<div class="h2">Open to a part<\/div>(?:\s*<button class="prow" data-a="openBook"[\s\S]*?<\/button>)+/, () => rows);
+  }; }
 })();

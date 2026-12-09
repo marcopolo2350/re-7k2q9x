@@ -11,6 +11,13 @@
    icon is a name from nav.js ICONS. */
 const RELEASE_NOTES = [
   {
+    v: "5.25.6", date: "2026-12-09", title: "Correct chapter counts in the Cookbook tab, and a better knife icon",
+    items: [
+      ["book", "Correct counts in the Cookbook tab", "The Cookbook tab listed old parts of the book with wrong counts, such as 21 recipes for Rose's originals. It now lists the book's real 16 chapters, from Breakfast & Brunch to Drinks & Beverages, each with its true recipe count, and they add up to the whole book. Tapping a chapter shows its recipes.", "fixed"],
+      ["check", "A better knife icon", "The Techniques tile in the Cook tab now shows a proper chef's knife.", "fixed"]
+    ]
+  },
+  {
     v: "5.25.5", date: "2026-12-09", title: "Refined Cook tab icons and a line explaining each tool",
     items: [
       ["pot", "Refined icons and short explanations", "The Cook tab tools now have a matching set of fine line icons instead of emoji, and each tool says in one line what it is for. Tips & tricks and Reading voice, which had no icon on some phones, now show theirs.", "better"]
