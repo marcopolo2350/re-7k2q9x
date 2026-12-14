@@ -274,13 +274,33 @@ function unGone(id){const r=R_(id);if(!r||!S.gone[S.week])return;r.keys.forEach(
 function addMissing(id){const r=R_(id);if(inBasket(id)){toast("Already on the grocery list ✓");return}const n=stats(r).miss.length;S.basket[id]=r.s;unGone(id);save();toast(`🛒 Added ${n} item${n===1?"":"s"} for ${r.n}`);after()}
 /* ---------- PLAN DIALOG ---------- */
 let pd=null;
-function planDlg(id,date,edit){const dates=weekDates(S.week);pd=edit?{...edit}:{uid:null,id:id||0,date:date&&dates.includes(date)?date:(dates.includes(todayIso())?todayIso():dates[0]),m:id?(R_(id).c==="breakfast"?"B":R_(id).c==="treats"?"S":R_(id).c==="lunch"?"L":"D"):"D",s:id?R_(id).s:2,q:""};if(date&&!dates.includes(date)){S.week=iso(mondayOf(fromIso(date)));pd.date=date}sheet(dPlan(),"plan")}
-function dPlan(){const dates=weekDates(S.week);const r=pd.id?R_(pd.id):null;const q=pd.q.trim().toLowerCase();const L=r?[]:RECIPES.filter(x=>!q||x.n.toLowerCase().includes(q)).slice(0,40);
+function planDlg(id,date,edit){const dates=weekDates(S.week);pd=edit?{...edit}:{uid:null,id:id||0,date:date&&dates.includes(date)?date:(dates.includes(todayIso())?todayIso():dates[0]),m:id?(R_(id).c==="breakfast"?"B":R_(id).c==="treats"?"S":R_(id).c==="lunch"?"L":"D"):"D",s:id?R_(id).s:2,q:""};if(date&&!dates.includes(date)){S.week=iso(mondayOf(fromIso(date)));pd.date=date}pd.f=null;sheet(dPlan(),"plan")}
+const PDM={B:"breakfast",L:"lunch",D:"dinner",S:"snack"};
+const pdAr=()=>typeof LANG!=="undefined"&&LANG.cur()==="ar",pdL=(e,a)=>pdAr()?a:e;
+function pdF(){pd.f=pd.f||{sug:1,time:0,sort:"best",lim:30};return pd.f}
+/* the planner's recipe list: filtered by what suits the chosen meal, by time and by search, then sorted */
+function pdItems(){const f=pdF(),q=(pd.q||"").trim().toLowerCase(),hid=S.hidden||[];
+let L=RECIPES.filter(x=>!hid.includes(x.id)&&(!q||x.n.toLowerCase().includes(q)||(x.keys||[]).some(z=>z.includes(q))));
+if(f.sug&&typeof MEALX!=="undefined"){const k=PDM[pd.m];L=L.filter(x=>{const m=MEALX.of(x).m;return m.has(k)||(k==="snack"&&m.has("dessert"))})}
+if(+f.time)L=L.filter(x=>x.t&&x.t<=+f.time);
+const nm=(a,b)=>a.n.localeCompare(b.n);
+if(f.sort==="alpha")L=L.slice().sort(nm);
+else if(f.sort==="quick")L=L.slice().sort((a,b)=>(a.t||9999)-(b.t||9999)||nm(a,b));
+else if(f.sort==="fav")L=L.slice().sort((a,b)=>(isFav(b.id)-isFav(a.id))||nm(a,b));
+else if(f.sort==="pantry"||(f.sort==="best"&&!q)){const P=new Map(L.map(x=>[x.id,pstat(x)]));L=L.slice().sort((a,b)=>f.sort==="best"?((isFav(b.id)-isFav(a.id))||(P.get(a.id).buy-P.get(b.id).buy)||(P.get(b.id).pct-P.get(a.id).pct)||nm(a,b)):((P.get(a.id).buy-P.get(b.id).buy)||(P.get(b.id).pct-P.get(a.id).pct)||nm(a,b)))}
+return L}
+function pdListHTML(){const L=pdItems(),f=pdF(),n=L.length,sh=L.slice(0,f.lim||30);
+return `<div class="mut small" style="margin:2px 0 6px">${n} ${pdL(n===1?"recipe":"recipes",n===1?"وصفة":"وصفة")}</div>${pdList(sh)}${n>sh.length?`<button class="btn ghost full" style="margin-top:6px" data-a="pdMore">${pdL("Show more","عرض المزيد")} (${n-sh.length})</button>`:""}${!n&&f.sug?`<button class="btn sm" data-a="pdSug">${pdL("Show all recipes","عرض كل الوصفات")}</button>`:""}`}
+function dPlan(){const dates=weekDates(S.week);const r=pd.id?R_(pd.id):null;const f=pdF();const mn=MT[pd.m];
+const chip=(on,a,k,t)=>`<button class="chip ${on?"on":""}" data-a="${a}" data-k="${k}" style="min-height:40px">${t}</button>`;
 return`<div class="d-body" style="padding-top:22px"><h2 class="d-t">${pd.uid?"Edit planned meal":"Add to the planner"}</h2>
-${r?`<div class="prow sel">${mini(r)}<span class="pn">${esc(r.n)}<small>${CATS[r.c].n} · ${r.t} min</small></span><button class="link" data-a="pdChange">Change</button></div>`:`<input class="search" placeholder="Search recipes…" data-in="pdq" value="${esc(pd.q)}" type="search"><div id="pdl" style="margin-top:8px;max-height:38vh;overflow:auto">${pdList(L)}</div>`}
-<div class="mut small" style="margin-top:12px">Day · ${nice(dates[0])} to ${nice(dates[6])}</div>
+<div class="mut small">Day · ${nice(dates[0])} to ${nice(dates[6])}</div>
 <div class="daypick">${dates.map((d,k)=>`<button data-a="pdDay" data-d="${d}" style="${pd.date===d?"background:var(--wine);color:#fff":""}">${DAYS[k].slice(0,3)}<small>${fromIso(d).getDate()}</small></button>`).join("")}</div>
 <div class="mut small" style="margin-top:12px">Meal</div><div class="mtpick">${Object.entries(MT).map(([k,n])=>`<button class="${pd.m===k?"on":""}" data-a="pdM" data-k="${k}">${n}</button>`).join("")}</div>
+${r?`<div class="prow sel" style="margin-top:12px">${mini(r)}<span class="pn">${esc(r.n)}<small>${CATS[r.c].n} · ${r.t} min</small></span><button class="link" data-a="pdChange">Change</button></div>`:`<input class="search" style="margin-top:12px" placeholder="Search recipes…" data-in="pdq" value="${esc(pd.q)}" type="search">
+<div class="rs-meals" data-noi18n style="margin-top:6px">${chip(f.sug,"pdSug","1",`${pdL("Suits","مناسب لـ")} ${pdAr()?"":mn.toLowerCase()}${pdAr()?{B:"الفطور",L:"الغداء",D:"العشاء",S:"الوجبة الخفيفة"}[pd.m]:""}`)}${chip(!f.sug,"pdSug","0",pdL("All recipes","كل الوصفات"))}<span class="rs-sep"></span>${chip(!+f.time,"pdTime","0",pdL("Any time","أي مدة"))}${chip(+f.time===30,"pdTime","30",pdL("30 min or less","30 دقيقة أو أقل"))}${chip(+f.time===60,"pdTime","60",pdL("1 hour or less","ساعة أو أقل"))}</div>
+<select class="inp" data-ch="pdsort" aria-label="${pdL("Sort","ترتيب")}" style="margin-top:6px">${[["best",pdL("Best match: favorites and pantry first","الأنسب: المفضلة والمخزن أولًا")],["quick",pdL("Quickest first","الأسرع أولًا")],["pantry",pdL("Best pantry match","الأنسب لما في المخزن")],["fav",pdL("Favorites first","المفضلة أولًا")],["alpha",pdL("A to Z","أبجديًا")]].map(([v,t])=>`<option value="${v}" ${f.sort===v?"selected":""}>${esc(t)}</option>`).join("")}</select>
+<div id="pdl" style="margin-top:8px;max-height:34vh;overflow:auto">${pdListHTML()}</div>`}
 <div class="row sb" style="margin-top:14px"><span class="mut small">Servings</span><div class="stepper"><button data-a="pdS" data-v="-1">−</button><span>${pd.s}</span><button data-a="pdS" data-v="1">＋</button></div></div>
 <button class="btn full big" style="margin-top:16px" data-a="pdSave" ${r?"":"disabled"}>${pd.uid?"Save changes":"＋ Add to "+DAYS[dates.indexOf(pd.date)]}</button>
 ${pd.uid?`<button class="btn ghost full" style="margin-top:8px" data-a="pdDel">Remove from plan</button>`:""}</div>`}
@@ -292,7 +312,7 @@ return`<h1 class="h1">This Week's Menu</h1>
 <div class="row sb" style="margin-top:10px"><span><b>${wk.length}</b> meal${wk.length===1?"":"s"} · <b>${serv}</b> servings</span>${S.week!==iso(curMon())?`<button class="link" data-a="wk" data-v="0">Today</button>`:""}</div>
 <button class="btn full big" style="margin-top:10px" data-a="showList" ${wk.length?"":"disabled"}>🛒 Show grocery list for all meals selected</button>
 <div class="row g8 wrap"><button class="btn sm ghost" data-a="fillWeek">🎲 Fill empty days with dinners</button><button class="btn sm ghost" data-a="copyLast">↻ Copy last week</button>${wk.length?`<button class="btn sm ghost" data-a="clearWeek">🗑 Clear week</button>`:`<button class="btn sm ghost" data-a="go" data-t="recipes">📖 Browse recipes</button>`}</div></div>
-${dates.map((d,k)=>{const E=S.plan[d]||[];return`<div class="card day ${d===t?"today":""}"><div class="row sb"><div class="dn">${DAYS[k]}<small>${nice(d)}</small>${d===t?`<span class="pill">Today</span>`:""}</div><button class="btn sm" data-a="planDlg" data-date="${d}">＋ Add</button></div>
+${dates.map((d,k)=>{const E=(S.plan[d]||[]).slice().sort((x,y)=>"BLDS".indexOf(x.m)-"BLDS".indexOf(y.m));return`<div class="card day ${d===t?"today":""}"><div class="row sb"><div class="dn">${DAYS[k]}<small>${nice(d)}</small>${d===t?`<span class="pill">Today</span>`:""}</div><button class="btn sm" data-a="planDlg" data-date="${d}">＋ Add</button></div>
 ${E.length?E.map(e=>{const r=R_(e.id);if(!r)return"";return`<div class="pe"><span data-a="open" data-id="${r.id}">${mini(r)}</span><span class="pn" data-a="open" data-id="${r.id}"><span class="mt">${MT[e.m]}</span>${e.lo?"🥡 ":""}${esc(r.n)}${e.lo?" <small>(leftovers)</small>":""}<small>Serves ${e.s} · ${r.t} min</small></span><button class="x" data-a="peEdit" data-date="${d}" data-u="${e.uid}" aria-label="Edit">✎</button><button class="x" data-a="peDel" data-date="${d}" data-u="${e.uid}" aria-label="Remove">✕</button></div>`}).join(""):`<div class="mut small pad">Nothing yet. ${EMPTYQ[k]}</div>`}</div>`}).join("")}`};
 /* ---------- GROCERIES ---------- */
 V.groceries=()=>{const all=grocery();const c=chk();const G=gone();const show=all.filter(gVis);const nGone=all.filter(e=>G[e.key]).length;const exS=S.extras.map(x=>({...x,sec:secOf(x.name.toLowerCase())}));document.body.classList.toggle("store",storeMode);const hidden=all.filter(e=>!G[e.key]&&S.hidePantry&&inP(e.key)).length;const done=show.filter(e=>c[e.key]).length;const src=sources();
@@ -431,7 +451,8 @@ rchnext:el=>{const g=navOf(det.id);if(g&&g.nch)openDetail(g.nch)},
 resume:el=>{if(!S.resume||!RID[S.resume.id]){toast("Nothing to resume yet");return}lastWH=innerWidth+"x"+innerHeight;openBook(S.resume.part,S.resume.id)},
 bm:el=>{const id=+el.dataset.id;if(!Array.isArray(S.bm))S.bm=[];S.bm=isBm(id)?S.bm.filter(x=>x!==id):[id,...S.bm];save();toast(isBm(id)?"Bookmarked 🔖":"Bookmark removed");rerSheet()},
 planDlg:el=>planDlg(el.dataset.id?+el.dataset.id:0,el.dataset.date),
-pdPick:el=>{pd.id=+el.dataset.id;const r=R_(pd.id);pd.s=r.s;pd.m=r.c==="breakfast"?"B":r.c==="treats"?"S":r.c==="lunch"?"L":"D";rerSheet()},
+pdPick:el=>{pd.id=+el.dataset.id;const r=R_(pd.id);pd.s=r.s;if(typeof MEALX!=="undefined"){const m=MEALX.of(r).m,fit=k=>m.has(PDM[k])||(k==="S"&&m.has("dessert"));if(!fit(pd.m))pd.m=m.has("breakfast")?"B":m.has("dinner")&&!m.has("lunch")?"D":m.has("lunch")?"L":m.has("dessert")||m.has("snack")?"S":"D"}else pd.m=r.c==="breakfast"?"B":r.c==="treats"?"S":r.c==="lunch"?"L":"D";rerSheet()},
+pdSug:el=>{pdF().sug=el.dataset.k==="0"?0:(el.dataset.k==="1"?1:(pdF().sug?0:1));pdF().lim=30;rerSheet()},pdTime:el=>{pdF().time=+el.dataset.k;pdF().lim=30;rerSheet()},pdMore:()=>{pdF().lim=(pdF().lim||30)+30;const l=$("#pdl");if(l){const y=l.scrollTop;l.innerHTML=pdListHTML();l.scrollTop=y}},
 pdChange:()=>{pd.id=0;rerSheet()},
 pdDay:el=>{pd.date=el.dataset.d;rerSheet()},
 pdM:el=>{pd.m=el.dataset.k;rerSheet()},
@@ -607,10 +628,10 @@ let inT=null;
 document.addEventListener("input",e=>{const el=e.target,k=el.dataset.in;if(!k)return;
 if(k==="rq"){F.q=el.value;F.lim=24;fillGrid()}else if(k==="fvq"){FV.q=el.value;fillFav()}
 else if(k==="kq"){kQ=el.value;$("#klist").innerHTML=kList()}
-else if(k==="pdq"){pd.q=el.value;const q=pd.q.trim().toLowerCase();$("#pdl").innerHTML=pdList(RECIPES.filter(x=>!q||x.n.toLowerCase().includes(q)||x.keys.some(z=>z.includes(q))).slice(0,40))}
+else if(k==="pdq"){pd.q=el.value;pdF().lim=30;$("#pdl").innerHTML=pdListHTML()}
 else if(k==="note"){S.notes[el.dataset.id]=el.value.slice(0,1200);if(!S.notes[el.dataset.id])delete S.notes[el.dataset.id];clearTimeout(inT);inT=setTimeout(save,400)}
 else if(k==="thr"){S.thr=+el.value;$("#thrV").textContent=S.thr+"%+"}});
-document.addEventListener("change",e=>{const el=e.target,k=el.dataset.ch;if(!k)return;if(k==="fvsort"){FV.sort=el.value;fillFav();return}
+document.addEventListener("change",e=>{const el=e.target,k=el.dataset.ch;if(!k)return;if(k==="pdsort"){pdF().sort=el.value;pdF().lim=30;rerSheet();return}if(k==="fvsort"){FV.sort=el.value;fillFav();return}
 if(k==="fpart"){F.part=+el.value;F.lim=24;render(true)}else if(k==="fcu"){F.cu=el.value;F.lim=24;render(true)}else if(k==="ftime"){F.time=+el.value;F.lim=24;render(true)}else if(k==="ffav"){F.fav=el.checked;render(true)}
 else if(k==="gmode"){S.gmode=el.value;save();render(true)}else if(k==="hidep"){S.hidePantry=el.checked;save();render(true)}else if(k==="skipopt"){S.skipOpt=el.checked;save();render(true)}
 else if(k==="recPhoto"){const f=el.files&&el.files[0];if(!f)return;const id=el.dataset.id;shrinkImg(f,u=>{S.photos[id]=u;save();toast("📷 Photo saved");rerSheet()})}

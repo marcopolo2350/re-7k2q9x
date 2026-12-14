@@ -11,6 +11,13 @@
    icon is a name from nav.js ICONS. */
 const RELEASE_NOTES = [
   {
+    v: "5.26.1", date: "2026-12-14", title: "A smarter planner",
+    items: [
+      ["cal", "A smarter Add to the planner", "Choosing a meal now shows the recipes that suit it: pick Dinner and you see dinners, pick Breakfast and you see breakfasts, with a switch for All recipes. You can limit the time to 30 minutes or an hour, and sort by best match (favorites and what your pantry already has first), quickest, pantry match, favorites or A to Z. The list shows 30 at a time with Show more instead of stopping at 40, and picking a recipe keeps your meal unless it does not fit.", "new"],
+      ["check", "Each day in meal order", "In the week plan, every day now lists its meals in order: breakfast, lunch, dinner, then snacks.", "better"]
+    ]
+  },
+  {
     v: "5.26.0", date: "2026-12-14", title: "Filter by meal and taste, and more ways to sort",
     items: [
       ["book", "Filter by meal and taste", "The Recipes tab and Favorites now have Breakfast, Lunch, Dinner, Snacks and Desserts, plus Sweet and Savory. Each shows how many recipes it would give, and they combine with search, categories and every other filter, so you can ask for savory snacks or sweet breakfasts. The recipe sources do not say which meal a dish is for, so this is worked out from the dish itself (its type, name and cooking time), and a dish can suit more than one meal.", "new"],
