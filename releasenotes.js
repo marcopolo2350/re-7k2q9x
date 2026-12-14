@@ -11,6 +11,15 @@
    icon is a name from nav.js ICONS. */
 const RELEASE_NOTES = [
   {
+    v: "5.27.0", date: "2026-12-14", title: "Less work: one-tap rating, an easier pantry, fewer popups",
+    items: [
+      ["star", "Rate a dish with one tap", "When you finish cooking, the cooked screen now has five stars: tap one and it is rated. Saving leftovers is one button on the same screen instead of a separate question, and notes or a photo are optional.", "new"],
+      ["cal", "The planner starts on the right meal", "Adding a meal now starts on the next meal that suits the time of day and is not planned yet, instead of always Dinner.", "better"],
+      ["jar", "Pantry in one tap", "After shopping, Add to pantry is now one tap with an Undo, with no checklist to confirm. A nearly empty pantry also shows the ingredients recipes use most, so you can tap what you keep at home.", "new"],
+      ["check", "Fewer popups", "Small fixes no longer open this announcement; it now appears for real new features. Everything is still in Settings, in the Update History.", "better"]
+    ]
+  },
+  {
     v: "5.26.1", date: "2026-12-14", title: "A smarter planner",
     items: [
       ["cal", "A smarter Add to the planner", "Choosing a meal now shows the recipes that suit it: pick Dinner and you see dinners, pick Breakfast and you see breakfasts, with a switch for All recipes. You can limit the time to 30 minutes or an hour, and sort by best match (favorites and what your pantry already has first), quickest, pantry match, favorites or A to Z. The list shows 30 at a time with Show more instead of stopping at 40, and picking a recipe keeps your meal unless it does not fit.", "new"],
@@ -32,7 +41,7 @@ const RELEASE_NOTES = [
     ]
   },
   {
-    v: "5.25.5", date: "2026-12-09", title: "Refined Cook tab icons and a line explaining each tool",
+    popup: false, v: "5.25.5", date: "2026-12-09", title: "Refined Cook tab icons and a line explaining each tool",
     items: [
       ["pot", "Refined icons and short explanations", "The Cook tab tools now have a matching set of fine line icons instead of emoji, and each tool says in one line what it is for. Tips & tricks and Reading voice, which had no icon on some phones, now show theirs.", "better"]
     ]
@@ -44,7 +53,7 @@ const RELEASE_NOTES = [
     ]
   },
   {
-    v: "5.25.3", date: "2026-12-09", title: "Stop cooking is always in the Cook tab",
+    popup: false, v: "5.25.3", date: "2026-12-09", title: "Stop cooking is always in the Cook tab",
     items: [
       ["pot", "Stop cooking is always there", "The Cook tab now has a Stop cooking button at the top, whether or not a recipe is in progress. It asks first, then clears your place in the recipe and any running timers. If nothing is being cooked, it tells you so.", "fixed"]
     ]

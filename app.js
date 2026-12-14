@@ -274,7 +274,9 @@ function unGone(id){const r=R_(id);if(!r||!S.gone[S.week])return;r.keys.forEach(
 function addMissing(id){const r=R_(id);if(inBasket(id)){toast("Already on the grocery list ✓");return}const n=stats(r).miss.length;S.basket[id]=r.s;unGone(id);save();toast(`🛒 Added ${n} item${n===1?"":"s"} for ${r.n}`);after()}
 /* ---------- PLAN DIALOG ---------- */
 let pd=null;
-function planDlg(id,date,edit){const dates=weekDates(S.week);pd=edit?{...edit}:{uid:null,id:id||0,date:date&&dates.includes(date)?date:(dates.includes(todayIso())?todayIso():dates[0]),m:id?(R_(id).c==="breakfast"?"B":R_(id).c==="treats"?"S":R_(id).c==="lunch"?"L":"D"):"D",s:id?R_(id).s:2,q:""};if(date&&!dates.includes(date)){S.week=iso(mondayOf(fromIso(date)));pd.date=date}pd.f=null;sheet(dPlan(),"plan")}
+/* the meal a new planner entry starts on: the next one that suits the time of day (for today) and is not planned yet */
+function pdDefM(date){const d=date||todayIso(),h=new Date().getHours(),by=d===todayIso()?(h<10?"BLD":h<15?"LDB":"DLB"):"DLB",have=(S.plan[d]||[]).map(e=>e.m);return by.split("").find(k=>!have.includes(k))||by[0]}
+function planDlg(id,date,edit){const dates=weekDates(S.week);pd=edit?{...edit}:{uid:null,id:id||0,date:date&&dates.includes(date)?date:(dates.includes(todayIso())?todayIso():dates[0]),m:id?(R_(id).c==="breakfast"?"B":R_(id).c==="treats"?"S":R_(id).c==="lunch"?"L":"D"):pdDefM(date),s:id?R_(id).s:2,q:""};if(date&&!dates.includes(date)){S.week=iso(mondayOf(fromIso(date)));pd.date=date}pd.f=null;sheet(dPlan(),"plan")}
 const PDM={B:"breakfast",L:"lunch",D:"dinner",S:"snack"};
 const pdAr=()=>typeof LANG!=="undefined"&&LANG.cur()==="ar",pdL=(e,a)=>pdAr()?a:e;
 function pdF(){pd.f=pd.f||{sug:1,time:0,sort:"best",lim:30};return pd.f}
