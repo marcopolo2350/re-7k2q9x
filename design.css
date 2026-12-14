@@ -591,3 +591,7 @@ body.night .amt-warn{background:#3A2A10;color:#F5DDB0;border-color:#B07A20}
 .ck-hero .ck-hi svg{width:44px;height:44px;color:var(--terra,#B0523A);stroke-width:1.3}
 .ck-tip small{display:flex;align-items:center;gap:6px}.ck-tip small svg{width:16px;height:16px}
 .ck-stop-tab,.ck-hb .btn.ghost{display:inline-flex;align-items:center;justify-content:center;gap:6px}.ck-stop-tab svg,.ck-hb svg{width:15px;height:15px;fill:currentColor;stroke-width:1}
+
+.rs-meals{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none;align-items:center}.rs-meals::-webkit-scrollbar{display:none}
+.rs-meals .chip{flex:none;min-height:44px}.rs-sep{flex:none;width:1px;height:26px;background:var(--line,#e8dcd5);margin:0 4px}
+.rs-t.on{background:var(--terra,#B0523A);color:#fff;border-color:transparent}

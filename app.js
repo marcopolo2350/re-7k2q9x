@@ -152,7 +152,7 @@ const rImg=r=>(S.photos&&S.photos[r.id])||r.img||"";
 const realImg=r=>{const u=rImg(r);if(!u||/^data:image\/svg/.test(u))return"";if(!(S.photos&&S.photos[r.id])&&typeof PHOTO_HIDE!=="undefined"&&PHOTO_HIDE.has(r.id)&&u!==r.mdb)return"";return u};
 const coverKick=r=>esc(r.cu||(CATS[r.c]?CATS[r.c].n:""));
 function art(r,cls){const u=realImg(r);if(u)return`<div class="art photo ${cls||""}" style="${gst(r)}"><i style="background-image:url('${u}')"></i></div>`;
-return`<div class="art cover ${cls||""}"><div class="cv"><span class="cv-k">${coverKick(r)}</span><span class="cv-t">${esc(r.n.replace(/\s*\(.*\)\s*$/,""))}</span><span class="cv-r"></span></div></div>`}
+return`<div class="art cover ${cls||""}"><div class="cv"><span class="cv-k">${coverKick(r)}</span><span class="cv-t">${esc((typeof LANG!=="undefined"&&!r.mine&&LANG.cur()==="ar"?LANG.recipeName(r)||r.n:r.n).replace(/\s*[(（].*[)）]\s*$/,""))}</span><span class="cv-r"></span></div></div>`}
 const mini=(r,lg)=>{let u=realImg(r);if(u&&u===r.mdb)u+="/small";return u?`<span class="mini photo${lg?" lg":""}"><i style="background-image:url('${u}')"></i></span>`:`<span class="mini cover${lg?" lg":""}" aria-hidden="true">${esc((r.n.trim()[0]||"·").toUpperCase())}</span>`};
 function confetti(){const E=["🍕","🌮","🍝","🍔","🥞","🍪","🍣","🥑","🧀","🍩","🍲","♥"];for(let k=0;k<28;k++){const s=document.createElement("span");s.className="cf";s.textContent=E[k%E.length];s.style.left=Math.random()*100+"vw";s.style.animationDelay=Math.random()*.5+"s";s.style.fontSize=(18+Math.random()*20)+"px";s.style.setProperty("--dx",(Math.random()*140-70)+"px");document.body.appendChild(s);setTimeout(()=>s.remove(),3200)}}
 /* ---------- tabs & render ---------- */
@@ -207,9 +207,9 @@ V.selected=()=>{const L=Object.keys(S.basket).map(Number).map(id=>RID[id]).filte
 ${n?`<div class="row g8" style="margin:0 0 10px"><button class="btn" style="flex:1" data-a="go" data-t="groceries">Grocery list ›</button><button class="btn ghost" style="flex:1" data-a="clearBasket">Clear selection</button></div>`:""}
 <div class="grid" id="selgrid">${n?L.map(card).join(""):`<div class="empty" style="grid-column:1/-1">No meals selected yet. Tap “Select” on any recipe and it will appear here.<br><button class="btn sm" style="margin-top:10px" data-a="go" data-t="cookbook">Open the cookbook</button></div>`}</div>`};
 /* ---------- FAVORITES SCREEN ---------- */
-const FV={q:"",cat:"all",sort:"recent"};
-function favList(){const q=FV.q.trim().toLowerCase();let L=S.fav.map(id=>RID[id]).filter(Boolean).filter(r=>(FV.cat==="all"||r.c===FV.cat)&&(!q||r.n.toLowerCase().includes(q)||CATS[r.c].n.toLowerCase().includes(q)||(r.cu||"").toLowerCase().includes(q)));
-if(FV.sort==="alpha")L.sort((a,b)=>a.n.localeCompare(b.n));else if(FV.sort==="cat")L.sort((a,b)=>CATS[a.c].n.localeCompare(CATS[b.c].n)||a.n.localeCompare(b.n));else L.reverse();return L}
+const FV={q:"",cat:"all",sort:"recent",meal:"",taste:""};
+function favList(){const q=FV.q.trim().toLowerCase();let L=S.fav.map(id=>RID[id]).filter(Boolean).filter(r=>(FV.cat==="all"||r.c===FV.cat)&&(typeof MEALX==="undefined"||MEALX.ok(r,FV.meal,FV.taste))&&(!q||r.n.toLowerCase().includes(q)||CATS[r.c].n.toLowerCase().includes(q)||(r.cu||"").toLowerCase().includes(q)));
+if(FV.sort==="alpha")L.sort((a,b)=>a.n.localeCompare(b.n));else if(FV.sort==="za")L.sort((a,b)=>b.n.localeCompare(a.n));else if(FV.sort==="quick")L.sort((a,b)=>(a.t||9999)-(b.t||9999)||a.n.localeCompare(b.n));else if(FV.sort==="rated")L.sort((a,b)=>(S.rating[b.id]||0)-(S.rating[a.id]||0)||a.n.localeCompare(b.n));else if(FV.sort==="cat")L.sort((a,b)=>CATS[a.c].n.localeCompare(CATS[b.c].n)||a.n.localeCompare(b.n));else L.reverse();return L}
 function favCountText(shown){const n=S.fav.filter(id=>RID[id]).length;return n===0?"0 saved recipes":shown===n?`${n} saved recipe${n===1?"":"s"}`:`${shown} of ${n} saved`}
 function favGrid(){const L=favList();return L.length?L.map(card).join(""):`<div class="empty" style="grid-column:1/-1">${S.fav.length?"No saved recipes match.":"No favorites yet. Open any recipe and tap ♡ Save; it will appear here."}<br><button class="btn sm" style="margin-top:10px" data-a="fvReset">${S.fav.length?"Clear search":"Browse recipes"}</button></div>`}
 function fillFav(){const c=$("#fvcnt");if(c)c.textContent=favCountText(favList().length);const g=$("#fvgrid");if(g)g.innerHTML=favGrid()}
@@ -217,7 +217,7 @@ V.favorites=()=>{const n=S.fav.filter(id=>RID[id]).length;return`<h1 class="h1">
 <div class="mut small" id="fvcnt" style="margin:0 0 8px">${favCountText(favList().length)}</div>
 ${n?`<input class="search" placeholder="Search your favorites" value="${esc(FV.q)}" data-in="fvq" type="search">
 <div class="chips">${[["all","All"],...Object.entries(CATS).map(([k,c])=>[k,c.e+" "+c.n])].map(([k,t])=>`<button class="chip ${FV.cat===k?"on":""}" data-a="fvcat" data-k="${k}">${t}</button>`).join("")}</div>
-<div class="filters"><select class="inp" data-ch="fvsort" aria-label="Sort favorites"><option value="recent" ${FV.sort==="recent"?"selected":""}>Recently saved</option><option value="alpha" ${FV.sort==="alpha"?"selected":""}>Name (A–Z)</option><option value="cat" ${FV.sort==="cat"?"selected":""}>Category</option></select></div>`:""}
+<div class="filters"><select class="inp" data-ch="fvsort" aria-label="Sort favorites"><option value="recent" ${FV.sort==="recent"?"selected":""}>Recently saved</option><option value="alpha" ${FV.sort==="alpha"?"selected":""}>Name (A–Z)</option><option value="za" ${FV.sort==="za"?"selected":""}>Name (Z–A)</option><option value="quick" ${FV.sort==="quick"?"selected":""}>Quickest first</option><option value="rated" ${FV.sort==="rated"?"selected":""}>Highest rated by you</option><option value="cat" ${FV.sort==="cat"?"selected":""}>Category</option></select></div>${typeof MEALX!=="undefined"?(()=>{const ar=typeof LANG!=="undefined"&&LANG.cur()==="ar",lb=m=>ar?m[2]:m[1];return`<div class="rs-meals" data-noi18n><button class="chip rs-m ${!FV.meal?"on":""}" data-a="fvmeal" data-k="">${ar?"أي وجبة":"Any meal"}</button>${MEALX.MEALS.map(m=>`<button class="chip rs-m ${FV.meal===m[0]?"on":""}" data-a="fvmeal" data-k="${m[0]}">${lb(m)}</button>`).join("")}<span class="rs-sep"></span>${MEALX.TASTES.map(m=>`<button class="chip rs-t ${FV.taste===m[0]?"on":""}" data-a="fvtaste" data-k="${m[0]}">${lb(m)}</button>`).join("")}</div>`})():""}`:""}
 <div class="grid" id="fvgrid" style="margin-top:10px">${favGrid()}</div>`};
 function cuList(){const c={};filtered(true).forEach(r=>{if(r.cu)c[r.cu]=(c[r.cu]||0)+1});if(F.cu&&!c[F.cu])c[F.cu]=0;return Object.entries(c).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))}
 function fillGrid(){const L=filtered();const q=F.q.trim();$("#tkHint").innerHTML=q?`<button class="tkbar" data-a="tkGo" data-q="${esc(q)}">🎵 Can't find it? Search “${esc(q)}” on TikTok</button>`:"";$("#rcnt").textContent=L.length+" recipe"+(L.length===1?"":"s");$("#rgrid").innerHTML=L.length?L.slice(0,F.lim).map(card).join(""):`<div class="empty" style="grid-column:1/-1">No matches. Rose would still eat something though.<br><button class="btn sm" style="margin-top:10px" data-a="resetF">Reset filters</button></div>`;$("#rmore").innerHTML=L.length>F.lim?`<button class="btn ghost more" data-a="moreR">Show more (${L.length-F.lim} left)</button>`:""}
@@ -402,7 +402,8 @@ spin:()=>spin(),
 rule:()=>{ruleI=(ruleI+1)%RULES.length;$("#rt").textContent=RULES[ruleI];$("#rn").textContent=ruleI+1},
 favs:()=>go("favorites"),
 fvcat:el=>{FV.cat=el.dataset.k;render(true)},
-fvReset:()=>{FV.q="";FV.cat="all";if(tab==="favorites"&&S.fav.length)render(true);else go("recipes")},
+fvmeal:el=>{FV.meal=FV.meal===el.dataset.k?"":el.dataset.k;render(true)},fvtaste:el=>{FV.taste=FV.taste===el.dataset.k?"":el.dataset.k;render(true)},
+fvReset:()=>{FV.q="";FV.cat="all";FV.meal="";FV.taste="";if(tab==="favorites"&&S.fav.length)render(true);else go("recipes")},
 pantryMake:()=>{kSeg="make";go("pantry")},
 flex:el=>{S.flex=+el.dataset.v;save();render(true)},
 open:el=>openDetail(+el.dataset.id),

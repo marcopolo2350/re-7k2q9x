@@ -11,6 +11,13 @@
    icon is a name from nav.js ICONS. */
 const RELEASE_NOTES = [
   {
+    v: "5.26.0", date: "2026-12-14", title: "Filter by meal and taste, and more ways to sort",
+    items: [
+      ["book", "Filter by meal and taste", "The Recipes tab and Favorites now have Breakfast, Lunch, Dinner, Snacks and Desserts, plus Sweet and Savory. Each shows how many recipes it would give, and they combine with search, categories and every other filter, so you can ask for savory snacks or sweet breakfasts. The recipe sources do not say which meal a dish is for, so this is worked out from the dish itself (its type, name and cooking time), and a dish can suit more than one meal.", "new"],
+      ["star", "More ways to sort", "Sort recipes by fewest steps, highest rated by you, most cooked, or Z to A. Favorites can now sort by quickest first, highest rated by you, or Z to A as well.", "new"]
+    ]
+  },
+  {
     v: "5.25.6", date: "2026-12-09", title: "Correct chapter counts in the Cookbook tab, and a better knife icon",
     items: [
       ["book", "Correct counts in the Cookbook tab", "The Cookbook tab listed old parts of the book with wrong counts, such as 21 recipes for Rose's originals. It now lists the book's real 16 chapters, from Breakfast & Brunch to Drinks & Beverages, each with its true recipe count, and they add up to the whole book. Tapping a chapter shows its recipes.", "fixed"],

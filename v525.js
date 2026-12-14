@@ -118,7 +118,7 @@ watchMore = function () { try { if (SMORE) SMORE.stop(); SMORE = smartMore($("#d
    3. The Recipes tab: the whole library in one place, separate from the animated Cookbook
    =================================================================================================================== */
 const RS_KEY = "re-recipes-v1";
-const RS_F0 = () => ({ cu: "", course: "", mn: "", method: "", time: 0, pantry: "", occ: "", fav: false, nu: false, eq: false, part: 0 });
+const RS_F0 = () => ({ cu: "", course: "", mn: "", method: "", time: 0, pantry: "", occ: "", fav: false, nu: false, eq: false, part: 0, meal: "", taste: "" });
 let RS = { q: "", chips: [], f: RS_F0(), sort: "rel", lim: 30, view: "grid", kind: "recipes" };
 try { const s = JSON.parse(sessionStorage.getItem(RS_KEY) || "null"); if (s && s.f) RS = Object.assign(RS, s, { f: Object.assign(RS_F0(), s.f) }); } catch (e) {}
 const rsSave = () => { try { sessionStorage.setItem(RS_KEY, JSON.stringify(RS)); } catch (e) {} };
@@ -142,11 +142,18 @@ function rsCompute() {
     let L = applyFilters(base.list);
     if (RS.f.eq && typeof missingEq === "function") L = L.filter(r => !missingEq(r).length);
     if (+RS.f.part) L = L.filter(r => (r.mine ? MINE_P : r.p) === +RS.f.part);
+    const pre = L; /* before the meal and taste choice, so their counts show what each would give */
+    if (RS.f.meal || RS.f.taste) L = L.filter(r => MEALX.ok(r, RS.f.meal, RS.f.taste));
     /* browsing order never depends on what is saved: a saved recipe must stay under the finger, so Favorites are not sorted first here */
-    L = RS.sort === "new" ? L.slice().sort((a, b) => addedRank(b) - addedRank(a) || b.id - a.id)
+    const cookedN = r => (S.hist[r.id] || []).length + (isCooked(r.id) ? 1 : 0);
+    L = RS.sort === "za" ? L.slice().sort((a, b) => b.n.localeCompare(a.n))
+      : RS.sort === "rated" ? L.slice().sort((a, b) => (S.rating[b.id] || 0) - (S.rating[a.id] || 0) || a.n.localeCompare(b.n))
+      : RS.sort === "cooked" ? L.slice().sort((a, b) => cookedN(b) - cookedN(a) || a.n.localeCompare(b.n))
+      : RS.sort === "steps" ? L.slice().sort((a, b) => (a.st || []).length - (b.st || []).length || a.n.localeCompare(b.n))
+      : RS.sort === "new" ? L.slice().sort((a, b) => addedRank(b) - addedRank(a) || b.id - a.id)
       : (RS.sort === "rel" && !q) ? L.slice().sort((a, b) => ((!!realImg(b)) - (!!realImg(a))) || a.n.localeCompare(b.n))
       : sortL(L, base);
-    return { base, L };
+    return { base, L, pre };
   });
 }
 let RLAST = null;
@@ -160,7 +167,7 @@ function rgCard(r) {
 const rsNo = n => n ? `<i class="rs-no" data-noi18n aria-hidden="true">${n}</i>` : "";
 const rsCard = (r, n) => { if (RS.view === "list") return rcard(r).replace(/^(<[^>]*>)/, "$1" + rsNo(n)).replace(/^<div class="dt-card"/, '<div class="dt-card rs-numd"'); return rgCard(r).replace(/^(<[^>]*>)/, "$1" + rsNo(n)); };
 const rsCount = (n, shown) => n > shown ? `Showing ${shown} of ${n} recipes` : `${n} recipe${n === 1 ? "" : "s"}`;
-const rsActive = () => Object.entries(RS.f).filter(([k, v]) => v && !(k === "time" && !+v) && !(k === "part" && !+v)).length;
+const rsActive = () => Object.entries(RS.f).filter(([k, v]) => v && k !== "meal" && k !== "taste" && !(k === "time" && !+v) && !(k === "part" && !+v)).length;
 function rsFilters(base) {
   let h = withRS(() => filtersPanel(base));
   h = h.replace(/data-ch="dF"/g, 'data-ch="rF"').replace(/data-ch="dFav"/g, 'data-ch="rFav"').replace(/data-a="dFiltClose"/g, 'data-a="rFiltClose"').replace(/data-a="dFiltReset"/g, 'data-a="rFiltReset"').replace('id="dtFilt"', 'id="rsFilt"');
@@ -172,20 +179,23 @@ function rsFilters(base) {
 }
 let RFOPEN = false;
 function rsResults() {
-  const { base, L } = RLAST = rsCompute();
+  const { base, L, pre } = RLAST = rsCompute();
   const n = L.length, shown = Math.min(n, Math.max(30, RS.lim));
   const chips = withRS(() => chipList(base));
   /* categories: dish types with their counts in the current results */
   const cc = {}; withRS(() => applyFilters(base.list, "course")).forEach(r => tagsOf(r).forEach(k => { if (DTAG[k] && DTAG[k][0] === "course") cc[k] = (cc[k] || 0) + 1; }));
   const cats = Object.keys(DTAG).filter(k => DTAG[k][0] === "course" && cc[k]);
+  const ar = typeof LANG !== "undefined" && LANG.cur() === "ar", ML = (en, a) => ar ? a : en;
+  const mc = {}, tc = {}; MEALX.MEALS.forEach(([k]) => mc[k] = pre.filter(r => MEALX.ok(r, k, RS.f.taste)).length); MEALX.TASTES.forEach(([k]) => tc[k] = pre.filter(r => MEALX.ok(r, RS.f.meal, k)).length);
+  const mealRow = `<div class="rs-meals" role="group" aria-label="${ML("Meal and taste", "الوجبة والطعم")}" data-noi18n><button class="chip rs-m${!RS.f.meal ? " on" : ""}" data-a="rMeal" data-k="" aria-pressed="${!RS.f.meal}">${ML("Any meal", "أي وجبة")}</button>${MEALX.MEALS.map(([k, en, a]) => `<button class="chip rs-m${RS.f.meal === k ? " on" : ""}" data-a="rMeal" data-k="${k}" aria-pressed="${RS.f.meal === k}">${ML(en, a)} <span class="dt-c">${mc[k]}</span></button>`).join("")}<span class="rs-sep" aria-hidden="true"></span>${MEALX.TASTES.map(([k, en, a]) => `<button class="chip rs-t${RS.f.taste === k ? " on" : ""}" data-a="rTaste" data-k="${k}" aria-pressed="${RS.f.taste === k}">${ML(en, a)} <span class="dt-c">${tc[k]}</span></button>`).join("")}</div>`;
   const catRow = `<div class="rs-cats" role="group" aria-label="Categories"><button class="chip${!RS.f.course ? " on" : ""}" data-a="rCat" data-k="" aria-pressed="${!RS.f.course}">All</button>${cats.map(k => `<button class="chip${RS.f.course === k ? " on" : ""}" data-a="rCat" data-k="${k}" aria-pressed="${RS.f.course === k}">${esc(DTAG[k][1])} <span class="dt-c">${cc[k]}</span></button>`).join("")}</div>`;
   const sel = RS.chips.map(k => `<button class="chip on" data-a="rChip" data-k="${k}" aria-pressed="true">${esc(DTAG[k][1])} ✕</button>`).join("");
   const sub = chips.filter(([k]) => DTAG[k][0] !== "course").map(([k, c]) => `<button class="chip" data-a="rChip" data-k="${k}" aria-pressed="false">${esc(DTAG[k][1])} <span class="dt-c">${c}</span></button>`).join("");
   const af = rsActive();
   const q = String(RS.q || "").trim();
-  return `${catRow}${sel || sub ? `<div class="dt-chips rs-sub" role="group" aria-label="Subcategories">${sel}${sub}</div>` : ""}
+  return `${mealRow}${catRow}${sel || sub ? `<div class="dt-chips rs-sub" role="group" aria-label="Subcategories">${sel}${sub}</div>` : ""}
 <div class="dt-bar rs-bar"><button class="btn sm ghost dt-fb" data-a="rFilt" aria-expanded="${RFOPEN}">Filters${af ? ` <b class="dt-badge">${af}</b>` : ""}</button>
-<label class="dt-sort"><span class="sr">Sort</span><select class="inp" data-ch="rSort" aria-label="Sort recipes">${opt("rel", RS.sort, "Most relevant")}${opt("alpha", RS.sort, "A to Z")}${opt("quick", RS.sort, "Cooking time")}${opt("new", RS.sort, "Newest additions")}${opt("pantry", RS.sort, "Best pantry match")}${opt("fewest", RS.sort, "Fewest ingredients")}</select></label>
+<label class="dt-sort"><span class="sr">Sort</span><select class="inp" data-ch="rSort" aria-label="Sort recipes">${opt("rel", RS.sort, "Most relevant")}${opt("alpha", RS.sort, "A to Z")}${opt("quick", RS.sort, "Cooking time")}${opt("new", RS.sort, "Newest additions")}${opt("pantry", RS.sort, "Best pantry match")}${opt("fewest", RS.sort, "Fewest ingredients")}${opt("steps", RS.sort, "Fewest steps")}${opt("rated", RS.sort, "Highest rated by you")}${opt("cooked", RS.sort, "Most cooked")}${opt("za", RS.sort, "Z to A")}</select></label>
 <span class="rs-view" role="group" aria-label="Layout"><button class="rs-vb${RS.view === "grid" ? " on" : ""}" data-a="rView" data-v="grid" aria-pressed="${RS.view === "grid"}" aria-label="Large photos">${ic("grid")}</button><button class="rs-vb${RS.view === "list" ? " on" : ""}" data-a="rView" data-v="list" aria-pressed="${RS.view === "list"}" aria-label="List">${ic("list")}</button></span></div>
 ${RFOPEN ? rsFilters(base) : ""}
 <p class="mut small dt-count rs-count" aria-live="polite">${rsCount(n, shown)}</p>
@@ -194,7 +204,7 @@ ${n > shown ? `<button class="btn ghost full dt-more" data-a="rMore" id="rsMore"
 ${!n ? `<div class="empty">Nothing matches all of these. <button class="link" data-a="rFiltReset">Clear filters</button>${q ? `<br><a class="tt-alt" href="${esc(TKX.discover(q))}" target="_blank" rel="noopener noreferrer">Find “${esc(q)}” on TikTok</a>` : ""}</div>` : ""}`;
 }
 function rsRecent() {
-  if (String(RS.q || "").trim() || rsActive() || RS.chips.length) return "";
+  if (String(RS.q || "").trim() || rsActive() || RS.chips.length || RS.f.meal || RS.f.taste) return "";
   const L = RECIPES.filter(r => r.isNew && !(S.hidden || []).includes(r.id));
   if (!L.length) return "";
   return `<section class="rs-new"><div class="row sb"><h3>Recently added</h3><button class="link" data-a="rNewAll">See all ${L.length}</button></div><div class="rs-strip">${L.slice(0, 14).map(rgCard).join("")}</div></section>`;
@@ -219,6 +229,8 @@ function rsRefresh(top) {
   rsSave(); rsWatch(); try { favSync(box); } catch (e) {}
 }
 const rsReset = () => { RS.lim = 30; };
+A.rMeal = el => { RS.f.meal = RS.f.meal === el.dataset.k ? "" : el.dataset.k; rsReset(); rsRefresh(true); };
+A.rTaste = el => { RS.f.taste = RS.f.taste === el.dataset.k ? "" : el.dataset.k; rsReset(); rsRefresh(true); };
 A.rCat = el => { RS.f.course = el.dataset.k; RS.chips = RS.chips.filter(k => DTAG[k][0] !== "course"); rsReset(); rsRefresh(true); };
 A.rChip = el => { const k = el.dataset.k, i = RS.chips.indexOf(k); if (i >= 0) RS.chips.splice(i, 1); else RS.chips.push(k); rsReset(); rsRefresh(true); };
 A.rFilt = () => { RFOPEN = !RFOPEN; rsRefresh(); };
