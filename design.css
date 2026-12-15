@@ -629,3 +629,8 @@ body.night .cstar,body.night .rating.r5 button{color:#5A4A4E}body.night .cstar.o
 body.night .nowc{background:var(--card)}
 body.night #undoBar{background:#F5E6DA;color:#2A1418}body.night #undoBar button{background:rgba(0,0,0,.12);color:#2A1418}
 body.night .art.cover .cv .cv-k{color:#E39079}
+/* v5.28.3: half stars, so a saved 7 of 10 shows as 3.5 of 5 */
+.cstar.half,.rating.r5 button.half{background:linear-gradient(90deg,#C9A24B 50%,#d9cfc9 50%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+[dir=rtl] .cstar.half,[dir=rtl] .rating.r5 button.half{background-image:linear-gradient(270deg,#C9A24B 50%,#d9cfc9 50%)}
+body.night .cstar.half,body.night .rating.r5 button.half{background-image:linear-gradient(90deg,#E2B95A 50%,#5A4A4E 50%)}
+[dir=rtl] body.night .cstar.half,[dir=rtl] body.night .rating.r5 button.half{background-image:linear-gradient(270deg,#E2B95A 50%,#5A4A4E 50%)}

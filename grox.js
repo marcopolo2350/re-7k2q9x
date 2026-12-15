@@ -7,6 +7,8 @@
   const L = (e, a) => AR() ? a : e;
 
   /* ratings: stored 1..10 (unchanged). Shown as 1..5 stars. Tapping star n stores n*2. */
+  /* v5.28.3: a stored 1-10 rating is shown exactly, with a half star for odd values (7 -> 3.5) */
+  window.starCls = (v, n) => v >= n * 2 ? " on" : v === n * 2 - 1 ? " half" : "";
   window.stars5 = v => v ? Math.max(1, Math.min(5, Math.round(v / 2))) : 0;
 
   let gOpen = false;

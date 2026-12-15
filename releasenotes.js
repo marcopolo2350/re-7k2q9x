@@ -11,11 +11,18 @@
    icon is a name from nav.js ICONS. */
 const RELEASE_NOTES = [
   {
+    popup: false, v: "5.28.3", date: "2026-12-15", title: "Half-star ratings and a grocery list fix",
+    items: [
+      ["star", "Half stars for in-between ratings", "A rating saved on the old 1 to 10 scale now shows exactly: a 7 is three and a half stars, not four. Nothing saved was changed.", "fixed"],
+      ["cart", "Groceries keep a selected recipe when its leftovers are planned", "A recipe ticked for shopping was dropped from the list if leftovers of the same dish were on the plan. It now stays on the list.", "fixed"]
+    ]
+  },
+  {
     v: "5.28.2", date: "2026-12-15", title: "Cook right now, and automatic dark mode",
     items: [
       ["pot", "What can I cook right now?", "A new button at the top of Home gives three ideas for this time of day, starting with what your pantry already covers, then your favorites and best-rated dishes. There are no filters to set, and Show three others brings more.", "new"],
       ["gear", "Dark mode follows your phone", "The app now switches between light and dark with your phone. In Settings, Appearance lets you choose Automatic, Light or Dark. If you had night mode on, it stays on.", "new"],
-      ["check", "Dark mode is easier to read", "Filter chips and a few labels were hard to read in the dark look. They are fixed on every screen.", "fix"]
+      ["check", "Dark mode is easier to read", "Filter chips and a few labels were hard to read in the dark look. They are fixed on every screen.", "fixed"]
     ]
   },
   {

@@ -11,8 +11,8 @@
   logCooked = function (id) {
     _lc(id);
     const r = R_(id); if (!r) return;
-    const cur = stars5(S.rating[id]);
-    const stars = [1, 2, 3, 4, 5].map(n => `<button class="cstar${cur >= n ? " on" : ""}" data-a="cStar" data-id="${id}" data-v="${n}" aria-label="${n}">★</button>`).join("");
+    const cur = S.rating[id] || 0;
+    const stars = [1, 2, 3, 4, 5].map(n => `<button class="cstar${starCls(cur, n)}" data-a="cStar" data-id="${id}" data-v="${n}" aria-label="${n}">★</button>`).join("");
     sheet(`<div class="d-body" style="padding-top:28px;text-align:center"><div style="font-size:52px">🎉</div><h2 class="d-t">${esc(r.n)}: cooked!</h2>
 <p class="mut" data-noi18n>${L("How was it? Tap a star.", "كيف كانت؟ اضغط على نجمة.")}</p><div class="cstars" id="cstars" data-noi18n>${stars}</div>
 <button class="btn ghost full" id="cLeft" style="margin-top:14px" data-a="cLeft" data-id="${id}" data-noi18n>🥡 ${L("Save the leftovers", "احفظ المتبقي")}</button>
@@ -21,9 +21,9 @@
   };
   A.cStar = el => {
     const id = +el.dataset.id, n = +el.dataset.v;
-    if (stars5(S.rating[id]) === n) { delete S.rating[id]; } else S.rating[id] = n * 2;
-    save(); const cur = stars5(S.rating[id]);
-    document.querySelectorAll("#cstars .cstar").forEach((b, i) => b.classList.toggle("on", i < cur));
+    if (S.rating[id] === n * 2) { delete S.rating[id]; } else S.rating[id] = n * 2;
+    save(); const cur = S.rating[id] || 0;
+    document.querySelectorAll("#cstars .cstar").forEach((b, i) => { b.className = "cstar" + starCls(cur, i + 1); });
   };
   A.cLeft = el => {
     const id = +el.dataset.id; S.left = S.left || [];
