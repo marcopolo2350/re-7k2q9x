@@ -11,7 +11,7 @@
   logCooked = function (id) {
     _lc(id);
     const r = R_(id); if (!r) return;
-    const cur = Math.round((S.rating[id] || 0) / 2);
+    const cur = stars5(S.rating[id]);
     const stars = [1, 2, 3, 4, 5].map(n => `<button class="cstar${cur >= n ? " on" : ""}" data-a="cStar" data-id="${id}" data-v="${n}" aria-label="${n}">★</button>`).join("");
     sheet(`<div class="d-body" style="padding-top:28px;text-align:center"><div style="font-size:52px">🎉</div><h2 class="d-t">${esc(r.n)}: cooked!</h2>
 <p class="mut" data-noi18n>${L("How was it? Tap a star.", "كيف كانت؟ اضغط على نجمة.")}</p><div class="cstars" id="cstars" data-noi18n>${stars}</div>
@@ -21,8 +21,8 @@
   };
   A.cStar = el => {
     const id = +el.dataset.id, n = +el.dataset.v;
-    if (Math.round((S.rating[id] || 0) / 2) === n) { delete S.rating[id]; } else S.rating[id] = n * 2;
-    save(); const cur = Math.round((S.rating[id] || 0) / 2);
+    if (stars5(S.rating[id]) === n) { delete S.rating[id]; } else S.rating[id] = n * 2;
+    save(); const cur = stars5(S.rating[id]);
     document.querySelectorAll("#cstars .cstar").forEach((b, i) => b.classList.toggle("on", i < cur));
   };
   A.cLeft = el => {

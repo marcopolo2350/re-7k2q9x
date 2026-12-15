@@ -602,3 +602,8 @@ body.night .amt-warn{background:#3A2A10;color:#F5DDB0;border-color:#B07A20}
 .seedr{display:flex;flex-wrap:wrap;gap:8px}.seedr .chip{min-height:40px}
 
 #undoBar{gap:8px}#undoBar>span{margin-inline-end:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}#undoBar button{flex:none}
+
+.rating.r5{gap:2px}.rating.r5 button{width:46px;height:46px;border:0;background:none;font-size:34px;line-height:1;color:#d9cfc9;padding:0}.rating.r5 button.on{background:none;color:#C9A24B}
+.gopt{margin-top:10px;border-top:1px solid var(--line);padding-top:4px}.gopt>summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer;list-style:none;color:var(--wine)}.gopt>summary::-webkit-details-marker{display:none}.gopt>summary::after{content:"›";margin-inline-start:auto;font-size:20px;transform:rotate(90deg);transition:transform .15s}.gopt[open]>summary::after{transform:rotate(-90deg)}
+.card>.gopt:first-child{margin-top:0;border-top:0;padding-top:0}
+.pmmore{min-width:44px;min-height:44px;font-size:20px;font-weight:700;color:var(--mut)}

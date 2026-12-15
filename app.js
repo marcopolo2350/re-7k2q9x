@@ -265,7 +265,7 @@ ${tipsBox(r)}<div class="sec-h"><h3>Ingredients</h3><div class="stepper"><button
 <ul class="ings">${r.i.map((g,k)=>ingRow(r,g,k,f)).join("")}</ul>${r.cf?`<div class="mut small" style="margin:6px 0 0">Labels show how much each ingredient matters. Tap “Don't make a special trip” or “Easy substitution” for why.</div>`:""}${whatNeed(st)}
 ${st.miss.length?`<button class="btn ${inBasket(r.id)?"sage":"ghost"} full" style="margin-top:10px" data-a="addMissing" data-id="${r.id}">${inBasket(r.id)?"✓ On the grocery list":`🛒 Add the ${st.miss.length} missing item${st.miss.length>1?"s":""} to groceries`}</button>`:`<div class="allhave">🎉 You have everything for this one!</div>`}
 <h3>Directions</h3><ol class="steps">${r.st.map((s,k)=>`<li>${esc(s)}${stepTip(r,k)}</li>`).join("")}</ol>
-<h3>Our rating</h3><div class="rating">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="${rt>=n?"on":""}" data-a="rate" data-id="${r.id}" data-v="${n}">${n}</button>`).join("")}</div>
+<h3>Our rating</h3><div class="rating r5">${[1,2,3,4,5].map(n=>`<button class="${(rt?Math.max(1,Math.min(5,Math.round(rt/2))):0)>=n?"on":""}" data-a="rate" data-id="${r.id}" data-v="${n*2}" aria-label="${n} / 5">★</button>`).join("")}</div>
 <h3>Our notes</h3><textarea class="inp" rows="3" maxlength="1200" placeholder="Extra garlic next time. Rose had thirds." data-in="note" data-id="${r.id}">${esc(S.notes[r.id]||"")}</textarea>
 <div class="row g8 wrap" style="margin-top:16px">${r.mine?`<button class="btn sm ghost" data-a="editMine" data-id="${r.id}">✏️ Edit recipe</button>`:""}<label class="btn sm ghost">📷 ${rImg(r)?"Change photo":"Add photo"}<input type="file" accept="image/*" data-ch="recPhoto" data-id="${r.id}" style="display:none"></label>${S.photos[r.id]?`<button class="btn sm ghost" data-a="recPhotoReset" data-id="${r.id}">↺ Original photo</button>`:""}<button class="btn sm ghost" data-a="delRec" data-id="${r.id}">${r.mine?"🗑 Delete recipe":"🚫 Remove recipe"}</button></div><h3>TikTok link</h3>${det.tk?`<input class="inp" id="tkin" type="url" placeholder="https://www.tiktok.com/@creator/video/…" value="${esc(S.tk[r.id]||"")}"><div class="row g8"><button class="btn sm" data-a="tkSave" data-id="${r.id}">Save link</button>${custom?`<button class="btn sm ghost" data-a="tkReset" data-id="${r.id}">Reset to search</button>`:""}<button class="btn sm ghost" data-a="tkEdit">Cancel</button></div>`:`<button class="link" data-a="tkEdit">✏️ ${custom?"Change your saved link":"Found the perfect TikTok? Save the link"}</button>`}
 </div>`}
@@ -441,7 +441,7 @@ moreR:()=>{F.lim+=24;fillGrid()},
 ds:el=>{det.s=Math.min(24,Math.max(1,det.s+ +el.dataset.v));rerSheet()},
 have:el=>{const it=el.dataset.it;const on=togArr(S.pantry,it);save();toast(on?`${cap(it)} added to pantry`:`${cap(it)} removed from pantry`);rerSheet()},
 addMissing:el=>addMissing(+el.dataset.id),
-rate:el=>{const id=+el.dataset.id,v=+el.dataset.v;if(S.rating[id]===v)delete S.rating[id];else S.rating[id]=v;save();rerSheet()},
+rate:el=>{const id=+el.dataset.id,v=+el.dataset.v,c=S.rating[id];if(c&&Math.max(1,Math.min(5,Math.round(c/2)))===v/2)delete S.rating[id];else S.rating[id]=v;save();rerSheet()},
 tkEdit:()=>{det.tk=!det.tk;rerSheet()},
 tkSave:el=>{const v=$("#tkin").value.trim();if(!validTk(v)){toast("Use a https://tiktok.com link");return}S.tk[el.dataset.id]=v;save();det.tk=false;toast("TikTok link saved ✓");rerSheet()},
 tkReset:el=>{delete S.tk[el.dataset.id];save();det.tk=false;rerSheet()},

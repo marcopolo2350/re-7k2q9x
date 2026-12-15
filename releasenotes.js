@@ -11,6 +11,15 @@
    icon is a name from nav.js ICONS. */
 const RELEASE_NOTES = [
   {
+    v: "5.28.1", date: "2026-12-15", title: "Simpler groceries and pantry",
+    items: [
+      ["cart", "Your grocery list comes first", "The Groceries page now opens on the list. Where the list comes from, the two switches, aisle order, quick-add items, Copy and Clear are together under one Options row.", "better"],
+      ["share", "Share the grocery list", "Share list opens your phone's share sheet so the list goes straight to Messages, WhatsApp or anywhere else. If sharing is not available, it copies the list instead.", "new"],
+      ["star", "Five stars everywhere", "Ratings are now five stars on the recipe page too, the same as the cooked screen. Your earlier ratings are kept exactly as saved and simply shown as stars.", "better"],
+      ["jar", "A calmer pantry list", "Pantry rows no longer carry an Edit button. Amounts and dates are still there behind the small ⋯ button if you ever want them.", "better"]
+    ]
+  },
+  {
     v: "5.28.0", date: "2026-12-15", title: "Easier meal planning",
     items: [
       ["cal", "Swap a planned meal in one tap", "The ⇄ button on a planned meal now replaces it with a similar recipe straight away. Tap Another for the next idea, Undo to put it back, or Choose to pick one yourself.", "new"],

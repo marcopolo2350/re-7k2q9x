@@ -25,7 +25,7 @@ function pmCount(shown) { const n = S.pantry.length; return shown === n ? `${n} 
 function pmRow(k) {
   const det = pmDetails(k);
   return `<div class="pmrow"><div class="pn"><b>${esc(cap(k))}</b><small>${esc(pmAisle(k))}${det ? " · " + esc(det) : ""}</small></div>`
-    + `<button class="btn sm ghost" data-a="pmEdit" data-k="${esc(k)}" aria-label="Edit ${esc(k)}">Edit</button>`
+    + `<button class="x pmmore" data-a="pmEdit" data-k="${esc(k)}" aria-label="Details for ${esc(k)}" title="Details">⋯</button>`
     + `<button class="x pmdel" data-a="pmDel" data-k="${esc(k)}" aria-label="Remove ${esc(k)} from pantry">✕</button></div>`;
 }
 function pmList() {
