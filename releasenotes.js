@@ -11,6 +11,14 @@
    icon is a name from nav.js ICONS. */
 const RELEASE_NOTES = [
   {
+    v: "5.28.0", date: "2026-12-15", title: "Easier meal planning",
+    items: [
+      ["cal", "Swap a planned meal in one tap", "The ⇄ button on a planned meal now replaces it with a similar recipe straight away. Tap Another for the next idea, Undo to put it back, or Choose to pick one yourself.", "new"],
+      ["star", "Fill empty days chooses better", "Fill empty days now picks your favorites and what your pantry covers first, keeps the week varied, and skips hidden recipes and anything you cooked in the last two weeks. You can fill breakfast and lunch as well as dinner, and Undo takes it all back.", "better"],
+      ["jar", "Leftovers become tomorrow's lunch", "After you save leftovers on the cooked screen, one more tap puts them on tomorrow's plan as lunch. Leftover meals add nothing to the grocery list.", "new"]
+    ]
+  },
+  {
     v: "5.27.0", date: "2026-12-14", title: "Less work: one-tap rating, an easier pantry, fewer popups",
     items: [
       ["star", "Rate a dish with one tap", "When you finish cooking, the cooked screen now has five stars: tap one and it is rated. Saving leftovers is one button on the same screen instead of a separate question, and notes or a photo are optional.", "new"],
