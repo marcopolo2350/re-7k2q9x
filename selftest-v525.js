@@ -12,6 +12,37 @@
   try {
     { const g = document.getElementById("gate"); if (g) g.remove(); const w = document.getElementById("wnW"); if (w) w.remove(); }
     if (LANG.cur() !== "en") await LANG.set("en");
+    /* ---------- v5.28.3 permanent checks: half-star ratings, and leftovers against a real plan and grocery list ---------- */
+    { const keep = JSON.stringify([S.rating, S.plan, S.basket, S.gmode, S.week, S.checked]);
+      const ids = RECIPES.slice(40, 50).map(r => r.id); S.rating = {}; ids.forEach((id, i) => S.rating[id] = i + 1);
+      const cls = v => [1, 2, 3, 4, 5].map(n => { const c = starCls(v, n); return c === " on" ? "1" : c === " half" ? "h" : "0"; }).join("");
+      const all = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(cls).join(" ");
+      ok("every 1-10 rating maps to exact stars with halves (7 = three and a half)", all === "h0000 10000 1h000 11000 11h00 11100 111h0 11110 1111h 11111", all);
+      openDetail(ids[6]); await sleep(400);
+      const row = () => [...document.querySelectorAll("#sheetIn .rating.r5 button")], shown = () => row().map(b => b.classList.contains("on") ? "1" : b.classList.contains("half") ? "h" : "0").join("");
+      ok("the recipe page shows a saved 7 as 3.5 stars and leaves it stored as 7", shown() === "111h0" && S.rating[ids[6]] === 7, shown() + " stored " + S.rating[ids[6]]);
+      row()[3].click(); await sleep(300); const t1 = S.rating[ids[6]]; row()[3].click(); await sleep(300); const t2 = S.rating[ids[6]];
+      ok("tapping a star sets a whole star, tapping it again clears it, other ratings are untouched", t1 === 8 && t2 === undefined && ids.filter((x, i) => i !== 6).every((id, i) => S.rating[id] === (i < 6 ? i + 1 : i + 2)), t1 + " then " + t2);
+      closeSheet();
+      const meas = r => r.i.filter(g => !SKIP.has(g.item) && g.q != null).map(g => g.item); let X, Y, sh;
+      find: for (const a of RECIPES.slice(100, 600)) { const ma = new Set(meas(a)); if (ma.size < 5) continue; for (const b of RECIPES.slice(600, 1200)) { const mb = meas(b), c = mb.filter(k => ma.has(k)); if (c.length && mb.length - c.length >= 2 && ma.size - c.length >= 2) { X = a; Y = b; sh = c; break find; } } }
+      const snap = () => { const o = {}; grocery().forEach(e => o[e.key] = [e.v, e.w, e.g, e.m].map(n => +n.toFixed(3)).join("|") + JSON.stringify(e.o)); return o; }, J = JSON.stringify;
+      const tot = o => k => { const p = (o[k] || "0|0|0|0{}").split("{")[0].split("|").map(Number); return p; };
+      S.week = iso(curMon()); const [d1, d2] = weekDates(S.week); S.gmode = "week"; S.basket = {}; S.checked = {};
+      const fx = { uid: "x1", id: X.id, s: X.s, m: "D" }, fy = { uid: "y1", id: Y.id, s: Y.s, m: "D" }, lo = { uid: "l1", id: X.id, s: X.s, m: "L", lo: 1 };
+      S.plan = { [d1]: [fx], [d2]: [fy] }; const base = snap();
+      S.plan = { [d1]: [fx], [d2]: [fy, lo] }; const withLo = snap();
+      ok("planning leftovers for lunch adds nothing to a populated grocery list", Object.keys(base).length >= 8 && J(base) === J(withLo), Object.keys(base).length + " items, " + X.n + " + " + Y.n);
+      S.plan = { [d1]: [fx], [d2]: [fy, { ...lo, lo: 0 }] }; const fresh = snap(); const xk = meas(X).find(k => !sh.includes(k));
+      ok("the same lunch cooked fresh does add to the list (control)", J(fresh) !== J(withLo) && fresh[xk] !== withLo[xk], xk + ": " + withLo[xk] + " -> " + fresh[xk]);
+      S.plan = { [d1]: [fx] }; const xo = snap(); S.plan = { [d2]: [fy] }; const yo = snap();
+      const sum = tot(xo)(sh[0]).map((n, i) => +(n + tot(yo)(sh[0])[i]).toFixed(3)), got = tot(withLo)(sh[0]);
+      ok("an ingredient shared with another fresh meal keeps the full amount both need", J(sum) === J(got), sh[0] + ": " + J(got) + " = " + J(tot(xo)(sh[0])) + " + " + J(tot(yo)(sh[0])));
+      S.plan = { [d2]: [lo, fy] }; const loY = snap();
+      ok("leftovers alone are not shopped for, and the other meal's ingredients all stay", J(loY) === J(yo) && !!loY[sh[0]], Object.keys(loY).length + " items");
+      S.gmode = "all"; S.basket = { [X.id]: X.s }; S.plan = { [d2]: [fy] }; const b1 = snap(); S.plan = { [d2]: [fy, lo] }; const b2 = snap();
+      ok("a recipe ticked for shopping stays on the list when its leftovers are also planned", J(b1) === J(b2) && !!b2[xk], xk + ": " + b2[xk]);
+      [S.rating, S.plan, S.basket, S.gmode, S.week, S.checked] = JSON.parse(keep); }
 
     /* ---------- TikTok ---------- */
     const all = RECIPES.slice();
