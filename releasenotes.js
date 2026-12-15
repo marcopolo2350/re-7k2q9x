@@ -11,10 +11,18 @@
    icon is a name from nav.js ICONS. */
 const RELEASE_NOTES = [
   {
+    v: "5.28.2", date: "2026-12-15", title: "Cook right now, and automatic dark mode",
+    items: [
+      ["pot", "What can I cook right now?", "A new button at the top of Home gives three ideas for this time of day, starting with what your pantry already covers, then your favorites and best-rated dishes. There are no filters to set, and Show three others brings more.", "new"],
+      ["gear", "Dark mode follows your phone", "The app now switches between light and dark with your phone. In Settings, Appearance lets you choose Automatic, Light or Dark. If you had night mode on, it stays on.", "new"],
+      ["check", "Dark mode is easier to read", "Filter chips and a few labels were hard to read in the dark look. They are fixed on every screen.", "fix"]
+    ]
+  },
+  {
     v: "5.28.1", date: "2026-12-15", title: "Simpler groceries and pantry",
     items: [
       ["cart", "Your grocery list comes first", "The Groceries page now opens on the list. Where the list comes from, the two switches, aisle order, quick-add items, Copy and Clear are together under one Options row.", "better"],
-      ["share", "Share the grocery list", "Share list opens your phone's share sheet so the list goes straight to Messages, WhatsApp or anywhere else. If sharing is not available, it copies the list instead.", "new"],
+      ["cart", "Share the grocery list", "Share list opens your phone's share sheet so the list goes straight to Messages, WhatsApp or anywhere else. If sharing is not available, it copies the list instead.", "new"],
       ["star", "Five stars everywhere", "Ratings are now five stars on the recipe page too, the same as the cooked screen. Your earlier ratings are kept exactly as saved and simply shown as stars.", "better"],
       ["jar", "A calmer pantry list", "Pantry rows no longer carry an Edit button. Amounts and dates are still there behind the small ⋯ button if you ever want them.", "better"]
     ]

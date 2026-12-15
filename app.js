@@ -157,7 +157,7 @@ const mini=(r,lg)=>{let u=realImg(r);if(u&&u===r.mdb)u+="/small";return u?`<span
 function confetti(){const E=["🍕","🌮","🍝","🍔","🥞","🍪","🍣","🥑","🧀","🍩","🍲","♥"];for(let k=0;k<28;k++){const s=document.createElement("span");s.className="cf";s.textContent=E[k%E.length];s.style.left=Math.random()*100+"vw";s.style.animationDelay=Math.random()*.5+"s";s.style.fontSize=(18+Math.random()*20)+"px";s.style.setProperty("--dx",(Math.random()*140-70)+"px");document.body.appendChild(s);setTimeout(()=>s.remove(),3200)}}
 /* ---------- tabs & render ---------- */
 const TABS=[["home","🏠","Home"],["recipes","📖","Recipes"],["favorites","♥","Favorites"],["cookbook","📚","Cookbook"],["plan","🗓️","Planner"],["pantry","🧺","Pantry"],["groceries","🛒","Groceries"]];
-function render(keep){const y=keep?window.scrollY:0;$("#view").innerHTML=V[tab]();$("#tabs").innerHTML=TABS.map(([k,i,n])=>`<button class="${tab===k?"on":""}" data-a="go" data-t="${k}"><span class="i">${i}</span>${n}${k==="groceries"&&gCount()?`<span class="bd">${gCount()}</span>`:""}</button>`).join("");const bc=gCount();$("#hdrBasket").innerHTML="🛒"+(bc?` <b>${bc}</b>`:"");if(tab==="recipes")fillGrid();document.body.classList.toggle("night",!!S.night);window.scrollTo(0,y)}
+function render(keep){const y=keep?window.scrollY:0;$("#view").innerHTML=V[tab]();$("#tabs").innerHTML=TABS.map(([k,i,n])=>`<button class="${tab===k?"on":""}" data-a="go" data-t="${k}"><span class="i">${i}</span>${n}${k==="groceries"&&gCount()?`<span class="bd">${gCount()}</span>`:""}</button>`).join("");const bc=gCount();$("#hdrBasket").innerHTML="🛒"+(bc?` <b>${bc}</b>`:"");if(tab==="recipes")fillGrid();(window.applyTheme?applyTheme():document.body.classList.toggle("night",!!S.night));window.scrollTo(0,y)}
 function gCount(){const c=chk();return grocery().filter(e=>gVis(e)&&!c[e.key]).length+S.extras.filter(x=>!x.done).length}
 function go(t){tab=t;try{history.replaceState(null,"","#"+t)}catch(e){}render()}
 /* ---------- HOME ---------- */
@@ -638,7 +638,7 @@ if(k==="fpart"){F.part=+el.value;F.lim=24;render(true)}else if(k==="fcu"){F.cu=e
 else if(k==="gmode"){S.gmode=el.value;save();render(true)}else if(k==="hidep"){S.hidePantry=el.checked;save();render(true)}else if(k==="skipopt"){S.skipOpt=el.checked;save();render(true)}
 else if(k==="recPhoto"){const f=el.files&&el.files[0];if(!f)return;const id=el.dataset.id;shrinkImg(f,u=>{S.photos[id]=u;save();toast("📷 Photo saved");rerSheet()})}
 else if(k==="thr2"){save();render(true)}else if(k==="maxm"){S.maxMiss=+el.value;save();render(true)}
-else if(k==="night"){S.night=el.checked;save();document.body.classList.toggle("night",S.night)}
+else if(k==="night"){S.night=el.checked;try{localStorage.setItem("re-theme",S.night?"dark":"light")}catch(e){}save();if(window.applyTheme)applyTheme();else document.body.classList.toggle("night",S.night)}
 else if(k==="dzP"){DZ.useP=el.checked;$("#sheetIn").innerHTML=dDecide()}
 else if(k==="mineImg"){const f=el.files&&el.files[0];if(!f)return;readMineForm();shrinkImg(f,u=>{md.img=u;$("#sheetIn").innerHTML=dMine()})}
 else if(k==="impFile"){const f=el.files&&el.files[0];if(!f)return;if(f.size>3e6){toast("File too big");return}const rd=new FileReader();rd.onload=()=>doImport(String(rd.result));rd.readAsText(f)}});

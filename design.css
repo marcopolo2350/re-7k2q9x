@@ -607,3 +607,25 @@ body.night .amt-warn{background:#3A2A10;color:#F5DDB0;border-color:#B07A20}
 .gopt{margin-top:10px;border-top:1px solid var(--line);padding-top:4px}.gopt>summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer;list-style:none;color:var(--wine)}.gopt>summary::-webkit-details-marker{display:none}.gopt>summary::after{content:"›";margin-inline-start:auto;font-size:20px;transform:rotate(90deg);transition:transform .15s}.gopt[open]>summary::after{transform:rotate(-90deg)}
 .card>.gopt:first-child{margin-top:0;border-top:0;padding-top:0}
 .pmmore{min-width:44px;min-height:44px;font-size:20px;font-weight:700;color:var(--mut)}
+
+.nowbtn{display:flex;align-items:center;gap:12px;width:100%;margin:10px 0 14px;padding:14px 16px;border:0;border-radius:18px;background:linear-gradient(135deg,#8E2C42,#6E1E2F);color:#fff;text-align:start;box-shadow:0 6px 18px rgba(110,30,47,.28);font:inherit;cursor:pointer}
+.nowbtn b{display:block;font-size:17px}.nowbtn small{display:block;opacity:.85;font-size:13px;margin-top:2px}.nowi{font-size:28px}.nowgo{margin-inline-start:auto;font-size:24px;opacity:.8}[dir=rtl] .nowgo{transform:scaleX(-1)}
+.nowc{display:flex;align-items:center;gap:12px;width:100%;min-height:72px;margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);text-align:start;font:inherit;cursor:pointer}
+.nowc .pn{flex:1;min-width:0}.nowc .pn b{display:block}.nowc .pn small{display:block;color:var(--mut);margin-top:2px}
+
+/* ===== dark appearance (v5.28.2). Applied by the html.dark class; photos and the cookbook's paper pages keep their own colors. ===== */
+html.dark{color-scheme:dark;background:#1C1114}html.dark body{background:#1C1114}
+body.night .chip{color:var(--ink);background:var(--paper);border-color:var(--line)}
+body.night .chip.on,body.night .chip[aria-pressed="true"]{background:#E08A9C;border-color:#E08A9C;color:#2A1418}
+body.night .chip.on .dt-c,body.night .chip .dt-c{color:inherit;opacity:.8}
+body.night :is(.have-b.on,.ra button.on,.kc.on,.ck-tag,.btn.sage){color:#1B2610}
+body.night .uh-k,body.night .gopt>summary{color:var(--acc)}
+body.night .rd-more>summary{color:var(--ink)}
+body.night .tni .mt{color:#7A3424}
+body.night .lf.ok{color:#9CCB9F}
+body.night .cv-k{color:#E39079}
+body.night .ck-tip small,body.night .tipbox h3 small{color:#E3B9A6}
+body.night .cstar,body.night .rating.r5 button{color:#5A4A4E}body.night .cstar.on,body.night .rating.r5 button.on{color:#E2B95A}
+body.night .nowc{background:var(--card)}
+body.night #undoBar{background:#F5E6DA;color:#2A1418}body.night #undoBar button{background:rgba(0,0,0,.12);color:#2A1418}
+body.night .art.cover .cv .cv-k{color:#E39079}
