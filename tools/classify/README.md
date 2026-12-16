@@ -17,7 +17,17 @@ Nothing here edits recipes, photos, translations or saved data, and the app does
 ## Meaning
 - Include a protein: it is a main (`m`).
 - Exclude a protein: it is present in any role (`m`, `n`, `f`) or named by the title or steps of a flagged recipe (`fg`).
-- Vegetarian: no animal protein in any role and no review flag. Vegan: vegetarian with no eggs, dairy or honey.
+- Vegetarian: no animal protein in any role and no review flag. Vegan: vegetarian with no eggs, dairy or honey, and no packaged product whose contents are unknown (`vq`).
+
+## Packaged products (decided 2026-12-16)
+A product is classified by what it is known to contain, never by its name alone.
+- Known contents are read directly: marshmallows and Jell-O are gelatin (not vegetarian), Nutella and Ovaltine contain milk, shrimp crackers contain shrimp.
+- A product that may hide gelatin, lard, suet or shrimp paste (marshmallow creme, refried beans, curry paste, jarred mincemeat) holds the recipe for review: never vegetarian or vegan until checked.
+- A product that often contains milk or egg (chocolate, cookies, ready-made pastry, margarine, wonton wrappers, Quorn, butterscotch chips...) leaves the recipe vegetarian but withholds vegan (`vq`).
+- "Vegan" or "gelatin-free" on the line, or "vegan" in the recipe title, is taken at its word. Bread, dried pasta, noodles, sugar and plain sauces are read as listed.
+
+## Amounts
+An amount that is not given proves nothing. If another protein is the main by title or by amount, the unmeasured one is minor. If it is the only meat or fish in the dish it stays the main.
 
 ## Checking the committed table (no recipe export needed)
 `python tools/classify/test_classify.py` on a clean checkout runs everything except two checks, which are reported as skipped:

@@ -9,7 +9,7 @@ Every case here is a mistake that was really found by a hand check, or one of th
 """
 import json, os, re, sys, hashlib, unittest
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
-import rules, build
+import rules, roles, build
 
 def table():
     js = open(os.path.join(HERE, "classes.js"), encoding="utf8").read()
@@ -127,6 +127,83 @@ class C_Table(unittest.TestCase):
         fresh = {i: json.loads(json.dumps(build.compact(c))) for i, c in build.build(recipes, corr).items()}
         self.assertEqual(sorted(fresh), sorted(T)); diff = [i for i in fresh if fresh[i] != T[i]]
         self.assertEqual(diff, [], "classes.js is stale: rebuild it")
+
+class E_Closeout(unittest.TestCase):
+    """Defects found by the 2026-12-16 closeout validation, and the two policy decisions made that day."""
+    def c(self, i): return T[i]
+    def dairy(self, line): return ("dairy", "dairy") in rules.line_hits(line)[0]
+    # --- confirmed defects
+    def test_goat_dairy_is_dairy(self):
+        for line in ("goat cheese", "goat's cheese", "goats cheese", "goat milk", "goat's milk yogurt", "buffalo mozzarella", "sheep's cheese", "camel milk"):
+            self.assertTrue(self.dairy(line), line); self.assertEqual(groups(line), set(), line)
+        for i in (200073, 200904, 201625, 210172, 210253, 210337, 210495, 210581, 53267, 53273, 210891):
+            self.assertEqual(self.c(i).get("d"), 1, i); self.assertNotIn("vegan", self.c(i), i); self.assertEqual(self.c(i).get("veg"), 1, i)
+        self.assertEqual(self.c(201009).get("veg"), 1, "Hlib Tmer: camel milk is dairy, not game")
+    def test_hondashi_is_fish(self):
+        self.assertEqual(flav("hondashi (japanese dehydrated broth)"), {"fish"})
+        c = self.c(200011); self.assertNotIn("veg", c, "Acevichada Sauce"); self.assertIn("fish", c["f"])
+    def test_mincemeat_depends_on_context(self):
+        c = self.c(53223); self.assertEqual(c.get("m"), ["unspecified meat"], "Mutabbaq: savoury, so mincemeat is minced meat"); self.assertNotIn("veg", c)
+        c = self.c(52991); self.assertFalse(c.get("m") or c.get("n"), "Mince Pies: sweet mincemeat is not meat")
+        self.assertIn("mincemeat", c.get("flag", ""), "Mince Pies: jarred mincemeat may contain suet, so it is held"); self.assertNotIn("veg", c)
+        self.assertEqual(self.c(201416)["m"], ["beef"], "Mincemeat made from stew beef")
+    def test_nut_meats_are_nuts(self):
+        for line in ("walnut meats", "pecan meats", "nutmeats", "hickory nut meats", "coconut meat"): self.assertEqual(groups(line), set(), line)
+        self.assertNotIn("unspecified meat", self.c(201866).get("m", []) + self.c(201866).get("n", []), "Rocky Road Confectionery I")
+    def test_eggs_named_by_their_bird_are_eggs(self):
+        for line in ("chicken eggs", "duck eggs", "quail eggs", "duck egg yolks"):
+            self.assertEqual(groups(line), set(), line); self.assertIn(("eggs", "eggs"), rules.line_hits(line)[0], line)
+        for i in (200208, 202266, 202415, 202299, 201776): self.assertEqual(self.c(i).get("veg"), 1, i); self.assertEqual(self.c(i).get("e"), 1, i)
+    def test_serve_with_items_are_not_mains(self):
+        c = self.c(200158)   # Barbecue Fried Rice: minced pork is the dish; beef steak and shrimp crackers come with it
+        self.assertEqual(c["m"], ["pork"]); self.assertEqual(c["n"], ["beef"]); self.assertEqual(c["f"], ["shellfish"])
+        self.assertEqual(self.c(200356)["m"], ["chicken"], "Cantonese Crispy Fried Chicken: prawn crackers are not a main")
+        self.assertEqual(flav("prawn crackers/shrimp chips"), {"shellfish"})
+    def test_unknown_amount_is_not_promoted_over_a_known_main(self):
+        for i, main, minor in ((200954, ["fish", "lamb & goat"], "shellfish"), (52884, ["lamb & goat"], "game & other meat"), (210737, ["beef", "lamb & goat", "pork"], "game & other meat")):
+            self.assertEqual(self.c(i)["m"], main, i); self.assertIn(minor, self.c(i)["n"], i)
+        for i in (201550, 202379, 200454): self.assertEqual(self.c(i).get("n"), ["shellfish"], i); self.assertNotIn("m", self.c(i), i)   # a spoon or two of ground crayfish
+        self.assertEqual(self.c(201423)["m"], ["beef"], "Mishkaki: the only protein stays the main even with no amount")
+        for g in rules.FLESH: self.assertEqual(roles.classify({"n": "x", "s": 4, "i": [[1, "lb", "minced pork", ""], [None, "", "beef steak", ""]]})[0]["beef"]["role"], "minor")
+    def test_seasonings_are_not_meat(self):
+        for line in ("poultry shake", "paul prudhomme's seafood magic"): self.assertEqual(groups(line), set(), line)
+        for i in (200444, 200627, 201040, 202218): self.assertEqual(self.c(i)["m"], ["chicken"], i)
+    def test_sliced_sausage_is_weighed_as_slices(self):
+        self.assertLess(roles.grams(12, "", "thin slices of sucuk (turkish sausage)"), 200)
+        self.assertEqual(roles.grams(None, "3-4 lb", "stew beef"), 3.5 * 453.6); self.assertEqual(roles.grams(None, "½ lb", "cod fillet"), 226.8)
+        self.assertEqual(roles.grams(1.5, "", "kilo pork head") is None, True)   # no guess when the unit is inside the name
+        c = self.c(202111); self.assertEqual(c["m"], ["fish"], "Spicy Miso Udon: the tin of sardines is the protein"); self.assertEqual(c["n"], ["beef"])
+    def test_split_stock_lines_are_flavour(self):
+        self.assertEqual(flav("fowl (poultry) stock"), {"duck & other poultry"}); self.assertEqual(flav("glass blond of veal"), {"beef"})
+        self.assertEqual({rules.flav_group(w) for w in rules.line_hits("chicken", "950 ml, veal, or beef stock")[1]}, {"chicken", "beef"})
+        for i in (200422, 200570): self.assertFalse(self.c(i).get("m"), i); self.assertIn("chicken", self.c(i)["f"], i)
+        self.assertTrue(self.dairy("lobster butter")); self.assertEqual(flav("lobster butter"), {"shellfish"})
+    # --- policy 1: gelatin marshmallows are not vegetarian
+    def test_marshmallows_are_not_vegetarian(self):
+        for line in ("miniature marshmallows", "large marshmallows", "marshmallow"): self.assertEqual(flav(line), {"other animal product"}, line)
+        for line in ("vegan marshmallows", "gelatin-free marshmallows"): self.assertEqual(flav(line), set(), line)
+        for i in (3559, 52786, 52787, 220113, 200049, 200349, 200563, 200841, 201345, 201813, 201866, 201867, 210323):
+            self.assertNotIn("veg", self.c(i), i); self.assertNotIn("vegan", self.c(i), i); self.assertIn("other animal product", self.c(i)["f"], i)
+        self.assertNotIn("veg", self.c(202349), "Trifle: Jell-O is gelatin")
+    def test_marshmallow_creme_is_held_for_review(self):
+        for i in (3562, 3568, 200502, 200608, 220147):
+            self.assertIn("marshmallow creme", self.c(i).get("flag", ""), i); self.assertNotIn("veg", self.c(i), i)
+    # --- policy 2: packaged products are never assumed
+    def test_known_products_are_read_as_what_they_contain(self):
+        for line in ("nutella or other chocolate spread", "malted chocolate mix or ovaltine"): self.assertTrue(self.dairy(line), line)
+        for i in (200517, 201052): self.assertEqual(self.c(i).get("d"), 1, i); self.assertNotIn("vegan", self.c(i), i)
+    def test_unknown_products_withhold_vegan_only(self):
+        for i, what in ((220111, "butterscotch chips"), (200525, "wonton or dumpling wrappers"), (201791, "Quorn"), (201890, "cookies, wafers or biscuits")):
+            c = self.c(i); self.assertIn(what, c.get("vq", []), i); self.assertEqual(c.get("veg"), 1, i); self.assertNotIn("vegan", c, i)
+        self.assertEqual(self.c(210454).get("vegan"), 1, "a recipe that calls itself vegan is taken at its word")
+        self.assertEqual(self.c(201802).get("vegan"), 1, "a crust made in the recipe is not a bought product")
+    def test_products_that_may_hide_meat_are_held(self):
+        for i in (112, 3066, 3433, 200182, 53208, 202290):
+            self.assertIn("packaged product", self.c(i).get("flag", ""), i); self.assertNotIn("veg", self.c(i), i)
+    def test_no_vegan_row_has_an_open_question(self):
+        for i, c in T.items():
+            if c.get("vegan"): self.assertFalse(c.get("vq") or c.get("flag") or c.get("d") or c.get("e") or c.get("h"), i)
+            if c.get("vq"): self.assertEqual(c.get("veg"), 1, i)
 
 class D_Reproducible(unittest.TestCase):
     """Checks that need only committed files, so they run on a clean checkout with no recipe export.

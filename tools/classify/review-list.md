@@ -1,18 +1,23 @@
 # Recipes needing human review (generated)
 
-196 of 5306 recipes. None of these is labelled vegetarian or vegan until reviewed.
+210 of 5306 recipes. None of these is labelled vegetarian or vegan until reviewed.
 To settle one, add it to corrections.json with what it really contains and "reviewed": true, then rebuild.
 
 | id | Recipe | Why | Read so far | Ingredients (start) |
 |---|---|---|---|---|
+| 112 | Cheesy Bean & Rice Burritos | packaged product, contents not known: refried beans (often made with lard) | no animal protein | flour tortillas, refried beans, rice, mexican cheese blend, salsa, cumin |
 | 3007 | Egyptian Kofta | steps mention pork but no ingredient line has it | main beef | ground beef, onion, parsley, garlic, cumin, coriander, cinnamon |
 | 3050 | Chiles Rellenos | steps mention chicken but no ingredient line has it | no animal protein | poblano peppers, mexican cheese blend, eggs, flour, vegetable oil, tomato sauce, onion |
+| 3066 | Huevos Rancheros | packaged product, contents not known: refried beans (often made with lard) | no animal protein | vegetable oil, onion, jalapeno, garlic, diced tomatoes, cumin, corn tortillas |
 | 3136 | Chicken Fried Steak with Gravy | title names chicken but no ingredient line has it | main beef | cube steaks, flour, salt, black pepper, paprika, garlic powder, eggs |
 | 3179 | Paneer Tikka | steps mention chicken but no ingredient line has it | no animal protein | paneer, greek yogurt, ginger, garlic, garam masala, paprika, turmeric |
 | 3301 | Salata Baladi (Egyptian Tomato and Cucumber Salad) | steps mention fish but no ingredient line has it | no animal protein | tomatoes, cucumber, red onion, bell pepper, parsley, lemon juice, olive oil |
 | 3306 | Samak Meshwi (Egyptian Grilled Fish) | steps mention chicken but no ingredient line has it | main fish | whole fish, garlic, cumin, salt, lemon juice, olive oil, tomatoes |
+| 3433 | Seven-Layer Dip | packaged product, contents not known: refried beans (often made with lard) | no animal protein | refried beans, taco seasoning, avocado, lime juice, salt, sour cream, salsa |
 | 3450 | Welsh Rarebit | steps mention chicken but no ingredient line has it | flavour fish | butter, flour, beer, worcestershire, mustard, cheddar, eggs |
 | 3524 | Wiener Schnitzel | title names pork but no ingredient line has it ; steps mention pork but no ingredient line has it | main beef | veal cutlets, flour, eggs, breadcrumbs, vegetable oil, butter, lemon |
+| 3562 | Peanut Butter Fudge | packaged product, contents not known: marshmallow creme (some brands use gelatin) | no animal protein | sugar, butter, milk, peanut butter, marshmallow creme, vanilla extract |
+| 3568 | Whoopie Pies | packaged product, contents not known: marshmallow creme (some brands use gelatin) | no animal protein | butter, sugar, eggs, vanilla extract, flour, cocoa powder, baking soda |
 | 3612 | French Dip Sandwich | steps mention chicken but no ingredient line has it | main beef; flavour fish | roast beef, sub rolls, provolone, butter, beef broth, worcestershire sauce, garlic |
 | 3615 | Meatball Sub | steps mention chicken but no ingredient line has it | main beef | ground beef, breadcrumbs, parmesan, egg, garlic, parsley, salt |
 | 7158 | Tarb (Kofta Wrapped in Caul Fat) | steps mention chicken but no ingredient line has it | main beef, lamb & goat | ground lamb or beef, onion, parsley, salt, black pepper, ground allspice, caul fat |
@@ -27,6 +32,7 @@ To settle one, add it to corrections.json with what it really contains and "revi
 | 52941 | Red Peas Soup | steps mention pork but no ingredient line has it | main beef | kidney beans, carrots, green onion, dried thyme, onion, black pepper, bell pepper |
 | 52978 | Kumpir | steps mention pork, turkey but no ingredient line has it | no animal protein | potatoes, butter, cheese, onion, bell pepper, red pepper flakes |
 | 52979 | Bitterballen (Dutch meatballs) | steps mention chicken but no ingredient line has it | main beef | butter, flour, beef broth, onion, parsley, beef, salt |
+| 52991 | Mince Pies | packaged product, contents not known: jarred mincemeat (may contain suet) | no animal protein | butter, flour, sugar, mincemeat, eggs, powdered sugar |
 | 53015 | Krispy Kreme Donut | steps mention chicken but no ingredient line has it | no animal protein | yeast, water, water, sugar, salt, eggs, shortening |
 | 53029 | Mulukhiyah | steps mention chicken but no ingredient line has it | main beef | frozen mulukhiyah, onion, beef, salt, water, garlic, olive oil |
 | 53030 | Feteer Meshaltet | steps mention chicken but no ingredient line has it | no animal protein | flour, water, salt, butter, olive oil |
@@ -42,7 +48,8 @@ To settle one, add it to corrections.json with what it really contains and "revi
 | 53158 | Air fryer patatas bravas | title names chicken but no ingredient line has it ; steps mention chicken but no ingredient line has it | no animal protein | potatoes, olive oil, onion, garlic, paprika, tomato paste, tinned tomatos |
 | 53170 | Chocolate churros with chocolate & salted caramel sauce | steps mention chicken but no ingredient line has it | no animal protein | vegetable oil, ice cream, brown sugar, butter, heavy cream, dark chocolate, golden caster sugar |
 | 53179 | Ham croquetas | steps mention chicken but no ingredient line has it | main pork | flour, eggs, breadcrumbs, vegetable oil, olive oil, leek, jamón ibérico |
-| 53210 | Thai pumpkin soup | steps mention fish but no ingredient line has it | no animal protein | pumpkin, vegetable oil, onion, ginger, lemongrass, thai red curry paste, coconut milk |
+| 53208 | Thai coconut & veg broth | packaged product, contents not known: curry paste (often contains shrimp paste) | no animal protein | thai red curry paste, vegetable oil, vegetable broth, coconut milk, brown sugar, egg noodles, carrots |
+| 53210 | Thai pumpkin soup | steps mention fish but no ingredient line has it ; packaged product, contents not known: curry paste (often contains shrimp paste) | no animal protein | pumpkin, vegetable oil, onion, ginger, lemongrass, thai red curry paste, coconut milk |
 | 53279 | Baklava with spiced nuts, ricotta & chocolate | steps mention pork but no ingredient line has it | no animal protein | sugar, lemon juice, walnuts, pecan nuts, almonds, cinnamon, ground cardomom |
 | 53284 | Algerian Bouzgene Berber Bread with Roasted Pepper Sauce | steps mention chicken but no ingredient line has it | no animal protein | bell pepper, tomatoes, olive oil, garlic, jalapeno, salt, semolina |
 | 53298 | Polish doughnuts (Pączki) | steps mention chicken but no ingredient line has it | no animal protein | yeast, sugar, flour, milk, egg yolks, sugar, sugar |
@@ -67,6 +74,7 @@ To settle one, add it to corrections.json with what it really contains and "revi
 | 200117 | Bacon-Wrapped Scallops | steps mention chicken but no ingredient line has it | main pork, shellfish | vegetable oil for frying, teriyaki glaze, soy sauce, sugar, bacon, scallops |
 | 200124 | Baked Eggplant | steps mention chicken but no ingredient line has it | no animal protein | ea. (2 lb / 900 g) medium eggplants, button mushrooms, tomatoes, chopped onions, large cloves garlic, salt or to taste, cinnamon |
 | 200166 | Basic Indian Tomato Gravy | steps mention chicken, fish, lamb & goat but no ingredient line has it | no animal protein | tomatoes, onion, ghee, ginger paste, garlic, chile powder, coriander powder |
+| 200182 | Bean and Green Chili Soup | packaged product, contents not known: refried beans (often made with lard) | no animal protein | cooked rice, refried beans, black beans, small can (4 oz, 110 g) green salsa, dried bulk black bean soup mix, sour cream (optional) |
 | 200198 | Beef Tenderloin Steak | steps mention chicken but no ingredient line has it | main beef | cracked black pepper, salt, garlic, beef tenderloin steaks, non-stick cooking spray, thinly-sliced onion, dry red wine |
 | 200211 | Benachin | steps mention beef, fish but no ingredient line has it | main chicken | vegetable oil, large onion, garlic, chicken, tomato paste, paprika, thyme |
 | 200246 | Boerewors | steps mention pork but no ingredient line has it | main beef, lamb & goat | coriander seed, beef, mutton, veal, spek, salt, ground black pepper |
@@ -76,17 +84,19 @@ To settle one, add it to corrections.json with what it really contains and "revi
 | 200364 | Caramelized Pineapple | steps mention chicken but no ingredient line has it | no animal protein | diced pineapple, dark brown sugar, heavy cream, dark rum, vanilla bean |
 | 200365 | Caramelized Raspberry Sauce | steps mention chicken but no ingredient line has it | no animal protein | frozen raspberries, white granulated sugar, heavy cream, salt (optional), unsalted butter, vanilla extract, ice cream or fruit |
 | 200384 | Chadian Salad | steps mention fish but no ingredient line has it | no animal protein | tomatoes, cucumber, red onion, bell pepper (any color), carrot, lemon, olive oil |
-| 200387 | Chalupa | steps mention chicken but no ingredient line has it | no animal protein | vegetable oil, corn tortillas, grated queso fresco cheese, chopped onion, large tomato, shredded lettuce, refried beans |
+| 200387 | Chalupa | steps mention chicken but no ingredient line has it ; packaged product, contents not known: refried beans (often made with lard) | no animal protein | vegetable oil, corn tortillas, grated queso fresco cheese, chopped onion, large tomato, shredded lettuce, refried beans |
 | 200394 | Char-Broiled Sirloin Steak with Cabernet Butter Sauce | steps mention chicken but no ingredient line has it | main beef | salt, freshly-ground black pepper, olive oil, unsalted butter, cabernet sauvignon wine, shallot, unsalted butter |
 | 200412 | Cheesy Mascarpone Cornbread Stuffing | steps mention chicken but no ingredient line has it | no animal protein | cornbread, mascarpone cheese, heavy cream, salt, black pepper, sage, egg yolks |
 | 200457 | Chikanda | steps mention pork but no ingredient line has it | no animal protein | water (for boiling the chikanda roots), dried and ground wild orchid tubers (chikanda roots), groundnuts (peanuts), rice, water (for mixing with the groundnuts) |
 | 200469 | Chilli Crab | title names shellfish but no ingredient line has it ; steps mention shellfish but no ingredient line has it ; unreadable ingredient line: 'live' | no animal protein | live, neutral cooking oil, onion, garlic, chili paste (adjust to taste), soy sauce, ketchup |
 | 200498 | Chocolate Chip Peanut Butter Toast | steps mention chicken but no ingredient line has it | no animal protein | bread, peanut butter, chocolate chips |
+| 200502 | Chocolate Fudge | packaged product, contents not known: marshmallow creme (some brands use gelatin) | no animal protein | white granulated sugar, margarine or butter, evaporated milk, jar (7 oz / 200 g) marshmallow creme, semi sweet chocolate chips, chopped walnuts, vanilla |
 | 200567 | Colonial Goose | title names duck & other poultry but no ingredient line has it | main lamb & goat | large leg of mutton, butter, large tablespoon clear honey, dried apricots, medium-sized onion, fresh bread crumbs, salt |
 | 200577 | Corn Dogs | steps mention chicken but no ingredient line has it | main pork | corn meal, flour, salt, milk, egg, vegetable oil, hot dogs |
 | 200592 | Corom Chatni | unreadable ingredient line: 'firm' | no animal protein | firm, fresh red or green chilli pepper, cilantro or mint, salt, cayenne pepper, fresh orange juice |
 | 200603 | Crab Meat Canapé | steps mention fish but no ingredient line has it | main shellfish | béchamel sauce louisiannaise, salt to taste, white pepper to taste, small bunch green onions, butter, butter, egg yolks |
 | 200606 | Crab and Corn Salad | title names shellfish but no ingredient line has it | no animal protein | imitation crab meat, canned whole kernel sweet corn, mayonnaise, green onions, shredded cheese (optional) |
+| 200608 | Cranberry Walnut Fudge | packaged product, contents not known: marshmallow creme (some brands use gelatin) | no animal protein | white granulated sugar, butter, sour cream, white chocolate chips, marshmallow creme, vanilla extract, chopped walnuts |
 | 200612 | Cream Cheese Wontons | steps mention chicken but no ingredient line has it | no animal protein | cream cheese, wonton wrappers or 24 egg roll wrappers, oil (for frying), sweet and sour sauce |
 | 200622 | Creme Brulee Cheesecake | steps mention chicken but no ingredient line has it | no animal protein | vanilla wafer crumbs, unsalted butter, brown sugar, bricks (3 lb / 1.35 kg) cream cheese, low-fat sour cream, white granulated sugar, eggs |
 | 200625 | Crispy Calamari | steps mention chicken but no ingredient line has it | main shellfish | squid tubes and tentacles, egg, iced lemon juice, all-purpose flour, cornmeal, salt, freshly-ground black pepper |
@@ -112,6 +122,7 @@ To settle one, add it to corrections.json with what it really contains and "revi
 | 201043 | Honey Mustard Salmon | steps mention chicken but no ingredient line has it | main fish | salmon fillet (whatever size you like), parts honey, parts coarse-grained mustard |
 | 201045 | Honey Teriyaki Spareribs | steps mention chicken but no ingredient line has it | main pork | slab pork spareribs, grill seasoning for chops, soy sauce, mirin, honey, rice wine vinegar, orange marmalade |
 | 201071 | Ibisuba | steps mention fish but no ingredient line has it | no animal protein | medium onion, large tomato, medium cucumber, green bell pepper, carrot, fresh cilantro, juice of 1 lemon |
+| 201088 | Indian Curry Marinade | packaged product, contents not known: curry paste (often contains shrimp paste) | no animal protein | toasted coriander seeds, toasted cumin seeds, plain yogurt, red curry paste, curry powder, bay leaf, salt |
 | 201120 | Italian Rice Pilaf | steps mention beef but no ingredient line has it | flavour chicken | uncooked white rice, unsalted butter, salt, freshly-ground black pepper, low-sodium chicken broth, red wine, bay leaves |
 | 201170 | Khaman Dhokla | steps mention pork but no ingredient line has it | no animal protein | oil, bengal gram flour, semolina flour, white granulated sugar, ginger and green chile paste, salt to taste, fruit salt |
 | 201223 | Lamb Kofta | steps mention chicken but no ingredient line has it | main lamb & goat | ground/minced lamb, lamb or other solid and flavorful fat (optional), ea white or yellow onion, ground sweet paprika, ground cumin, ground cinnamon, ground caye |
@@ -137,13 +148,14 @@ To settle one, add it to corrections.json with what it really contains and "revi
 | 201650 | Pear-Cranberry Crisp | unreadable ingredient line: 'ea. (2 1/2 pounds) firm' | no animal protein | ea. (2 1/2 pounds) firm, cranberries, sugar, cinnamon, rolled oats, sliced almonds, firmly packed brown sugar |
 | 201679 | Pickert | steps mention pork but no ingredient line has it | no animal protein | flour, milk, eggs, big potatoes, cube yeast (about 16 g or 0.6 oz dried yeast), raisins, sugar |
 | 201683 | Pigeon Pea and Fenugreek Curry | title names duck & other poultry but no ingredient line has it | no animal protein | toor dal, water, tomatoes, big onion, turmeric powder, green chillis, whole black peppercorns |
+| 201779 | Queens Soup | steps mention chicken but no ingredient line has it | flavour duck & other poultry | ground rice, milk, butter, fowl (poultry) stock |
 | 201814 | Red Lentil Soup | broth or stock with no source named | no animal protein | olive oil, onion, carrots, garlic, dry red lentils, water or stock, bay leaf |
 | 201831 | Rice Tamale | steps mention shellfish but no ingredient line has it | main chicken, pork | rice, white vinegar, cumin, salt, onoto seeds, corn oil or sunflower oil, garlic powder |
 | 201842 | Risotto | broth or stock with no source named | no animal protein | risotto rice, onion, glass dry white wine, butter (a good rich butter is best), stock or broth |
 | 201856 | Roasted Brined Turkey I | steps mention chicken, duck & other poultry but no ingredient line has it | main turkey | us gallon (8 cups) water, salt, firmly packed light brown sugar, peppercorns, us gallons (7.6 l / 32 cups) of ice water (50% ice), turkey, unsalted butter |
 | 201871 | Roman Sauce I | broth or stock with no source named | no animal protein | spoonfuls burnt sugar, spoonful vinegar, stock, espagnole sauce (no. 1), a few stoned raisins, a few pine nuts or slivered almonds |
 | 201872 | Roman Soup | broth or stock with no source named | no animal protein | breadcrumbs, stock, butter, eggs, chopped parsley, salt, nutmeg |
-| 201899 | S'mores | steps mention beef but no ingredient line has it | no animal protein | marshmallows, graham crackers (4 x 2 in / 10 x 5 cm), chocolate bar |
+| 201899 | S'mores | steps mention beef but no ingredient line has it | flavour other animal product | marshmallows, graham crackers (4 x 2 in / 10 x 5 cm), chocolate bar |
 | 201903 | Saffron Rice and Beans | broth or stock with no source named | flavour other animal product | olive oil, curry powder, small potato, big onion, red bell peppers, tomatoes, garlic |
 | 201911 | Salmon Seasoning | title names fish but no ingredient line has it | no animal protein | paprika, dehydrated lemon peel, granulated garlic, granulated sugar, black peppercorns, salt, red pepper flakes |
 | 201936 | Savory Mustard Sauce | steps mention pork but no ingredient line has it | flavour chicken | dijon mustard, chicken broth, cornstarch, salt, freshly ground black pepper, olive oil, shallot |
@@ -164,6 +176,7 @@ To settle one, add it to corrections.json with what it really contains and "revi
 | 202260 | Taro Fish | title names fish but no ingredient line has it ; steps mention fish but no ingredient line has it | no animal protein | small taro, sheets nori, preserved black beans, -inch piece of ginger, green pepper, spring onions, vegetable stock powder |
 | 202263 | Tartiflette | steps mention chicken but no ingredient line has it | minor pork | slab bacon or salt pork, butter, ea. (about 6 ounces) medium onion, dry white wine or dry vermouth, heavy cream, salt, pepper |
 | 202279 | Teriyaki Sauce | unreadable ingredient line: 'fresh peeled'; 'fresh peeled' | no animal protein | soy sauce, mirin, brown sugar, fresh peeled, fresh peeled, a litte bit of sake (optional) |
+| 202290 | Thai Peanut Fried Rice | packaged product, contents not known: curry paste (often contains shrimp paste) | no animal protein | soy sauce, water, golden syrup or corn syrup, peanut butter, thai red curry paste, chinese black vinegar, vegetable oil |
 | 202296 | Thin Fish Fillets | steps mention chicken but no ingredient line has it | main fish | ea. (24 ounces) flounder or other flat fish fillets, olive oil, dry vermouth, unsalted butter, salt, freshly-ground black pepper, lemon wedges |
 | 202314 | Tofu Bacon | title names pork but no ingredient line has it ; steps mention pork but no ingredient line has it | no animal protein | block extra-firm tofu, vegetable oil, soy sauce or tamari, nutritional yeast flakes, liquid smoke (optional) |
 | 202329 | Tomato Pasta | unreadable ingredient line: 'freshly' | no animal protein | large pasta spirals (dry), extra-virgin olive oil, large garlic cloves, large ripe tomatoes, handful of well-torn basil leaves, salt, pepper |
@@ -172,12 +185,12 @@ To settle one, add it to corrections.json with what it really contains and "revi
 | 202354 | Tubani | broth or stock with no source named | flavour other animal product | corn, soy beans, spoonfuls of kuka (baobab leaf powder), small piece potash, chilli pepper, stock cube, vegetable oil for frying |
 | 202384 | Uppittu | steps mention pork but no ingredient line has it | no animal protein | oil, mustard seeds, finely-chopped ginger, finely-chopped garlic, medium-sized onion, medium-sized tomato, finely-chopped green chilli peppers |
 | 202391 | Vanillekipferl | steps mention pork but no ingredient line has it | no animal protein | plain flour, cold unsalted butter, icing sugar, finely-ground almonds, egg, packet (8 g) vanilla sugar, salt |
-| 202402 | Vegetarian Soft Tacos | steps mention beef but no ingredient line has it | no animal protein | chilli powder, paprika, diced onions, salt, minced garlic, red pepper, water |
+| 202402 | Vegetarian Soft Tacos | steps mention beef but no ingredient line has it ; packaged product, contents not known: refried beans (often made with lard) | no animal protein | chilli powder, paprika, diced onions, salt, minced garlic, red pepper, water |
 | 202405 | Velouté Sauce | broth or stock with no source named | no animal protein | butter, flour, boiling white stock, salt, white pepper |
 | 202420 | Waakye | steps mention fish but no ingredient line has it | no animal protein | water, leaves of guinea corn leaves, milk tin (14 fl oz) beans, milk tins (28 fl oz) brown or white rice, salt to taste |
 | 202489 | Zippuli | steps mention pork but no ingredient line has it | no animal protein | salt, baking powder, garlic powder, grated parmesan cheese, fresh chopped parsley, medium potatoes, eggs |
 | 210200 | Faworki (Polish Angel Wings) | title names chicken but no ingredient line has it | no animal protein | all-purpose flour, sour cream, eggs, vodka, salt, powdered sugar, oil or clarified butter |
-| 210279 | Homemade Hamburgers | steps mention chicken but no ingredient line has it | main beef, game & other meat | beef, butter or beef kidney fat (suet), hot Dijon-style mustard, black pepper, salt, hamburger buns, tartar sauce or mayonnaise |
+| 210279 | Homemade Hamburgers | steps mention chicken but no ingredient line has it | main beef | beef, butter or beef kidney fat (suet), hot Dijon-style mustard, black pepper, salt, hamburger buns, tartar sauce or mayonnaise |
 | 210314 | Thick Dark Oxtail Soup | steps mention fish but no ingredient line has it | main beef | fresh oxtail, sunflower oil, beef broth, dry red wine, onion, carrots, celery root |
 | 210321 | Garden Vegetable Stew | steps mention fish but no ingredient line has it | no animal protein | vegetable broth or instant vegetable broth, water, tomatoes, celery root, onions, cold-pressed extra-virgin olive oil, garlic |
 | 210343 | Ice-Wine Braised Vanilla Nectarines with Cantuccini and Goat Cheese | steps mention lamb & goat but no ingredient line has it | no animal protein | ripe nectarine or peach, good ice wine, butter, lime, water, vanilla bean, good pure acacia honey |
@@ -201,3 +214,37 @@ To settle one, add it to corrections.json with what it really contains and "revi
 | 210837 | Broiled Orange Segments with Honey Glaze | steps mention chicken but no ingredient line has it | no animal protein | large ripe orange, honey, egg yolk, ginger, ground cinnamon |
 | 210873 | Dried Dab with Apples (Terschelling Style) | steps mention fish but no ingredient line has it | no animal protein | dried dabs, leeks, large winter carrot, salt, peppercorns, bunch flat-leaf parsley, chopped, water |
 | 210901 | Nonnenvotten (Limburg Knotted Doughnuts) | steps mention chicken but no ingredient line has it | no animal protein | all-purpose flour, white soft sugar (Dutch basterdsuiker), yeast, whole milk, butter, eggs, salt |
+| 220147 | Milk Chocolate Layer Cake with Whipped Ganache | packaged product, contents not known: marshmallow creme (some brands use gelatin) | no animal protein | milk chocolate, heavy cream, vegetable oil, butter, granulated sugar, large eggs, milk chocolate |
+
+# Vegetarian recipes where vegan is withheld (generated)
+
+25 recipes use a packaged product that often contains milk or egg. They stay vegetarian; none is labelled vegan until the product is checked.
+To settle one, add it to corrections.json with "vq": [] (and "d" or "e": true if the product does contain milk or egg), then rebuild.
+
+| id | Recipe | Product |
+|---|---|---|
+| 53392 | Arnhemse meisjes | ready-made pastry |
+| 200030 | Ale, Mustard and Winter Vegetable Pie | margarine or whipped topping |
+| 200152 | Banana and Pear Cake | chocolate or candy |
+| 200306 | Buckwheat Ginger Banana Cake with Chocolate | chocolate or candy |
+| 200488 | Choco-Crunch Bites | chocolate or candy |
+| 200493 | Chocolate Cake with Coconut Topping | chocolate or candy; margarine or whipped topping |
+| 200507 | Chocolate Mousse Cake | chocolate or candy; margarine or whipped topping |
+| 200518 | Chocolate and Nut Covered Strawberries | chocolate or candy; cookies, wafers or biscuits |
+| 200525 | Chow Mein | wonton or dumpling wrappers |
+| 200848 | Fudge Frosting | chocolate or candy; margarine or whipped topping |
+| 201222 | Lahoh (Spongy Flatbread) I | margarine or whipped topping |
+| 201228 | Lancashire Parkin | margarine or whipped topping |
+| 201569 | Orange-Glazed Sweet Potatoes | margarine or whipped topping |
+| 201648 | Pear Pie | ready-made pastry |
+| 201678 | Picante Peach Cobbler | ready-made pastry |
+| 201690 | Pineapple Tarts | ready-made pastry |
+| 201726 | Potato Gnocchi with Basil and Sun-dried Tomatoes | filled or enriched pasta and bread |
+| 201791 | Quorn Pitta | Quorn |
+| 201890 | Rum Balls | cookies, wafers or biscuits |
+| 202128 | Spring Onion Spelt Spread | margarine or whipped topping |
+| 202387 | Vanilla Coconut Caramel | margarine or whipped topping |
+| 210634 | Gnocchi with Cranberry Tomato Sauce | filled or enriched pasta and bread |
+| 210874 | Grilled Chocolate Bananas | chocolate or candy |
+| 220093 | Palmiers (Elephant Ears) | ready-made pastry |
+| 220111 | Chocolate Scotcheroos | butterscotch chips; chocolate or candy |

@@ -9,27 +9,33 @@ against the fingerprints in manifest.json.
 
 Needs: Python 3, Node, Microsoft Edge (used by tools/cdp.mjs). Nothing is uploaded and nothing in the app is changed.
 """
-import json, os, subprocess, sys, time, urllib.request
+import json, os, socket, subprocess, sys, time, urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__)); APP = os.path.dirname(os.path.dirname(HERE))
-PORT = 8792; URL = f"http://localhost:{PORT}/index.html"
 
-def up():
-    try: urllib.request.urlopen(URL, timeout=3).read(64); return True
-    except Exception: return False
+def free_port():
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0)); return s.getsockname()[1]
 
 def main():
-    server = None
-    if not up():
-        server = subprocess.Popen([sys.executable, os.path.join("tools", "serve.py"), str(PORT)], cwd=APP, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    # Always start our own server on a free port, so the app that is read is the one in THIS checkout
+    # (never another copy that happens to be running on a fixed port).
+    port = free_port(); url = f"http://localhost:{port}/index.html"
+    def up():
+        try: urllib.request.urlopen(url, timeout=3).read(64); return True
+        except Exception: return False
+    server = subprocess.Popen([sys.executable, os.path.join("tools", "serve.py"), str(port)], cwd=APP, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
         for _ in range(40):
             if up(): break
             time.sleep(0.5)
-        else: sys.exit("could not start tools/serve.py on port %d" % PORT)
-    try:
-        out = subprocess.run(["node", os.path.join("tools", "cdp.mjs"), os.path.join("tools", "classify", "export-steps.json")],
-                             cwd=APP, capture_output=True, timeout=300).stdout.decode("utf8", "replace")
+        else: sys.exit("could not start tools/serve.py on port %d" % port)
+        os.makedirs(os.path.join(HERE, ".input"), exist_ok=True)
+        steps = open(os.path.join(HERE, "export-steps.json"), encoding="utf8").read().replace("localhost:8792", f"localhost:{port}")
+        run = os.path.join(HERE, ".input", "export-run.json")
+        with open(run, "w", encoding="utf8") as f: f.write(steps)
+        out = subprocess.run(["node", os.path.join("tools", "cdp.mjs"), run], cwd=APP, capture_output=True, timeout=300).stdout.decode("utf8", "replace")
     finally:
-        if server: server.terminate()
+        server.terminate()
     recipes = None
     for line in out.splitlines():
         if line.startswith('{"recipes"'):
