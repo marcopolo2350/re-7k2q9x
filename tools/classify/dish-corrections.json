@@ -1,0 +1,3 @@
+{
+ "_about": "Reviewed dish-type decisions that override the rules. Key = recipe id. See build_dish.apply_corrections. Empty: no person has reviewed any yet."
+}

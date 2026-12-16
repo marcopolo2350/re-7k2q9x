@@ -49,3 +49,16 @@ The only input is the recipe list the app itself builds, read from this checkout
 `validation-2026-12-16.json` records the closeout sample: the seed, the recipe ids, what the independent reviewers judged and how each disagreement was settled.
 
 Dish types are deliberately not part of this stage.
+
+## Stage 2: dish types (2026-12-16)
+
+`dish.py` (rules) and `build_dish.py` write `dishes.js`, `dish-manifest.json` and `dish-review-list.md` from the same export plus `classes.js`.
+Each recipe gets one primary role, any legitimate second roles, the attributes breakfast and stew/curry, and a review status.
+`component` is a preparation (stock, dough, filling), not a finished-dish role. The app does not load `dishes.js`.
+
+- Rebuild: `python tools/classify/build_dish.py --stats` (needs `.input/recipes.json`, see above).
+- Tests: `python tools/classify/test_dish.py`. Table tests run on a clean checkout; the rebuild test needs the export.
+- Corrections: `dish-corrections.json`, keyed by recipe id. A correction is a person's decision and clears the review status.
+- Validation: `dish-validation.json`. The 150 exam rows are frozen. Never tune rules on them; tune on the tuning rows.
+  The exam errors were read once when scoring on 2026-12-16, so any further rule change needs a fresh exam sample.
+- Open Stage 1 defects are listed in `STAGE1-OPEN-DEFECTS.md`; the protein files are unchanged.
