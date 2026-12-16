@@ -17,6 +17,9 @@ def table():
     rows = {int(m.group(1)): json.loads(m.group(2)) for m in re.finditer(r"^(\d+):(\{.*\}),?$", js, re.M)}
     return head, rows
 HEAD, T = table()
+NAMES = {}   # recipe names, only when the export is present (used by one extra cross-check)
+if os.path.exists(os.path.join(HERE, ".input", "recipes.json")):
+    with open(os.path.join(HERE, ".input", "recipes.json"), encoding="utf8") as _f: NAMES = {r["id"]: r["n"].lower() for r in json.load(_f)}
 def groups(line): return {g for g, _ in rules.line_hits(line)[0] if g in rules.FLESH}
 def subs(line): return {(g, s) for g, s in rules.line_hits(line)[0] if g in rules.FLESH}
 def flav(line): return {rules.flav_group(w) for w in rules.line_hits(line)[1]}
@@ -189,17 +192,41 @@ class E_Closeout(unittest.TestCase):
         for i in (3562, 3568, 200502, 200608, 220147):
             self.assertIn("marshmallow creme", self.c(i).get("flag", ""), i); self.assertNotIn("veg", self.c(i), i)
     # --- policy 2: packaged products are never assumed
-    def test_known_products_are_read_as_what_they_contain(self):
-        for line in ("nutella or other chocolate spread", "malted chocolate mix or ovaltine"): self.assertTrue(self.dairy(line), line)
-        for i in (200517, 201052): self.assertEqual(self.c(i).get("d"), 1, i); self.assertNotIn("vegan", self.c(i), i)
+    def test_branded_products_are_withheld_until_the_label_is_checked(self):
+        for line in ("nutella or other chocolate spread", "malted chocolate mix or ovaltine"): self.assertFalse(self.dairy(line), line + ": milk is not asserted from the brand name")
+        for i in (200517, 201052):   # Chocolate and Banana Bread (Nutella), Hot Cocoa (Ovaltine)
+            c = self.c(i); self.assertTrue(c.get("vq"), i); self.assertEqual(c.get("veg"), 1, i); self.assertNotIn("vegan", c, i); self.assertNotIn("d", c, i)
     def test_unknown_products_withhold_vegan_only(self):
         for i, what in ((220111, "butterscotch chips"), (200525, "wonton or dumpling wrappers"), (201791, "Quorn"), (201890, "cookies, wafers or biscuits")):
             c = self.c(i); self.assertIn(what, c.get("vq", []), i); self.assertEqual(c.get("veg"), 1, i); self.assertNotIn("vegan", c, i)
-        self.assertEqual(self.c(210454).get("vegan"), 1, "a recipe that calls itself vegan is taken at its word")
+        c = self.c(210454); self.assertNotIn("vegan", c, "Vegan Tortellini One-Pot: the title does not settle what is in bought tortellini"); self.assertTrue(c.get("vq"))
         self.assertEqual(self.c(201802).get("vegan"), 1, "a crust made in the recipe is not a bought product")
     def test_products_that_may_hide_meat_are_held(self):
         for i in (112, 3066, 3433, 200182, 53208, 202290):
             self.assertIn("packaged product", self.c(i).get("flag", ""), i); self.assertNotIn("veg", self.c(i), i)
+    # --- policy 3: animal-rennet cheeses
+    def test_rennet_cheeses_withhold_vegetarian(self):
+        r = lambda items, name="x": build.finish(build.classify_recipe({"id": 0, "n": name, "s": 4, "st": [], "i": [[1, "cup", it, ""] for it in items]}))
+        for cheese in ("parmesan", "grated parmigiano reggiano", "pecorino romano", "grana padano", "gruyère", "gorgonzola"):
+            c = r(["flour", cheese]); self.assertFalse(c["veg"], cheese); self.assertIn("rennet", c["flag"], cheese); self.assertTrue(c["d"], cheese)
+        for cheese in ("vegetarian parmesan", "mozzarella", "cheddar"): self.assertTrue(r(["flour", cheese])["veg"], cheese)
+        self.assertNotIn("rennet", r(["chicken breast", "parmesan"])["flag"], "no need to hold a dish that already has meat")
+        held = [i for i, c in T.items() if "rennet" in c.get("flag", "")]
+        self.assertGreater(len(held), 90); self.assertFalse(any(T[i].get("veg") for i in held))
+    # --- policy 4: what a recipe says about itself never beats its ingredients
+    def test_a_vegan_claim_does_not_override_ingredients(self):
+        r = lambda name, items: build.finish(build.classify_recipe({"id": 0, "n": name, "s": 4, "st": [], "i": [[1, "cup", it, ""] for it in items]}))
+        for bad in ("butter", "milk", "eggs", "honey", "gelatin", "chicken stock", "marshmallows"):
+            self.assertFalse(r("Vegan Cake", ["flour", bad])["vegan"], bad)
+        self.assertFalse(r("Vegan Cake", ["flour", "gelatin"])["veg"]); self.assertFalse(r("Vegan Stew", ["beans", "bacon"])["veg"])
+        self.assertFalse(r("Vegan Brownies", ["flour", "chocolate chips"])["vegan"], "an unverified packaged product stays withheld whatever the title says")
+        self.assertTrue(r("Brownies", ["flour", "vegan chocolate chips"])["vegan"], "'vegan chocolate' names a different product")
+        self.assertFalse(r("Brownies", ["flour", "vegan chocolate chips", "butter"])["vegan"], "a vegan line does not excuse the other lines")
+        for i, c in T.items():
+            if re.search(r"\bvegan\b", NAMES.get(i, "")) and (c.get("e") or c.get("d") or c.get("h") or c.get("m") or c.get("n") or c.get("f")): self.assertNotIn("vegan", c, i)
+    def test_flax_eggs_are_not_eggs(self):
+        for line in ("flax eggs", "chia egg"): self.assertNotIn(("eggs", "eggs"), rules.line_hits(line)[0], line)
+        self.assertEqual(self.c(52794).get("vegan"), 1, "Vegan Chocolate Cake: vegan by its ingredients (flax eggs, almond milk), not by its title")
     def test_no_vegan_row_has_an_open_question(self):
         for i, c in T.items():
             if c.get("vegan"): self.assertFalse(c.get("vq") or c.get("flag") or c.get("d") or c.get("e") or c.get("h"), i)

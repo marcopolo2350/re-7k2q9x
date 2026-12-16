@@ -6,7 +6,7 @@ import re, json
 ANIMALS = r"chicken|beef|veal|pork|turkey|lamb|fish|seafood|shrimp|prawn|clam|lobster|crab|ham|duck|oxtail|meat|bone|shellfish|mussel|mutton|goat|game|poultry|hen|rabbit|venison|pheasant"
 FLAVOR = re.compile(r"\b(" + ANIMALS + r")s?('s)?[ -]+(or (vegetable|chicken|beef) )?(bone )?(broth|stock|bouillon|consomm[eé]|base|gravy|soup|flavou?r(ing|ed)?|seasoning|fat|dripping|drippings|demi[- ]?glace|granules|powder|jus|cube|cubes|extract|essence|juice|fond|liquor|stock ?cubes?|schmaltz|grease|spice|rub|masala)\b")
 FLAVOR2 = re.compile(r"\b(fish sauce|oyster sauce|shrimp paste|prawn paste|anchovy paste|anchovy essence|worcestershire|clam juice|bonito|dashi|katsuobushi|nam pla|nuoc mam|belacan|bouillon|stock cube|gelatine?(?![- ]free)|lard|suet|tallow|schmaltz|dripping|drippings|bacon (fat|grease|drippings)|rennet|isinglass|hon[- ]?dashi|kidney fat|(?:lobster|crayfish|crab|shrimp|prawn|anchovy) butter|(?:shrimp|prawn) (?:crackers?|chips)|k[e]?rupuk|jell-?o|jelly (?:crystals|powder)|(?<!vegan )(?<!vegetarian )(?<!gelatin-free )(?<!gelatine-free )marshmallows?(?! (?:cr[eè]me?|cream|fluff|spread))|fish stock|meat stock|bone broth|bones?|carcass|giblets?|duck fat|goose fat)\b")
-NOTMEAT = re.compile(r"\b(oyster mushrooms?|beef tomato(es)?|serrano (chil\w+|peppers?)|(chil\w+|peppers?) serranos?|fish batter|fish ?slice|chicken[- ]of[- ]the[- ]woods|beefsteak tomato(es)?|hamburger buns?|hot ?dog buns?|burger buns?|duck sauce|crab ?apples?|lamb'?s lettuce|poultry shake|seafood magic|kidney beans?|lady ?fingers?|fish ?(mint|fragrant)|sea ?bass[- ]?wood|monk ?fruit|cod liver oil|ham hock seasoning|turkey red|turkish \w+|jerusalem artichokes?|steak (sauce|seasoning|spice|rub|fries|knives?)|sausage (seasoning|casings?)|poultry seasoning|seafood seasoning|crab boil|fish spice|meat (tenderi[sz]er|thermometer|mallet)|chicken (wire|salt)|egg ?plants?|eggnog|egg (replacer|substitute)|scotch bonnet|buffalo sauce|mock \w+|vegan \w+( \w+)?|vegetarian \w+( \w+)?|veggie \w+|meatless \w+|plant[- ]based \w+( \w+)?|imitation \w+( \w+)?|soy(a)? (chicken|beef|mince|chunks)|quorn\w*|beyond \w+|impossible \w+|tofurky|pepper ?steak seasoning|bass ale|clam shell|dragon ?fruit|star ?fruit|sweet ?breads? flour|coconut meat|\w*nut ?meats?|(pecan|almond|kernel) meats?|green beans?|string beans?|runner beans?|french beans?|wax beans?|snap beans?|vanilla (beans?|pods?)|coffee beans?|cocoa beans?|cacao beans?|bean sprouts?|jelly beans?|locust bean|tonka beans?|cr[eè]me de \w+|mince ?pies?)\b")
+NOTMEAT = re.compile(r"\b(oyster mushrooms?|beef tomato(es)?|serrano (chil\w+|peppers?)|(chil\w+|peppers?) serranos?|fish batter|fish ?slice|chicken[- ]of[- ]the[- ]woods|beefsteak tomato(es)?|hamburger buns?|hot ?dog buns?|burger buns?|duck sauce|crab ?apples?|lamb'?s lettuce|poultry shake|seafood magic|kidney beans?|lady ?fingers?|fish ?(mint|fragrant)|sea ?bass[- ]?wood|monk ?fruit|cod liver oil|ham hock seasoning|turkey red|turkish \w+|jerusalem artichokes?|steak (sauce|seasoning|spice|rub|fries|knives?)|sausage (seasoning|casings?)|poultry seasoning|seafood seasoning|crab boil|fish spice|meat (tenderi[sz]er|thermometer|mallet)|chicken (wire|salt)|egg ?plants?|eggnog|egg (replacer|substitute)|(flax|chia)(seed)? ?eggs?|scotch bonnet|buffalo sauce|mock \w+|vegan \w+( \w+)?|vegetarian \w+( \w+)?|veggie \w+|meatless \w+|plant[- ]based \w+( \w+)?|imitation \w+( \w+)?|soy(a)? (chicken|beef|mince|chunks)|quorn\w*|beyond \w+|impossible \w+|tofurky|pepper ?steak seasoning|bass ale|clam shell|dragon ?fruit|star ?fruit|sweet ?breads? flour|coconut meat|\w*nut ?meats?|(pecan|almond|kernel) meats?|green beans?|string beans?|runner beans?|french beans?|wax beans?|snap beans?|vanilla (beans?|pods?)|coffee beans?|cocoa beans?|cacao beans?|bean sprouts?|jelly beans?|locust bean|tonka beans?|cr[eè]me de \w+|mince ?pies?)\b")
 
 # (group, subtype, regex). First match per ingredient line wins within a group; a line can hit several groups.
 RULES = [
@@ -55,7 +55,7 @@ RULES = [
  ("shellfish","squid & octopus", r"\b(squids?|calamari|octopus|cuttlefish)\b"),
  ("shellfish","mixed seafood", r"\b(seafood|shellfish|frutti di mare|sea ?food mix|marinara mix)\b"),
  ("eggs","eggs", r"\b(eggs?|egg yolks?|egg whites?|yolks?|omelette?s?|meringue powder|mayonnaise|mayo|aioli)\b"),
- ("dairy","dairy", r"\b(milk|butter|buttermilk|cream|creme|crème|cheese|cheeses|yogh?urt|ghee|whey|curd|curds|paneer|ricotta|mozzarella|parmesan|parmigiano|cheddar|feta|halloumi|mascarpone|quark|kefir|custard|half[- ]and[- ]half|sour cream|cr[eè]me fra[iî]che|condensed milk|evaporated milk|ice cream|gruy[eè]re|gouda|brie|camembert|pecorino|provolone|emmental\w*|labneh|kashk|skyr|k[aä]se\w*|sahne|schmand|milch|butterfat|casein|dulce de leche|khoya|mawa|malai|romano|asiago|gorgonzola|roquefort|stilton|manchego|queso|cotija|fontina|taleggio|burrata|velveeta|nutella|ovaltine|ovomaltine|kaymak|clotted cream|white chocolate|milk chocolate)\b"),
+ ("dairy","dairy", r"\b(milk|butter|buttermilk|cream|creme|crème|cheese|cheeses|yogh?urt|ghee|whey|curd|curds|paneer|ricotta|mozzarella|parmesan|parmigiano|cheddar|feta|halloumi|mascarpone|quark|kefir|custard|half[- ]and[- ]half|sour cream|cr[eè]me fra[iî]che|condensed milk|evaporated milk|ice cream|gruy[eè]re|gouda|brie|camembert|pecorino|provolone|emmental\w*|labneh|kashk|skyr|k[aä]se\w*|sahne|schmand|milch|butterfat|casein|dulce de leche|khoya|mawa|malai|romano|asiago|gorgonzola|roquefort|stilton|manchego|queso|cotija|fontina|taleggio|burrata|velveeta|grana padano|grana|kaymak|clotted cream|white chocolate|milk chocolate)\b"),
  ("plant protein","tofu & soy", r"\b(tofu|tempeh|seitan|edamame|tvp|textured vegetable protein|soy(a)? (mince|chunks|protein|curls)|bean curd)\b"),
  ("plant protein","beans & lentils", r"\b(beans?|lentils?|chick ?peas?|garbanzos?|dals?|dhal|split peas?|black[- ]eyed peas?|fava|ful|foul|cannellini|borlotti|pinto|adzuki|mung|urad|toor|chana|rajma|hummus|falafel)\b"),
 ]
@@ -172,10 +172,12 @@ PACK_VEG = [(re.compile(NOTVEGGUARD + rx), name) for rx, name in [
  (r"\bmince ?meat\b", "jarred mincemeat (may contain suet)"),
  (r"\brefried beans\b", "refried beans (often made with lard)"),
  (r"\b(thai |red |green |yellow |massaman |panang |tom yum )+curry paste\b|\btom yum paste\b", "curry paste (often contains shrimp paste)"),
+ # Policy 2026-12-16: cheeses traditionally set with animal rennet. Unknown source = vegetarian withheld. None is verified either way yet.
+ (r"\b(parmesan|parmigiano|grana padano|pecorino|gruy[eè]re|gorgonzola)\b", "cheese traditionally made with animal rennet, source not stated"),
 ]]
 # Products that often contain milk or egg: the recipe can still be vegetarian, but vegan is withheld until someone checks the product.
 PACK_VEGAN = [(re.compile(r"(?<!vegan )(?<!dairy-free )(?<!egg-free )(?<!eggless )" + rx), name) for rx, name in [
- (r"\bbutterscotch (chips|morsels|candies|pieces)\b", "butterscotch chips"), (r"\bwon ?ton (noodles|wrappers|skins|sheets)\b|\begg ?roll wrappers\b|\bdumpling wrappers\b", "wonton or dumpling wrappers"),
+ (r"\bbutterscotch (chips|morsels|candies|pieces)\b", "butterscotch chips"), (r"\b(nutella|ovaltine|ovomaltine)\b", "branded spread or drink mix (label not checked)"), (r"\bwon ?ton (noodles|wrappers|skins|sheets)\b|\begg ?roll wrappers\b|\bdumpling wrappers\b", "wonton or dumpling wrappers"),
  (r"\bquorn\w*", "Quorn"), (r"\bwafers?\b|\b(cookies?|biscuits?|graham crackers?|digestives?|shortbread|ladyfingers?|lady fingers?|sponge fingers?|amaretti|oreos?)\b", "cookies, wafers or biscuits"),
  (r"\bpuff pastry\b|\b(pie|pastry|tart) (crust|shell|case|dough)s?\b|\bshortcrust\b|\bcrescent (roll|dough)\w*", "ready-made pastry"),
  (r"\bcake mix\b|\b(sponge|pound|angel food) cake\b|\bbrownie mix\b|\bpancake mix\b|\bbisquick\b|\bpudding mix\b|\binstant pudding\b", "cake or pudding mix"),
@@ -188,12 +190,12 @@ PACK_VEGAN = [(re.compile(r"(?<!vegan )(?<!dairy-free )(?<!egg-free )(?<!eggless
 def packaged(r):
     """(products that put vegetarian in doubt, products that put only vegan in doubt) for one recipe."""
     vegq = set(); veganq = set(); sweet = not savoury(r)
-    says_vegan = bool(re.search(r"\bvegan\b", norm(r["n"])))          # a recipe that calls itself vegan is taken at its word
+    # Evidence order (policy 2026-12-16): ingredients first, then a verified product, then what the recipe says about
+    # itself. A title that says "vegan" settles nothing here. "vegan chocolate" on a line names a different product,
+    # so that product is not questioned (the guards in the patterns), but every other line is still read.
     for i in r["i"]:
         t = norm(i[2])
         if re.search(r"\bsee above\b|\brecipe\b|\bhomemade\b(?! or)", t): continue   # made in this recipe, not bought
-        if says_vegan or re.search(r"\bvegan\b", t):
-            t = ""
         for rx, name in PACK_VEG:
             if rx.search(t) and (not name.startswith("jarred mincemeat") or sweet): vegq.add(name)
         for rx, name in PACK_VEGAN:

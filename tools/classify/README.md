@@ -24,7 +24,10 @@ A product is classified by what it is known to contain, never by its name alone.
 - Known contents are read directly: marshmallows and Jell-O are gelatin (not vegetarian), Nutella and Ovaltine contain milk, shrimp crackers contain shrimp.
 - A product that may hide gelatin, lard, suet or shrimp paste (marshmallow creme, refried beans, curry paste, jarred mincemeat) holds the recipe for review: never vegetarian or vegan until checked.
 - A product that often contains milk or egg (chocolate, cookies, ready-made pastry, margarine, wonton wrappers, Quorn, butterscotch chips...) leaves the recipe vegetarian but withholds vegan (`vq`).
-- "Vegan" or "gelatin-free" on the line, or "vegan" in the recipe title, is taken at its word. Bread, dried pasta, noodles, sugar and plain sauces are read as listed.
+- Parmesan, Parmigiano, Grana Padano, pecorino, Gruyère and Gorgonzola are traditionally set with animal rennet. Unless the line says "vegetarian", the recipe is held for review (vegetarian withheld). None has been verified either way.
+- Branded products (Nutella, Ovaltine) are not assumed from general knowledge: vegan is withheld until the label is checked.
+- Evidence order: ingredients, then a verified product, then what the recipe says about itself. A title that says "vegan" never overrides an ingredient and never clears an unverified product. "Vegan chocolate" or "gelatin-free marshmallows" on a line names a different product, so that one product is not questioned; every other line is still read.
+- Bread, dried pasta, noodles, sugar and plain sauces are read as listed.
 
 ## Amounts
 An amount that is not given proves nothing. If another protein is the main by title or by amount, the unmeasured one is minor. If it is the only meat or fish in the dish it stays the main.
