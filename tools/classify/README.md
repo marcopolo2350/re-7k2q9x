@@ -10,6 +10,8 @@ Nothing here edits recipes, photos, translations or saved data, and the app does
 - `corrections.json`: hand-reviewed answers that override the rules. Empty until someone reviews.
 - `classes.js`: the generated table. Do not edit by hand.
 - `review-list.md`: recipes whose ingredient list is unclear. None is labelled vegetarian or vegan until reviewed.
+- `manifest.json`: fingerprints of the table, the rule files and the input recipes. Generated.
+- `export.py`: recreates the recipe export the build reads.
 - `test_classify.py`: permanent regression tests.
 
 ## Meaning
@@ -17,10 +19,20 @@ Nothing here edits recipes, photos, translations or saved data, and the app does
 - Exclude a protein: it is present in any role (`m`, `n`, `f`) or named by the title or steps of a flagged recipe (`fg`).
 - Vegetarian: no animal protein in any role and no review flag. Vegan: vegetarian with no eggs, dairy or honey.
 
-## Rebuild
-1. `python tools/serve.py 8792`
-2. `node tools/cdp.mjs tools/classify/export-steps.json > tools/classify/.input/cdp.out`, then save the `recipes` value as `tools/classify/.input/recipes.json` (the export is not kept in git).
-3. `python tools/classify/build.py --stats`
-4. `python tools/classify/test_classify.py`
+## Checking the committed table (no recipe export needed)
+`python tools/classify/test_classify.py` on a clean checkout runs everything except two checks, which are reported as skipped:
+- Parts A, B and most of C test the rules and the committed `classes.js` directly.
+- Part D compares `classes.js` and the rule files with the fingerprints in `manifest.json`: the table is the one `build.py` wrote, it was built by the rule files in this checkout, it covers all 5,306 recipe ids, and its totals match.
+- Skipped without the export: the full rebuild comparison and the check that the export is the recorded input.
+
+`manifest.json` holds hashes only (one 12-character fingerprint per recipe), never recipe text.
+
+## Rebuild (exact inputs)
+The only input is the recipe list the app itself builds, read from this checkout in a fresh headless browser profile (so no saved data and no personal recipes). Needs Python 3, Node and Microsoft Edge.
+1. `python tools/classify/export.py` writes `tools/classify/.input/recipes.json` (git-ignored) and prints its fingerprint.
+2. `python tools/classify/test_classify.py` now runs every check, including that the export matches `manifest.json` and that a fresh rebuild equals `classes.js`.
+3. Only after changing a rule or `corrections.json`: `python tools/classify/build.py --stats` rewrites `classes.js`, `review-list.md` and `manifest.json`; commit the three together.
+
+`validation-2026-12-16.json` records the closeout sample: the seed, the recipe ids, what the independent reviewers judged and how each disagreement was settled.
 
 Dish types are deliberately not part of this stage.

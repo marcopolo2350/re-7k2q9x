@@ -3,7 +3,8 @@
     python tools/classify/test_classify.py
 
 Part A tests the rules on single ingredient lines. Part B tests the generated table (classes.js) by recipe id.
-Part C checks that the table is complete, consistent and, when the recipe export is present, reproducible.
+Part C checks that the table is complete, consistent and, when the recipe export is present, identical to a fresh rebuild.
+Part D checks the committed table against manifest.json using committed files only, so it runs on a clean checkout.
 Every case here is a mistake that was really found by a hand check, or one of the agreed decisions.
 """
 import json, os, re, sys, hashlib, unittest
@@ -120,12 +121,37 @@ class C_Table(unittest.TestCase):
             for g in c.get("m", []) + c.get("n", []): self.assertIn(g, rules.FLESH, rid)
     def test_table_matches_the_rules(self):
         src = os.path.join(HERE, ".input", "recipes.json")
-        if not os.path.exists(src): self.skipTest("recipe export not present (see README)")
+        if not os.path.exists(src): self.skipTest("full rebuild needs the recipe export: python tools/classify/export.py (class D checks the committed table without it)")
         recipes = json.load(open(src, encoding="utf8"))
         corr = json.load(open(os.path.join(HERE, "corrections.json"), encoding="utf8"))
         fresh = {i: json.loads(json.dumps(build.compact(c))) for i, c in build.build(recipes, corr).items()}
         self.assertEqual(sorted(fresh), sorted(T)); diff = [i for i in fresh if fresh[i] != T[i]]
         self.assertEqual(diff, [], "classes.js is stale: rebuild it")
+
+class D_Reproducible(unittest.TestCase):
+    """Checks that need only committed files, so they run on a clean checkout with no recipe export.
+    manifest.json holds fingerprints (hashes), not recipe text."""
+    @classmethod
+    def setUpClass(cls):
+        cls.man = json.load(open(os.path.join(HERE, "manifest.json"), encoding="utf8"))
+    def test_table_is_the_one_that_was_built(self):
+        self.assertEqual(build.file_sha("classes.js"), self.man["table_sha256"], "classes.js differs from the table build.py wrote (edited by hand, or manifest.json not committed with it)")
+    def test_table_was_built_by_these_rules(self):
+        for f in build.RULE_FILES:
+            self.assertEqual(build.file_sha(f), self.man["rules_sha256"][f], f + " changed since classes.js was built: run export.py and build.py")
+    def test_manifest_covers_every_recipe(self):
+        self.assertEqual(sorted(map(int, self.man["input"]["recipes"])), sorted(T))
+        self.assertEqual(self.man["input"]["count"], 5306)
+        self.assertEqual(hashlib.sha256(json.dumps(self.man["input"]["recipes"], separators=(",", ":")).encode()).hexdigest(), self.man["input"]["sha256"])
+    def test_totals_match_the_table(self):
+        self.assertEqual(build.totals(T.values()), self.man["totals"])
+    def test_export_is_the_recorded_input(self):
+        src = os.path.join(HERE, ".input", "recipes.json")
+        if not os.path.exists(src): self.skipTest("no recipe export here; run python tools/classify/export.py to check it")
+        sha, per = build.input_fingerprint(json.load(open(src, encoding="utf8")))
+        changed = [i for i in per if per[i] != self.man["input"]["recipes"].get(i)]
+        self.assertEqual((changed[:10], sorted(set(self.man["input"]["recipes"]) - set(per))[:10]), ([], []), "the recipes differ from the ones the table was built from")
+        self.assertEqual(sha, self.man["input"]["sha256"])
 
 if __name__ == "__main__":
     unittest.main(verbosity=1)
