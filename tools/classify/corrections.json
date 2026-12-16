@@ -1,0 +1,4 @@
+{
+  "about": "Hand-reviewed answers that override the rules. Key = recipe id. Fields: m (main proteins), n (minor), f (flavour only), s (sub-types), e/d/h (eggs/dairy/honey), reviewed (true clears the review flag), note (who decided and why). Empty until a person reviews the list in review-list.md.",
+  "recipes": {}
+}
