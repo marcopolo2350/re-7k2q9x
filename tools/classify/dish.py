@@ -43,6 +43,19 @@ SERVE_MAIN = re.compile(r"\b(as a main( course| dish)?|main course|main dish|ser
 SWEET_ING = re.compile(r"\b(sugar|honey|maple syrup|chocolate|cocoa|condensed milk|icing|caramel|jam|molasses|treacle|golden syrup|vanilla|marshmallow\w*|candy|sprinkles|jaggery|dates?|custard|jello|jell-o)\b")
 SAVOURY_ING = re.compile(r"\b(garlic|onions?|shallots?|cumin|paprika|turmeric|chil\w+|pepper|mustard|soy sauce|stock|broth|vinegar|parsley|cilantro|coriander|thyme|oregano|rosemary|tomato(es)?|cheddar|parmesan|olive oil)\b")
 
+# bread or dessert is decided by the dough, not by one word in the name (2026-12-17)
+LEAVEN_YEAST = re.compile(r"\b(yeast|sourdough|bread flour|starter|levain)\b")
+LEAVEN_CHEM = re.compile(r"\b(baking powder|baking soda|bicarbonate|bicarb|self[- ]?rais\w+|self[- ]?ris\w+)\b")
+FLOUR = re.compile(r"\b(flour|cornmeal|maize meal|polenta|semolina|masa|oats|bran|bisquick|baking mix)\b")
+STRONG_SWEET = re.compile(r"\b(chocolate|cocoa|jam|icing|frosting|powdered sugar|confectioners'? sugar|icing sugar|caramel|sprinkles|marshmallow\w*|condensed milk|custard|nutella|candy|marzipan|nougat)\b")
+SWEET_NAME = re.compile(r"\b(sweet|chocolate|cinnamon|sugar|jam|marzipan|nougat|streusel|frosted|iced|glazed|sticky|honey|caramel|custard|filled|chelsea|hot cross|monkey|cream|syrup|dessert)\b")
+BREAD_SHAPE = re.compile(r"\b(rolls|buns|loaf|loaves|muffins?)$")
+BREAD_PLAIN = re.compile(r"\b(scones?|biscuits|cornbread|corn bread|soda bread)\b")
+# a role word that only describes the dish, followed by what the dish actually is
+BREAD_TAIL = re.compile(r"\b(omelett?e|bake|casserole|stuffing|dressing|strata|salad|soup|crumbs?|sauce|dumplings|balls|sticks|bowl|pizza)\b")
+SALAD_TAIL = re.compile(r"\b(toasts?|wraps?|sandwich(es)?|panini|paninis|rolls?|skewers|kebabs?|bowls?|pizza|pasta|burgers?|tacos?|pitas?|bagels?|crostini|bruschetta|melts?|sliders?|quesadillas?|boats|cups|bites|baguettes?|subs?|tartines?)\b")
+DESSERT_ADJ = re.compile(r"\b(sweet|danish)\b(?=\s+\S)")
+
 HEADSPLIT = re.compile(r"\s+(with|in|on|over|for|and its|served|topped|stuffed with|filled with|w/|au|aux|à la|a la|alla|al|con|en|mit|bil|bel)\s+")
 
 def parts(name):
@@ -70,6 +83,29 @@ def classify_dish(r, c):
     sweet = len(SWEET_ING.findall(ings)); sav = len(SAVOURY_ING.findall(ings))
     is_sweet = sweet >= 1 and sav <= 1 and not mainp and not minorp
     also = []; rev = ""; why = ""
+    dhead = DESSERT_ADJ.sub(" ", head); dheads = (dhead + " | " + DESSERT_ADJ.sub(" ", ghead)).strip(" |")
+    yeast = bool(LEAVEN_YEAST.search(ings)); strong = len(set(STRONG_SWEET.findall(ings)))
+
+    def bread_or_dessert():
+        """For a name that ends in a bread word. None = not a bread at all (a loaf or roll with no dough, or the bread is only an ingredient)."""
+        h = head if BREAD.search(head) else ghead
+        ms = list(BREAD.finditer(h))
+        if not ms or mainp or BREAD_NOT.search(both): return None
+        tail = h[ms[-1].end():]
+        if DESSERT.search(tail) or BREAD_TAIL.search(tail): return None
+        last = ms[-1].group(0)
+        if re.search(r"toasts?$", last): return "bread" if (sav >= 1 or sweet == 0) else None
+        if BREAD_SHAPE.search(last) and not (FLOUR.search(ings) and (yeast or LEAVEN_CHEM.search(ings))):
+            return "dessert-only" if (strong >= 1 or sweet >= 3) and sav <= 1 else None      # a loaf or muffin with no dough
+        if (sav >= 3 and sweet <= 1) or re.search(r"\b(cornbread|corn bread)\b", h): return "bread"
+        if yeast:
+            rich = re.search(r"\b(filled|sticky|chelsea|hot cross|monkey|iced|frosted|glazed|marzipan|nougat|chocolate|custard|cream|jam)\b", both)
+            bunsweet = re.search(r"\b(cinnamon|sweet|sugar|honey)\b", both) and re.search(r"\b(rolls|buns)$", last)
+            return "dessert" if sweet >= 1 and (rich or bunsweet or (strong >= 1 and sweet >= 2)) else "bread"
+        named_sweet = bool(SWEET_NAME.search(both)) or bool(DESSERT.search(DESSERT_ADJ.sub(" ", h[:ms[-1].start()])))
+        if BREAD_PLAIN.search(h): return "dessert" if sweet >= 1 and ("desserts" in tags or (strong >= 1 and sweet >= 2 and named_sweet)) else "bread"
+        return "dessert" if strong >= 1 or sweet >= 3 or (named_sweet and sweet >= 1) or ("desserts" in tags and sweet >= 1) else "bread"
+
     def out(p, w):
         nonlocal why
         why = w; return p
@@ -92,27 +128,34 @@ def classify_dish(r, c):
         if SOUP.search(heads) and not re.search(r"\bsoup (dumplings|mix)\b", both):
             if re.search(r"^sweet\b|\bdessert\b", both) and is_sweet: also.append("dessert")
             return out("soup", "name says soup")
-        if SALAD.search(heads) and not re.search(r"salad (dressing|sandwich|cream)", both):
+        sm = SALAD.search(head)
+        if SALAD.search(heads) and not re.search(r"salad (dressing|sandwich|cream)", both) and not (sm and SALAD_TAIL.search(head[sm.end():])):
             if re.search(r"\b(fruit|ambrosia)\b", heads) and is_sweet: return out("dessert", "fruit salad")
             return out("salad", "name says salad")
         if SNACK.search(heads) and not re.search(r"fish (and|&|'?n'?) chips|chips (and|with) (gravy|cheese|curry)|chocolate chips|chip cookies|nachos", both):
             return out("snack", "name says snack")
         dk = DRINK.search(head) or (ghead and DRINK.search(ghead))
+        if dk and re.search(r"\b(smoothies?|milkshakes?|shakes?|lattes?|frapp[eé]s?)$", head) and not mainp: return out("drink", "name says drink")
         if dk and not DRINK_NOT.search(both) and not mainp and not (dk.group(0) in ("milk", "wine", "beer", "cocoa", "cider", "tonic", "float", "nectar", "soda", "punch", "tea", "coffee", "kefir", "buttermilk", "brew") and not re.search(dk.group(0) + r"( [ivx]+)?$", head + "|" + ghead)):
             return out("drink", "name says drink")
-        if DESSERT.search(heads) and not mainp and not re.search(r"\b(crab|fish|salmon|potato|corn|rice|zucchini|onion|cheese|meat|lentil|vegetable|savou?ry|polenta|tuna|shrimp|prawn|chickpea|bean) (cakes?|puddings?|fritters?|custard|mousse|bars)\b|yorkshire pudding|black pudding|blood pudding|pease pudding|pancakes?|johnny ?cakes?|rice cakes|hoe ?cakes?|fish ?cakes?|griddle ?cakes?|oat ?cakes?", both) and not (sav >= 3 and sweet == 0) and not ("desserts" not in tags and re.search(r"\b(sweet potato(es)?|sweet corn|sweetcorn|sweet peppers?|sweet onions?|sweetbreads?|sweet and sour|sweet chil\w+|cornbread|corn bread)\b", both)):
+        bd = bread_or_dessert() if BREAD.search(heads) else ""
+        if bd == "dessert-only": return out("dessert", "sweet bake named like a bread")
+        if bd == "bread":
+            if (sweet >= 2 or SWEET_NAME.search(both)) and sweet >= 1 and sav <= 1: also.append("dessert")
+            return out("bread", "name says bread")
+        if bd == "dessert":
+            also.append("bread"); return out("dessert", "sweet bake named like a bread")
+        if DESSERT.search(dheads) and not mainp and not re.search(r"\b(crab|fish|salmon|potato|corn|rice|zucchini|onion|cheese|meat|lentil|vegetable|savou?ry|polenta|tuna|shrimp|prawn|chickpea|bean) (cakes?|puddings?|fritters?|custard|mousse|bars)\b|yorkshire pudding|black pudding|blood pudding|pease pudding|pancakes?|johnny ?cakes?|rice cakes|hoe ?cakes?|fish ?cakes?|griddle ?cakes?|oat ?cakes?", both) and not (sav >= 3 and sweet == 0) and not ("desserts" not in tags and re.search(r"\b(sweet potato(es)?|sweet corn|sweetcorn|sweet peppers?|sweet onions?|sweetbreads?|sweet and sour|sweet chil\w+|cornbread|corn bread)\b", both)):
+            return out("dessert", "name says dessert")
+        if re.search(r"\bsweet\b", heads) and not re.search(r"\bsweet (potato(es)?|corn|peppers?|onions?|and sour|chil\w+|plantains?|peas|mustard|pickles?|relish)\b|sweetcorn|sweetbreads?", both) and is_sweet and sweet >= 2 and not SIDE.search(heads) and not CONDI_END.search(head):
             return out("dessert", "name says dessert")
         if "desserts" in tags and not mainp and not minorp and sweet >= 1 and not re.search(r"\b(cornbread|corn bread)\b", both):
-            if BREAD.search(heads) and not re.search(r"biscuits|cookies", heads): also.append("bread")
             return out("dessert", "sweet dish (old dessert label agrees with its ingredients)")
         if SWEETPIE.search(heads) and is_sweet and sweet >= 2 and "desserts" in tags:
-            if BREAD.search(heads) or re.search(r"pancakes?|waffles?|crepes?|cr[eê]pes?", heads): also.append("bread" if BREAD.search(heads) else "main")
+            if re.search(r"pancakes?|waffles?|crepes?|cr[eê]pes?", heads): also.append("main")
             return out("dessert", "sweet baked item")
         if re.search(r"pancakes?|waffles?|french toast|oatmeal|porridge|granola|muesli|overnight oats|crepes?|cr[eê]pes?|congee|grits", heads):
             return out("main", "breakfast dish eaten as the meal")
-        if BREAD.search(heads) and not BREAD_NOT.search(both) and not mainp:
-            if is_sweet and sweet >= 2: also.append("dessert")
-            return out("bread", "name says bread")
         # 2. appetizer needs positive evidence
         app = APPET.search(heads)
         if app or (SERVE_APP.search(steps) and not STEW.search(both)):
@@ -160,6 +203,7 @@ def classify_dish(r, c):
     WEAK = ("has a main protein", "main-dish form", "name says bread", "vegetable, potato or grain dish with no main protein", "named or served as an appetizer", "plain grain or vegetable dish", "vegetable dish with no protein", "recipe serves it as a side", "breakfast dish eaten as the meal", "sweet ingredients, no savoury ones", "recipe uses it as a sauce, dip or spread")
     _M = {"mains": "main", "stews": "main", "sides": "side", "appetizers": "appetizer", "soups": "soup", "salads": "salad", "desserts": "dessert", "snacks": "snack", "sauces": "condiment", "breads": "bread", "drinks": "drink"}
     old = {_M[t] for t in tags if t in _M}
+    if why == "name says bread" and "dessert" in also and "dessert" in old: old = old | {"bread"}      # sweet bread: either label is a fair reading
     if not rev and why in WEAK and p not in old and not (why == "has a main protein" and not old): rev = "rule and the app's old label disagree"
     stew = bool(STEW.search(both)) and p in ("main", "soup", "side")
     bk = bool(BREAKFAST.search(both)) or ("breakfast" in tags and p in ("main", "bread") and bool(re.search(r"\b(eggs?|oats|bacon|sausage|maple|yogh?urt)\b", ings)))

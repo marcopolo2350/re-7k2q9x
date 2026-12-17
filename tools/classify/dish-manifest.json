@@ -3,44 +3,44 @@
  "corrections_sha256": "8fb1e394dab0eb11fe5e0d517acb5006124002879f582eb92f1dc7e9b641745c",
  "count": 5306,
  "protein_table_sha256": "d09190e7984959cf4189099515ab21f4560789b37e330bd4e2cfc88309524f60",
- "rules_sha256": "374a8817ca04dd180ac8ab22d1c77e87a01a2c318efe7cede31378ef5d1f14f2",
- "table_sha256": "887e036803cba9ae3c8a8181f7477323e61047e12b14f03b538c6f4a653db074",
+ "rules_sha256": "a2d95727812093402f9dab102daa33b1f119161b16d6a8a9806f4fe3f38f8c41",
+ "table_sha256": "5883a77fc854bf8900b4e47583a184aa648d51c5923756b11d37ac2028d39302",
  "totals": {
   "breakfast": 204,
   "browse": {
-   "appetizer": 258,
-   "bread": 237,
+   "appetizer": 263,
+   "bread": 245,
    "component": 43,
-   "condiment": 324,
-   "dessert": 1225,
-   "drink": 108,
-   "main": 2548,
-   "salad": 243,
-   "side": 557,
+   "condiment": 325,
+   "dessert": 1215,
+   "drink": 109,
+   "main": 2552,
+   "salad": 240,
+   "side": 563,
    "snack": 57,
    "soup": 325
   },
   "primary": {
-   "appetizer": 188,
-   "bread": 223,
+   "appetizer": 193,
+   "bread": 200,
    "component": 42,
-   "condiment": 318,
-   "dessert": 1171,
-   "drink": 108,
-   "main": 2242,
-   "salad": 241,
-   "side": 422,
+   "condiment": 319,
+   "dessert": 1178,
+   "drink": 109,
+   "main": 2248,
+   "salad": 238,
+   "side": 428,
    "snack": 31,
    "soup": 320
   },
-  "review": 470,
+  "review": 493,
   "status": {
    "ai-reviewed": 689,
-   "held": 470,
+   "held": 493,
    "human-verified": 0,
-   "rule-classified": 4147
+   "rule-classified": 4124
   },
-  "stew_or_curry": 337,
-  "with_second_role": 618
+  "stew_or_curry": 338,
+  "with_second_role": 630
  }
 }
