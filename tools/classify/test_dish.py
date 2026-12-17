@@ -51,7 +51,10 @@ class A_Rules(unittest.TestCase):
         r = d("Cinnamon Raisin Bread", ings=dough + ["sugar", "cinnamon"], tags=["breads"]); self.assertEqual((r["p"], r["a"]), ("bread", ["dessert"]))
         r = d("Sticky Buns", ings=dough + ["sugar", "caramel"], tags=["breads"]); self.assertEqual((r["p"], r["a"]), ("dessert", ["bread"]))
         quick = ["flour", "baking powder", "egg", "milk"]
-        r = d("Chocolate Chip Muffins", ings=quick + ["sugar", "chocolate chips"], tags=["breads"]); self.assertEqual((r["p"], r["a"]), ("dessert", ["bread"]))
+        r = d("Chocolate Chip Muffins", ings=quick + ["sugar", "chocolate chips"], tags=["breads"]); self.assertEqual((r["p"], r["a"]), ("dessert", []))
+        self.assertTrue(d("Banana Muffins", ings=quick + ["sugar", "banana"], tags=["breads"])["rev"])                # reviewers split on these: held, not guessed
+        self.assertTrue(d("Focaccia with Onion and Blue Cheese", ings=dough, tags=["breads"])["rev"])                 # topped bread may be a meal
+        self.assertFalse(d("Garlic Naan", ings=dough + ["garlic"], tags=["breads"])["rev"])
         self.assertEqual(d("Jam Rolls", ings=quick + ["sugar", "jam", "powdered sugar"], tags=["breads"])["p"], "dessert")
         self.assertEqual(d("Cheese Muffins", ings=quick + ["cheddar"], tags=["breads"])["p"], "bread")
         self.assertEqual(d("Sweet Cornbread", ings=["cornmeal", "flour", "baking powder", "sugar", "honey"], tags=["breads"])["p"], "bread")
@@ -68,6 +71,17 @@ class A_Rules(unittest.TestCase):
         self.assertEqual(d("Tuna Pasta Salad", {"m": ["fish"]}, tags=["salads"])["p"], "salad")
         self.assertEqual(d("Carrot Cake Smoothie", ings=["carrot", "milk", "banana"])["p"], "drink")
         self.assertEqual(d("Cheese Danish", ings=["flour", "sugar", "cream cheese"], tags=["desserts"])["p"], "dessert")
+    def test_breakfast_needs_a_breakfast_dish_not_the_old_tag(self):
+        self.assertTrue(d("Buttermilk Pancakes", ings=["flour", "sugar", "milk"])["bk"]); self.assertTrue(d("Cheese Omelette", tags=["mains"])["bk"])
+        self.assertTrue(d("Plain Bagels", ings=["flour", "yeast"], tags=["breads"])["bk"])
+        self.assertFalse(d("Spanish Potato Omelette", tags=["breakfast"])["bk"]); self.assertFalse(d("Oatmeal Raisin Cookies", ings=["sugar", "oats"], tags=["desserts", "breakfast"])["bk"])
+        self.assertFalse(d("Zucchini Potato Pancakes", ings=["onion", "garlic", "pepper"], tags=["breakfast"])["bk"]); self.assertFalse(d("Sesame Shrimp Toast", {"m": ["shellfish"]}, tags=["breakfast"])["bk"])
+    def test_stew_is_the_dish_not_a_seasoning(self):
+        self.assertTrue(d("Beef Stew", {"m": ["beef"]})["stew"]); self.assertTrue(d("Chickpea Curry")["stew"])
+        self.assertFalse(d("Sauteed Greens with Garlic and Chili", tags=["sides"])["stew"]); self.assertFalse(d("One-Pot Chili Mac", {"m": ["beef"]})["stew"])
+    def test_second_roles_the_reviews_did_not_support_are_not_given(self):
+        self.assertEqual(d("Crab Canapes", {"m": ["shellfish"]})["a"], [])                     # an appetizer with meat is not also a main
+        self.assertEqual(d("Tomato Mozzarella Salad", tags=["salads"])["a"], []); self.assertEqual(d("Potato Salad", tags=["salads"])["a"], ["side"])
     def test_old_label_is_only_a_weak_hint(self):
         self.assertEqual(d("Classic Meatloaf", {"m": ["beef"]}, tags=["drinks"])["p"], "main")
         self.assertEqual(d("Zhug", tags=["sides"])["p"], "condiment")
@@ -112,7 +126,7 @@ class B_Table(unittest.TestCase):
         self.assertEqual(MAN["totals"], build_dish.totals(D))
     def test_exam_and_tuning_sets_do_not_overlap(self):
         ex = {str(i) for i in VAL["exam"]["ids"]}
-        self.assertFalse(ex & set(VAL["tuning"]["rows"])); self.assertFalse(ex & set(VAL["consumed_exam_2"]["rows"]))
+        self.assertFalse(ex & set(VAL["tuning"]["rows"])); self.assertFalse(ex & set(VAL["consumed_exam_2"]["rows"])); self.assertFalse(ex & set(VAL["consumed_exam_3"]["rows"]))
         self.assertFalse(set(VAL["consumed_exam_2"]["rows"]) & set(VAL["tuning"]["rows"]))
 
 def score(rows, classified_only=False):
@@ -137,13 +151,13 @@ class C_Rebuild(unittest.TestCase):
 
 class C_Scores(unittest.TestCase):
     """Floors so later changes cannot quietly make it worse. The acceptance bar is 90% right and at most 5% wrong among classified recipes."""
-    @unittest.skipUnless(VAL["exam"]["rows"], "exam 3 not graded yet")
-    def test_exam3_floor_classified(self):
+    def test_exam_floor_classified(self):
+        self.assertTrue(VAL["exam"]["rows"], "the current exam has not been graded")
         r, w, n = score(VAL["exam"]["rows"], True); f = VAL["exam"]["floor"]
         self.assertEqual(n, f["classified"]); self.assertGreaterEqual(r, f["right"], (r, w, n)); self.assertLessEqual(w, f["wrong"], (r, w, n))
     def test_exam_ids_are_frozen(self):
         self.assertEqual(len(VAL["exam"]["ids"]), 150)
-        if VAL["exam"]["rows"]: self.assertEqual(sorted(int(k) for k in VAL["exam"]["rows"]), sorted(VAL["exam"]["ids"]))
+        self.assertEqual(sorted(int(k) for k in VAL["exam"]["rows"]), sorted(VAL["exam"]["ids"]))
     def test_tuning_floor(self):
         r, w, n = score(VAL["tuning"]["rows"]); self.assertGreaterEqual(r / n, 0.84, (r, w, n))
 

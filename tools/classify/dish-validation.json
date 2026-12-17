@@ -1652,7 +1652,7 @@
 },
 "rule": "Exam 2 (seed stage2-exam2-2026-12-17), scored 2026-12-17: 123 right, 3 second, 9 wrong of 135 classified. Its nine errors were read for cause analysis on 2026-12-17. Kept for the record only: not tuning data, not an exam."
 },
-"exam": {
+"consumed_exam_3": {
 "floor": {
 "classified": 135,
 "right": 124,
@@ -4397,7 +4397,12 @@ false
 "unsure": false
 }
 },
-"rule": "Exam 3. 150 recipes drawn at random on 2026-12-17 (seed stage2-exam3-2026-12-17) from the 4,606 recipes in no earlier sample or exam. Ids frozen here before the rules were frozen and before any grading. Rows are added after the one scoring. Scored once on 2026-12-17 against the rules frozen in commit bce7400. Used up: do not tune on these rows; a further rule change needs a new exam."
+"rule": "Exam 3. 150 recipes drawn at random on 2026-12-17 (seed stage2-exam3-2026-12-17) from the 4,606 recipes in no earlier sample or exam. Ids frozen here before the rules were frozen and before any grading. Rows are added after the one scoring. Scored once on 2026-12-17 against the rules frozen in commit bce7400. Used up: do not tune on these rows; a further rule change needs a new exam. Result: 124 right, 4 second, 7 wrong of 135 classified. Kept unchanged for the record: not tuning data."
+},
+"exam": {
+"ids": [],
+"rows": {},
+"rule": "Exam 4: not drawn yet. It is drawn only after the rules are frozen."
 },
 "tuning": {
 "consumed_exam_1": [

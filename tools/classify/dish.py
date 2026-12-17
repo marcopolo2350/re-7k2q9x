@@ -35,6 +35,7 @@ STEW = W(r"stews?|curry|curries|tagine|tajine|goulash|ragout|rago[uû]t|chili|ch
 BREAKFAST = W(r"breakfast|brunch|pancakes?|waffles?|french toast|omelett?es?|scrambled eggs?|fried eggs?|poached eggs?|eggs benedict|benedict|oatmeal|porridge|granola|muesli|overnight oats|baked oatmeal|hash browns?|breakfast hash|shakshuka|huevos rancheros|bagel|egg muffins?|frittata|crepes?|cereal|grits|congee|toast|smoothie bowl|a[cç]a[ií] bowl|chilaquiles|migas|full english|egg sandwich")
 SIDE = W(r"mashed potato(es)?|mash|roast(ed)? (potatoes|vegetables|veg|carrots|broccoli|cauliflower|asparagus|brussels sprouts|sprouts|beets?|parsnips|squash|peppers|garlic|tomatoes|corn|cabbage|onions|mushrooms|fennel|sweet potatoes|green beans|zucchini|courgettes?|eggplant|aubergine)|(steamed|saut[eé]ed|sauteed|glazed|creamed|grilled|braised|buttered|fried|stewed|charred|blistered|stir[- ]fried) (potatoes|vegetables|veg|greens|carrots|broccoli|cauliflower|asparagus|sprouts|spinach|kale|cabbage|corn|peas|green beans|beans|mushrooms|onions|leeks|zucchini|courgettes?|okra|plantains?|chard|bok choy|pak choi|shallots|radishes|fennel|rice|eggplant|aubergine|beets?|turnips|collards?|peppers|tomatoes|squash|sweet potatoes|yams?|cassava)|fries|french fries|chips and|wedges|potato gratin|gratin|scalloped potatoes|dauphinoise|hasselback|baked potato(es)?|jacket potato(es)?|potato(es)?|rice|pilaf|pilau|couscous|polenta|grits|quinoa|bulgur|freekeh|stuffing|dressing|baked beans|refried beans|black beans|corn on the cob|creamed (spinach|corn)|succotash|ratatouille|collard greens|greens|coleslaw|sauerkraut|kimchi|plantains?|tostones|maduros|yuca|cassava|fufu|ugali|sadza|nshima|pap|banku|kenkey|spaetzle|sp[aä]tzle|kn[oö]del|dumplings|yorkshire pudding|onion rings|hush ?puppies|vegetables?|veggies|veg|side dish|side|accompaniment|carrots|broccoli|cauliflower|asparagus|brussels sprouts|spinach|kale|cabbage|peas|green beans|mushrooms|zucchini|courgettes?|eggplant|aubergine|okra|beets?|beetroot|turnips|parsnips|squash|pumpkin|corn|leeks|artichokes?|fennel|chard|celeriac|kohlrabi|radishes|sweet potato(es)?|yams?")
 
+BK_ALWAYS = W(r"french toast|bagels?|english muffins?|croissants?|scrambled eggs?|(egg|tofu) scramble|fried eggs?|poached eggs?|eggs benedict|benedict|overnight oats|granola|muesli|hash browns?|shakshuka|shakshouka|chakchouka|huevos rancheros|ful medames|full english|egg muffins?|egg sandwich|smoothie bowl|chilaquiles|migas|upma")
 SERVE_SIDE = re.compile(r"\b(as a side( dish)?|side dish|as an accompaniment|accompaniment to|serve (alongside|with (grilled|roast\w*|your (main|favou?rite (meat|protein|main))|meat|fish|chicken|steak|any main)))\b")
 SERVE_APP = re.compile(r"\b(as an? (appetizer|appetiser|starter|hors d'oeuvre|canap[eé])|appetizers?|appetisers?|hors d'oeuvres?|finger food|party (food|snack|platter)|with toothpicks|cocktail sticks)\b")
 SERVE_SNACK = re.compile(r"\b(as a snack|snack(s|ing)?|tea[- ]time|munch)\b")
@@ -141,10 +142,14 @@ def classify_dish(r, c):
         bd = bread_or_dessert() if BREAD.search(heads) else ""
         if bd == "dessert-only": return out("dessert", "sweet bake named like a bread")
         if bd == "bread":
-            if (sweet >= 2 or SWEET_NAME.search(both)) and sweet >= 1 and sav <= 1: also.append("dessert")
+            if SWEET_NAME.search(both) and sweet >= 1 and sav <= 1 and not re.search(r"\b(cornbread|corn bread)\b", both): also.append("dessert")
+            if not rev and re.search(r"\b(and|&)\b", head): rev = "bread served with something: could be a meal"
+            elif not rev and plain != head and re.search(r"\b(cheese|mozzarella|feta|pesto|tomato(es)?|onions?|ham|bacon|eggs?|meat|chicken|beef|sausage|olives|marmalade|curry|beans|tuna|anchov\w+|mushrooms?|peppers?|spinach)\b", plain[len(head):]): rev = "bread with a topping or filling: could be a meal"
+            elif not rev and not yeast and not BREAD_PLAIN.search(heads) and not re.search(r"\bcorn\b", heads) and ((sweet >= 1 and re.search(r"\bmuffins?\b", heads)) or (re.search(r"\b(loaf|loaves|bread)\b", heads) and (sweet >= 2 or (sweet >= 1 and re.search(r"\b(banana|pumpkin|zucchini|courgette|raisin|apple|cranberry|berry|blueberry|fruit|date|carrot|lemon|orange)\b", both))))): rev = "sweet quick bread: bread or dessert is a judgment call"
             return out("bread", "name says bread")
         if bd == "dessert":
-            also.append("bread"); return out("dessert", "sweet bake named like a bread")
+            if yeast: also.append("bread")
+            return out("dessert", "sweet bake named like a bread")
         if DESSERT.search(dheads) and not mainp and not re.search(r"\b(crab|fish|salmon|potato|corn|rice|zucchini|onion|cheese|meat|lentil|vegetable|savou?ry|polenta|tuna|shrimp|prawn|chickpea|bean) (cakes?|puddings?|fritters?|custard|mousse|bars)\b|yorkshire pudding|black pudding|blood pudding|pease pudding|pancakes?|johnny ?cakes?|rice cakes|hoe ?cakes?|fish ?cakes?|griddle ?cakes?|oat ?cakes?", both) and not (sav >= 3 and sweet == 0) and not ("desserts" not in tags and re.search(r"\b(sweet potato(es)?|sweet corn|sweetcorn|sweet peppers?|sweet onions?|sweetbreads?|sweet and sour|sweet chil\w+|cornbread|corn bread)\b", both)):
             return out("dessert", "name says dessert")
         if re.search(r"\bsweet\b", heads) and not re.search(r"\bsweet (potato(es)?|corn|peppers?|onions?|and sour|chil\w+|plantains?|peas|mustard|pickles?|relish)\b|sweetcorn|sweetbreads?", both) and is_sweet and sweet >= 2 and not SIDE.search(heads) and not CONDI_END.search(head):
@@ -161,7 +166,6 @@ def classify_dish(r, c):
         if app or (SERVE_APP.search(steps) and not STEW.search(both)):
             if not app and mainp and MAINFORM.search(heads): pass
             else:
-                if mainp or MAINFORM.search(heads): also.append("main")
                 return out("appetizer", "named or served as an appetizer")
         # 3. a main protein, or a main-dish form
         if mainp:
@@ -205,16 +209,25 @@ def classify_dish(r, c):
     old = {_M[t] for t in tags if t in _M}
     if why == "name says bread" and "dessert" in also and "dessert" in old: old = old | {"bread"}      # sweet bread: either label is a fair reading
     if not rev and why in WEAK and p not in old and not (why == "has a main protein" and not old): rev = "rule and the app's old label disagree"
-    stew = bool(STEW.search(both)) and p in ("main", "soup", "side")
-    bk = bool(BREAKFAST.search(both)) or ("breakfast" in tags and p in ("main", "bread") and bool(re.search(r"\b(eggs?|oats|bacon|sausage|maple|yogh?urt)\b", ings)))
-    if p in ("condiment", "drink", "soup", "salad", "snack", "component") and not re.search(r"breakfast|brunch", both): bk = False
+    # stew or curry: the dish itself, not chili as a seasoning or a stew word that only describes a casserole or noodle soup
+    sm = STEW.search(head) or STEW.search(ghead) or STEW.search(both)
+    stew = bool(sm) and p in ("main", "soup", "side")
+    if stew and re.search(r"\b(with|and|&)( \w+){0,3} chil(i|li|ies|lies|e)\b|\bchil(i|li) (mac|cornbread|dogs?|fries|cheese|oil|sauce|paste|powder|garlic|lime|crisp)\b|\b(curry|curried|masala) (noodle soup|powder|paste|leaves|rice|mayo\w*|fries|puffs?|dosa)\b|\bmasala (dosa|chai|tea)\b", both): stew = False
+    # breakfast: named as one, or a dish the reviews consistently called breakfast (2026-12-17). The app's old breakfast tag is not evidence.
+    explicit = bool(re.search(r"\b(breakfast|brunch)\b", both))
+    bk = explicit or bool(BK_ALWAYS.search(both)) \
+        or (bool(re.search(r"\b(pancakes?|waffles?)\b", both)) and sav <= 1 and not mainp) \
+        or (bool(re.search(r"\b(oatmeal|porridge|oats)\b", both)) and sav <= 1 and not mainp and not re.search(r"\b(cookies?|bars?|bread|cake|crumble|crisp)\b", both)) \
+        or (bool(re.search(r"\bmuffins?\b", both)) and p == "bread") \
+        or (bool(re.search(r"\b(omelett?es?|omelets?|scrambles?)\b", both)) and not re.search(r"\b(spanish|potato|frittata|tortilla|rolls?|noodles?|rice)\b", both))
+    if p in ("condiment", "drink", "soup", "salad", "snack", "component", "dessert", "appetizer") and not explicit: bk = False
     # legitimate second roles, on positive evidence only
     if p == "soup" and (mainp and (SERVE_MAIN.search(steps) or re.search(r"\b(noodles?|rice|pasta|dumplings?|potatoes|beans?|lentils?|barley|fufu|swallow)\b", ings))): also.append("main")
     if p == "salad" and mainp: also.append("main")
-    if p == "salad" and not mainp and not minorp and not re.search(r"\b(pasta|noodle|rice|quinoa|couscous|chickpea|lentil|bean|egg|tofu|potato)", both): also.append("side")
-    if p == "main" and APPET.search(both) and "appetizer" not in also: also.append("appetizer")
+    if p == "salad" and not mainp and re.search(r"\b(potato(es)?|slaw|coleslaw|corn|macaroni|beans?)\b", both): also.append("side")
+    if p == "main" and (APPET.search(both) or re.search(r"\b(quesadillas?|empanadas?)\b", heads)) and "appetizer" not in also: also.append("appetizer")
     if p == "side" and SERVE_APP.search(steps): also.append("appetizer")
-    if p == "condiment" and re.search(r"\b(dips?|hummus|houmous|guacamole|baba g?h?anou\w+|muhammara|pat[eé]|tapenade|labneh)\b", both): also.append("appetizer")
+    if p == "condiment" and re.search(r"\b(hummus|houmous|guacamole|baba g?h?anou\w+|muhammara|pat[eé]|tapenade|labneh)\b", both): also.append("appetizer")
     if p == "bread" and SNACK.search(both): also.append("snack")
     also = [a for i, a in enumerate(also) if a != p and a not in also[:i]]
     if mainp: also = [a for a in also if a != "side"]

@@ -1,6 +1,6 @@
 # Dish types held for review
 
-Built by build_dish.py. 493 recipes. The table carries a tentative placement for each, but it must not be shown under a role until someone decides.
+Built by build_dish.py. 510 recipes. The table carries a tentative placement for each, but it must not be shown under a role until someone decides.
 They stay findable by title and ingredients. Decide in dish-corrections.json.
 
 | id | recipe | placed as | why held |
@@ -27,6 +27,10 @@ They stay findable by title and ingredients. Decide in dish-corrections.json.
 | 3179 | Paneer Tikka | main | rule and the app's old label disagree |
 | 3190 | Larb Gai | main | rule and the app's old label disagree |
 | 3229 | Spanakopita | bread | no decisive evidence; placed by the app's old label |
+| 3261 | Banana Muffins | bread | sweet quick bread: bread or dessert is a judgment call |
+| 3262 | Bran Muffins | bread | sweet quick bread: bread or dessert is a judgment call |
+| 3275 | Zucchini Bread | bread | sweet quick bread: bread or dessert is a judgment call |
+| 3276 | Pumpkin Bread | bread | sweet quick bread: bread or dessert is a judgment call |
 | 3279 | Turkey and Cheese Roll-Ups | appetizer | rule and the app's old label disagree |
 | 3281 | Egg Salad Lettuce Wraps | main | rule and the app's old label disagree |
 | 3282 | Tuna Salad Wraps | main | rule and the app's old label disagree |
@@ -85,6 +89,7 @@ They stay findable by title and ingredients. Decide in dish-corrections.json.
 | 7226 | Ful Eskandarani (Alexandrian-Style Fava Beans) | main | no decisive evidence |
 | 7232 | Karmadeed (Nubian Fenugreek Porridge) | main | rule and the app's old label disagree |
 | 7233 | Shaereya bel Laban (Toasted Vermicelli in Sweet Milk) | side | no decisive evidence |
+| 7239 | Feteer el Malak (Coptic Archangel Michael Buns) | bread | rule and the app's old label disagree |
 | 7240 | Beid Meza'lil (Crisp Ghee-Fried Boiled Eggs) | main | no decisive evidence |
 | 52815 | French Lentils With Garlic and Thyme | main | no decisive evidence; placed by the app's old label |
 | 52908 | Ratatouille | side | rule and the app's old label disagree |
@@ -166,6 +171,9 @@ They stay findable by title and ingredients. Decide in dish-corrections.json.
 | 200107 | Ayib | side | rule and the app's old label disagree |
 | 200119 | Baingan Bartha (South Indian Eggplant with Chili) II | side | rule and the app's old label disagree |
 | 200124 | Baked Eggplant | side | rule and the app's old label disagree |
+| 200136 | Banana Bread with Walnuts | bread | sweet quick bread: bread or dessert is a judgment call |
+| 200146 | Banana Nut Muffins | bread | sweet quick bread: bread or dessert is a judgment call |
+| 200148 | Banana Pecan Bread | bread | sweet quick bread: bread or dessert is a judgment call |
 | 200177 | Bean Balls | main | no decisive evidence |
 | 200220 | Bint as-Saḥn | main | no decisive evidence; placed by the app's old label |
 | 200240 | Bliny | main | no decisive evidence |
@@ -195,7 +203,9 @@ They stay findable by title and ingredients. Decide in dish-corrections.json.
 | 200458 | Chikwanda | main | no decisive evidence; placed by the app's old label |
 | 200473 | Chinese Rice Porridge | main | rule and the app's old label disagree |
 | 200498 | Chocolate Chip Peanut Butter Toast | appetizer | no decisive evidence; placed by the app's old label |
+| 200522 | Chola and Roti | bread | bread served with something: could be a meal |
 | 200529 | Chukauni | main | no decisive evidence; placed by the app's old label |
+| 200530 | Chunky Cran Apple Bran Muffins | bread | sweet quick bread: bread or dessert is a judgment call |
 | 200532 | Churri | side | no decisive evidence; placed by the app's old label |
 | 200558 | Cod, Olive Oil, and Cream Sauce | main | rule and the app's old label disagree |
 | 200586 | Cornbread Stuffed Zucchini | main | rule and the app's old label disagree |
@@ -231,6 +241,7 @@ They stay findable by title and ingredients. Decide in dish-corrections.json.
 | 200781 | Fankasau | main | no decisive evidence; placed by the app's old label |
 | 200783 | Faten Wake | main | no decisive evidence; placed by the app's old label |
 | 200794 | Firfir | main | no decisive evidence; placed by the app's old label |
+| 200811 | Focaccia with Onion Marmalade, Blue Cheese, and Walnuts | bread | bread with a topping or filling: could be a meal |
 | 200829 | Fried Green Tomatoes with Tomato and Cheese | main | no decisive evidence; placed by the app's old label |
 | 200831 | Fried Pita Bread with Eggs | bread | no decisive evidence; placed by the app's old label |
 | 200834 | Fried Tiger Lily Pastries | main | no decisive evidence; placed by the app's old label |
@@ -334,6 +345,7 @@ They stay findable by title and ingredients. Decide in dish-corrections.json.
 | 201515 | Nigerian Turmeric Rice | side | rule and the app's old label disagree |
 | 201519 | Nkhwani wa Ndiwo | main | no decisive evidence; placed by the app's old label |
 | 201527 | North Staffordshire Oatcakes | side | no decisive evidence |
+| 201542 | Oatmeal Muffins | bread | sweet quick bread: bread or dessert is a judgment call |
 | 201545 | Obuwunga | bread | no decisive evidence; placed by the app's old label |
 | 201549 | Okpa | main | no decisive evidence |
 | 201550 | Okpo Ogede | main | no decisive evidence; placed by the app's old label |
@@ -359,10 +371,12 @@ They stay findable by title and ingredients. Decide in dish-corrections.json.
 | 201756 | Proja | bread | no decisive evidence; placed by the app's old label |
 | 201760 | Pufftaloons | main | no decisive evidence; placed by the app's old label |
 | 201762 | Puliyodarai | side | no decisive evidence; placed by the app's old label |
+| 201766 | Pumpkin Muffins | bread | sweet quick bread: bread or dessert is a judgment call |
 | 201774 | Puttu | main | no decisive evidence; placed by the app's old label |
 | 201775 | Qabuli | main | no decisive evidence; placed by the app's old label |
 | 201790 | Quinoa, Shiitake Mushrooms and Adzuki Beans | side | rule and the app's old label disagree |
 | 201793 | Radish Pie | main | rule and the app's old label disagree |
+| 201798 | Raisin Oatmeal Muffins | bread | sweet quick bread: bread or dessert is a judgment call |
 | 201811 | Red Bell Peppers Stuffed with Cheese and Egg | main | no decisive evidence; placed by the app's old label |
 | 201832 | Rice an' Peas | side | rule and the app's old label disagree |
 | 201836 | Rice with Black Beans | side | rule and the app's old label disagree |
@@ -455,6 +469,7 @@ They stay findable by title and ingredients. Decide in dish-corrections.json.
 | 210179 | Breaded Zucchini Fritters | appetizer | rule and the app's old label disagree |
 | 210193 | Pear and Brie Phyllo Rolls | appetizer | rule and the app's old label disagree |
 | 210197 | Apple-Cranberry Oven Pancake Roll | main | rule and the app's old label disagree |
+| 210209 | Walnut Apple Muffins | bread | sweet quick bread: bread or dessert is a judgment call |
 | 210224 | Gruyère Bread Bake | main | rule and the app's old label disagree |
 | 210241 | Ham and Cheese Muffins | main | rule and the app's old label disagree |
 | 210262 | Potatoes and Brussels Sprouts in Béchamel with Bacon | main | rule and the app's old label disagree |
@@ -473,6 +488,7 @@ They stay findable by title and ingredients. Decide in dish-corrections.json.
 | 210444 | Potato and Spinach Gratin with Gorgonzola | side | rule and the app's old label disagree |
 | 210445 | Leek Fritters | appetizer | rule and the app's old label disagree |
 | 210494 | Carrot Tartare | appetizer | rule and the app's old label disagree |
+| 210514 | Pull-Apart Bread with Walnut Pesto | bread | bread with a topping or filling: could be a meal |
 | 210535 | Cucumber Noodles on Sour Cream Sauce | main | rule and the app's old label disagree |
 | 210550 | Egg Fried Rice | main | rule and the app's old label disagree |
 | 210561 | Raspberries in Red Wine Vinegar | side | no decisive evidence; placed by the app's old label |
@@ -498,3 +514,4 @@ They stay findable by title and ingredients. Decide in dish-corrections.json.
 | 210905 | Old Dutch Beet Stamppot | side | rule and the app's old label disagree |
 | 210915 | Elderberry Risotto | main | rule and the app's old label disagree |
 | 210916 | Frisian Cheese Poffertjes | main | no decisive evidence; placed by the app's old label |
+| 220185 | Morning Buns | bread | rule and the app's old label disagree |
