@@ -4400,6 +4400,11 @@ false
 "rule": "Exam 3. 150 recipes drawn at random on 2026-12-17 (seed stage2-exam3-2026-12-17) from the 4,606 recipes in no earlier sample or exam. Ids frozen here before the rules were frozen and before any grading. Rows are added after the one scoring. Scored once on 2026-12-17 against the rules frozen in commit bce7400. Used up: do not tune on these rows; a further rule change needs a new exam. Result: 124 right, 4 second, 7 wrong of 135 classified. Kept unchanged for the record: not tuning data."
 },
 "exam": {
+"floor": {
+"classified": 137,
+"right": 127,
+"wrong": 5
+},
 "frozen_rules_commit": "0336513",
 "ids": [
 201780,
@@ -4553,8 +4558,2641 @@ false
 3084,
 52980
 ],
-"rows": {},
-"rule": "Exam 4. 150 recipes drawn at random on 2026-12-17 (seed stage2-exam4-after-freeze-0336513) from the 4456 recipes in no earlier exam or sample, after the rules were frozen in commit 0336513. Reviewers were started only after this draw."
+"rows": {
+"200042": {
+"a": [
+"component"
+],
+"a_both": [
+"component"
+],
+"bk": [
+false,
+false
+],
+"p": [
+"dessert"
+],
+"stew": [
+false,
+false
+],
+"unsure": true
+},
+"200081": {
+"a": [
+"main"
+],
+"a_both": [
+"main"
+],
+"bk": [
+false,
+false
+],
+"p": [
+"side"
+],
+"stew": [
+false,
+false
+],
+"unsure": true
+},
+"200123": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"dessert"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"200124": {
+"a": [
+"side"
+],
+"a_both": [
+"side"
+],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+false,
+false
+],
+"unsure": true
+},
+"200157": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"200162": {
+"a": [
+"main"
+],
+"a_both": [
+"main"
+],
+"bk": [
+false,
+false
+],
+"p": [
+"appetizer"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"200168": {
+"a": [
+"component"
+],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"condiment"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"200204": {
+"a": [
+"side"
+],
+"a_both": [
+"side"
+],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+false,
+false
+],
+"unsure": true
+},
+"200210": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+true,
+true
+],
+"unsure": false
+},
+"200266": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"side"
+],
+"stew": [
+false,
+true
+],
+"unsure": false
+},
+"200277": {
+"a": [],
+"a_both": [],
+"bk": [
+true,
+true
+],
+"p": [
+"main"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"200290": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"condiment"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"200297": {
+"a": [
+"component"
+],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"condiment"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"200298": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"dessert"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"200325": {
+"a": [
+"appetizer"
+],
+"a_both": [
+"appetizer"
+],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+false,
+false
+],
+"unsure": true
+},
+"200456": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+true,
+true
+],
+"unsure": false
+},
+"200480": {
+"a": [
+"main"
+],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"appetizer"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"200515": {
+"a": [
+"snack"
+],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"dessert"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"200632": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"200664": {
+"a": [
+"snack",
+"side"
+],
+"a_both": [
+"snack",
+"side"
+],
+"bk": [
+false,
+false
+],
+"p": [
+"dessert"
+],
+"stew": [
+false,
+false
+],
+"unsure": true
+},
+"200720": {
+"a": [
+"snack"
+],
+"a_both": [
+"snack"
+],
+"bk": [
+false,
+false
+],
+"p": [
+"dessert"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"200749": {
+"a": [
+"condiment"
+],
+"a_both": [
+"condiment"
+],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+false,
+false
+],
+"unsure": true
+},
+"200805": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"dessert"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"200813": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"200831": {
+"a": [],
+"a_both": [],
+"bk": [
+true,
+true
+],
+"p": [
+"main"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"200871": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"200879": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"condiment"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"201117": {
+"a": [
+"appetizer"
+],
+"a_both": [
+"appetizer"
+],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+false,
+false
+],
+"unsure": true
+},
+"201133": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+true,
+true
+],
+"unsure": false
+},
+"201199": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+false,
+false
+],
+"unsure": true
+},
+"201227": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+true,
+false
+],
+"unsure": false
+},
+"201242": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"bread"
+],
+"stew": [
+false,
+false
+],
+"unsure": true
+},
+"201277": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+true,
+true
+],
+"unsure": false
+},
+"201279": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+true,
+true
+],
+"unsure": true
+},
+"201403": {
+"a": [
+"snack"
+],
+"a_both": [
+"snack"
+],
+"bk": [
+false,
+false
+],
+"p": [
+"dessert"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"201506": {
+"a": [
+"side"
+],
+"a_both": [
+"side"
+],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"201541": {
+"a": [
+"snack"
+],
+"a_both": [
+"snack"
+],
+"bk": [
+false,
+false
+],
+"p": [
+"dessert"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"201582": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"201648": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"dessert"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"201658": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"201699": {
+"a": [
+"dessert",
+"snack"
+],
+"a_both": [
+"dessert"
+],
+"bk": [
+false,
+false
+],
+"p": [
+"bread"
+],
+"stew": [
+false,
+false
+],
+"unsure": true
+},
+"201721": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"side"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"201739": {
+"a": [
+"soup"
+],
+"a_both": [
+"soup"
+],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+true,
+true
+],
+"unsure": true
+},
+"201745": {
+"a": [
+"side"
+],
+"a_both": [
+"side"
+],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+false,
+false
+],
+"unsure": true
+},
+"201752": {
+"a": [
+"snack"
+],
+"a_both": [
+"snack"
+],
+"bk": [
+false,
+false
+],
+"p": [
+"bread"
+],
+"stew": [
+false,
+false
+],
+"unsure": true
+},
+"201756": {
+"a": [
+"side"
+],
+"a_both": [
+"side"
+],
+"bk": [
+false,
+false
+],
+"p": [
+"bread"
+],
+"stew": [
+false,
+false
+],
+"unsure": true
+},
+"201779": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"soup"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"201780": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"component"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"201889": {
+"a": [
+"salad"
+],
+"a_both": [
+"salad"
+],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+false,
+false
+],
+"unsure": true
+},
+"201899": {
+"a": [
+"snack"
+],
+"a_both": [
+"snack"
+],
+"bk": [
+false,
+false
+],
+"p": [
+"dessert"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"201922": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+true,
+true
+],
+"unsure": false
+},
+"201980": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"dessert"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"201983": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"bread"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"201998": {
+"a": [
+"main"
+],
+"a_both": [
+"main"
+],
+"bk": [
+false,
+false
+],
+"p": [
+"dessert"
+],
+"stew": [
+false,
+false
+],
+"unsure": true
+},
+"202028": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"component"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"202062": {
+"a": [
+"side",
+"salad"
+],
+"a_both": [
+"side"
+],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"202125": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"component"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"202132": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"202187": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"dessert"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"202308": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"dessert"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"202322": {
+"a": [
+"main"
+],
+"a_both": [
+"main"
+],
+"bk": [
+false,
+false
+],
+"p": [
+"soup"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"202334": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"condiment"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"202422": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"dessert"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"202450": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"component"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"202487": {
+"a": [
+"main"
+],
+"a_both": [
+"main"
+],
+"bk": [
+false,
+false
+],
+"p": [
+"soup"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"210006": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"dessert"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"210009": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"dessert"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"210011": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"210068": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+true,
+true
+],
+"unsure": false
+},
+"210090": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"dessert"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"210192": {
+"a": [
+"main"
+],
+"a_both": [
+"main"
+],
+"bk": [
+false,
+false
+],
+"p": [
+"salad"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"210208": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"dessert"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"210251": {
+"a": [
+"main"
+],
+"a_both": [
+"main"
+],
+"bk": [
+false,
+false
+],
+"p": [
+"salad"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"210278": {
+"a": [
+"side"
+],
+"a_both": [
+"side"
+],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+false,
+false
+],
+"unsure": true
+},
+"210344": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"soup"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"210366": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"210370": {
+"a": [
+"side"
+],
+"a_both": [
+"side"
+],
+"bk": [
+false,
+false
+],
+"p": [
+"salad"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"210371": {
+"a": [],
+"a_both": [],
+"bk": [
+true,
+true
+],
+"p": [
+"main"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"210387": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"210399": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"soup"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"210413": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"210416": {
+"a": [
+"condiment"
+],
+"a_both": [
+"condiment"
+],
+"bk": [
+false,
+false
+],
+"p": [
+"dessert"
+],
+"stew": [
+false,
+false
+],
+"unsure": true
+},
+"210425": {
+"a": [
+"main"
+],
+"a_both": [
+"main"
+],
+"bk": [
+false,
+false
+],
+"p": [
+"salad"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"210452": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"dessert"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"210506": {
+"a": [
+"main"
+],
+"a_both": [
+"main"
+],
+"bk": [
+false,
+false
+],
+"p": [
+"soup"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"210561": {
+"a": [
+"condiment"
+],
+"a_both": [
+"condiment"
+],
+"bk": [
+false,
+false
+],
+"p": [
+"dessert"
+],
+"stew": [
+false,
+false
+],
+"unsure": true
+},
+"210632": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"210661": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+true,
+true
+],
+"unsure": false
+},
+"210675": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"210691": {
+"a": [
+"appetizer",
+"side"
+],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"salad"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"210722": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"dessert"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"210779": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+true,
+true
+],
+"unsure": false
+},
+"220043": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"dessert"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"220058": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"dessert"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"220095": {
+"a": [
+"snack"
+],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"dessert"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"30": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+true,
+true
+],
+"unsure": false
+},
+"3084": {
+"a": [
+"side",
+"salad"
+],
+"a_both": [
+"side",
+"salad"
+],
+"bk": [
+false,
+false
+],
+"p": [
+"appetizer"
+],
+"stew": [
+false,
+false
+],
+"unsure": true
+},
+"3206": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"3268": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"bread"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"3310": {
+"a": [
+"side"
+],
+"a_both": [
+"side"
+],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+true,
+false
+],
+"unsure": true
+},
+"3323": {
+"a": [
+"snack"
+],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"dessert"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"3347": {
+"a": [
+"appetizer",
+"snack"
+],
+"a_both": [
+"appetizer"
+],
+"bk": [
+false,
+false
+],
+"p": [
+"side"
+],
+"stew": [
+false,
+false
+],
+"unsure": true
+},
+"3366": {
+"a": [
+"condiment"
+],
+"a_both": [
+"condiment"
+],
+"bk": [
+false,
+false
+],
+"p": [
+"appetizer"
+],
+"stew": [
+false,
+false
+],
+"unsure": true
+},
+"3388": {
+"a": [
+"side",
+"main"
+],
+"a_both": [
+"side",
+"main"
+],
+"bk": [
+false,
+false
+],
+"p": [
+"salad"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"3406": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"side"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"3450": {
+"a": [
+"snack",
+"appetizer"
+],
+"a_both": [
+"snack"
+],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+false,
+false
+],
+"unsure": true
+},
+"3452": {
+"a": [
+"main"
+],
+"a_both": [
+"main"
+],
+"bk": [
+false,
+false
+],
+"p": [
+"salad"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"3469": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"side"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"3476": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"side"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"3491": {
+"a": [
+"appetizer"
+],
+"a_both": [
+"appetizer"
+],
+"bk": [
+false,
+false
+],
+"p": [
+"side"
+],
+"stew": [
+true,
+true
+],
+"unsure": true
+},
+"3523": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"3550": {
+"a": [],
+"a_both": [],
+"bk": [
+true,
+true
+],
+"p": [
+"main"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"3558": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"dessert"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"3616": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"3620": {
+"a": [
+"dessert",
+"snack"
+],
+"a_both": [
+"dessert",
+"snack"
+],
+"bk": [
+true,
+true
+],
+"p": [
+"main"
+],
+"stew": [
+false,
+false
+],
+"unsure": true
+},
+"3621": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"37": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"52817": {
+"a": [
+"side"
+],
+"a_both": [
+"side"
+],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+false,
+false
+],
+"unsure": true
+},
+"52829": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"52906": {
+"a": [
+"appetizer"
+],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"52923": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"dessert"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"52955": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"soup"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"52980": {
+"a": [
+"side"
+],
+"a_both": [
+"side"
+],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+false,
+false
+],
+"unsure": true
+},
+"53076": {
+"a": [],
+"a_both": [],
+"bk": [
+true,
+true
+],
+"p": [
+"main"
+],
+"stew": [
+false,
+false
+],
+"unsure": true
+},
+"53083": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"53128": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"dessert"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"53133": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"53140": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"53176": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"appetizer"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"53226": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"bread"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"53247": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"53265": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"53277": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"53305": {
+"a": [
+"side"
+],
+"a_both": [
+"side"
+],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+false,
+true
+],
+"unsure": true
+},
+"53309": {
+"a": [
+"side"
+],
+"a_both": [
+"side"
+],
+"bk": [
+false,
+false
+],
+"p": [
+"salad"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"53310": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"bread"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"53378": {
+"a": [
+"side"
+],
+"a_both": [
+"side"
+],
+"bk": [
+false,
+false
+],
+"p": [
+"salad"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"53454": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"side"
+],
+"stew": [
+false,
+false
+],
+"unsure": true
+},
+"53505": {
+"a": [
+"snack"
+],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"appetizer"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"59": {
+"a": [
+"soup"
+],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+true,
+true
+],
+"unsure": false
+},
+"7024": {
+"a": [
+"side"
+],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"7170": {
+"a": [
+"side"
+],
+"a_both": [
+"side"
+],
+"bk": [
+false,
+false
+],
+"p": [
+"salad"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"7177": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"drink"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"7219": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"dessert"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"74": {
+"a": [
+"main",
+"side"
+],
+"a_both": [
+"main"
+],
+"bk": [
+false,
+false
+],
+"p": [
+"salad"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"79": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"86": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"90": {
+"a": [
+"main"
+],
+"a_both": [
+"main"
+],
+"bk": [
+false,
+false
+],
+"p": [
+"salad"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"96": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+},
+"99": {
+"a": [],
+"a_both": [],
+"bk": [
+false,
+false
+],
+"p": [
+"main"
+],
+"stew": [
+false,
+false
+],
+"unsure": false
+}
+},
+"rule": "Exam 4. 150 recipes drawn at random on 2026-12-17 (seed stage2-exam4-after-freeze-0336513) from the 4456 recipes in no earlier exam or sample, after the rules were frozen in commit 0336513. Reviewers were started only after this draw. Scored once on 2026-12-17. Used up: do not tune on these rows."
 },
 "tuning": {
 "consumed_exam_1": [
