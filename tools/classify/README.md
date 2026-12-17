@@ -58,7 +58,8 @@ Each recipe gets one primary role, any legitimate second roles, the attributes b
 
 - Rebuild: `python tools/classify/build_dish.py --stats` (needs `.input/recipes.json`, see above).
 - Tests: `python tools/classify/test_dish.py`. Table tests run on a clean checkout; the rebuild test needs the export.
-- Corrections: `dish-corrections.json`, keyed by recipe id. A correction is a person's decision and clears the review status.
-- Validation: `dish-validation.json`. The 150 exam rows are frozen. Never tune rules on them; tune on the tuning rows.
-  The exam errors were read once when scoring on 2026-12-16, so any further rule change needs a fresh exam sample.
+- Statuses: rule-classified (no `st`), `ai-reviewed` (two AI reviewers agreed and were confident; not checked by a person), `human-verified`. Held recipes carry `rev`: keep them findable by search, do not list them under a role.
+- Corrections: `dish-corrections.json`, keyed by recipe id, each with `status`, `by` and `evidence`. Never record an AI review as human-verified.
+- Principle (2026-12-17): a main protein does not make a dish a main; identity and serving purpose decide. The rules alone still never call a main-protein dish a side.
+- Validation: `dish-validation.json`. `exam` is exam 2 (scored once, 2026-12-17). Never tune rules on it; a further rule change needs a new exam. `tuning` holds everything else, including the used-up first exam.
 - Open Stage 1 defects are listed in `STAGE1-OPEN-DEFECTS.md`; the protein files are unchanged.

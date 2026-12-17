@@ -2,8 +2,9 @@
 "about": "Stage 2 dish-type validation set, 2026-12-16. Judgments are by AI reviewers who read each recipe without seeing any existing label. No person has checked them. p lists every primary role a reviewer gave (two entries = the two reviewers disagreed and either is accepted); a = other legitimate roles.",
 "exam": {
 "rows": {
-"10": {
+"109": {
 "a": [],
+"a_both": [],
 "bk": false,
 "p": [
 "main"
@@ -11,36 +12,42 @@
 "stew": false,
 "unsure": false
 },
-"116": {
+"125": {
 "a": [],
-"bk": false,
+"a_both": [],
+"bk": true,
 "p": [
 "main"
 ],
 "stew": false,
 "unsure": false
 },
-"136": {
+"128": {
 "a": [],
-"bk": false,
+"a_both": [],
+"bk": true,
 "p": [
-"snack"
+"main"
 ],
 "stew": false,
 "unsure": false
 },
-"200005": {
+"131": {
 "a": [],
+"a_both": [],
 "bk": false,
 "p": [
-"drink"
+"dessert"
 ],
 "stew": false,
 "unsure": false
 },
-"200007": {
+"138": {
 "a": [
-"side"
+"appetizer"
+],
+"a_both": [
+"appetizer"
 ],
 "bk": false,
 "p": [
@@ -49,8 +56,13 @@
 "stew": false,
 "unsure": true
 },
-"200022": {
-"a": [],
+"200025": {
+"a": [
+"appetizer"
+],
+"a_both": [
+"appetizer"
+],
 "bk": false,
 "p": [
 "main"
@@ -58,17 +70,9 @@
 "stew": false,
 "unsure": false
 },
-"200135": {
+"200035": {
 "a": [],
-"bk": false,
-"p": [
-"condiment"
-],
-"stew": false,
-"unsure": false
-},
-"200142": {
-"a": [],
+"a_both": [],
 "bk": false,
 "p": [
 "drink"
@@ -76,8 +80,98 @@
 "stew": false,
 "unsure": false
 },
-"200144": {
+"200046": {
+"a": [
+"appetizer",
+"snack"
+],
+"a_both": [
+"appetizer",
+"snack"
+],
+"bk": false,
+"p": [
+"side"
+],
+"stew": false,
+"unsure": true
+},
+"200055": {
+"a": [
+"main",
+"side"
+],
+"a_both": [
+"main"
+],
+"bk": true,
+"p": [
+"bread"
+],
+"stew": false,
+"unsure": true
+},
+"200206": {
 "a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
+"200220": {
+"a": [
+"bread"
+],
+"a_both": [
+"bread"
+],
+"bk": false,
+"p": [
+"dessert"
+],
+"stew": false,
+"unsure": true
+},
+"200278": {
+"a": [],
+"a_both": [],
+"bk": true,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
+"200373": {
+"a": [
+"side"
+],
+"a_both": [
+"side"
+],
+"bk": false,
+"p": [
+"dessert"
+],
+"stew": false,
+"unsure": true
+},
+"200412": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"side"
+],
+"stew": false,
+"unsure": false
+},
+"200418": {
+"a": [],
+"a_both": [],
 "bk": false,
 "p": [
 "dessert"
@@ -85,125 +179,85 @@
 "stew": false,
 "unsure": false
 },
-"200158": {
+"200441": {
 "a": [],
+"a_both": [],
 "bk": false,
 "p": [
-"main"
-],
-"stew": false,
-"unsure": false
-},
-"200189": {
-"a": [
-"main"
-],
-"bk": false,
-"p": [
-"soup"
-],
-"stew": false,
-"unsure": false
-},
-"200198": {
-"a": [],
-"bk": false,
-"p": [
-"main"
-],
-"stew": false,
-"unsure": false
-},
-"200215": {
-"a": [
 "component"
 ],
+"stew": false,
+"unsure": false
+},
+"200450": {
+"a": [],
+"a_both": [],
 "bk": false,
 "p": [
-"condiment"
+"main"
+],
+"stew": false,
+"unsure": false
+},
+"200500": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"dessert"
 ],
 "stew": false,
 "unsure": true
 },
-"200275": {
+"200520": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"dessert"
+],
+"stew": false,
+"unsure": false
+},
+"200524": {
 "a": [
+"main"
+],
+"a_both": [
 "main"
 ],
 "bk": false,
 "p": [
+"soup"
+],
+"stew": false,
+"unsure": true
+},
+"200626": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
+"200680": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"snack"
+],
+"stew": false,
+"unsure": false
+},
+"200681": {
+"a": [
 "appetizer"
 ],
-"stew": false,
-"unsure": true
-},
-"200355": {
-"a": [],
-"bk": false,
-"p": [
-"dessert"
-],
-"stew": false,
-"unsure": false
-},
-"200357": {
-"a": [],
-"bk": false,
-"p": [
-"main"
-],
-"stew": false,
-"unsure": false
-},
-"200361": {
-"a": [],
-"bk": false,
-"p": [
-"dessert"
-],
-"stew": false,
-"unsure": false
-},
-"200366": {
-"a": [],
-"bk": false,
-"p": [
-"condiment"
-],
-"stew": false,
-"unsure": false
-},
-"200391": {
-"a": [
-"side"
-],
-"bk": false,
-"p": [
-"main"
-],
-"stew": true,
-"unsure": true
-},
-"200408": {
-"a": [],
-"bk": false,
-"p": [
-"main"
-],
-"stew": false,
-"unsure": false
-},
-"200428": {
-"a": [],
-"bk": false,
-"p": [
-"main"
-],
-"stew": false,
-"unsure": false
-},
-"200457": {
-"a": [
-"side",
+"a_both": [
 "appetizer"
 ],
 "bk": false,
@@ -213,17 +267,9 @@
 "stew": false,
 "unsure": true
 },
-"200478": {
+"200735": {
 "a": [],
-"bk": false,
-"p": [
-"condiment"
-],
-"stew": false,
-"unsure": false
-},
-"200499": {
-"a": [],
+"a_both": [],
 "bk": false,
 "p": [
 "dessert"
@@ -231,264 +277,33 @@
 "stew": false,
 "unsure": false
 },
-"200527": {
+"200745": {
 "a": [],
-"bk": false,
-"p": [
-"dessert"
-],
-"stew": false,
-"unsure": false
-},
-"200611": {
-"a": [],
-"bk": false,
-"p": [
-"dessert"
-],
-"stew": false,
-"unsure": false
-},
-"200636": {
-"a": [],
-"bk": false,
-"p": [
-"main"
-],
-"stew": false,
-"unsure": false
-},
-"200658": {
-"a": [],
-"bk": false,
-"p": [
-"dessert"
-],
-"stew": false,
-"unsure": false
-},
-"200662": {
-"a": [
-"main"
-],
-"bk": false,
-"p": [
-"side"
-],
-"stew": true,
-"unsure": true
-},
-"200723": {
-"a": [
-"main"
-],
-"bk": false,
-"p": [
-"appetizer"
-],
-"stew": false,
-"unsure": true
-},
-"200751": {
-"a": [
-"appetizer"
-],
-"bk": false,
-"p": [
-"condiment"
-],
-"stew": false,
-"unsure": true
-},
-"200856": {
-"a": [
-"main"
-],
-"bk": false,
-"p": [
-"soup"
-],
-"stew": false,
-"unsure": false
-},
-"200937": {
-"a": [],
-"bk": false,
-"p": [
-"dessert"
-],
-"stew": false,
-"unsure": false
-},
-"200945": {
-"a": [
-"salad"
-],
-"bk": false,
-"p": [
-"side"
-],
-"stew": false,
-"unsure": true
-},
-"200951": {
-"a": [],
-"bk": true,
-"p": [
-"side"
-],
-"stew": false,
-"unsure": false
-},
-"200977": {
-"a": [],
-"bk": false,
-"p": [
-"side"
-],
-"stew": true,
-"unsure": false
-},
-"200993": {
-"a": [],
-"bk": false,
-"p": [
-"drink"
-],
-"stew": false,
-"unsure": false
-},
-"201059": {
-"a": [
-"main"
-],
-"bk": false,
-"p": [
-"appetizer"
-],
-"stew": false,
-"unsure": false
-},
-"201068": {
-"a": [
-"main"
-],
-"bk": false,
-"p": [
-"side"
-],
-"stew": false,
-"unsure": true
-},
-"201152": {
-"a": [],
-"bk": false,
-"p": [
-"drink"
-],
-"stew": false,
-"unsure": false
-},
-"201197": {
-"a": [],
-"bk": false,
-"p": [
-"main"
-],
-"stew": false,
-"unsure": false
-},
-"201248": {
-"a": [
-"dessert"
-],
-"bk": false,
-"p": [
-"condiment"
-],
-"stew": false,
-"unsure": false
-},
-"201255": {
-"a": [],
-"bk": false,
-"p": [
-"dessert"
-],
-"stew": false,
-"unsure": false
-},
-"201291": {
-"a": [],
-"bk": false,
-"p": [
-"soup"
-],
-"stew": false,
-"unsure": false
-},
-"201387": {
-"a": [],
-"bk": false,
-"p": [
-"main"
-],
-"stew": false,
-"unsure": false
-},
-"201404": {
-"a": [
-"main"
-],
-"bk": false,
-"p": [
-"side"
-],
-"stew": false,
-"unsure": true
-},
-"201451": {
-"a": [],
-"bk": false,
-"p": [
-"condiment"
-],
-"stew": false,
-"unsure": false
-},
-"201492": {
-"a": [
-"side"
-],
-"bk": false,
-"p": [
-"salad"
-],
-"stew": false,
-"unsure": false
-},
-"201518": {
-"a": [
-"main"
-],
-"bk": false,
-"p": [
-"salad"
-],
-"stew": false,
-"unsure": false
-},
-"201528": {
-"a": [],
+"a_both": [],
 "bk": true,
 "p": [
 "main"
 ],
 "stew": false,
+"unsure": true
+},
+"200763": {
+"a": [
+"side"
+],
+"a_both": [
+"side"
+],
+"bk": false,
+"p": [
+"salad"
+],
+"stew": false,
 "unsure": false
 },
-"201540": {
+"200843": {
 "a": [],
+"a_both": [],
 "bk": false,
 "p": [
 "dessert"
@@ -496,26 +311,49 @@
 "stew": false,
 "unsure": false
 },
-"201546": {
+"200872": {
 "a": [],
+"a_both": [],
 "bk": false,
 "p": [
 "main"
 ],
-"stew": true,
+"stew": false,
 "unsure": false
 },
-"201618": {
+"200968": {
 "a": [],
+"a_both": [],
 "bk": false,
 "p": [
-"soup"
+"dessert"
 ],
 "stew": false,
 "unsure": false
 },
-"201646": {
+"201008": {
 "a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"dessert"
+],
+"stew": false,
+"unsure": false
+},
+"201014": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"side"
+],
+"stew": false,
+"unsure": false
+},
+"201050": {
+"a": [],
+"a_both": [],
 "bk": false,
 "p": [
 "drink"
@@ -523,8 +361,811 @@
 "stew": false,
 "unsure": false
 },
-"201695": {
+"201051": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"drink"
+],
+"stew": false,
+"unsure": false
+},
+"201052": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"drink"
+],
+"stew": false,
+"unsure": false
+},
+"201087": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"drink"
+],
+"stew": false,
+"unsure": false
+},
+"201172": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"dessert"
+],
+"stew": false,
+"unsure": false
+},
+"201184": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
+"201195": {
+"a": [],
+"a_both": [],
+"bk": true,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": true
+},
+"201201": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"bread"
+],
+"stew": false,
+"unsure": false
+},
+"201221": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"side"
+],
+"stew": false,
+"unsure": false
+},
+"201236": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"dessert"
+],
+"stew": false,
+"unsure": false
+},
+"201246": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
+"201263": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"drink"
+],
+"stew": false,
+"unsure": false
+},
+"201319": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"dessert"
+],
+"stew": false,
+"unsure": false
+},
+"201382": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"dessert"
+],
+"stew": false,
+"unsure": false
+},
+"201413": {
+"a": [],
+"a_both": [],
+"bk": true,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": true
+},
+"201423": {
 "a": [
+"appetizer"
+],
+"a_both": [
+"appetizer"
+],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": true
+},
+"201477": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
+"201523": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"dessert"
+],
+"stew": false,
+"unsure": false
+},
+"201530": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"dessert"
+],
+"stew": false,
+"unsure": false
+},
+"201536": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": true,
+"unsure": false
+},
+"201552": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"appetizer"
+],
+"stew": false,
+"unsure": true
+},
+"201571": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"dessert"
+],
+"stew": false,
+"unsure": false
+},
+"201572": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": true,
+"unsure": false
+},
+"201634": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
+"201636": {
+"a": [
+"main"
+],
+"a_both": [
+"main"
+],
+"bk": false,
+"p": [
+"soup"
+],
+"stew": false,
+"unsure": false
+},
+"201649": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"drink"
+],
+"stew": false,
+"unsure": false
+},
+"201715": {
+"a": [
+"main"
+],
+"a_both": [
+"main"
+],
+"bk": false,
+"p": [
+"soup"
+],
+"stew": false,
+"unsure": false
+},
+"201759": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
+"201775": {
+"a": [
+"side"
+],
+"a_both": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": true
+},
+"201787": {
+"a": [
+"condiment"
+],
+"a_both": [
+"condiment"
+],
+"bk": false,
+"p": [
+"appetizer"
+],
+"stew": false,
+"unsure": true
+},
+"201804": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"dessert"
+],
+"stew": false,
+"unsure": false
+},
+"201832": {
+"a": [
+"main"
+],
+"a_both": [
+"main"
+],
+"bk": false,
+"p": [
+"side"
+],
+"stew": false,
+"unsure": true
+},
+"201890": {
+"a": [
+"snack"
+],
+"a_both": [],
+"bk": false,
+"p": [
+"dessert"
+],
+"stew": false,
+"unsure": false
+},
+"201892": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"appetizer"
+],
+"stew": false,
+"unsure": false
+},
+"201926": {
+"a": [
+"appetizer"
+],
+"a_both": [
+"appetizer"
+],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": true
+},
+"201972": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"condiment"
+],
+"stew": false,
+"unsure": false
+},
+"202052": {
+"a": [
+"appetizer"
+],
+"a_both": [
+"appetizer"
+],
+"bk": false,
+"p": [
+"condiment"
+],
+"stew": false,
+"unsure": false
+},
+"202084": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"bread"
+],
+"stew": false,
+"unsure": false
+},
+"202092": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
+"202123": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
+"202126": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"dessert"
+],
+"stew": false,
+"unsure": false
+},
+"202152": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
+"202304": {
+"a": [
+"snack"
+],
+"a_both": [],
+"bk": false,
+"p": [
+"dessert"
+],
+"stew": false,
+"unsure": false
+},
+"202319": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": true,
+"unsure": false
+},
+"202331": {
+"a": [
+"appetizer",
+"snack"
+],
+"a_both": [
+"appetizer"
+],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": true
+},
+"202376": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"side"
+],
+"stew": false,
+"unsure": false
+},
+"202379": {
+"a": [
+"main"
+],
+"a_both": [],
+"bk": false,
+"p": [
+"side"
+],
+"stew": false,
+"unsure": true
+},
+"202402": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
+"202473": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"dessert"
+],
+"stew": false,
+"unsure": false
+},
+"210015": {
+"a": [
+"snack"
+],
+"a_both": [
+"snack"
+],
+"bk": false,
+"p": [
+"bread"
+],
+"stew": false,
+"unsure": false
+},
+"210021": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"dessert"
+],
+"stew": false,
+"unsure": false
+},
+"210042": {
+"a": [
+"side"
+],
+"a_both": [
+"side"
+],
+"bk": false,
+"p": [
+"salad"
+],
+"stew": false,
+"unsure": false
+},
+"210059": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"dessert"
+],
+"stew": false,
+"unsure": false
+},
+"210072": {
+"a": [
+"dessert"
+],
+"a_both": [
+"dessert"
+],
+"bk": false,
+"p": [
+"bread"
+],
+"stew": false,
+"unsure": true
+},
+"210087": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": true,
+"unsure": false
+},
+"210119": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"soup"
+],
+"stew": false,
+"unsure": false
+},
+"210190": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": true,
+"unsure": false
+},
+"210197": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"dessert",
+"main"
+],
+"stew": false,
+"unsure": true
+},
+"210252": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"main",
+"dessert"
+],
+"stew": false,
+"unsure": true
+},
+"210273": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"dessert"
+],
+"stew": false,
+"unsure": true
+},
+"210288": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"side"
+],
+"stew": false,
+"unsure": false
+},
+"210296": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
+"210384": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
+"210390": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"side"
+],
+"stew": false,
+"unsure": false
+},
+"210392": {
+"a": [
+"soup"
+],
+"a_both": [
+"soup"
+],
+"bk": false,
+"p": [
+"main"
+],
+"stew": true,
+"unsure": false
+},
+"210505": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
+"210548": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"condiment"
+],
+"stew": false,
+"unsure": false
+},
+"210552": {
+"a": [
+"snack"
+],
+"a_both": [],
+"bk": false,
+"p": [
+"component"
+],
+"stew": false,
+"unsure": false
+},
+"210595": {
+"a": [
+"main"
+],
+"a_both": [
+"main"
+],
+"bk": false,
+"p": [
+"salad"
+],
+"stew": false,
+"unsure": false
+},
+"210626": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"side"
+],
+"stew": false,
+"unsure": false
+},
+"210638": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": true,
+"unsure": false
+},
+"210681": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"dessert"
+],
+"stew": false,
+"unsure": false
+},
+"210718": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"soup"
+],
+"stew": false,
+"unsure": false
+},
+"210749": {
+"a": [
+"dessert"
+],
+"a_both": [
+"dessert"
+],
+"bk": false,
+"p": [
+"soup"
+],
+"stew": false,
+"unsure": true
+},
+"210797": {
+"a": [
+"snack",
+"main"
+],
+"a_both": [
 "snack",
 "main"
 ],
@@ -535,26 +1176,19 @@
 "stew": false,
 "unsure": true
 },
-"201727": {
+"210829": {
 "a": [],
+"a_both": [],
 "bk": false,
 "p": [
-"side"
+"main"
 ],
 "stew": false,
 "unsure": false
 },
-"201783": {
+"210882": {
 "a": [],
-"bk": false,
-"p": [
-"drink"
-],
-"stew": false,
-"unsure": false
-},
-"201888": {
-"a": [],
+"a_both": [],
 "bk": false,
 "p": [
 "dessert"
@@ -562,9 +1196,313 @@
 "stew": false,
 "unsure": false
 },
-"201908": {
+"210893": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"side"
+],
+"stew": false,
+"unsure": false
+},
+"220038": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"dessert"
+],
+"stew": false,
+"unsure": false
+},
+"220050": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"dessert"
+],
+"stew": false,
+"unsure": false
+},
+"220135": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"dessert"
+],
+"stew": false,
+"unsure": false
+},
+"220139": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"dessert"
+],
+"stew": false,
+"unsure": false
+},
+"220140": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"dessert"
+],
+"stew": false,
+"unsure": false
+},
+"3088": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
+"3111": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
+"3129": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
+"3271": {
 "a": [
+"dessert"
+],
+"a_both": [
+"dessert"
+],
+"bk": false,
+"p": [
+"bread"
+],
+"stew": false,
+"unsure": true
+},
+"3305": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
+"3314": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
+"3339": {
+"a": [
+"main"
+],
+"a_both": [],
+"bk": false,
+"p": [
+"side"
+],
+"stew": false,
+"unsure": false
+},
+"3345": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"side"
+],
+"stew": false,
+"unsure": false
+},
+"3351": {
+"a": [
+"side"
+],
+"a_both": [],
+"bk": false,
+"p": [
+"salad"
+],
+"stew": false,
+"unsure": false
+},
+"3408": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"side"
+],
+"stew": false,
+"unsure": false
+},
+"3475": {
+"a": [
+"main"
+],
+"a_both": [
+"main"
+],
+"bk": false,
+"p": [
+"side"
+],
+"stew": true,
+"unsure": true
+},
+"3528": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": true,
+"unsure": false
+},
+"3556": {
+"a": [
+"snack"
+],
+"a_both": [],
+"bk": false,
+"p": [
+"dessert"
+],
+"stew": false,
+"unsure": false
+},
+"3588": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
+"50": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"soup"
+],
+"stew": false,
+"unsure": false
+},
+"52827": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": true,
+"unsure": false
+},
+"52890": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"dessert"
+],
+"stew": false,
+"unsure": false
+},
+"52917": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"dessert"
+],
+"stew": false,
+"unsure": false
+},
+"52970": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"dessert"
+],
+"stew": false,
+"unsure": false
+},
+"53080": {
+"a": [
+"bread"
+],
+"a_both": [],
+"bk": false,
+"p": [
 "appetizer"
+],
+"stew": false,
+"unsure": true
+},
+"53227": {
+"a": [
+"main"
+],
+"a_both": [
+"main"
+],
+"bk": false,
+"p": [
+"appetizer"
+],
+"stew": false,
+"unsure": false
+},
+"53228": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
+"53267": {
+"a": [
+"main",
+"side"
+],
+"a_both": [
+"side"
 ],
 "bk": false,
 "p": [
@@ -573,17 +1511,33 @@
 "stew": false,
 "unsure": false
 },
-"202025": {
+"53303": {
 "a": [],
-"bk": true,
+"a_both": [],
+"bk": false,
 "p": [
-"main"
+"dessert"
 ],
 "stew": false,
 "unsure": false
 },
-"202068": {
+"53356": {
+"a": [
+"side"
+],
+"a_both": [
+"side"
+],
+"bk": false,
+"p": [
+"bread"
+],
+"stew": false,
+"unsure": true
+},
+"53556": {
 "a": [],
+"a_both": [],
 "bk": false,
 "p": [
 "bread"
@@ -591,169 +1545,19 @@
 "stew": false,
 "unsure": false
 },
-"202085": {
+"53563": {
 "a": [],
+"a_both": [],
 "bk": false,
 "p": [
-"dessert"
-],
-"stew": false,
-"unsure": false
-},
-"202103": {
-"a": [],
-"bk": false,
-"p": [
-"main",
-"appetizer"
-],
-"stew": false,
-"unsure": true
-},
-"202117": {
-"a": [
-"side",
-"main"
-],
-"bk": false,
-"p": [
-"appetizer"
-],
-"stew": false,
-"unsure": true
-},
-"202224": {
-"a": [],
-"bk": false,
-"p": [
-"main"
-],
-"stew": false,
-"unsure": false
-},
-"202300": {
-"a": [],
-"bk": false,
-"p": [
-"condiment"
-],
-"stew": false,
-"unsure": false
-},
-"202309": {
-"a": [
-"appetizer",
-"main"
-],
-"bk": false,
-"p": [
-"side"
-],
-"stew": false,
-"unsure": true
-},
-"202342": {
-"a": [
-"appetizer"
-],
-"bk": false,
-"p": [
-"main"
-],
-"stew": false,
-"unsure": false
-},
-"202396": {
-"a": [
-"appetizer"
-],
-"bk": false,
-"p": [
-"condiment"
-],
-"stew": false,
-"unsure": true
-},
-"202449": {
-"a": [
-"snack"
-],
-"bk": false,
-"p": [
-"appetizer"
-],
-"stew": false,
-"unsure": false
-},
-"202458": {
-"a": [],
-"bk": false,
-"p": [
-"dessert"
-],
-"stew": false,
-"unsure": false
-},
-"202476": {
-"a": [],
-"bk": false,
-"p": [
-"condiment"
-],
-"stew": false,
-"unsure": false
-},
-"202482": {
-"a": [
-"main"
-],
-"bk": false,
-"p": [
-"side"
-],
-"stew": false,
-"unsure": false
-},
-"202486": {
-"a": [],
-"bk": false,
-"p": [
-"main"
-],
-"stew": false,
-"unsure": false
-},
-"210058": {
-"a": [],
-"bk": false,
-"p": [
-"dessert"
-],
-"stew": false,
-"unsure": false
-},
-"210061": {
-"a": [],
-"bk": false,
-"p": [
-"main"
-],
-"stew": false,
-"unsure": false
-},
-"210075": {
-"a": [
 "bread"
 ],
-"bk": true,
-"p": [
-"dessert"
-],
 "stew": false,
 "unsure": false
 },
-"210092": {
+"7108": {
 "a": [],
+"a_both": [],
 "bk": false,
 "p": [
 "main"
@@ -761,8 +1565,9 @@
 "stew": false,
 "unsure": false
 },
-"210093": {
+"7137": {
 "a": [],
+"a_both": [],
 "bk": false,
 "p": [
 "dessert"
@@ -770,57 +1575,51 @@
 "stew": false,
 "unsure": false
 },
-"210097": {
+"7174": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"bread"
+],
+"stew": false,
+"unsure": false
+},
+"7203": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
+"7227": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
+"73": {
+"a": [],
+"a_both": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
+"83": {
 "a": [
-"main"
-],
-"bk": false,
-"p": [
-"dessert"
-],
-"stew": false,
-"unsure": true
-},
-"210314": {
-"a": [],
-"bk": false,
-"p": [
-"soup"
-],
-"stew": false,
-"unsure": false
-},
-"210323": {
-"a": [],
-"bk": false,
-"p": [
-"dessert"
-],
-"stew": false,
-"unsure": false
-},
-"210410": {
-"a": [],
-"bk": false,
-"p": [
-"soup"
-],
-"stew": false,
-"unsure": false
-},
-"210486": {
-"a": [
-"main"
-],
-"bk": false,
-"p": [
 "side"
 ],
-"stew": true,
-"unsure": true
-},
-"210522": {
-"a": [
+"a_both": [
 "side"
 ],
 "bk": false,
@@ -830,19 +1629,9 @@
 "stew": false,
 "unsure": false
 },
-"210539": {
-"a": [
-"main"
-],
-"bk": false,
-"p": [
-"soup"
-],
-"stew": false,
-"unsure": false
-},
-"210574": {
+"84": {
 "a": [],
+"a_both": [],
 "bk": false,
 "p": [
 "main"
@@ -850,624 +1639,172 @@
 "stew": false,
 "unsure": false
 },
-"210593": {
+"94": {
 "a": [],
-"bk": false,
-"p": [
-"condiment"
-],
-"stew": false,
-"unsure": false
-},
-"210614": {
-"a": [],
-"bk": false,
-"p": [
-"soup"
-],
-"stew": false,
-"unsure": false
-},
-"210615": {
-"a": [],
+"a_both": [],
 "bk": false,
 "p": [
 "main"
-],
-"stew": false,
-"unsure": false
-},
-"210623": {
-"a": [],
-"bk": false,
-"p": [
-"main"
-],
-"stew": false,
-"unsure": false
-},
-"210673": {
-"a": [
-"main"
-],
-"bk": false,
-"p": [
-"soup"
-],
-"stew": true,
-"unsure": true
-},
-"210690": {
-"a": [],
-"bk": false,
-"p": [
-"main"
-],
-"stew": false,
-"unsure": false
-},
-"210700": {
-"a": [
-"appetizer"
-],
-"bk": false,
-"p": [
-"salad"
-],
-"stew": false,
-"unsure": false
-},
-"210708": {
-"a": [],
-"bk": false,
-"p": [
-"main"
-],
-"stew": true,
-"unsure": false
-},
-"210710": {
-"a": [
-"appetizer"
-],
-"bk": false,
-"p": [
-"main"
-],
-"stew": false,
-"unsure": false
-},
-"210715": {
-"a": [
-"soup"
-],
-"bk": false,
-"p": [
-"main"
-],
-"stew": true,
-"unsure": false
-},
-"210735": {
-"a": [],
-"bk": false,
-"p": [
-"main"
-],
-"stew": false,
-"unsure": false
-},
-"210754": {
-"a": [],
-"bk": false,
-"p": [
-"main"
-],
-"stew": true,
-"unsure": false
-},
-"210774": {
-"a": [],
-"bk": false,
-"p": [
-"main"
-],
-"stew": false,
-"unsure": false
-},
-"210792": {
-"a": [
-"appetizer"
-],
-"bk": false,
-"p": [
-"condiment"
-],
-"stew": false,
-"unsure": true
-},
-"210800": {
-"a": [
-"appetizer"
-],
-"bk": false,
-"p": [
-"main"
-],
-"stew": false,
-"unsure": true
-},
-"210918": {
-"a": [],
-"bk": false,
-"p": [
-"main"
-],
-"stew": true,
-"unsure": false
-},
-"220054": {
-"a": [],
-"bk": false,
-"p": [
-"dessert"
-],
-"stew": false,
-"unsure": false
-},
-"220151": {
-"a": [],
-"bk": false,
-"p": [
-"dessert"
-],
-"stew": false,
-"unsure": false
-},
-"220213": {
-"a": [],
-"bk": false,
-"p": [
-"dessert"
-],
-"stew": false,
-"unsure": false
-},
-"29": {
-"a": [
-"side"
-],
-"bk": false,
-"p": [
-"main"
-],
-"stew": false,
-"unsure": false
-},
-"3050": {
-"a": [],
-"bk": false,
-"p": [
-"main"
-],
-"stew": false,
-"unsure": false
-},
-"3051": {
-"a": [],
-"bk": false,
-"p": [
-"main"
-],
-"stew": false,
-"unsure": false
-},
-"3112": {
-"a": [],
-"bk": false,
-"p": [
-"main"
-],
-"stew": false,
-"unsure": false
-},
-"3166": {
-"a": [],
-"bk": false,
-"p": [
-"dessert"
-],
-"stew": false,
-"unsure": false
-},
-"3171": {
-"a": [],
-"bk": false,
-"p": [
-"main"
-],
-"stew": true,
-"unsure": false
-},
-"3177": {
-"a": [],
-"bk": false,
-"p": [
-"main"
-],
-"stew": true,
-"unsure": false
-},
-"3181": {
-"a": [],
-"bk": false,
-"p": [
-"dessert"
-],
-"stew": false,
-"unsure": false
-},
-"3183": {
-"a": [],
-"bk": false,
-"p": [
-"dessert"
-],
-"stew": false,
-"unsure": false
-},
-"3184": {
-"a": [
-"snack"
-],
-"bk": false,
-"p": [
-"appetizer"
-],
-"stew": false,
-"unsure": false
-},
-"3221": {
-"a": [],
-"bk": false,
-"p": [
-"appetizer"
-],
-"stew": false,
-"unsure": false
-},
-"3326": {
-"a": [],
-"bk": false,
-"p": [
-"dessert"
-],
-"stew": false,
-"unsure": false
-},
-"3365": {
-"a": [],
-"bk": false,
-"p": [
-"side"
-],
-"stew": false,
-"unsure": false
-},
-"3377": {
-"a": [],
-"bk": false,
-"p": [
-"side"
-],
-"stew": false,
-"unsure": false
-},
-"3383": {
-"a": [
-"snack"
-],
-"bk": false,
-"p": [
-"appetizer"
-],
-"stew": false,
-"unsure": true
-},
-"3414": {
-"a": [
-"main"
-],
-"bk": false,
-"p": [
-"side"
-],
-"stew": false,
-"unsure": true
-},
-"3459": {
-"a": [],
-"bk": false,
-"p": [
-"condiment"
-],
-"stew": false,
-"unsure": false
-},
-"3483": {
-"a": [
-"side",
-"appetizer"
-],
-"bk": false,
-"p": [
-"condiment"
-],
-"stew": false,
-"unsure": true
-},
-"3533": {
-"a": [],
-"bk": false,
-"p": [
-"main"
-],
-"stew": true,
-"unsure": false
-},
-"52765": {
-"a": [],
-"bk": false,
-"p": [
-"main"
-],
-"stew": false,
-"unsure": false
-},
-"52843": {
-"a": [],
-"bk": false,
-"p": [
-"main"
-],
-"stew": true,
-"unsure": false
-},
-"52844": {
-"a": [],
-"bk": false,
-"p": [
-"main"
-],
-"stew": false,
-"unsure": false
-},
-"52902": {
-"a": [],
-"bk": false,
-"p": [
-"dessert"
-],
-"stew": false,
-"unsure": false
-},
-"52907": {
-"a": [],
-"bk": false,
-"p": [
-"main"
-],
-"stew": false,
-"unsure": false
-},
-"52991": {
-"a": [],
-"bk": false,
-"p": [
-"dessert"
-],
-"stew": false,
-"unsure": false
-},
-"53046": {
-"a": [],
-"bk": false,
-"p": [
-"dessert"
-],
-"stew": false,
-"unsure": false
-},
-"53103": {
-"a": [],
-"bk": false,
-"p": [
-"main"
-],
-"stew": false,
-"unsure": false
-},
-"53108": {
-"a": [
-"main"
-],
-"bk": false,
-"p": [
-"appetizer"
-],
-"stew": false,
-"unsure": true
-},
-"53144": {
-"a": [
-"main"
-],
-"bk": false,
-"p": [
-"appetizer"
-],
-"stew": false,
-"unsure": false
-},
-"53146": {
-"a": [
-"soup"
-],
-"bk": false,
-"p": [
-"main"
-],
-"stew": true,
-"unsure": false
-},
-"53182": {
-"a": [],
-"bk": false,
-"p": [
-"main"
-],
-"stew": false,
-"unsure": false
-},
-"53195": {
-"a": [
-"main"
-],
-"bk": false,
-"p": [
-"soup"
-],
-"stew": false,
-"unsure": false
-},
-"53215": {
-"a": [],
-"bk": true,
-"p": [
-"main"
-],
-"stew": false,
-"unsure": false
-},
-"53278": {
-"a": [
-"appetizer"
-],
-"bk": false,
-"p": [
-"main"
-],
-"stew": false,
-"unsure": true
-},
-"53279": {
-"a": [],
-"bk": false,
-"p": [
-"dessert"
-],
-"stew": false,
-"unsure": false
-},
-"53334": {
-"a": [],
-"bk": false,
-"p": [
-"main"
-],
-"stew": false,
-"unsure": false
-},
-"53392": {
-"a": [],
-"bk": false,
-"p": [
-"dessert"
-],
-"stew": false,
-"unsure": false
-},
-"53427": {
-"a": [
-"main",
-"appetizer"
-],
-"bk": false,
-"p": [
-"salad"
-],
-"stew": false,
-"unsure": true
-},
-"53484": {
-"a": [
-"side"
-],
-"bk": false,
-"p": [
-"salad"
-],
-"stew": false,
-"unsure": false
-},
-"60": {
-"a": [
-"side"
-],
-"bk": false,
-"p": [
-"main"
-],
-"stew": false,
-"unsure": false
-},
-"7019": {
-"a": [],
-"bk": false,
-"p": [
-"main",
-"appetizer"
-],
-"stew": false,
-"unsure": true
-},
-"7168": {
-"a": [
-"snack"
-],
-"bk": false,
-"p": [
-"side"
-],
-"stew": false,
-"unsure": false
-},
-"7222": {
-"a": [
-"dessert"
-],
-"bk": false,
-"p": [
-"condiment"
-],
-"stew": false,
-"unsure": true
-},
-"7225": {
-"a": [
-"snack"
-],
-"bk": false,
-"p": [
-"dessert"
 ],
 "stew": false,
 "unsure": false
 }
 },
-"rule": "FROZEN. 150 recipes drawn at random from all 5,306 (seed stage2-dish-audit-2026-12-16), two independent reviewers each. Never tune rules against these."
+"rule": "Exam 2. 150 recipes drawn at random on 2026-12-17 from the 4,756 recipes in no earlier sample (seed stage2-exam2-2026-12-17), two independent AI reviewers each, blind to all labels. Scored once on 2026-12-17; only totals were read, not rows. Do not tune rules on these rows. A further rule change needs a new exam."
 },
 "tuning": {
+"consumed_exam_1": [
+10,
+29,
+60,
+116,
+136,
+3050,
+3051,
+3112,
+3166,
+3171,
+3177,
+3181,
+3183,
+3184,
+3221,
+3326,
+3365,
+3377,
+3383,
+3414,
+3459,
+3483,
+3533,
+7019,
+7168,
+7222,
+7225,
+52765,
+52843,
+52844,
+52902,
+52907,
+52991,
+53046,
+53103,
+53108,
+53144,
+53146,
+53182,
+53195,
+53215,
+53278,
+53279,
+53334,
+53392,
+53427,
+53484,
+200005,
+200007,
+200022,
+200135,
+200142,
+200144,
+200158,
+200189,
+200198,
+200215,
+200275,
+200355,
+200357,
+200361,
+200366,
+200391,
+200408,
+200428,
+200457,
+200478,
+200499,
+200527,
+200611,
+200636,
+200658,
+200662,
+200723,
+200751,
+200856,
+200937,
+200945,
+200951,
+200977,
+200993,
+201059,
+201068,
+201152,
+201197,
+201248,
+201255,
+201291,
+201387,
+201404,
+201451,
+201492,
+201518,
+201528,
+201540,
+201546,
+201618,
+201646,
+201695,
+201727,
+201783,
+201888,
+201908,
+202025,
+202068,
+202085,
+202103,
+202117,
+202224,
+202300,
+202309,
+202342,
+202396,
+202449,
+202458,
+202476,
+202482,
+202486,
+210058,
+210061,
+210075,
+210092,
+210093,
+210097,
+210314,
+210323,
+210410,
+210486,
+210522,
+210539,
+210574,
+210593,
+210614,
+210615,
+210623,
+210673,
+210690,
+210700,
+210708,
+210710,
+210715,
+210735,
+210754,
+210774,
+210792,
+210800,
+210918,
+220054,
+220151,
+220213
+],
 "random": [
 3440,
 7011,
@@ -1671,6 +2008,33 @@
 202438
 ],
 "rows": {
+"10": {
+"a": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
+"116": {
+"a": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
+"136": {
+"a": [],
+"bk": false,
+"p": [
+"snack"
+],
+"stew": false,
+"unsure": false
+},
 "200001": {
 "a": [],
 "bk": false,
@@ -1689,6 +2053,26 @@
 "stew": false,
 "unsure": false
 },
+"200005": {
+"a": [],
+"bk": false,
+"p": [
+"drink"
+],
+"stew": false,
+"unsure": false
+},
+"200007": {
+"a": [
+"side"
+],
+"bk": false,
+"p": [
+"snack"
+],
+"stew": false,
+"unsure": true
+},
 "200009": {
 "a": [
 "soup"
@@ -1705,6 +2089,15 @@
 "bk": false,
 "p": [
 "condiment"
+],
+"stew": false,
+"unsure": false
+},
+"200022": {
+"a": [],
+"bk": false,
+"p": [
+"main"
 ],
 "stew": false,
 "unsure": false
@@ -1805,7 +2198,34 @@
 "stew": false,
 "unsure": false
 },
+"200135": {
+"a": [],
+"bk": false,
+"p": [
+"condiment"
+],
+"stew": false,
+"unsure": false
+},
 "200140": {
+"a": [],
+"bk": false,
+"p": [
+"dessert"
+],
+"stew": false,
+"unsure": false
+},
+"200142": {
+"a": [],
+"bk": false,
+"p": [
+"drink"
+],
+"stew": false,
+"unsure": false
+},
+"200144": {
 "a": [],
 "bk": false,
 "p": [
@@ -1817,6 +2237,15 @@
 "200147": {
 "a": [],
 "bk": true,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
+"200158": {
+"a": [],
+"bk": false,
 "p": [
 "main"
 ],
@@ -1843,6 +2272,17 @@
 "stew": false,
 "unsure": false
 },
+"200189": {
+"a": [
+"main"
+],
+"bk": false,
+"p": [
+"soup"
+],
+"stew": false,
+"unsure": false
+},
 "200191": {
 "a": [],
 "bk": false,
@@ -1851,6 +2291,26 @@
 ],
 "stew": false,
 "unsure": false
+},
+"200198": {
+"a": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
+"200215": {
+"a": [
+"component"
+],
+"bk": false,
+"p": [
+"condiment"
+],
+"stew": false,
+"unsure": true
 },
 "200225": {
 "a": [],
@@ -1877,6 +2337,17 @@
 "bk": false,
 "p": [
 "component"
+],
+"stew": false,
+"unsure": true
+},
+"200275": {
+"a": [
+"main"
+],
+"bk": false,
+"p": [
+"appetizer"
 ],
 "stew": false,
 "unsure": true
@@ -1944,11 +2415,47 @@
 "stew": false,
 "unsure": false
 },
+"200355": {
+"a": [],
+"bk": false,
+"p": [
+"dessert"
+],
+"stew": false,
+"unsure": false
+},
+"200357": {
+"a": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
+"200361": {
+"a": [],
+"bk": false,
+"p": [
+"dessert"
+],
+"stew": false,
+"unsure": false
+},
 "200364": {
 "a": [],
 "bk": false,
 "p": [
 "dessert"
+],
+"stew": false,
+"unsure": false
+},
+"200366": {
+"a": [],
+"bk": false,
+"p": [
+"condiment"
 ],
 "stew": false,
 "unsure": false
@@ -1984,6 +2491,17 @@
 "stew": false,
 "unsure": true
 },
+"200391": {
+"a": [
+"side"
+],
+"bk": false,
+"p": [
+"main"
+],
+"stew": true,
+"unsure": true
+},
 "200402": {
 "a": [],
 "bk": true,
@@ -1993,7 +2511,25 @@
 "stew": false,
 "unsure": false
 },
+"200408": {
+"a": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
 "200426": {
+"a": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
+"200428": {
 "a": [],
 "bk": false,
 "p": [
@@ -2033,6 +2569,18 @@
 "stew": false,
 "unsure": true
 },
+"200457": {
+"a": [
+"side",
+"appetizer"
+],
+"bk": false,
+"p": [
+"snack"
+],
+"stew": false,
+"unsure": true
+},
 "200463": {
 "a": [],
 "bk": false,
@@ -2060,6 +2608,15 @@
 "stew": false,
 "unsure": false
 },
+"200478": {
+"a": [],
+"bk": false,
+"p": [
+"condiment"
+],
+"stew": false,
+"unsure": false
+},
 "200483": {
 "a": [
 "appetizer"
@@ -2067,6 +2624,24 @@
 "bk": false,
 "p": [
 "main"
+],
+"stew": false,
+"unsure": false
+},
+"200499": {
+"a": [],
+"bk": false,
+"p": [
+"dessert"
+],
+"stew": false,
+"unsure": false
+},
+"200527": {
+"a": [],
+"bk": false,
+"p": [
+"dessert"
 ],
 "stew": false,
 "unsure": false
@@ -2122,6 +2697,15 @@
 "stew": false,
 "unsure": true
 },
+"200611": {
+"a": [],
+"bk": false,
+"p": [
+"dessert"
+],
+"stew": false,
+"unsure": false
+},
 "200619": {
 "a": [],
 "bk": false,
@@ -2131,6 +2715,35 @@
 "stew": false,
 "unsure": false
 },
+"200636": {
+"a": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
+"200658": {
+"a": [],
+"bk": false,
+"p": [
+"dessert"
+],
+"stew": false,
+"unsure": false
+},
+"200662": {
+"a": [
+"main"
+],
+"bk": false,
+"p": [
+"side"
+],
+"stew": true,
+"unsure": true
+},
 "200691": {
 "a": [],
 "bk": false,
@@ -2139,6 +2752,17 @@
 ],
 "stew": false,
 "unsure": false
+},
+"200723": {
+"a": [
+"main"
+],
+"bk": false,
+"p": [
+"appetizer"
+],
+"stew": false,
+"unsure": true
 },
 "200727": {
 "a": [],
@@ -2156,6 +2780,17 @@
 "main"
 ],
 "stew": true,
+"unsure": true
+},
+"200751": {
+"a": [
+"appetizer"
+],
+"bk": false,
+"p": [
+"condiment"
+],
+"stew": false,
 "unsure": true
 },
 "200764": {
@@ -2225,6 +2860,17 @@
 "bk": false,
 "p": [
 "bread"
+],
+"stew": false,
+"unsure": false
+},
+"200856": {
+"a": [
+"main"
+],
+"bk": false,
+"p": [
+"soup"
 ],
 "stew": false,
 "unsure": false
@@ -2312,6 +2958,15 @@
 "stew": false,
 "unsure": false
 },
+"200937": {
+"a": [],
+"bk": false,
+"p": [
+"dessert"
+],
+"stew": false,
+"unsure": false
+},
 "200944": {
 "a": [],
 "bk": false,
@@ -2321,11 +2976,49 @@
 "stew": false,
 "unsure": false
 },
+"200945": {
+"a": [
+"salad"
+],
+"bk": false,
+"p": [
+"side"
+],
+"stew": false,
+"unsure": true
+},
+"200951": {
+"a": [],
+"bk": true,
+"p": [
+"side"
+],
+"stew": false,
+"unsure": false
+},
+"200977": {
+"a": [],
+"bk": false,
+"p": [
+"side"
+],
+"stew": true,
+"unsure": false
+},
 "200988": {
 "a": [],
 "bk": false,
 "p": [
 "condiment"
+],
+"stew": false,
+"unsure": false
+},
+"200993": {
+"a": [],
+"bk": false,
+"p": [
+"drink"
 ],
 "stew": false,
 "unsure": false
@@ -2370,6 +3063,17 @@
 "stew": false,
 "unsure": false
 },
+"201059": {
+"a": [
+"main"
+],
+"bk": false,
+"p": [
+"appetizer"
+],
+"stew": false,
+"unsure": false
+},
 "201064": {
 "a": [],
 "bk": false,
@@ -2387,6 +3091,17 @@
 ],
 "stew": true,
 "unsure": false
+},
+"201068": {
+"a": [
+"main"
+],
+"bk": false,
+"p": [
+"side"
+],
+"stew": false,
+"unsure": true
 },
 "201069": {
 "a": [
@@ -2457,6 +3172,15 @@
 "stew": false,
 "unsure": false
 },
+"201152": {
+"a": [],
+"bk": false,
+"p": [
+"drink"
+],
+"stew": false,
+"unsure": false
+},
 "201163": {
 "a": [],
 "bk": false,
@@ -2487,6 +3211,15 @@
 "unsure": true
 },
 "201189": {
+"a": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
+"201197": {
 "a": [],
 "bk": false,
 "p": [
@@ -2544,11 +3277,31 @@
 "stew": true,
 "unsure": false
 },
+"201248": {
+"a": [
+"dessert"
+],
+"bk": false,
+"p": [
+"condiment"
+],
+"stew": false,
+"unsure": false
+},
 "201251": {
 "a": [],
 "bk": false,
 "p": [
 "condiment"
+],
+"stew": false,
+"unsure": false
+},
+"201255": {
+"a": [],
+"bk": false,
+"p": [
+"dessert"
 ],
 "stew": false,
 "unsure": false
@@ -2581,6 +3334,15 @@
 ],
 "stew": false,
 "unsure": true
+},
+"201291": {
+"a": [],
+"bk": false,
+"p": [
+"soup"
+],
+"stew": false,
+"unsure": false
 },
 "201301": {
 "a": [
@@ -2642,6 +3404,15 @@
 "stew": false,
 "unsure": true
 },
+"201387": {
+"a": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
 "201391": {
 "a": [],
 "bk": false,
@@ -2650,6 +3421,17 @@
 ],
 "stew": false,
 "unsure": false
+},
+"201404": {
+"a": [
+"main"
+],
+"bk": false,
+"p": [
+"side"
+],
+"stew": false,
+"unsure": true
 },
 "201417": {
 "a": [],
@@ -2681,6 +3463,15 @@
 ],
 "stew": true,
 "unsure": true
+},
+"201451": {
+"a": [],
+"bk": false,
+"p": [
+"condiment"
+],
+"stew": false,
+"unsure": false
 },
 "201457": {
 "a": [
@@ -2714,6 +3505,17 @@
 ],
 "stew": false,
 "unsure": true
+},
+"201492": {
+"a": [
+"side"
+],
+"bk": false,
+"p": [
+"salad"
+],
+"stew": false,
+"unsure": false
 },
 "201498": {
 "a": [
@@ -2758,6 +3560,44 @@
 ],
 "stew": false,
 "unsure": true
+},
+"201518": {
+"a": [
+"main"
+],
+"bk": false,
+"p": [
+"salad"
+],
+"stew": false,
+"unsure": false
+},
+"201528": {
+"a": [],
+"bk": true,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
+"201540": {
+"a": [],
+"bk": false,
+"p": [
+"dessert"
+],
+"stew": false,
+"unsure": false
+},
+"201546": {
+"a": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": true,
+"unsure": false
 },
 "201547": {
 "a": [
@@ -2871,6 +3711,15 @@
 "stew": false,
 "unsure": false
 },
+"201618": {
+"a": [],
+"bk": false,
+"p": [
+"soup"
+],
+"stew": false,
+"unsure": false
+},
 "201623": {
 "a": [],
 "bk": false,
@@ -2894,6 +3743,15 @@
 "bk": false,
 "p": [
 "condiment"
+],
+"stew": false,
+"unsure": false
+},
+"201646": {
+"a": [],
+"bk": false,
+"p": [
+"drink"
 ],
 "stew": false,
 "unsure": false
@@ -2947,6 +3805,27 @@
 "stew": false,
 "unsure": false
 },
+"201695": {
+"a": [
+"snack",
+"main"
+],
+"bk": false,
+"p": [
+"appetizer"
+],
+"stew": false,
+"unsure": true
+},
+"201727": {
+"a": [],
+"bk": false,
+"p": [
+"side"
+],
+"stew": false,
+"unsure": false
+},
 "201751": {
 "a": [],
 "bk": false,
@@ -2957,6 +3836,15 @@
 "unsure": false
 },
 "201753": {
+"a": [],
+"bk": false,
+"p": [
+"drink"
+],
+"stew": false,
+"unsure": false
+},
+"201783": {
 "a": [],
 "bk": false,
 "p": [
@@ -3059,6 +3947,15 @@
 "stew": false,
 "unsure": false
 },
+"201888": {
+"a": [],
+"bk": false,
+"p": [
+"dessert"
+],
+"stew": false,
+"unsure": false
+},
 "201891": {
 "a": [],
 "bk": false,
@@ -3084,6 +3981,17 @@
 "bk": false,
 "p": [
 "bread"
+],
+"stew": false,
+"unsure": false
+},
+"201908": {
+"a": [
+"appetizer"
+],
+"bk": false,
+"p": [
+"salad"
 ],
 "stew": false,
 "unsure": false
@@ -3228,6 +4136,15 @@
 "stew": true,
 "unsure": false
 },
+"202025": {
+"a": [],
+"bk": true,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
 "202047": {
 "a": [
 "main"
@@ -3235,6 +4152,24 @@
 "bk": false,
 "p": [
 "soup"
+],
+"stew": false,
+"unsure": false
+},
+"202068": {
+"a": [],
+"bk": false,
+"p": [
+"bread"
+],
+"stew": false,
+"unsure": false
+},
+"202085": {
+"a": [],
+"bk": false,
+"p": [
+"dessert"
 ],
 "stew": false,
 "unsure": false
@@ -3281,6 +4216,16 @@
 "stew": false,
 "unsure": false
 },
+"202103": {
+"a": [],
+"bk": false,
+"p": [
+"main",
+"appetizer"
+],
+"stew": false,
+"unsure": true
+},
 "202108": {
 "a": [
 "main"
@@ -3300,6 +4245,18 @@
 ],
 "stew": false,
 "unsure": false
+},
+"202117": {
+"a": [
+"side",
+"main"
+],
+"bk": false,
+"p": [
+"appetizer"
+],
+"stew": false,
+"unsure": true
 },
 "202119": {
 "a": [],
@@ -3416,6 +4373,15 @@
 "stew": false,
 "unsure": false
 },
+"202224": {
+"a": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
 "202228": {
 "a": [
 "snack"
@@ -3481,6 +4447,27 @@
 "stew": false,
 "unsure": false
 },
+"202300": {
+"a": [],
+"bk": false,
+"p": [
+"condiment"
+],
+"stew": false,
+"unsure": false
+},
+"202309": {
+"a": [
+"appetizer",
+"main"
+],
+"bk": false,
+"p": [
+"side"
+],
+"stew": false,
+"unsure": true
+},
 "202318": {
 "a": [
 "side"
@@ -3502,6 +4489,17 @@
 ],
 "stew": false,
 "unsure": true
+},
+"202342": {
+"a": [
+"appetizer"
+],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
 },
 "202378": {
 "a": [
@@ -3533,6 +4531,17 @@
 ],
 "stew": false,
 "unsure": false
+},
+"202396": {
+"a": [
+"appetizer"
+],
+"bk": false,
+"p": [
+"condiment"
+],
+"stew": false,
+"unsure": true
 },
 "202406": {
 "a": [],
@@ -3592,6 +4601,26 @@
 "stew": false,
 "unsure": true
 },
+"202449": {
+"a": [
+"snack"
+],
+"bk": false,
+"p": [
+"appetizer"
+],
+"stew": false,
+"unsure": false
+},
+"202458": {
+"a": [],
+"bk": false,
+"p": [
+"dessert"
+],
+"stew": false,
+"unsure": false
+},
 "202463": {
 "a": [],
 "bk": false,
@@ -3632,6 +4661,26 @@
 "stew": true,
 "unsure": true
 },
+"202476": {
+"a": [],
+"bk": false,
+"p": [
+"condiment"
+],
+"stew": false,
+"unsure": false
+},
+"202482": {
+"a": [
+"main"
+],
+"bk": false,
+"p": [
+"side"
+],
+"stew": false,
+"unsure": false
+},
 "202483": {
 "a": [],
 "bk": false,
@@ -3646,6 +4695,15 @@
 "bk": false,
 "p": [
 "condiment"
+],
+"stew": false,
+"unsure": false
+},
+"202486": {
+"a": [],
+"bk": false,
+"p": [
+"main"
 ],
 "stew": false,
 "unsure": false
@@ -3688,6 +4746,35 @@
 "stew": false,
 "unsure": false
 },
+"210058": {
+"a": [],
+"bk": false,
+"p": [
+"dessert"
+],
+"stew": false,
+"unsure": false
+},
+"210061": {
+"a": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
+"210075": {
+"a": [
+"bread"
+],
+"bk": true,
+"p": [
+"dessert"
+],
+"stew": false,
+"unsure": false
+},
 "210076": {
 "a": [],
 "bk": false,
@@ -3696,6 +4783,35 @@
 ],
 "stew": true,
 "unsure": false
+},
+"210092": {
+"a": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
+"210093": {
+"a": [],
+"bk": false,
+"p": [
+"dessert"
+],
+"stew": false,
+"unsure": false
+},
+"210097": {
+"a": [
+"main"
+],
+"bk": false,
+"p": [
+"dessert"
+],
+"stew": false,
+"unsure": true
 },
 "210136": {
 "a": [],
@@ -3813,6 +4929,15 @@
 "stew": false,
 "unsure": false
 },
+"210314": {
+"a": [],
+"bk": false,
+"p": [
+"soup"
+],
+"stew": false,
+"unsure": false
+},
 "210317": {
 "a": [
 "main"
@@ -3829,6 +4954,15 @@
 "bk": false,
 "p": [
 "appetizer"
+],
+"stew": false,
+"unsure": false
+},
+"210323": {
+"a": [],
+"bk": false,
+"p": [
+"dessert"
 ],
 "stew": false,
 "unsure": false
@@ -3880,6 +5014,15 @@
 "stew": false,
 "unsure": false
 },
+"210410": {
+"a": [],
+"bk": false,
+"p": [
+"soup"
+],
+"stew": false,
+"unsure": false
+},
 "210439": {
 "a": [],
 "bk": false,
@@ -3920,6 +5063,17 @@
 "stew": false,
 "unsure": true
 },
+"210486": {
+"a": [
+"main"
+],
+"bk": false,
+"p": [
+"side"
+],
+"stew": true,
+"unsure": true
+},
 "210494": {
 "a": [],
 "bk": false,
@@ -3940,11 +5094,33 @@
 "stew": false,
 "unsure": false
 },
+"210522": {
+"a": [
+"side"
+],
+"bk": false,
+"p": [
+"salad"
+],
+"stew": false,
+"unsure": false
+},
 "210524": {
 "a": [],
 "bk": false,
 "p": [
 "side"
+],
+"stew": false,
+"unsure": false
+},
+"210539": {
+"a": [
+"main"
+],
+"bk": false,
+"p": [
+"soup"
 ],
 "stew": false,
 "unsure": false
@@ -4018,6 +5194,15 @@
 "stew": false,
 "unsure": true
 },
+"210574": {
+"a": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
 "210576": {
 "a": [],
 "bk": false,
@@ -4045,6 +5230,15 @@
 "stew": false,
 "unsure": false
 },
+"210593": {
+"a": [],
+"bk": false,
+"p": [
+"condiment"
+],
+"stew": false,
+"unsure": false
+},
 "210603": {
 "a": [],
 "bk": false,
@@ -4054,7 +5248,34 @@
 "stew": false,
 "unsure": false
 },
+"210614": {
+"a": [],
+"bk": false,
+"p": [
+"soup"
+],
+"stew": false,
+"unsure": false
+},
+"210615": {
+"a": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
 "210622": {
+"a": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
+"210623": {
 "a": [],
 "bk": false,
 "p": [
@@ -4145,6 +5366,17 @@
 "stew": false,
 "unsure": false
 },
+"210673": {
+"a": [
+"main"
+],
+"bk": false,
+"p": [
+"soup"
+],
+"stew": true,
+"unsure": true
+},
 "210684": {
 "a": [
 "salad"
@@ -4152,6 +5384,15 @@
 "bk": false,
 "p": [
 "appetizer"
+],
+"stew": false,
+"unsure": false
+},
+"210690": {
+"a": [],
+"bk": false,
+"p": [
+"main"
 ],
 "stew": false,
 "unsure": false
@@ -4176,6 +5417,48 @@
 "stew": false,
 "unsure": true
 },
+"210700": {
+"a": [
+"appetizer"
+],
+"bk": false,
+"p": [
+"salad"
+],
+"stew": false,
+"unsure": false
+},
+"210708": {
+"a": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": true,
+"unsure": false
+},
+"210710": {
+"a": [
+"appetizer"
+],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
+"210715": {
+"a": [
+"soup"
+],
+"bk": false,
+"p": [
+"main"
+],
+"stew": true,
+"unsure": false
+},
 "210723": {
 "a": [],
 "bk": false,
@@ -4190,6 +5473,15 @@
 "bk": false,
 "p": [
 "side"
+],
+"stew": false,
+"unsure": false
+},
+"210735": {
+"a": [],
+"bk": false,
+"p": [
+"main"
 ],
 "stew": false,
 "unsure": false
@@ -4238,6 +5530,46 @@
 "stew": false,
 "unsure": true
 },
+"210754": {
+"a": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": true,
+"unsure": false
+},
+"210774": {
+"a": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
+"210792": {
+"a": [
+"appetizer"
+],
+"bk": false,
+"p": [
+"condiment"
+],
+"stew": false,
+"unsure": true
+},
+"210800": {
+"a": [
+"appetizer"
+],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": true
+},
 "210806": {
 "a": [
 "bread",
@@ -4281,6 +5613,15 @@
 "stew": false,
 "unsure": true
 },
+"210918": {
+"a": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": true,
+"unsure": false
+},
 "220001": {
 "a": [],
 "bk": false,
@@ -4309,6 +5650,15 @@
 "unsure": false
 },
 "220030": {
+"a": [],
+"bk": false,
+"p": [
+"dessert"
+],
+"stew": false,
+"unsure": false
+},
+"220054": {
 "a": [],
 "bk": false,
 "p": [
@@ -4380,6 +5730,15 @@
 "stew": false,
 "unsure": false
 },
+"220151": {
+"a": [],
+"bk": false,
+"p": [
+"dessert"
+],
+"stew": false,
+"unsure": false
+},
 "220156": {
 "a": [],
 "bk": false,
@@ -4407,6 +5766,26 @@
 "stew": false,
 "unsure": false
 },
+"220213": {
+"a": [],
+"bk": false,
+"p": [
+"dessert"
+],
+"stew": false,
+"unsure": false
+},
+"29": {
+"a": [
+"side"
+],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
 "3020": {
 "a": [],
 "bk": false,
@@ -4420,6 +5799,24 @@
 "a": [
 "side"
 ],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
+"3050": {
+"a": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
+"3051": {
+"a": [],
 "bk": false,
 "p": [
 "main"
@@ -4477,6 +5874,15 @@
 "stew": false,
 "unsure": true
 },
+"3112": {
+"a": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
 "3115": {
 "a": [
 "snack"
@@ -4517,11 +5923,67 @@
 "stew": false,
 "unsure": false
 },
+"3166": {
+"a": [],
+"bk": false,
+"p": [
+"dessert"
+],
+"stew": false,
+"unsure": false
+},
+"3171": {
+"a": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": true,
+"unsure": false
+},
 "3173": {
 "a": [],
 "bk": false,
 "p": [
 "main"
+],
+"stew": false,
+"unsure": false
+},
+"3177": {
+"a": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": true,
+"unsure": false
+},
+"3181": {
+"a": [],
+"bk": false,
+"p": [
+"dessert"
+],
+"stew": false,
+"unsure": false
+},
+"3183": {
+"a": [],
+"bk": false,
+"p": [
+"dessert"
+],
+"stew": false,
+"unsure": false
+},
+"3184": {
+"a": [
+"snack"
+],
+"bk": false,
+"p": [
+"appetizer"
 ],
 "stew": false,
 "unsure": false
@@ -4547,6 +6009,15 @@
 ],
 "stew": false,
 "unsure": true
+},
+"3221": {
+"a": [],
+"bk": false,
+"p": [
+"appetizer"
+],
+"stew": false,
+"unsure": false
 },
 "3223": {
 "a": [
@@ -4656,6 +6127,15 @@
 "stew": false,
 "unsure": false
 },
+"3326": {
+"a": [],
+"bk": false,
+"p": [
+"dessert"
+],
+"stew": false,
+"unsure": false
+},
 "3343": {
 "a": [],
 "bk": false,
@@ -4717,6 +6197,15 @@
 "stew": false,
 "unsure": true
 },
+"3365": {
+"a": [],
+"bk": false,
+"p": [
+"side"
+],
+"stew": false,
+"unsure": false
+},
 "3374": {
 "a": [],
 "bk": false,
@@ -4725,6 +6214,26 @@
 ],
 "stew": false,
 "unsure": false
+},
+"3377": {
+"a": [],
+"bk": false,
+"p": [
+"side"
+],
+"stew": false,
+"unsure": false
+},
+"3383": {
+"a": [
+"snack"
+],
+"bk": false,
+"p": [
+"appetizer"
+],
+"stew": false,
+"unsure": true
 },
 "3390": {
 "a": [
@@ -4807,6 +6316,17 @@
 "bk": false,
 "p": [
 "condiment"
+],
+"stew": false,
+"unsure": true
+},
+"3414": {
+"a": [
+"main"
+],
+"bk": false,
+"p": [
+"side"
 ],
 "stew": false,
 "unsure": true
@@ -4925,6 +6445,15 @@
 "stew": false,
 "unsure": false
 },
+"3459": {
+"a": [],
+"bk": false,
+"p": [
+"condiment"
+],
+"stew": false,
+"unsure": false
+},
 "3463": {
 "a": [
 "salad"
@@ -4955,6 +6484,18 @@
 ],
 "stew": false,
 "unsure": false
+},
+"3483": {
+"a": [
+"side",
+"appetizer"
+],
+"bk": false,
+"p": [
+"condiment"
+],
+"stew": false,
+"unsure": true
 },
 "3485": {
 "a": [
@@ -5007,6 +6548,15 @@
 "stew": false,
 "unsure": false
 },
+"3533": {
+"a": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": true,
+"unsure": false
+},
 "3545": {
 "a": [
 "main"
@@ -5045,6 +6595,15 @@
 "stew": false,
 "unsure": false
 },
+"52765": {
+"a": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
 "52779": {
 "a": [
 "appetizer"
@@ -5057,6 +6616,24 @@
 "unsure": false
 },
 "52839": {
+"a": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
+"52843": {
+"a": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": true,
+"unsure": false
+},
+"52844": {
 "a": [],
 "bk": false,
 "p": [
@@ -5088,6 +6665,24 @@
 "bk": false,
 "p": [
 "dessert"
+],
+"stew": false,
+"unsure": false
+},
+"52902": {
+"a": [],
+"bk": false,
+"p": [
+"dessert"
+],
+"stew": false,
+"unsure": false
+},
+"52907": {
+"a": [],
+"bk": false,
+"p": [
+"main"
 ],
 "stew": false,
 "unsure": false
@@ -5157,6 +6752,15 @@
 "stew": false,
 "unsure": true
 },
+"52991": {
+"a": [],
+"bk": false,
+"p": [
+"dessert"
+],
+"stew": false,
+"unsure": false
+},
 "52999": {
 "a": [],
 "bk": false,
@@ -5173,6 +6777,15 @@
 "bk": false,
 "p": [
 "side"
+],
+"stew": false,
+"unsure": false
+},
+"53046": {
+"a": [],
+"bk": false,
+"p": [
+"dessert"
 ],
 "stew": false,
 "unsure": false
@@ -5217,6 +6830,15 @@
 "stew": false,
 "unsure": false
 },
+"53103": {
+"a": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
 "53104": {
 "a": [],
 "bk": false,
@@ -5246,6 +6868,48 @@
 "stew": false,
 "unsure": true
 },
+"53108": {
+"a": [
+"main"
+],
+"bk": false,
+"p": [
+"appetizer"
+],
+"stew": false,
+"unsure": true
+},
+"53144": {
+"a": [
+"main"
+],
+"bk": false,
+"p": [
+"appetizer"
+],
+"stew": false,
+"unsure": false
+},
+"53146": {
+"a": [
+"soup"
+],
+"bk": false,
+"p": [
+"main"
+],
+"stew": true,
+"unsure": false
+},
+"53182": {
+"a": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
 "53189": {
 "a": [
 "main"
@@ -5256,6 +6920,17 @@
 ],
 "stew": false,
 "unsure": true
+},
+"53195": {
+"a": [
+"main"
+],
+"bk": false,
+"p": [
+"soup"
+],
+"stew": false,
+"unsure": false
 },
 "53202": {
 "a": [],
@@ -5269,6 +6944,15 @@
 "53212": {
 "a": [],
 "bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
+"53215": {
+"a": [],
+"bk": true,
 "p": [
 "main"
 ],
@@ -5302,6 +6986,26 @@
 "stew": false,
 "unsure": false
 },
+"53278": {
+"a": [
+"appetizer"
+],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": true
+},
+"53279": {
+"a": [],
+"bk": false,
+"p": [
+"dessert"
+],
+"stew": false,
+"unsure": false
+},
 "53301": {
 "a": [],
 "bk": false,
@@ -5321,6 +7025,15 @@
 ],
 "stew": false,
 "unsure": true
+},
+"53334": {
+"a": [],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
 },
 "53361": {
 "a": [
@@ -5347,6 +7060,15 @@
 "bk": false,
 "p": [
 "side"
+],
+"stew": false,
+"unsure": false
+},
+"53392": {
+"a": [],
+"bk": false,
+"p": [
+"dessert"
 ],
 "stew": false,
 "unsure": false
@@ -5379,6 +7101,18 @@
 ],
 "stew": false,
 "unsure": false
+},
+"53427": {
+"a": [
+"main",
+"appetizer"
+],
+"bk": false,
+"p": [
+"salad"
+],
+"stew": false,
+"unsure": true
 },
 "53438": {
 "a": [
@@ -5441,6 +7175,17 @@
 "stew": false,
 "unsure": false
 },
+"53484": {
+"a": [
+"side"
+],
+"bk": false,
+"p": [
+"salad"
+],
+"stew": false,
+"unsure": false
+},
 "53510": {
 "a": [],
 "bk": false,
@@ -5479,6 +7224,17 @@
 "stew": false,
 "unsure": false
 },
+"60": {
+"a": [
+"side"
+],
+"bk": false,
+"p": [
+"main"
+],
+"stew": false,
+"unsure": false
+},
 "64": {
 "a": [],
 "bk": false,
@@ -5496,6 +7252,16 @@
 ],
 "stew": true,
 "unsure": false
+},
+"7019": {
+"a": [],
+"bk": false,
+"p": [
+"main",
+"appetizer"
+],
+"stew": false,
+"unsure": true
 },
 "7027": {
 "a": [
@@ -5557,6 +7323,39 @@
 "stew": false,
 "unsure": true
 },
+"7168": {
+"a": [
+"snack"
+],
+"bk": false,
+"p": [
+"side"
+],
+"stew": false,
+"unsure": false
+},
+"7222": {
+"a": [
+"dessert"
+],
+"bk": false,
+"p": [
+"condiment"
+],
+"stew": false,
+"unsure": true
+},
+"7225": {
+"a": [
+"snack"
+],
+"bk": false,
+"p": [
+"dessert"
+],
+"stew": false,
+"unsure": false
+},
 "7232": {
 "a": [],
 "bk": true,
@@ -5567,6 +7366,6 @@
 "unsure": true
 }
 },
-"rule": "For developing rules. 100 from known weak spots (two reviewers) and 300 more (200 random, 100 weak spots; one reviewer; seed stage2-dev-2026-12-16)."
+"rule": "For developing rules. 100 from known weak spots (two reviewers) and 300 more (200 random, 100 weak spots; one reviewer; seed stage2-dev-2026-12-16). Plus the first exam's 150 rows (seed stage2-dish-audit-2026-12-16), used up on 2026-12-16 and now tuning data."
 }
 }

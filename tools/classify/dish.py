@@ -29,7 +29,7 @@ BREAD = W(r"bread|breads|rolls|buns|naan|focaccia|bagels?|flatbreads?|tortillas|
 BREAD_NOT = W(r"meatloaf|meat loaf|sandwich(es)?|pudding|sauce|salad|soup|cabbage rolls|spring rolls|egg rolls|summer rolls|sausage rolls|lobster rolls?|sushi|pizza|stuffed|filled|with (chicken|beef|pork|ham|bacon|egg|eggs|cheese and)|french toast|avocado toast|toast with|on toast")
 SNACK = W(r"chips|crisps|popcorn|crackers|pretzels?|trail mix|granola bars?|energy (bites|balls|bars)|protein (bites|balls|bars)|jerky|(spiced|roasted|candied|glazed|toasted|salted) (nuts|almonds|pecans|cashews|peanuts|walnuts|chickpeas|pumpkin seeds|seeds)|party mix|snack mix|chex mix|nuts and bolts|puppy chow|kale chips|plantain chips|tortilla chips|pita chips|cheese (straws|crisps|puffs)|rice cakes|murukku|chakli|sev|chivda|bhel|namkeen|nimki|mathri|chin chin|lupini|termes|edamame|snack")
 COMPONENT = re.compile(r"\b(stock|bone broth|dough|pastry|pie crust|pie shell|tart shell|crust|batter|filling|roux|starter|puff pastry|shortcrust|pasta dough|pizza dough|pizza base|fresh pasta|homemade pasta|egg noodles|breading|brine|court bouillon|fumet|demi[- ]glace|clarified butter|simple syrup|base|mix)( [ivx]+| \d+)?$")
-APPET = W(r"wings|dumplings?|potstickers?|gyoza|wontons?|spring rolls?|egg rolls?|summer rolls?|lumpia|cha gio|croquettes?|croquetas|bruschetta|crostini|canap[eé]s?|tapas?|nachos|bites|poppers|samosas?|sambousek|sambusa\w*|pakoras?|bhaji\w*|ceviche|tartare|carpaccio|devill?ed eggs|crab cakes?|rangoon|satay|arancini|fritters?|pinwheels|roll[- ]?ups|rollups|sliders|kebab bites|bacon[- ]wrapped|stuffed mushrooms|stuffed dates|stuffed olives|olive all'ascolana|d[aá]tiles|shrimp toast|prawn toast|cups|finger sandwiches|cucumber sandwiches|mozzarella in carrozza|cheese balls|mozzarella sticks|cheese (ball|balls|sticks|triangles)|baked brie|brie|antipast\w+|mezze|meze|hors d'oeuvres?|appetizers?|starter|finger food|blinis?|vol[- ]au[- ]vents?|tartlets?|gougeres|goug[eè]res|falafel|kibbeh|kofta bites|empanadillas|pigs in (a )?blankets?|cocktail (sausages|meatballs)|shrimp cocktail|prawn cocktail|oysters|escargots?|calamari|tempura|spanakopita triangles|borek|b[oö]rek|fatayer|gambas al ajillo|patatas bravas|olives|edamame")
+APPET = W(r"wings|dumplings?|potstickers?|gyoza|wontons?|spring rolls?|egg rolls?|summer rolls?|lumpia|cha gio|croquettes?|croquetas|bruschetta|crostini|canap[eé]s?|tapas?|nachos|bites|poppers|samosas?|sambousek|sambusa\w*|pakoras?|bhaji\w*|ceviche|tartare|carpaccio|devill?ed eggs|crab cakes?|rangoon|satay|arancini|fritters?|pinwheels|roll[- ]?ups|rollups|sliders|kebab bites|bacon[- ]wrapped|stuffed mushrooms|stuffed dates|stuffed olives|olive all'ascolana|d[aá]tiles|shrimp toast|prawn toast|cups|finger sandwiches|cucumber sandwiches|mozzarella in carrozza|cheese balls|mozzarella sticks|cheese (ball|balls|sticks|triangles)|baked brie|brie|antipast\w+|mezze|meze|hors d'oeuvres?|appetizers?|starter|finger food|blinis?|vol[- ]au[- ]vents?|tartlets?|gougeres|goug[eè]res|falafel|kibbeh|kofta bites|empanadillas|pigs in (a )?blankets?|cocktail (sausages|meatballs)|(shrimp|prawn|crab|lobster|seafood|oyster) cocktail|oysters|escargots?|calamari|tempura|spanakopita triangles|borek|b[oö]rek|fatayer|gambas al ajillo|patatas bravas|olives|edamame")
 MAINFORM = W(r"pasta|spaghetti|linguine|fettucc?ine|penne|rigatoni|tagliatelle|macaroni|mac and cheese|lasagn[ae]|ravioli|tortellini|gnocchi|orzo|noodles?|lo mein|chow mein|pad thai|ramen noodles|udon|soba|pizza|calzone|stromboli|sandwich(es)?|burgers?|cheeseburgers?|tacos?|burritos?|enchiladas?|quesadillas?|fajitas?|tostadas?|wraps?|gyros?|shawarma|kebabs?|kabobs?|casserole|hotdish|pot ?pie|shepherd'?s pie|cottage pie|quiche|frittata|omelett?e|tortilla espa[nñ]ola|risotto|paella|biryani|jambalaya|fried rice|pilaf|pilau|pulao|plov|stir[- ]?fry|stir[- ]?fried|curry|stew|tagine|tajine|goulash|ragout|rago[uû]t|chili|chilli|braised|braise|pot roast|roast|meatloaf|meatballs|schnitzel|cutlets?|chops?|steaks?|fillets?|filets?|kofta|kafta|moussaka|mesaka'?a|parmigiana|parmesan$|bake|gratin dauphinois|strata|hash|bowl|bowls|platter|dinner|supper|pie|tart|wat|wot|tibs|shiro|dal|dhal|daal|tadka|masala|korma|vindaloo|tikka|paneer|bharta|kadhi|sambar|chana|rajma|falafel wrap|pierogi|gozleme|g[oö]zleme|poutine|fondue|souffl[eé]|shakshuka|huevos|eggs benedict|pancakes?|waffles?|french toast|oatmeal|porridge|granola|muesli|congee|grits|crepes?|galettes?|burek|pastitsio|kushari|koshari|fatta|fattah|molokhia|mahshi|dolma\w*|stuffed (peppers?|cabbage|zucchini|eggplants?|aubergines?|tomatoes|squash|vine leaves|grape leaves)|cabbage rolls|rice bowl|donburi|bibimbap|sushi|poke|katsu|teriyaki|adobo|sinigang|rendang|nasi goreng|mee goreng|jollof|fufu|ugali|couscous|tofu")
 STEW = W(r"stews?|curry|curries|tagine|tajine|goulash|ragout|rago[uû]t|chili|chilli con carne|braised|braise|casserole de|daube|bourguignon|coq au vin|cassoulet|korma|vindaloo|rendang|masala|wat|wot|wet|tsebhi|zigni|maafe|mafe|domoda|yassa|gumbo|fricass[eé]e|blanquette|pot[- ]au[- ]feu|carbonnade|stroganoff|paprikash|pörkölt|adobo|sinigang|kare[- ]kare|caldereta|mechado|feijoada|moqueca|ropa vieja|birria|pozole rojo|khoresh\w*|ghormeh|fesenjan|tikka masala|butter chicken|dal makhani|saag|palak|karahi|rogan josh|nihari|haleem|dopiaza|jalfrezi|bhuna|madras|kadai|salan|thoran|molee|hotpot")
 BREAKFAST = W(r"breakfast|brunch|pancakes?|waffles?|french toast|omelett?es?|scrambled eggs?|fried eggs?|poached eggs?|eggs benedict|benedict|oatmeal|porridge|granola|muesli|overnight oats|baked oatmeal|hash browns?|breakfast hash|shakshuka|huevos rancheros|bagel|egg muffins?|frittata|crepes?|cereal|grits|congee|toast|smoothie bowl|a[cç]a[ií] bowl|chilaquiles|migas|full english|egg sandwich")
@@ -77,10 +77,13 @@ def classify_dish(r, c):
     def primary():
         nonlocal rev
         # 1. the head of the name says what the dish is
-        cond_head = CONDI_END.search(head) or (ghead and CONDI_END.search(ghead)) or PICKLED.search(head)
+        cond_head = CONDI_END.search(head) or re.search(r"\bsalsa (verde|roja|macha|criolla|cruda|fresca)$", head) or (ghead and CONDI_END.search(ghead)) or PICKLED.search(head)
         if cond_head and not re.search(r"\b(peanut butter|apple butter) (cookies?|cake|pie|bars?|fudge|cups?)", both):
-            if mainp:
-                rev = "named like a sauce or condiment but has a main protein"
+            if mainp:   # identity decides, not the protein: Crab Dip is party food, Bolognese Sauce is a sauce
+                if re.search(r"\b(dips?|spreads?|pat[eé]|rillettes|taramasalata)$", head) or (ghead and re.search(r"\b(dips?|spreads?|pat[eé])$", ghead)):
+                    also.append("condiment"); return out("appetizer", "dip or spread with meat or seafood")
+                if re.search(r"\b(sauces?|grav(y|ies)|salsas?|dressings?|relish(es)?|chutneys?|pesto|paste|sambal|marinades?|vinaigrettes?|butter|pickles?|preserves?)( verde| roja)?( [ivx]+| \d+)?$", head): return out("condiment", "sauce or relish that contains meat or seafood")
+                rev = "named like a condiment but has a main protein"
                 return out("main", "condiment name with a main protein")
             if not DESSERT.search(head) or re.search(r"sauce|syrup|frosting|icing|glaze|curd|jam|compote", head):
                 return out("condiment", "name head is a condiment")
@@ -150,9 +153,14 @@ def classify_dish(r, c):
         return out("main" if (eggs or minorp or re.search(r"\b(beans?|lentils?|chickpeas?|tofu|paneer|cheese)\b", ings)) else "side", "guess")
 
     p = primary()
-    # hard rule: a main protein is never a side or condiment
-    if mainp and p in ("side", "condiment"):
+    # the rules never place a main-protein dish as a side (a reviewed correction may); sauces and dips are judged by what they are
+    if mainp and p == "side":
         rev = rev or "rule placed a main-protein dish as " + p; p = "main"
+    # a placement that rests on weak evidence and contradicts every old label is held for a reviewer
+    WEAK = ("has a main protein", "main-dish form", "name says bread", "vegetable, potato or grain dish with no main protein", "named or served as an appetizer", "plain grain or vegetable dish", "vegetable dish with no protein", "recipe serves it as a side", "breakfast dish eaten as the meal", "sweet ingredients, no savoury ones", "recipe uses it as a sauce, dip or spread")
+    _M = {"mains": "main", "stews": "main", "sides": "side", "appetizers": "appetizer", "soups": "soup", "salads": "salad", "desserts": "dessert", "snacks": "snack", "sauces": "condiment", "breads": "bread", "drinks": "drink"}
+    old = {_M[t] for t in tags if t in _M}
+    if not rev and why in WEAK and p not in old and not (why == "has a main protein" and not old): rev = "rule and the app's old label disagree"
     stew = bool(STEW.search(both)) and p in ("main", "soup", "side")
     bk = bool(BREAKFAST.search(both)) or ("breakfast" in tags and p in ("main", "bread") and bool(re.search(r"\b(eggs?|oats|bacon|sausage|maple|yogh?urt)\b", ings)))
     if p in ("condiment", "drink", "soup", "salad", "snack", "component") and not re.search(r"breakfast|brunch", both): bk = False
@@ -165,5 +173,5 @@ def classify_dish(r, c):
     if p == "condiment" and re.search(r"\b(dips?|hummus|houmous|guacamole|baba g?h?anou\w+|muhammara|pat[eé]|tapenade|labneh)\b", both): also.append("appetizer")
     if p == "bread" and SNACK.search(both): also.append("snack")
     also = [a for i, a in enumerate(also) if a != p and a not in also[:i]]
-    if mainp: also = [a for a in also if a not in ("side", "condiment")]
+    if mainp: also = [a for a in also if a != "side"]
     return {"p": p, "a": also, "bk": bk, "stew": stew, "rev": rev, "why": why}
