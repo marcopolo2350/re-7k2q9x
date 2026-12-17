@@ -41,6 +41,7 @@ def main():
         if line.startswith('{"recipes"'):
             recipes = json.loads(json.loads(line)["recipes"])
     if not recipes: sys.exit("the app did not return its recipe list; output began: " + out[:300])
+    if sum(1 for r in recipes if r.get("tags")) < 5000: sys.exit("the export has no course tags (the app had not finished loading); nothing written")
     os.makedirs(os.path.join(HERE, ".input"), exist_ok=True)
     json.dump(recipes, open(os.path.join(HERE, ".input", "recipes.json"), "w", encoding="utf8"), ensure_ascii=False)
     sys.path.insert(0, HERE)

@@ -55,6 +55,11 @@ def totals(table):
                     "held": sum(1 for c in table.values() if c.get("rev"))}}
     return t
 
+def input_fingerprint(recs):
+    """What the dish rules read from the export: name, ingredients, steps and the app's course tags. Tags load late in the app, so an export taken too early has none."""
+    rows = [[r["id"], r["n"], r.get("i"), r.get("st"), sorted(r.get("tags") or [])] for r in sorted(recs, key=lambda r: r["id"])]
+    return hashlib.sha256(json.dumps(rows, ensure_ascii=False, separators=(",", ":")).encode("utf8")).hexdigest()
+
 def main():
     recs = json.load(open(P(".input/recipes.json"), encoding="utf8"))
     prot = load_protein()
@@ -75,7 +80,7 @@ def main():
         f.write("# Dish types held for review\n\nBuilt by build_dish.py. %d recipes. The table carries a tentative placement for each, but it must not be shown under a role until someone decides.\nThey stay findable by title and ingredients. Decide in dish-corrections.json.\n\n| id | recipe | placed as | why held |\n|---|---|---|---|\n" % len(rev))
         for i, c in rev: f.write("| %d | %s | %s | %s |\n" % (i, names[i].replace("|", "/"), c["p"], c["rev"]))
     man = {"table_sha256": sha(P("dishes.js")), "rules_sha256": sha(P("dish.py")), "corrections_sha256": sha(P("dish-corrections.json")),
-           "protein_table_sha256": sha(P("classes.js")), "count": len(out), "corrections": nfix, "totals": totals(out)}
+           "protein_table_sha256": sha(P("classes.js")), "input_sha256": input_fingerprint(recs), "count": len(out), "corrections": nfix, "totals": totals(out)}
     json.dump(man, open(P("dish-manifest.json"), "w", encoding="utf8", newline="\n"), indent=1, sort_keys=True)
     if "--stats" in sys.argv: print(json.dumps(man["totals"], indent=1))
     print("wrote dishes.js:", len(out), "recipes;", len(rev), "held for review;", nfix, "corrections")

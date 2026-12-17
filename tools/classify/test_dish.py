@@ -127,6 +127,9 @@ def score(rows, classified_only=False):
 
 @unittest.skipUnless(HAVE, "recipe export not present (see README)")
 class C_Rebuild(unittest.TestCase):
+    def test_export_is_the_one_the_table_was_built_from(self):
+        self.assertGreater(sum(1 for r in RECS.values() if r.get("tags")), 5000, "the export has no course tags: it was taken before the app finished loading")
+        self.assertEqual(build_dish.input_fingerprint(list(RECS.values())), MAN["input_sha256"])
     def test_table_is_what_the_rules_and_corrections_build(self):
         table = {i: dish.classify_dish(r, PROT[i]) for i, r in RECS.items()}
         build_dish.apply_corrections(table, PROT)

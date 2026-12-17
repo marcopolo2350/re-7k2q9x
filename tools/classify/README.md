@@ -56,10 +56,13 @@ Dish types are deliberately not part of this stage.
 Each recipe gets one primary role, any legitimate second roles, the attributes breakfast and stew/curry, and a review status.
 `component` is a preparation (stock, dough, filling), not a finished-dish role. The app does not load `dishes.js`.
 
+- Clean checkout: run `export.py` first, then both test files; with the export present no test is skipped. The export now waits for the app's course tags (before 2026-12-17 it could be written without them, which made the dish rebuild differ; the protein table never read tags). `dish-manifest.json` records `input_sha256` and a test compares it.
 - Rebuild: `python tools/classify/build_dish.py --stats` (needs `.input/recipes.json`, see above).
 - Tests: `python tools/classify/test_dish.py`. Table tests run on a clean checkout; the rebuild test needs the export.
 - Statuses: rule-classified (no `st`), `ai-reviewed` (two AI reviewers agreed and were confident; not checked by a person), `human-verified`. Held recipes carry `rev`: keep them findable by search, do not list them under a role.
 - Corrections: `dish-corrections.json`, keyed by recipe id, each with `status`, `by` and `evidence`. Never record an AI review as human-verified.
 - Principle (2026-12-17): a main protein does not make a dish a main; identity and serving purpose decide. The rules alone still never call a main-protein dish a side.
 - Validation: `dish-validation.json`. `exam` is exam 2 (scored once, 2026-12-17). Never tune rules on it; a further rule change needs a new exam. `tuning` holds everything else, including the used-up first exam.
+- Scope deviation on record (2026-12-17): the AI review was approved for the 536 recipes held at the time. It was run on 1,159, because a rule change in the same pass widened the hold first. The owner was told afterwards, not asked beforehand. The 689 results are kept as they are, marked ai-reviewed. Do not widen the AI-reviewed population again without approval: recipes that become held later stay held.
+- Exam history: exam 1 (2026-12-16) 133 right, 10 wrong of 150, consumed, now tuning data. Exam 2: 123 right, 3 second, 9 wrong of 135 classified, consumed, kept as a record only. Exam 3: 124 right, 4 second, 7 wrong of 135 classified (91.9% / 5.2%), 15 held: the 90% bar is met, the 5% bar is missed by one recipe. All judging is by AI reviewers; nothing is human-verified.
 - Open Stage 1 defects are listed in `STAGE1-OPEN-DEFECTS.md`; the protein files are unchanged.

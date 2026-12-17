@@ -1,5 +1,6 @@
 { "width": 390, "height": 844, "mobile": true, "steps": [
   { "go": "http://localhost:8792/index.html?testenv=1", "settle": 2500 },
   { "until": "typeof RECIPES!=='undefined' && RECIPES.length>5000", "ms": 60000, "label": "loaded" },
+  { "until": "typeof tagsOf==='function' && (()=>{try{return RECIPES.slice(0,50).filter(r=>[...tagsOf(r)].length>0).length>=40}catch(e){return false}})()", "ms": 60000, "label": "tags ready" },
   { "eval": "JSON.stringify(RECIPES.map(r=>({id:r.id,n:r.n,s:r.s,t:r.t,i:r.i.map(x=>Array.isArray(x)?x:[x.q,x.u,x.item,x.note]),st:r.st,mo:(()=>{try{return [...mainOf(r)]}catch(e){return []}})(),tags:(()=>{try{return [...tagsOf(r)]}catch(e){return []}})()})))", "label": "recipes" }
 ] }
