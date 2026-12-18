@@ -78,3 +78,17 @@ Each recipe gets one primary role, any legitimate second roles, the attributes b
 - Exam 4 (final cycle, 2026-12-17): rules frozen in 0336513, then the exam drawn, then reviewers started. 127 right, 5 second, 5 wrong of 137 classified (92.7% / 3.6%), 13 held. Both primary-role bars met. Second roles: 12 given, 12 accepted; 15 of 41 that both reviewers gave are in the table. Exams 1 to 4 are all used up. AI reviewers only; nothing is human-verified.
 - Known limits: second-role coverage is low by design (roles are given only on evidence in the name or steps); stew/curry is found mostly from the name; breakfast no longer uses the app's old tag.
 - Open Stage 1 defects are listed in `STAGE1-OPEN-DEFECTS.md`; the protein files are unchanged.
+
+## Stage 3b: the filter engine (2026-12-18, branch `stage3b-filter-engine`)
+
+This branch joins the corrected protein table (`stage1-corrections`) and the accepted dish-type table (`stage2-dish-type`); both source branches are unchanged.
+`dishes.js` was rebuilt on the corrected protein table: 0 rows changed, only the protein fingerprint in `dish-manifest.json` moved. `STAGE1-OPEN-DEFECTS.md` is the Stage 2 record; its six defects were corrected in Stage 3a. What is open now is in `OPEN-FINDINGS-2026-12-18.md`.
+
+- `filters.js` is the engine. Stand-alone: the app does not load it. Its header lists the choices and what comes back (`list`, `held`, `unchecked`, `ignored`).
+- `filter_reference.py` is a second implementation, written a different way (sets of ids from the tables), and the list of cases both are run on.
+- `filter_run.mjs` runs the engine under Node. `test_filters.py` compares engine and reference by recipe id on every case and checks the fixed rules. Needs Node and the export.
+- `filter_parity.py` runs the engine inside the real app in a headless browser (isolated test storage) and compares it with the reference by id, with the app's current `applyFilters` for the filters the app already has, and checks every recipe is still found by title. It writes `filter-parity.json`; `test_filters.py` fails if the tables or engine change after that run.
+- Clean checkout order: `export.py`, `filter_parity.py`, then `test_classify.py`, `test_dish.py`, `test_filters.py`, then both builds. Nothing may be skipped and `git status` must stay empty.
+- Rules: include = main protein; exclude = any role; within a group choices widen, across groups they narrow; a held recipe never matches a role or attribute and is handed back separately; expected results are always computed from the tables, never written into a test.
+- The user's own recipes are not in the tables. Role = the Type chosen when the recipe was added (Soup: soup; Treats & snacks: dessert and snack; Breakfast: main, with the breakfast attribute; every other type: main). Protein include uses the app's existing main-ingredient guess. Under a diet or exclude choice they are returned as `unchecked`, never as matching.
+

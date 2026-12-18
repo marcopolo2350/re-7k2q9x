@@ -1,0 +1,102 @@
+{
+ "cases": 13095,
+ "cases_compared": 13095,
+ "cases_with_held": 9535,
+ "cases_with_results": 4703,
+ "cases_with_unchecked": 754,
+ "cuisines_used": 203,
+ "differences": 0,
+ "existing_filter_cases": 931,
+ "existing_filter_cases_with_results": 582,
+ "existing_filter_differences": 0,
+ "files": {
+  "classes.js": "fb5cae64ee2ac1cf708c786600582d1a63b24f6d2e09e2c5e2a4068d1a81d9a9",
+  "dishes.js": "187e7027317d63f5030d47c4475ee52e114d8cf9316102f02312d3fd90bf2815",
+  "filter_reference.py": "fd5e2a82c0a59ea9837b98dc30d7703ab8ee35bf596c2bbde905a612094bddde",
+  "filters.js": "0c6b72c718be0cdf9f23b683f3870dfa1f365f13dbae601c39641600e38cb107"
+ },
+ "held": {
+  "not_found_by_any_ingredient": [],
+  "recipes": 510,
+  "shown_with_a_role": 0
+ },
+ "ids_compared": 2290394,
+ "named": {
+  "beef mains": {
+   "held": 6,
+   "recipes": 508
+  },
+  "chicken mains": {
+   "held": 6,
+   "recipes": 409
+  },
+  "chicken or beef mains, 30 minutes or less": {
+   "held": 5,
+   "recipes": 210
+  },
+  "mains, exclude seafood": {
+   "held": 465,
+   "recipes": 1642
+  },
+  "no filters": {
+   "held": 0,
+   "recipes": 5306
+  },
+  "seafood mains": {
+   "held": 24,
+   "recipes": 370
+  },
+  "seafood, exclude shellfish": {
+   "held": 0,
+   "recipes": 230
+  },
+  "steak mains": {
+   "held": 0,
+   "recipes": 107
+  },
+  "vegan mains": {
+   "held": 145,
+   "recipes": 103
+  },
+  "vegetarian mains": {
+   "held": 356,
+   "recipes": 308
+  },
+  "vegetarian, exclude eggs": {
+   "held": 0,
+   "recipes": 1591
+  }
+ },
+ "own_test_recipes": 8,
+ "recipes": 5306,
+ "tags_used": 90,
+ "title_search": {
+  "not_found_at_all": [],
+  "not_found_by_the_full_title": [
+   53206,
+   53347,
+   200776,
+   201520,
+   201521,
+   201522,
+   201523,
+   201524,
+   201528,
+   201631,
+   202433,
+   210007,
+   210084,
+   210089,
+   210341,
+   210368,
+   210588,
+   220054,
+   220168,
+   220194,
+   220210
+  ],
+  "of_those_found_by_a_word_of_the_title": 21,
+  "recipes_searched": 5314
+ },
+ "what": "filters.js run inside the app in a headless browser, compared with filter_reference.py by recipe id. Written by filter_parity.py."
+}

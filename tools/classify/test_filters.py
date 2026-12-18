@@ -1,0 +1,168 @@
+"""Permanent regression tests for the stand-alone filter engine (Stage 3b).
+
+    python tools/classify/test_filters.py        (after tools/classify/export.py; needs Node)
+
+A: the engine (filters.js, run by Node) and the reference (filter_reference.py) must return the same recipe ids for every case.
+B: fixed rules, checked on the reference: held recipes, own recipes, exclusions, duplicates, nothing lost.
+C: the recorded browser run (filter-parity.json, written by filter_parity.py) must still describe these tables and this engine.
+Expected results are computed from the tables every time. No count is written into a test.
+"""
+import hashlib, json, os, subprocess, sys, unittest
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+import build_dish, filter_reference as FR
+P = build_dish.P
+PROT = build_dish.load_protein(); DISH = build_dish.load_dishes()
+if not os.path.exists(P(".input/recipes.json")): sys.exit("tools/classify/.input/recipes.json is missing: run tools/classify/export.py first (no test is skipped)")
+RECS = [{"id": r["id"], "n": r["n"], "t": r["t"], "tags": r["tags"]} for r in json.load(open(P(".input/recipes.json"), encoding="utf8"))]
+IDS = [r["id"] for r in RECS]
+
+# Stand-ins for recipes the user added (ids from 1001, as the app numbers them), one per "Type", plus edge cases.
+OWN = [{"id": 1001 + k, "n": "Own " + c, "mine": True, "c": c, "t": 20 + 5 * k, "tags": [], "mn": mn}
+       for k, (c, mn) in enumerate([("soup", ["chicken"]), ("comfort", ["beef"]), ("light", ["seafood"]), ("lunch", []), ("quick", ["steak"]),
+                                    ("prep", ["pork", "veg"]), ("breakfast", []), ("treats", ["dessert"]), ("not-a-type", ["lamb"])])]
+STRAY = [{"id": 999999, "n": "Not in the tables", "t": 10, "tags": []}]     # cannot happen today; must never be shown under a claim
+FAV = IDS[::37][:60] + [1002, 1008]
+ALL = RECS + OWN + STRAY + RECS[:25]                                         # the last part repeats 25 recipes on purpose
+TAGS = sorted({t for r in RECS for t in r["tags"]})
+CASES = FR.cases(TAGS)
+REF = FR.Reference(ALL, PROT, DISH, FAV)
+EXPECT = FR.run_all(REF, CASES)
+
+def run_engine():
+    os.makedirs(P(".input"), exist_ok=True)
+    json.dump({"recipes": ALL, "cases": CASES, "fav": FAV}, open(P(".input/filter-in.json"), "w", encoding="utf8"), ensure_ascii=False)
+    p = subprocess.run(["node", P("filter_run.mjs"), P(".input/filter-in.json"), P(".input/filter-out.json")], capture_output=True, text=True, timeout=600)
+    if p.returncode: raise SystemExit("node could not run the engine: " + p.stderr[-800:])
+    return json.load(open(P(".input/filter-out.json"), encoding="utf8"))
+GOT = run_engine()
+run = lambda sel, **kw: REF.run(sel, kw.get("x"), kw.get("pf", False))
+sha = build_dish.sha
+
+class A_EngineMatchesReference(unittest.TestCase):
+    def test_every_case_by_recipe_id(self):
+        self.assertEqual(len(GOT), len(CASES)); self.assertGreater(len(CASES), 10000)
+        bad = [(c, {k: (len(e[k]), len(g[k])) for k in "lhug" if e[k] != g[k]}) for c, e, g in zip(CASES, EXPECT, GOT) if e != g]
+        self.assertEqual(bad[:5], [], "%d of %d cases differ" % (len(bad), len(CASES)))
+    def test_the_cases_are_not_trivial(self):
+        nonempty = sum(1 for e in EXPECT if e["l"]); held = sum(1 for e in EXPECT if e["h"]); unch = sum(1 for e in EXPECT if e["u"])
+        self.assertGreater(nonempty, 3000); self.assertGreater(held, 1000); self.assertGreater(unch, 500)
+        self.assertGreater(sum(1 for e in EXPECT if not e["l"]), 100)
+
+class B_Rules(unittest.TestCase):
+    def test_no_filter_returns_every_recipe_once(self):
+        r = run({}); self.assertEqual(sorted(r["l"]), sorted(IDS + [o["id"] for o in OWN] + [999999]))
+        self.assertEqual(len(set(IDS)), 5306); self.assertEqual((r["h"], r["u"]), ([], []))
+    def test_no_id_twice_anywhere(self):
+        for e in GOT:
+            for k in "lhu": self.assertEqual(len(e[k]), len(set(e[k])))
+            self.assertFalse(set(e["l"]) & set(e["h"]) or set(e["l"]) & set(e["u"]) or set(e["h"]) & set(e["u"]))
+    def test_held_never_under_a_role_or_attribute(self):
+        held = {i for i, d in DISH.items() if d.get("rev")}; self.assertEqual(len(held), build_dish.totals(DISH)["review"])
+        for c, e in zip(CASES, GOT):
+            t = FR.Reference.tidy(c["sel"])[0]; dish_on = any(t[k] for k in ("roles", "bk", "stew") if c.get("x") != k)
+            if dish_on: self.assertFalse(held & set(e["l"]), c)
+            self.assertTrue(set(e["h"]) <= held, c)
+    def test_held_stay_in_every_list_without_a_dish_choice(self):
+        held = {i for i, d in DISH.items() if d.get("rev")}
+        self.assertTrue(held <= set(run({})["l"]))
+        for sel in ({"protein": ["chicken"]}, {"diet": ["vegetarian"]}, {"exclude": ["seafood"]}, {"time": 30}):
+            with_role = run(dict(sel, roles=list(FR.ROLES))); without = run(sel)
+            # choosing every role at once hides exactly the held recipes, and the held list hands exactly those back
+            self.assertEqual(set(without["l"]) - set(with_role["l"]), set(with_role["h"]) | ({999999} & set(without["l"])), sel)
+            self.assertTrue(set(with_role["h"]) <= held)
+    def test_held_notice_respects_the_other_choices(self):
+        r = run({"protein": ["chicken"], "roles": ["main"], "time": 30}); held = set(r["h"])
+        self.assertTrue(held); self.assertLess(len(held), 510)
+        t = {x["id"]: x["t"] for x in RECS}
+        for i in held:
+            self.assertIn("chicken", PROT[i].get("m", [])); self.assertLessEqual(t[i], 30); self.assertTrue(DISH[i].get("rev"))
+        want = {i for i in IDS if DISH[i].get("rev") and "chicken" in PROT[i].get("m", []) and t[i] and t[i] <= 30}
+        self.assertEqual(held, want)
+    def test_second_roles_listed_once(self):
+        two = [i for i, d in DISH.items() if not d.get("rev") and "main" in d.get("a", []) and d["p"] == "soup"]
+        self.assertTrue(two)
+        r = run({"roles": ["soup", "main"]}); self.assertEqual(len(r["l"]), len(set(r["l"])))
+        for i in two[:20]: self.assertEqual(r["l"].count(i), 1); self.assertIn(i, run({"roles": ["main"]})["l"]); self.assertIn(i, run({"roles": ["soup"]})["l"])
+        pf = run({"roles": ["main"]}, pf=True)["l"]; prim = [DISH[i]["p"] == "main" if i in DISH else True for i in pf]
+        self.assertEqual(prim, sorted(prim, reverse=True)); self.assertEqual(sorted(pf), sorted(run({"roles": ["main"]})["l"]))
+    def test_include_is_main_protein_and_exclude_is_any_role(self):
+        broth = [i for i, p in PROT.items() if "chicken" in p.get("f", []) and "chicken" not in p.get("m", [])]
+        self.assertTrue(broth)
+        inc = set(run({"protein": ["chicken"]})["l"]); exc = set(run({"exclude": ["chicken"]})["l"])
+        self.assertFalse(inc & set(broth)); self.assertFalse(exc & set(broth))
+        for tok in FR.PROTEINS + ["seafood"]:
+            left = set(run({"exclude": [tok]})["l"]); names = ["fish", "shellfish"] if tok == "seafood" else [tok]
+            for i in left & set(PROT):
+                self.assertFalse(any(n in PROT[i].get(k, []) for n in names for k in ("m", "n", "f", "fg")), (tok, i))
+    def test_identity_not_protein_decides_the_role(self):
+        names = {r["id"]: r["n"] for r in RECS}
+        dips = [i for i in IDS if names[i].lower().endswith(" dip") and not DISH[i].get("rev") and PROT[i].get("m")]
+        self.assertTrue(dips); mains = set(run({"roles": ["main"]})["l"])
+        for i in dips:
+            if "main" not in [DISH[i]["p"]] + DISH[i].get("a", []): self.assertNotIn(i, mains)
+    def test_vegetarian_and_vegan_never_show_flagged_or_withheld(self):
+        veg = set(run({"diet": ["vegetarian"]})["l"]); vegan = set(run({"diet": ["vegan"]})["l"])
+        self.assertTrue(vegan <= veg)
+        for i in veg: self.assertFalse(PROT[i].get("flag")); self.assertFalse(PROT[i].get("m") or PROT[i].get("n") or PROT[i].get("f"))
+        for i in vegan: self.assertFalse(PROT[i].get("vq") or PROT[i].get("e") or PROT[i].get("d") or PROT[i].get("h"))
+        self.assertEqual(len(veg), sum(1 for p in PROT.values() if p.get("veg"))); self.assertEqual(len(vegan), sum(1 for p in PROT.values() if p.get("vegan")))
+    def test_own_recipes_use_the_type_the_user_chose(self):
+        own = {o["c"]: o["id"] for o in OWN}
+        soup = run({"roles": ["soup"]})["l"]; main = run({"roles": ["main"]})["l"]; des = run({"roles": ["dessert"]})["l"]; snack = run({"roles": ["snack"]})["l"]
+        self.assertIn(own["soup"], soup); self.assertNotIn(own["soup"], main)
+        for c in ("comfort", "light", "lunch", "quick", "prep", "breakfast", "not-a-type"): self.assertIn(own[c], main)
+        self.assertIn(own["treats"], des); self.assertIn(own["treats"], snack)
+        self.assertIn(own["breakfast"], run({"bk": True})["l"]); self.assertNotIn(own["lunch"], run({"bk": True})["l"])
+        self.assertIn(own["comfort"], run({"protein": ["beef"], "roles": ["main"]})["l"]); self.assertIn(own["light"], run({"protein": ["seafood"]})["l"])
+        self.assertIn(own["comfort"], run({"fav": True})["l"])
+        for e in EXPECT: self.assertFalse(set(e["h"]) & set(own.values()))            # an own recipe is never "held"
+    def test_own_recipes_are_never_claimed_vegetarian_or_free_of_anything(self):
+        own = {o["id"] for o in OWN}
+        for sel in ({"diet": ["vegetarian"]}, {"diet": ["vegan"]}, {"exclude": ["seafood"]}, {"exclude": ["dairy"], "roles": ["main"]}):
+            r = run(sel); self.assertFalse(own & set(r["l"]), sel); self.assertTrue(own & set(r["u"]), sel)
+        self.assertEqual(run({"roles": ["soup"], "exclude": ["eggs"]})["u"], [1001])
+    def test_a_recipe_missing_from_the_tables_is_never_shown_under_a_claim(self):
+        self.assertIn(999999, run({})["l"]); self.assertIn(999999, run({"time": 15})["l"])
+        for sel in ({"roles": ["main"]}, {"bk": True}, {"protein": ["chicken"]}, {"diet": ["vegetarian"]}, {"exclude": ["fish"]}):
+            self.assertNotIn(999999, run(sel)["l"], sel)
+    def test_empty_results_are_empty_not_errors(self):
+        for sel in ({"protein": ["chicken"], "exclude": ["chicken"]}, {"protein": ["chicken"], "diet": ["vegan"]}, {"roles": ["drink"], "protein": ["beef"], "stew": True}):
+            r = run(sel); self.assertEqual(r["l"], [], sel)
+    def test_unknown_saved_values_are_ignored_and_reported(self):
+        r = run({"roles": ["brunch"], "protein": ["tofu"], "diet": ["keto"], "exclude": ["gluten"], "course": "mains", "mn": "chicken"})
+        self.assertEqual(r["l"], run({})["l"]); self.assertEqual(sorted(r["g"]), ["diet:keto", "exclude:gluten", "protein:tofu", "roles:brunch"])
+    def test_named_examples_follow_from_the_tables(self):
+        t = {x["id"]: x["t"] for x in RECS}
+        role = lambda i, x: not DISH[i].get("rev") and (DISH[i]["p"] == x or x in DISH[i].get("a", []))
+        anyp = lambda i, names: any(n in PROT[i].get(k, []) for n in names for k in ("m", "n", "f", "fg"))
+        want = {"chicken mains": [i for i in IDS if role(i, "main") and "chicken" in PROT[i].get("m", [])],
+                "steak mains": [i for i in IDS if role(i, "main") and "beef" in PROT[i].get("m", []) and "steak" in PROT[i].get("s", {}).get("beef", [])],
+                "seafood mains": [i for i in IDS if role(i, "main") and ({"fish", "shellfish"} & set(PROT[i].get("m", [])))],
+                "vegetarian mains": [i for i in IDS if role(i, "main") and PROT[i].get("veg")],
+                "mains, exclude seafood": [i for i in IDS if role(i, "main") and not anyp(i, ["fish", "shellfish"])],
+                "chicken or beef mains, 30 minutes or less": [i for i in IDS if role(i, "main") and ({"chicken", "beef"} & set(PROT[i].get("m", []))) and t[i] and t[i] <= 30]}
+        own = {o["id"] for o in OWN}
+        for name, ids in want.items():
+            self.assertEqual([i for i in run(FR.NAMED[name])["l"] if i not in own], ids, name); self.assertTrue(ids, name)
+
+class C_BrowserRunStillCurrent(unittest.TestCase):
+    """filter_parity.py runs the same engine inside the real app in a browser and records what it compared. This fails if the
+    tables or the engine changed after that run, so a stale browser result cannot pass unnoticed."""
+    def test_recorded_browser_run_matches_these_files(self):
+        self.assertTrue(os.path.exists(P("filter-parity.json")), "run tools/classify/filter_parity.py")
+        rec = json.load(open(P("filter-parity.json"), encoding="utf8"))
+        for name in ("filters.js", "classes.js", "dishes.js", "filter_reference.py"): self.assertEqual(rec["files"][name], sha(P(name)), name + " changed since the browser run")
+        self.assertEqual(rec["differences"], 0); self.assertEqual(rec["existing_filter_differences"], 0)
+        self.assertGreater(rec["cases"], 10000); self.assertEqual(rec["recipes"], 5306)
+        self.assertEqual(rec["cases_compared"], rec["cases"])
+    def test_every_recipe_was_still_found_by_search(self):
+        rec = json.load(open(P("filter-parity.json"), encoding="utf8")); t = rec["title_search"]; held = {i for i, d in DISH.items() if d.get("rev")}
+        self.assertGreaterEqual(t["recipes_searched"], 5306); self.assertEqual(t["not_found_at_all"], [])
+        self.assertEqual(rec["held"]["recipes"], len(held)); self.assertEqual(rec["held"]["not_found_by_any_ingredient"], []); self.assertEqual(rec["held"]["shown_with_a_role"], 0)
+    def test_recorded_counts_are_what_the_tables_give_now(self):
+        rec = json.load(open(P("filter-parity.json"), encoding="utf8")); plain = FR.Reference(RECS, PROT, DISH)
+        for name, sel in FR.NAMED.items():
+            r = plain.run(sel); self.assertEqual(rec["named"][name], {"recipes": len(r["l"]), "held": len(r["h"])}, name)
+
+if __name__ == "__main__":
+    unittest.main(verbosity=1)
