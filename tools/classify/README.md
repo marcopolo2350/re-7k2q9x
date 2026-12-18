@@ -56,4 +56,6 @@ Six recorded defects, each fixed by one narrow rule and a permanent test (`F_Cor
 - A flavouring the steps name but no ingredient line has (dashi, fish sauce, oyster sauce, Worcestershire, gelatin, lard, a meat stock or fat) holds the recipe for review. It is never asserted: the product goes in `fg` (so "exclude" filters stay safe) and the recipe is not labelled vegetarian or vegan until someone checks. Nouns only: "dripping wet" and "(not lard)" do not count. All 17 recipes this holds were read one by one.
 - Not changed: an unspecified "stock cube" offered in the steps (Vegan Lasagna, 52775) is left as it was.
 
+`validation-2026-12-18.json` records the blind sample taken after the corrections were frozen (f4a84f8): 150 recipes, scored once. Main proteins matched on 138 of 141 classified recipes with none wrong (3 differ only on main versus minor); no vegetarian, vegan or seafood label was contradicted. Both reviewers were the same AI model and agreed on every field, so this is one AI reading, not human verification. What it found and was left unfixed is in `OPEN-FINDINGS-2026-12-18.md`.
+
 Dish types are deliberately not part of this stage.

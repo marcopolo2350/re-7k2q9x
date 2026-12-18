@@ -278,6 +278,22 @@ class F_Corrections(unittest.TestCase):
         for i in (53337, 220076, 201204, 201313, 210181, 210459, 210572): self.assertNotIn("steps name", T[i].get("flag", ""), i)   # "dripping" as a verb
         for i in (201128, 201572): self.assertNotIn("steps name", T[i].get("flag", ""), i)                                          # "(not lard)"
 
+class G_BlindSample(unittest.TestCase):
+    """The 2026-12-18 blind sample (AI reviewers, scored once). The table may get better against it, never worse."""
+    V = json.load(open(os.path.join(HERE, "validation-2026-12-18.json"), encoding="utf8"))
+    def test_sample_is_frozen(self):
+        self.assertEqual(len(set(self.V["ids"])), 150); self.assertEqual(set(map(int, self.V["rows"])), set(self.V["ids"]))
+        self.assertEqual(hashlib.sha256(",".join(map(str, self.V["ids"])).encode()).hexdigest()[:16], "1ce6b26280f1fa88")
+    def test_floor(self):
+        sea = {"fish", "shellfish"}; right = vegbad = veganbad = miss = 0
+        for i in self.V["ids"]:
+            c = T[i]; a, b = self.V["rows"][str(i)]
+            if not c.get("flag") and set(c.get("m", [])) in (set(a["main"]), set(b["main"])): right += 1
+            if c.get("veg") and "no" in (a["vegetarian"], b["vegetarian"]): vegbad += 1
+            if c.get("vegan") and "no" in (a["vegan"], b["vegan"]): veganbad += 1
+            if all(sea & set(r["main"] + r["minor"] + r["flavour"] + r["steps_only"]) for r in (a, b)) and not any(has_any(c, g) for g in sea): miss += 1
+        self.assertGreaterEqual(right, self.V["result"]["main_right"]); self.assertEqual((vegbad, veganbad, miss), (0, 0, 0))
+
 class D_Reproducible(unittest.TestCase):
     """Checks that need only committed files, so they run on a clean checkout with no recipe export.
     manifest.json holds fingerprints (hashes), not recipe text."""
