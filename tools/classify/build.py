@@ -21,7 +21,7 @@ def classify_recipe(r):
     subs = {g: sorted(per[g]["subs"]) for g in main + minor}
     why = {g: per[g]["why"] for g in main + minor}
     eggs = "eggs" in per; dairy = "dairy" in per
-    honey = any(re.search(r"\bhoney\b", norm(i[2])) and not re.search(r"honeydew|honeycomb candy", norm(i[2])) for i in r["i"])
+    honey = any(re.search(r"\bhoney\b", norm(i[2])) and not re.search(r"honeydew|honeycomb candy|black honey|asal eswed", norm(i[2])) for i in r["i"])
     # safety checks: never trust an ingredient list that contradicts the title or the steps
     present = set(main) | set(minor) | set(fl)
     named = [g for g in rules.name_hits(r) if g in FLESH and g not in NOFLAG and g not in present]
@@ -30,17 +30,25 @@ def classify_recipe(r):
         if main: st = re.sub(r"(?<!beef )\bsteaks?\b", " ", st, flags=re.I)   # "turn the steaks" refers to the recipe's own protein
         h, _ = line_hits(st, "", rules.savoury(r)); stepg |= {g for g, _ in h if g in FLESH}
     stepg = sorted(stepg - present - NOFLAG)
+    # a flavouring the steps name (dashi, fish sauce, gelatin, lard, a meat stock) that no ingredient line has: held for review, not asserted
+    stepf = {}
+    for st in r.get("st") or []:
+        for w, g in rules.step_flavour(st):
+            if g in present or g in stepg: continue
+            if g == "other animal product" and present: continue      # gelatin in a dish that already has meat changes no label
+            stepf.setdefault(g, w)
     bad = [i[2] for i in r["i"] if unreadable(i[2])]
     stock = any(rules.UNSPEC_STOCK.search(norm(i[2])) and not rules.STOCK_SOURCE.search(norm(i[2])) for i in r["i"])
     flags = []
     if named: flags.append("title names " + ", ".join(named) + " but no ingredient line has it")
     if stepg: flags.append("steps mention " + ", ".join(stepg) + " but no ingredient line has it")
+    if stepf: flags.append("steps name " + ", ".join(sorted(set(stepf.values()))) + " but no ingredient line has it")
     if bad: flags.append("unreadable ingredient line: " + "; ".join(repr(b) for b in bad[:3]))
     if stock and not (main or minor): flags.append("broth or stock with no source named")
     vegq, veganq = rules.packaged(r)
     if vegq and not (main or minor or fl): flags.append("packaged product, contents not known: " + "; ".join(vegq))
     out = {"m": main, "n": minor, "f": fl, "s": subs, "w": why, "e": eggs, "d": dairy, "h": honey,
-           "fg": sorted(set(named) | set(stepg)), "flag": " | ".join(flags), "vq": veganq}
+           "fg": sorted(set(named) | set(stepg) | set(stepf)), "flag": " | ".join(flags), "vq": veganq}
     return out
 
 def finish(c):
