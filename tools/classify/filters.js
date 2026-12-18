@@ -1,4 +1,4 @@
-/* Rose's EATS filter engine, Stage 3b. Stand-alone: the app does not load this file yet.
+/* Rose's EATS filter engine (Stage 3b; own-recipe reading added in Stage 3c). The Recipes tab uses it through rfilters.js.
    It answers one question: given a list of recipes and a set of choices, which recipes match?
    It reads the two classification tables (classes.js = proteins and diet, dishes.js = dish type) and never changes a recipe.
 
@@ -19,8 +19,11 @@
      list      matching recipes, each id once, in the order given
      held      recipes whose dish type is still held for review and that match every OTHER choice. Never listed under a role
                or attribute; the interface can offer them as "not sorted by dish type yet". Empty unless roles/bk/stew is chosen.
-     unchecked the user's own recipes (not in the tables) that match everything that can be known about them, when a diet
-               or exclude choice is active. Their ingredients were never classified, so nothing is claimed about them.
+     unchecked the user's own recipes for which a protein, diet or exclude choice cannot be settled from their ingredients,
+               and which match everything else. Own recipes are not in the tables; the host reads their ingredient lines
+               with the same rules (own.js). Settled: listed or left out like any other recipe. Not settled (no ingredient
+               lines, the rules cannot run, or the recipe would be held for review): never listed, returned here so the
+               interface can show them apart as "not yet checked". Nothing is ever assumed about them.
      ignored   choice values the engine does not know (for example a value saved by an older version). They are skipped. */
 (function (root) {
   "use strict";
@@ -32,8 +35,6 @@
   var MARKS = { eggs: "e", dairy: "d", honey: "h" };
   /* The user's own recipes: the "Type" they chose when adding the recipe decides the role. No second question is asked. */
   var OWN_ROLES = { soup: ["soup"], comfort: ["main"], light: ["main"], lunch: ["main"], quick: ["main"], prep: ["main"], breakfast: ["main"], treats: ["dessert", "snack"] };
-  /* ...and the app's existing main-ingredient guess is all that is known about their protein. */
-  var OWN_MAIN = { chicken: "chicken", steak: "beef", beef: "beef", pork: "pork", lamb: "lamb & goat", seafood: "seafood" };
 
   function arr(v) { return v == null || v === "" || v === false ? [] : Array.isArray(v) ? v.slice() : [v]; }
   function has(a, x) { return a.indexOf(x) !== -1; }
@@ -44,6 +45,8 @@
     var hasTag = host.hasTag || function (r, k) { return has(r.tags || [], k); };
     var isFav = host.isFav || function () { return false; };
     var pantry = host.pantry || function () { return { tier: "", buy: 0 }; };
+    /* host.ownRow(recipe) -> a row shaped like a classes.js row, read from the recipe's own ingredient lines, or null */
+    var ownRow = host.ownRow || function () { return null; };
 
     /* What is known about one recipe. kind: "table" (both tables have it), "own" (added by the user), "none". */
     function facts(r) {
@@ -56,9 +59,11 @@
           veg: !!p.veg && !p.flag, vegan: !!p.vegan && !p.flag && !p.vq };
       }
       if (r.mine) {
-        var roles = OWN_ROLES[r.c] || ["main"], main = [];
-        (r.mn || []).forEach(function (m) { if (OWN_MAIN[m] && !has(main, OWN_MAIN[m])) main.push(OWN_MAIN[m]); });
-        return { kind: "own", held: false, roles: roles, primary: roles[0], bk: r.c === "breakfast", stew: false, main: main, any: main, sub: {}, veg: false, vegan: false };
+        var roles = OWN_ROLES[r.c] || ["main"], o = ownRow(r) || null, flesh = o ? [].concat(o.m || [], o.n || [], o.f || []) : [];
+        /* checked: the ingredient lines were read. sure: and nothing about them is in doubt (the row carries no review flag). */
+        return { kind: "own", held: false, roles: roles, primary: roles[0], bk: r.c === "breakfast", stew: false, checked: !!o, sure: !!o && !o.flag,
+          main: o ? o.m || [] : [], any: o ? flesh.concat(o.fg || []) : [], sub: o ? o.s || {} : {}, e: !!(o && o.e), d: !!(o && o.d), h: !!(o && o.h),
+          animal: flesh.length > 0, veg: !!(o && o.veg && !o.flag), vegan: !!(o && o.vegan && !o.flag && !(o.vq && o.vq.length)) };
       }
       return { kind: "none", held: true, roles: [], primary: "", bk: false, stew: false, main: [], any: [], sub: {}, veg: false, vegan: false };
     }
@@ -81,7 +86,7 @@
     }
 
     function mainHas(f, token) {
-      if (token === "seafood") return f.kind === "own" ? has(f.main, "seafood") : SEAFOOD.some(function (x) { return has(f.main, x); });
+      if (token === "seafood") return SEAFOOD.some(function (x) { return has(f.main, x); });
       var i = token.indexOf(":");
       if (i < 0) return has(f.main, token);
       var g = token.slice(0, i); return has(f.main, g) && has(f.sub[g] || [], token.slice(i + 1));
@@ -106,14 +111,26 @@
       return true;
     }
 
+    /* An own recipe and one diet: 1 it is, -1 it is not (an animal product was read), 0 cannot be settled. */
+    function ownDiet(f, v) {
+      if (!f.checked) return 0;
+      if (v === "vegan") return f.vegan ? 1 : (f.animal || f.e || f.d || f.h) ? -1 : 0;
+      return f.veg ? 1 : f.animal ? -1 : 0;
+    }
     /* "match" | "held" | "unchecked" | "" */
     function verdict(r, s, except) {
       if (!passesExisting(r, s, except)) return "";
-      var f = facts(r), unchecked = false;
-      if (s.protein.length && except !== "protein" && !s.protein.some(function (t) { return mainHas(f, t); })) return "";
+      var f = facts(r), unchecked = false, own = f.kind === "own";
+      if (s.protein.length && except !== "protein" && !s.protein.some(function (t) { return mainHas(f, t); })) {
+        if (own && !f.sure) unchecked = true; else return "";
+      }
       var diet = except === "diet" ? [] : s.diet, excl = except === "exclude" ? [] : s.exclude;
       if (diet.length || excl.length) {
-        if (f.kind !== "table") unchecked = true;
+        if (own) {
+          if (diet.length) { var best = Math.max.apply(null, diet.map(function (v) { return ownDiet(f, v); })); if (best < 0) return ""; if (!best) unchecked = true; }
+          if (excl.length) { if (excl.some(function (t) { return anyHas(f, t); })) return ""; if (!f.sure) unchecked = true; }
+        }
+        else if (f.kind !== "table") unchecked = true;
         else {
           if (diet.length && !diet.some(function (v) { return v === "vegan" ? f.vegan : f.veg; })) return "";
           if (excl.some(function (t) { return anyHas(f, t); })) return "";
@@ -150,6 +167,6 @@
     return { apply: apply, matches: function (r, sel) { return verdict(r, tidy(sel)) === "match"; }, facts: facts, roleLabels: roleLabels, tidy: tidy };
   }
 
-  var api = { version: 1, create: create, ROLES: ROLES, ROLE_NAMES: ROLE_NAMES, PROTEINS: PROTEINS, DIETS: DIETS, EXCLUDE_MARKS: Object.keys(MARKS), OWN_ROLES: OWN_ROLES, OWN_MAIN: OWN_MAIN };
+  var api = { version: 2, create: create, ROLES: ROLES, ROLE_NAMES: ROLE_NAMES, PROTEINS: PROTEINS, DIETS: DIETS, EXCLUDE_MARKS: Object.keys(MARKS), OWN_ROLES: OWN_ROLES };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.RFILTER = api;
 })(typeof window !== "undefined" ? window : this);

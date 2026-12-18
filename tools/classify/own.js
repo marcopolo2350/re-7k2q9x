@@ -1,0 +1,195 @@
+/* Rose's EATS: reading the ingredients of a recipe the user typed in (Stage 3c).
+   The library's 5,306 recipes are classified ahead of time (classes.js). A recipe the user adds is not in that table,
+   so this file applies the same Stage 1 rules to it in the app: the patterns come from ownrules.js (generated from
+   rules.py / roles.py / build.py) and the logic below follows those three files line by line. test_own.py runs this
+   file on every library recipe and compares the answer with the Python.
+
+   ROWN.classify(r) returns a row shaped like a classes.js row, or null when this browser cannot run the patterns or
+   the recipe has no ingredient lines. null always means "not checked": nothing is ever assumed. */
+(function (root) {
+  "use strict";
+  const D = root.ROWN_RULES || (typeof require === "function" ? require("./ownrules.js") : null);
+  /* Python's \b and \w follow Unicode letters ("consommé" ends at a word boundary); JavaScript's do not. Rewrite both. */
+  const WC = "\\p{L}\\p{N}_";
+  const WB = "(?:(?<=[" + WC + "])(?![" + WC + "])|(?<![" + WC + "])(?=[" + WC + "]))";
+  function conv(src) {
+    let o = "", cls = false;
+    for (let i = 0; i < src.length; i++) {
+      const c = src[i];
+      if (c === "\\") { const n = src[++i]; if (n === "b" && !cls) o += WB; else if (n === "w") o += cls ? WC : "[" + WC + "]"; else o += "\\" + n; continue; }
+      if (c === "[" && !cls) cls = true; else if (c === "]" && cls) cls = false;
+      o += c;
+    }
+    return o;
+  }
+  const CACHE = new Map();
+  function rx(src, flags) { const k = (flags || "") + "\u0001" + src; let r = CACHE.get(k); if (!r) { r = new RegExp(conv(src), "u" + (flags || "")); CACHE.set(k, r); } return r; }
+  const search = (src, t) => rx(src).exec(t);
+  const finditer = (src, t) => Array.from(t.matchAll(rx(src, "g")));
+  const sub = (src, rep, t, fl) => t.replace(rx(src, "g" + (fl || "")), typeof rep === "function" ? (...a) => rep(a) : () => rep);
+  const fullmatch = (src, t) => rx("^(?:" + src + ")$").exec(t);
+  const norm = s => String(s == null ? "" : s).toLowerCase().replace(/’/g, "'").replace(/\s+/gu, " ").trim();
+  const line = x => Array.isArray(x) ? x : [x.q, x.u, x.item, x.note];
+  let READY = null;
+  function ready() {
+    if (READY !== null) return READY;
+    try { if (!D) throw new Error("no rules"); [D.FLAVOR, D.FLAVOR2, D.NOTMEAT, D.NONDAIRY, D.LISTBROTH, D.STEAKOF, D.STEP_FLAV, D.DESCRIPTOR].forEach(p => rx(p)); D.RULES.forEach(x => rx(x[2])); D.PACK_VEG.concat(D.PACK_VEGAN).forEach(x => rx(x[0])); READY = true; } catch (e) { READY = false; }
+    return READY;
+  }
+
+  /* ---- rules.py ---- */
+  const OTHERFLESH = () => new Set(D.OTHERFLESH);
+  function savoury(r) { let n = 0; for (const x of r.i) { const t = norm(line(x)[2]); if (search(D.SAVOURY, t) && !t.includes("mincemeat")) n++; } return n >= 2; }
+  function lineHits(item, note, meatMince) {
+    let t = norm(item);
+    for (const [p, to] of D.REWRITE) t = sub(p, /^\\(\d)$/.test(to) ? a => a[+to[1]] : to, t);
+    if (!search("mince ?pies?", t)) t = sub("\\bmince ?meat\\b", meatMince ? "minced meat" : " ", t);
+    if (note && search(D.STOCKWORD, norm(note)) && fullmatch("(" + D.ANIMALS + ")s?", t)) t = t + ", " + norm(note);
+    const flav = new Set();
+    for (const m of finditer(D.FLAVOR, t)) flav.add(m[1]);
+    for (const m of finditer(D.FLAVOR2, t)) flav.add(m[1]);
+    if (search(D.LISTBROTH, t)) { for (const m of finditer("\\b(" + D.ANIMALS + ")\\b", t)) flav.add(m[1]); t = "broth"; }
+    let t2 = sub(D.FLAVOR, " ", t); t2 = sub(D.FLAVOR2, " ", t2); t2 = sub(D.NOTMEAT, " ", t2);
+    t2 = sub(D.STEAKOF, a => a[1], t2);
+    const t3 = sub(D.NONDAIRY, " ", t2);
+    let hits = new Map(); const seen = new Set(); let beefword = null;
+    for (const [g, s, p] of D.RULES) {
+      if (seen.has(g)) continue;
+      const m = search(p, g === "dairy" ? t3 : t2);
+      if (m) { hits.set(g + "|" + s, [g, s]); seen.add(g); if (g === "beef") beefword = m[0]; }
+    }
+    if (search("\\b(lobster|crayfish|crab|shrimp|prawn|anchovy) butter\\b", t)) hits.set("dairy|dairy", ["dairy", "dairy"]);
+    const groups = new Set([...hits.values()].map(h => h[0]));
+    const other = OTHERFLESH();
+    if (hits.has("beef|steak") && fullmatch("steaks?", beefword || "") && [...groups].some(g => other.has(g)) && !search("\\b(beef|ox)\\b", t2)) hits.delete("beef|steak");
+    if (groups.has("unspecified meat") && [...groups].some(g => g !== "unspecified meat" && (D.MEATGROUPS.includes(g) || D.SEAGROUPS.includes(g)))) for (const [k, h] of [...hits]) if (h[0] === "unspecified meat") hits.delete(k);
+    return [[...hits.values()], flav];
+  }
+  function nameHits(r) { const [h] = lineHits(r.n, "", false); return new Set(h.map(x => x[0])); }
+  const flavGroup = w => Object.prototype.hasOwnProperty.call(D.FLAVGROUP, w) ? D.FLAVGROUP[w] : "other animal product";
+  function stepFlavour(step) {
+    let t = norm(step); t = sub(D.NOTMEAT, " ", t); const out = [];
+    for (const m of finditer(D.STEP_STOCK, t)) out.push([m[0], flavGroup(m[1])]);
+    for (const m of finditer(D.STEP_FLAV, sub(D.STEP_STOCK, " ", t))) out.push([m[1], flavGroup(m[1])]);
+    return out;
+  }
+  function unreadable(item) {
+    let t = norm(item); t = sub("\\(.*?\\)", " ", t); t = sub("[\\d.,/\\-–½¼¾]+", " ", t); t = sub(D.DESCRIPTOR, " ", t);
+    return sub("[^a-zà-ÿ]", "", t).length < 3;
+  }
+  function packaged(r) {
+    const vegq = new Set(), veganq = new Set(), sweet = !savoury(r);
+    for (const x of r.i) {
+      const t = norm(line(x)[2]);
+      if (search("\\bsee above\\b|\\brecipe\\b|\\bhomemade\\b(?! or)", t)) continue;
+      for (const [p, name] of D.PACK_VEG) if (search(p, t) && (!name.startsWith("jarred mincemeat") || sweet)) vegq.add(name);
+      for (const [p, name] of D.PACK_VEGAN) if (search(p, t)) veganq.add(name);
+    }
+    return [[...vegq].sort(), [...veganq].sort()];
+  }
+
+  /* ---- roles.py ---- */
+  function unitAmount(u) {
+    const m = fullmatch("\\s*(\\d+(?:[.,]\\d+)?)?\\s*([½¼¾⅓⅔⅛])?(?:\\s*(?:-|–|to)\\s*(\\d+(?:[.,]\\d+)?)\\s*([½¼¾⅓⅔⅛])?)?\\s*([a-z]+)\\.?\\s*", u);
+    if (!m || !(m[1] || m[2])) return null;
+    const num = s => parseFloat(String(s || "0").replace(",", "."));
+    const a = num(m[1]) + (D.VULGAR[m[2]] || 0);
+    const b = (m[3] || m[4]) ? num(m[3]) + (D.VULGAR[m[4]] || 0) : a;
+    return [(a + b) / 2, m[5]];
+  }
+  function grams(q, u, item, note) {
+    const t = norm(item); u = String(u || "").toLowerCase().trim();
+    if (q == null && u) { const ua = unitAmount(u); if (ua) { q = ua[0]; u = ua[1]; } }
+    const m = search(D.INLINE, t);
+    if (m) {
+      const a = parseFloat(m[1].replace(",", ".")), b = m[2] ? parseFloat(m[2].replace(",", ".")) : a;
+      const w = (a + b) / 2 * D.G_PER[m[3]];
+      const each = search("\\bea\\.|\\beach\\b", t);
+      return w * ((each && q) ? q : 1);
+    }
+    if (q == null) return null;
+    const u0 = u ? u.split(/\s+/u)[0] : "";
+    if (Object.prototype.hasOwnProperty.call(D.G_PER, u0)) return q * D.G_PER[u0];
+    if (u0 === "cup" || u0 === "cups") return q * 140;
+    if (u0 === "can" || u0 === "tin" || u0 === "jar") return q * 140;
+    if (u0 === "package" || u0 === "packet" || u0 === "pack") return q * 340;
+    if (["slice", "slices", "strip", "strips", "rasher", "rashers"].includes(u0)) return q * (search("bacon|pancetta|streaky", t) ? 15 : search("ham|prosciutto|salami", t) ? 25 : 30);
+    if (["", "piece", "pieces", "large", "small", "medium", "whole"].includes(u0)) {
+      if (search(D.SLICED, t) && search("sausage|sucuk|chorizo|salami|pepperoni|kielbasa|wurst", t)) return q * 10;
+      if (search(D.SLICED, t) && search("\\bslices? ", t)) return q * (search("bacon|pancetta", t) ? 15 : 25);
+      for (const src of [t, norm(note || "")]) for (const [p, g] of D.PIECE) if (src && search(p, src)) return q * g;
+    }
+    return null;
+  }
+  function roles(r) {
+    const per = new Map(), flav = new Set(), mm = savoury(r), garnish = new Set(D.GARNISH_SUBS), FLESH = new Set(D.FLESH);
+    for (const x of r.i) {
+      const [q, u, item, note] = line(x);
+      const [hits, f] = lineHits(item, note, mm); f.forEach(w => flav.add(w));
+      const opt = !!search(D.OPTIONAL, sub("\\(optional:[^)]*\\)", " ", norm(String(item == null ? "" : item) + " " + (note || ""))));
+      for (const [g, s] of hits) {
+        let d = per.get(g); if (!d) { d = { subs: new Set(), g: 0, known: false, allopt: true, lines: 0, garn: true }; per.set(g, d); }
+        if (!garnish.has(g + "|" + s) || (g === "fish" && !search(D.FISH_GARNISH, norm(item)))) d.garn = false;
+        d.subs.add(s); d.lines++;
+        if (!opt) d.allopt = false;
+        if (FLESH.has(g)) { const w = grams(q, u, item, note); if (w != null) { d.g += w; d.known = true; } }
+      }
+    }
+    const named = nameHits(r), serv = r.s || 4;
+    for (const [g, d] of per) {
+      if (!FLESH.has(g)) { d.role = "present"; continue; }
+      if (d.allopt) { d.role = "minor"; d.why = "optional or garnish"; }
+      else if (named.has(g)) { d.role = "main"; d.why = "named in title"; }
+      else if (d.known && (d.g >= 225 || d.g / serv >= 55)) { d.role = "main"; d.why = "amount"; }
+      else if (d.known && d.g < 115 && d.g / serv < 30) { d.role = "minor"; d.why = "small amount"; }
+      else if (d.garn) { d.role = "minor"; d.why = "cured or garnish type, not in title"; }
+      else { d.role = "main"; d.why = d.known ? "middling amount" : "amount unknown"; }
+    }
+    let solid = false;
+    for (const [g, d] of per) if (FLESH.has(g) && d.role === "main" && ["named in title", "amount", "middling amount"].includes(d.why)) solid = true;
+    for (const [g, d] of per) if (FLESH.has(g) && d.why === "amount unknown") { if (solid) { d.role = "minor"; d.why = "amount not given, another protein is the main"; } else d.why = "amount not given, only protein in the dish"; }
+    return [per, flav];
+  }
+
+  /* ---- build.py: classify_recipe + finish ---- */
+  function classify(r0) {
+    if (!r0 || !ready()) return null;
+    const r = { n: String(r0.n || ""), s: r0.s, i: (r0.i || []).map(line).map(x => [x[0], x[1], String(x[2] == null ? "" : x[2]), x[3] == null ? "" : String(x[3])]).filter(x => x[2] !== "(no ingredients)"), st: r0.st || [] };
+    if (!r.i.length) return null;
+    try {
+      const [per, flav] = roles(r);
+      const main = D.FLESH.filter(g => per.has(g) && per.get(g).role === "main").sort();
+      const minor = D.FLESH.filter(g => per.has(g) && per.get(g).role === "minor").sort();
+      const fl = [...new Set([...flav].map(flavGroup))].filter(g => !main.includes(g) && !minor.includes(g)).sort();
+      const subs = {}; main.concat(minor).forEach(g => subs[g] = [...per.get(g).subs].sort());
+      const eggs = per.has("eggs"), dairy = per.has("dairy");
+      const honey = r.i.some(x => { const t = norm(x[2]); return search("\\bhoney\\b", t) && !search("honeydew|honeycomb candy|black honey|asal eswed", t); });
+      const present = new Set([...main, ...minor, ...fl]), FLESH = new Set(D.FLESH), NOFLAG = new Set(D.NOFLAG);
+      const named = [...nameHits(r)].filter(g => FLESH.has(g) && !NOFLAG.has(g) && !present.has(g));
+      const sav = savoury(r);
+      let stepg = new Set();
+      for (let st of r.st) { if (main.length) st = sub("(?<!beef )\\bsteaks?\\b", " ", String(st), "i"); const [h] = lineHits(st, "", sav); h.forEach(x => { if (FLESH.has(x[0])) stepg.add(x[0]); }); }
+      stepg = [...stepg].filter(g => !present.has(g) && !NOFLAG.has(g)).sort();
+      const stepf = new Map();
+      for (const st of r.st) for (const [w, g] of stepFlavour(st)) { if (present.has(g) || stepg.includes(g)) continue; if (g === "other animal product" && present.size) continue; if (!stepf.has(g)) stepf.set(g, w); }
+      const bad = r.i.filter(x => unreadable(x[2]));
+      const stock = r.i.some(x => { const t = norm(x[2]); return search(D.UNSPEC_STOCK, t) && !search(D.STOCK_SOURCE, t); });
+      const [vegq, veganq] = packaged(r);
+      const flag = !!(named.length || stepg.length || stepf.size || bad.length || (stock && !(main.length || minor.length)) || (vegq.length && !(main.length || minor.length || fl.length)));
+      const animal = main.length || minor.length || fl.length;
+      const veg = !animal && !flag, plain = veg && !eggs && !dairy && !honey;
+      const o = {};
+      if (main.length) o.m = main; if (minor.length) o.n = minor; if (fl.length) o.f = fl;
+      const fg = [...new Set([...named, ...stepg, ...stepf.keys()])].sort(); if (fg.length) o.fg = fg;
+      if (Object.keys(subs).length) o.s = subs;
+      if (eggs) o.e = 1; if (dairy) o.d = 1; if (honey) o.h = 1;
+      if (veg) o.veg = 1; if (plain && !veganq.length) o.vegan = 1;
+      if (flag) o.flag = "1";
+      if (plain && veganq.length) o.vq = veganq;
+      return o;
+    } catch (e) { return null; }
+  }
+  const api = { classify, ready };
+  root.ROWN = api;
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+})(typeof window !== "undefined" ? window : globalThis);

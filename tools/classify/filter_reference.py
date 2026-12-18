@@ -16,7 +16,8 @@ MARKS = {"eggs": "e", "dairy": "d", "honey": "h"}
 # The user's own recipes are not in the tables. The "Type" chosen when the recipe was added gives the role (decision 2026-12-18).
 OWN_ROLES = {"soup": ["soup"], "comfort": ["main"], "light": ["main"], "lunch": ["main"], "quick": ["main"], "prep": ["main"],
              "breakfast": ["main"], "treats": ["dessert", "snack"]}
-OWN_MAIN = {"chicken": "chicken", "steak": "beef", "beef": "beef", "pork": "pork", "lamb": "lamb & goat", "seafood": "seafood"}
+# Their protein and diet come from their own ingredient lines, read with the Stage 1 rules (decision 2026-12-18, Stage 3c).
+# own_rows: {id: row or None}. None = not read. A row with a flag = read, but something is in doubt. Neither is ever assumed.
 
 
 def as_list(v):
@@ -25,7 +26,7 @@ def as_list(v):
 
 
 class Reference:
-    def __init__(self, recipes, protein=None, dish=None, fav=()):
+    def __init__(self, recipes, protein=None, dish=None, fav=(), own_rows=None):
         P = build_dish.load_protein() if protein is None else protein
         D = build_dish.load_dishes() if dish is None else dish
         self.order = []; seen = set()
@@ -57,17 +58,43 @@ class Reference:
         self.mark = {name: {i for i in self.tabled if P[i].get(k)} for name, k in MARKS.items()}
         self.veg = {i for i in self.tabled if P[i].get("veg") and not P[i].get("flag")}
         self.vegan = {i for i in self.tabled if P[i].get("vegan") and not P[i].get("flag") and not P[i].get("vq")}
-        self.own_main = {}
-        for i in self.own:
-            for m in self.rec[i].get("mn") or []:
-                if m in OWN_MAIN: self.own_main.setdefault(OWN_MAIN[m], set()).add(i)
+        rows = own_rows or {}
+        self.orow = {i: (rows.get(i) or rows.get(str(i)) or None) for i in self.own}
+        self.own_sure = {i for i in self.own if self.orow[i] is not None and not self.orow[i].get("flag")}
         self.fav = set(fav)
+
+    # ---- own recipes, one question at a time: "yes", "no" or "unknown"
+    def own_main_yes(self, i, tok):
+        o = self.orow[i]
+        if o is None: return False
+        m = o.get("m", [])
+        if tok == "seafood": return "fish" in m or "shellfish" in m
+        if ":" in tok:
+            g, sub = tok.split(":", 1); return g in m and sub in o.get("s", {}).get(g, [])
+        return tok in m
+
+    def own_diet(self, i, d):
+        o = self.orow[i]
+        if o is None: return "unknown"
+        animal = bool(o.get("m") or o.get("n") or o.get("f")); flag = bool(o.get("flag"))
+        if d == "vegan":
+            if o.get("vegan") and not flag and not o.get("vq"): return "yes"
+            return "no" if (animal or o.get("e") or o.get("d") or o.get("h")) else "unknown"
+        if o.get("veg") and not flag: return "yes"
+        return "no" if animal else "unknown"
+
+    def own_has(self, i, tok):
+        o = self.orow[i]
+        if o is None: return False
+        if tok in MARKS: return bool(o.get(MARKS[tok]))
+        anyrole = [p for k in ("m", "n", "f", "fg") for p in o.get(k, [])]
+        return ("fish" in anyrole or "shellfish" in anyrole) if tok == "seafood" else tok in anyrole
 
     # ---- one set per choice value
     def main_set(self, tok):
-        if tok == "seafood": return self.main["fish"] | self.main["shellfish"] | self.own_main.get("seafood", set())
+        if tok == "seafood": return self.main["fish"] | self.main["shellfish"]
         if ":" in tok: return self.sub.get(tok, set())
-        return self.main[tok] | self.own_main.get(tok, set())
+        return self.main[tok]
 
     def any_set(self, tok):
         if tok in MARKS: return self.mark[tok]
@@ -113,6 +140,20 @@ class Reference:
         if s["time"]: base = {i for i in base if rec[i].get("t") and rec[i]["t"] <= s["time"]}
         if s["fav"]: base &= self.fav
         if s["nu"]: base = {i for i in base if rec[i].get("isNew")}
+        # the user's own recipes take a separate road: each question is settled from their own ingredient lines or left open
+        mine = base & self.own; base -= self.own; open_ = set()
+        if s["protein"]:
+            yes = {i for i in mine if any(self.own_main_yes(i, t) for t in s["protein"])}
+            maybe = (mine - yes) - self.own_sure
+            mine = yes | maybe; open_ |= maybe
+        if s["diet"]:
+            ans = {i: [self.own_diet(i, d) for d in s["diet"]] for i in mine}
+            mine = {i for i in mine if "yes" in ans[i] or "unknown" in ans[i]}
+            open_ |= {i for i in mine if "yes" not in ans[i]}
+        if s["exclude"]:
+            mine = {i for i in mine if not any(self.own_has(i, t) for t in s["exclude"])}
+            open_ |= mine - self.own_sure
+        open_ &= mine
         if s["protein"]: base &= set().union(*(self.main_set(t) for t in s["protein"]))
         unchecked = set()
         if s["diet"] or s["exclude"]:
@@ -120,6 +161,7 @@ class Reference:
             base &= self.tabled
             if s["diet"]: base &= set().union(*(self.vegan if d == "vegan" else self.veg for d in s["diet"]))
             for t in s["exclude"]: base -= self.any_set(t)
+        base |= mine - open_; unchecked |= open_
         held = set()
         if s["roles"] or s["bk"] or s["stew"]:
             held = base & self.held
