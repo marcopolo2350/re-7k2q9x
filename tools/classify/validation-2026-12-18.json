@@ -1,0 +1,4710 @@
+{
+"about": "Stage 3a blind check of the corrected protein table. Rules and table frozen in f4a84f8 before the ids were drawn; reviewers started after this file was committed.",
+"caveat": "Both reviewers are the same AI model and gave identical answers on every field for all 150 recipes, so they count as one reading, not two. Nothing is human-verified.",
+"date": "2026-12-18",
+"frozen_commit": "f4a84f8",
+"how": "150 ids drawn at random from the 3149 recipes not named in any earlier sample, exam, review batch, report or test (2157 excluded). Two independent AI reviewers read each recipe (name, ingredients, steps) without seeing the table, the corrections or each other. Scored once. AI reviewers only: nothing here is human-verified.",
+"ids": [
+202428,
+210887,
+7206,
+3560,
+201883,
+3218,
+200004,
+210662,
+200095,
+202033,
+3261,
+200943,
+210424,
+210122,
+210391,
+220096,
+53323,
+210088,
+210733,
+200284,
+7036,
+201806,
+201439,
+3169,
+3500,
+3375,
+202043,
+201114,
+3336,
+3109,
+210396,
+210759,
+3605,
+220171,
+7010,
+53394,
+201796,
+200953,
+53209,
+210624,
+201324,
+3585,
+52776,
+210817,
+3508,
+52824,
+200379,
+3330,
+201424,
+200423,
+210475,
+3143,
+210480,
+53137,
+201330,
+210142,
+61,
+53239,
+202294,
+201046,
+202399,
+201295,
+210607,
+200235,
+210687,
+201247,
+53043,
+200231,
+210865,
+201971,
+200339,
+52830,
+201487,
+52900,
+52854,
+200086,
+210801,
+220120,
+201609,
+220128,
+52768,
+201935,
+210147,
+202012,
+200889,
+210746,
+200485,
+201710,
+53249,
+201855,
+200862,
+210315,
+53558,
+202333,
+7159,
+200859,
+210591,
+7175,
+200077,
+3535,
+202312,
+210598,
+3486,
+202017,
+210601,
+200511,
+3312,
+210843,
+210698,
+200649,
+201320,
+220103,
+220014,
+200194,
+210881,
+200323,
+200221,
+201733,
+202361,
+201965,
+210789,
+200961,
+200878,
+200270,
+210187,
+210003,
+200882,
+210312,
+201531,
+201785,
+200396,
+201803,
+3622,
+201225,
+53248,
+53362,
+52936,
+220183,
+3464,
+210920,
+16,
+220225,
+53495,
+200213,
+210301,
+202211,
+210128,
+210773,
+201713,
+53580
+],
+"result": {
+"classified": 141,
+"held": 9,
+"main_right": 138,
+"main_role_split": 3,
+"main_wrong": 0,
+"seafood_any_role_missed": 0,
+"seafood_any_role_reviewers": 19,
+"seafood_main": 16,
+"seafood_main_false": 0,
+"vegan_false": 0,
+"vegan_labelled": 14,
+"vegetarian_false": 0,
+"vegetarian_labelled": 74
+},
+"rows": {
+"16": [
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"beef"
+],
+"minor": [],
+"note": "Egg appears only in the title (egg roll); no egg in the dish.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"beef"
+],
+"minor": [],
+"note": "'Egg roll' is only the dish name; no egg listed.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"200004": [
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"chicken"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"chicken"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"200077": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": true,
+"main": [
+"chicken"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": true,
+"main": [
+"chicken"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"200086": [
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": true,
+"main": [
+"duck & other poultry"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": true,
+"main": [
+"duck & other poultry"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"200095": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"200194": [
+{
+"confidence": "high",
+"dairy": false,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [
+"beef"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": false,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [
+"beef"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"200213": [
+{
+"confidence": "high",
+"dairy": false,
+"eggs": true,
+"flavour": [
+"fish"
+],
+"honey": false,
+"main": [
+"pork"
+],
+"minor": [],
+"note": "1 lb bacon; Worcestershire sauce counted as fish flavouring.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": false,
+"eggs": true,
+"flavour": [
+"fish"
+],
+"honey": false,
+"main": [
+"pork"
+],
+"minor": [],
+"note": "Worcestershire sauce counted as fish flavouring.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"200221": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [
+"chicken"
+],
+"minor": [],
+"note": "Steps also use ghee and garlic not in the ingredient list.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [
+"chicken"
+],
+"minor": [],
+"note": "Steps also use ghee, which is not in the ingredient list.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"200231": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "Dairy is only the crème fraîche or sour cream garnish.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "Only dairy is the creme fraiche or sour cream garnish; 'broth' in the steps is the bean cooking water.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"200235": [
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "yes",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "yes",
+"vegetarian": "yes"
+}
+],
+"200270": [
+{
+"confidence": "low",
+"dairy": false,
+"eggs": false,
+"flavour": [
+"chicken"
+],
+"honey": false,
+"main": [
+"beef",
+"pork"
+],
+"minor": [],
+"note": "Beef is two filet mignon medallions plus optional jerked beef, so main versus minor is arguable; chicken is bouillon only.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "low",
+"dairy": false,
+"eggs": false,
+"flavour": [
+"chicken"
+],
+"honey": false,
+"main": [
+"beef",
+"pork"
+],
+"minor": [],
+"note": "Beef is 2 filet mignon medallions plus optional jerked beef, so main versus minor is arguable; chicken bouillon as flavouring.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"200284": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "Uses butter, not suet.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "Uses butter, no suet listed.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"200323": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"200339": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"200379": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [
+"chicken"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [
+"chicken"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"200396": [
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "yes",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "yes",
+"vegetarian": "yes"
+}
+],
+"200423": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"200485": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [
+"beef"
+],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "Gravy made with beef broth.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [
+"beef"
+],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "Beef broth gravy only.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"200511": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"200649": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"200859": [
+{
+"confidence": "low",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"beef",
+"chicken",
+"fish",
+"lamb & goat"
+],
+"minor": [],
+"note": "One 500 g line offers alternatives: beef, lamb or chicken, or smoked fish; only one is used. 'Water or broth' has no source named.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "low",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"beef",
+"chicken",
+"fish",
+"lamb & goat"
+],
+"minor": [],
+"note": "One 500 g line offers alternatives: beef, lamb or chicken, or smoked fish; also 'water or broth' with no source named.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"200862": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"200878": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "Butter listed with margarine as an alternative.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "Butter is the listed fat, with margarine as an alternative.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"200882": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"200889": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"200943": [
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"pork"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"pork"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"200953": [
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "Steps mention ground beef and meat sauces only as a comparison or use; no meat is in the dish.",
+"steps_only": [],
+"vegan": "yes",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "Steps mention ground beef and meat sauces only as a comparison or serving use; no meat is used.",
+"steps_only": [],
+"vegan": "yes",
+"vegetarian": "yes"
+}
+],
+"200961": [
+{
+"confidence": "low",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"pork"
+],
+"minor": [],
+"note": "Only 2 strips of ham or bacon, but ham is in the title and is the only meat; the line also offers vegetarian bacon.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "low",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"pork"
+],
+"minor": [],
+"note": "Only 2 strips of ham or bacon (vegetarian bacon offered as alternative), but ham is in the title and is the only meat.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"201046": [
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": true,
+"main": [
+"fish"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": true,
+"main": [
+"fish"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"201114": [
+{
+"confidence": "high",
+"dairy": false,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [
+"chicken"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": false,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [
+"chicken"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"201225": [
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"lamb & goat"
+],
+"minor": [],
+"note": "Tzatziki is a serving suggestion in the steps only, not an ingredient.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"lamb & goat"
+],
+"minor": [],
+"note": "Tzatziki is only a serving suggestion in the steps.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"201247": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [
+"chicken"
+],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "Chicken stock.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [
+"chicken"
+],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "Chicken stock is the only animal flesh product.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"201295": [
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"beef"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"beef"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"201320": [
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"game & other meat"
+],
+"minor": [],
+"note": "Whole rabbit including its internal organs.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"game & other meat"
+],
+"minor": [],
+"note": "Whole rabbit including its organs.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"201324": [
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "yes",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "yes",
+"vegetarian": "yes"
+}
+],
+"201330": [
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [
+"fish"
+],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "Worcestershire sauce (anchovy).",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [
+"fish"
+],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "Worcestershire sauce contains anchovy.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"201424": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"201439": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"beef"
+],
+"minor": [],
+"note": "Thousand Island dressing is a bought product that normally contains egg; not counted.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"beef"
+],
+"minor": [],
+"note": "Bought Thousand Island dressing is usually mayonnaise-based (egg) but egg is not listed.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"201487": [
+{
+"confidence": "low",
+"dairy": true,
+"eggs": true,
+"flavour": [
+"other animal product"
+],
+"honey": false,
+"main": [
+"chicken"
+],
+"minor": [],
+"note": "'Forcemeat of fowl' read as chicken (could be other poultry); 'clear soup'/stock has no source named; dairy from bechamel sauce.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "low",
+"dairy": true,
+"eggs": true,
+"flavour": [
+"other animal product"
+],
+"honey": false,
+"main": [
+"chicken"
+],
+"minor": [],
+"note": "Forcemeat of 'fowl' read as chicken (could be other poultry); clear soup/stock has no source named; dairy is from the bechamel sauce.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"201531": [
+{
+"confidence": "high",
+"dairy": false,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "Margarine and bought puff pastry may contain milk; egg makes it non-vegan anyway.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": false,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "Margarine and bought puff pastry may contain milk; egg makes it non-vegan anyway.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"201609": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"fish"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"fish"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"201710": [
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"pork"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"pork"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"201713": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"pork"
+],
+"minor": [],
+"note": "Pork broth is also pork, already in main.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"pork"
+],
+"minor": [],
+"note": "Pork broth is the same group as the main; bought pie crusts may contain lard.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"201733": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "Steps mention an optional pastry-lined dish; pastry is not in the ingredient list.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "Steps mention an optional pastry-lined dish; pastry is not in the ingredient list.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"201785": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "Butter or margarine counted as dairy; cake mix prepared per box usually needs eggs, not listed.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "Dairy from 'butter or margarine'; the box cake mix is prepared per the box, which usually calls for eggs not listed here.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"201796": [
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "yes",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "yes",
+"vegetarian": "yes"
+}
+],
+"201803": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "Cream stabilizer and Rote Grütze mix are normally starch-based, not gelatin.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "low",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "Rote Gruetze dessert powder and cream stabilizer are normally starch-based, but a bought mix could contain gelatin.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"201806": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"201855": [
+{
+"confidence": "low",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [
+"turkey"
+],
+"minor": [
+"chicken"
+],
+"note": "Chicken appears only as an alternative to turkey in the stuffing and the stock.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "low",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [
+"turkey"
+],
+"minor": [
+"chicken"
+],
+"note": "Chicken appears only as an alternative (shredded cooked chicken or turkey in the stuffing; turkey or chicken stock).",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"201883": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"201935": [
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "yes",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "yes",
+"vegetarian": "yes"
+}
+],
+"201965": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"201971": [
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "yes",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "Bought puris, sev and chutneys are normally plant-based.",
+"steps_only": [],
+"vegan": "yes",
+"vegetarian": "yes"
+}
+],
+"202012": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"fish"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"fish"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"202017": [
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [
+"beef"
+],
+"honey": false,
+"main": [
+"game & other meat",
+"pork"
+],
+"minor": [],
+"note": "Pork head plus pig offal (liver, heart, lungs, intestines) and beef stock.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [
+"beef"
+],
+"honey": false,
+"main": [
+"game & other meat",
+"pork"
+],
+"minor": [],
+"note": "Pig offal (liver, heart, lungs, intestines) counted as game & other meat; beef stock as flavouring.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"202033": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"chicken"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"chicken"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"202043": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "Dairy is butter as an alternative to shortening.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "Dairy from 'shortening or butter'; shortening assumed vegetable.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"202211": [
+{
+"confidence": "high",
+"dairy": false,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": false,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"202294": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"chicken"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"chicken"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"202312": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"202333": [
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "yes",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "yes",
+"vegetarian": "yes"
+}
+],
+"202361": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"fish"
+],
+"minor": [],
+"note": "Also Worcestershire sauce (fish, already main).",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"fish"
+],
+"minor": [],
+"note": "Tuna is main; Worcestershire sauce is also fish.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"202399": [
+{
+"confidence": "high",
+"dairy": false,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "Egg in the wrapper batter.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": false,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "Egg in the pancake wrapper batter.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"202428": [
+{
+"confidence": "high",
+"dairy": false,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "The 'milk' in the steps is the coconut milk.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": false,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "The 'milk' in the steps is the coconut milk.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"210003": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": true,
+"main": [],
+"minor": [],
+"note": "Honey goes into the boiling water.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": true,
+"main": [],
+"minor": [],
+"note": "Honey goes in the boiling water.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"210088": [
+{
+"confidence": "high",
+"dairy": false,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": false,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "Egg whites.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"210122": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"210128": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"fish"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"fish"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"210142": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [
+"beef",
+"fish"
+],
+"honey": false,
+"main": [
+"shellfish"
+],
+"minor": [],
+"note": "Broth line offers beef broth or fish stock as alternatives.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [
+"beef",
+"fish"
+],
+"honey": false,
+"main": [
+"shellfish"
+],
+"minor": [],
+"note": "The broth line offers beef broth or fish stock as alternatives; both recorded as flavour.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"210147": [
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "yes",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "yes",
+"vegetarian": "yes"
+}
+],
+"210187": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"pork"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"pork"
+],
+"minor": [],
+"note": "Bacon is only about 30 g per serving but is in the title and the only meat.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"210301": [
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"fish"
+],
+"minor": [],
+"note": "Fresh tagliatelle may contain egg; not counted.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"fish"
+],
+"minor": [],
+"note": "Fresh tagliatelle often contains egg; not listed.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"210312": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"chicken"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"chicken"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"210315": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"beef"
+],
+"minor": [],
+"note": "Dairy only from 'clarified butter or oil' for browning; beef stock is the same group as the main.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"beef"
+],
+"minor": [],
+"note": "Dairy only from 'clarified butter or oil' for browning.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"210391": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"210396": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"lamb & goat"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"lamb & goat"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"210424": [
+{
+"confidence": "high",
+"dairy": false,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [
+"pork"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": false,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [
+"pork"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"210475": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"chicken"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"chicken"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"210480": [
+{
+"confidence": "low",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [
+"pork"
+],
+"minor": [
+"unspecified meat"
+],
+"note": "Smoked pork neck and belly plus sausage trimmings (pork); 'leftover roast of your choice' / 'other suitable meat' has no animal named.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "low",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [
+"pork"
+],
+"minor": [
+"unspecified meat"
+],
+"note": "Smoked pork and sausage trimmings counted as pork; 'leftover roast of your choice' has no animal named.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"210591": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"beef"
+],
+"minor": [],
+"note": "Dairy is only the clarified butter offered as an alternative to vegetable oil.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"beef"
+],
+"minor": [],
+"note": "Dairy only if clarified butter is chosen instead of vegetable oil.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"210598": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"210601": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "Lamb's lettuce is a salad leaf, not meat; cheese is mild Gouda or similar.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "Lamb's lettuce is a salad leaf, not meat.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"210607": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"210624": [
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "yes",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "yes",
+"vegetarian": "yes"
+}
+],
+"210662": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"210687": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"210698": [
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"chicken"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"chicken"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"210733": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "Parmesan (animal rennet); 'vegetable broth or broth from a cube' and steps say to skim fat, so the broth may be meat-based.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "uncertain"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "Parmesan not marked vegetarian; 'broth from a cube' has no source named.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "uncertain"
+}
+],
+"210746": [
+{
+"confidence": "high",
+"dairy": false,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": false,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"210759": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"210773": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"210789": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [
+"chicken"
+],
+"honey": false,
+"main": [
+"beef",
+"pork"
+],
+"minor": [],
+"note": "Broth is beef, chicken or vegetable, so chicken is only a possible flavouring; pork is optional (half and half, or all beef).",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "low",
+"dairy": true,
+"eggs": false,
+"flavour": [
+"chicken"
+],
+"honey": false,
+"main": [
+"beef",
+"pork"
+],
+"minor": [],
+"note": "Mince is half beef half pork, or all beef; chicken appears only as one of three broth options (beef, chicken or vegetable).",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"210801": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"210817": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [
+"other animal product"
+],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "Gelatin; 'Chipolata' here is a Dutch pudding, no sausage.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [
+"other animal product"
+],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "Gelatin; 'Chipolata' here is a dessert name, no sausage.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"210843": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"210865": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [
+"pork"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [
+"pork"
+],
+"minor": [],
+"note": "250 g bacon or smoked sausage.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"210881": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"210887": [
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": true,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": true,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"210920": [
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"beef"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"beef"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"220014": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"220096": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"220103": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"220120": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"220128": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"220171": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "Graham crackers may contain honey; not listed.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"220183": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"220225": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "Ashta is a clotted cream product.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "Ashta is clotted cream.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"3109": [
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"beef"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"beef"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"3143": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [
+"beef"
+],
+"minor": [],
+"note": "Eggs from mayonnaise.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [
+"beef"
+],
+"minor": [],
+"note": "Eggs from mayonnaise.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"3169": [
+{
+"confidence": "high",
+"dairy": false,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": false,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"3218": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"beef",
+"pork"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"beef",
+"pork"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"3261": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"3312": [
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"beef"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"beef"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"3330": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "Parmesan not marked vegetarian; leftover risotto may also have been made with stock.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "uncertain"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "Parmesan is traditionally made with animal rennet; leftover risotto may also have been cooked in stock.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "uncertain"
+}
+],
+"3336": [
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "yes",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "yes",
+"vegetarian": "yes"
+}
+],
+"3375": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"3464": [
+{
+"confidence": "high",
+"dairy": false,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "Eggs via mayonnaise.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": false,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "Eggs from the mayonnaise.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"3486": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [
+"chicken"
+],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "Chicken broth is the only animal flesh product.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [
+"chicken"
+],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "Chicken broth only.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"3500": [
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"fish"
+],
+"minor": [],
+"note": "Tartar sauce to serve is a bought mayonnaise-based product; egg not assumed.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"fish"
+],
+"minor": [],
+"note": "Bought tartar sauce is usually mayonnaise-based (egg) but egg is not listed.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"3508": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": true,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": true,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"3535": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [
+"chicken"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [
+"chicken"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"3560": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"3585": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"chicken"
+],
+"minor": [],
+"note": "Chicken broth as well as chicken breast; same group.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"chicken"
+],
+"minor": [],
+"note": "Chicken broth as well as chicken breast.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"3605": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": true,
+"main": [],
+"minor": [],
+"note": "Parmesan not marked vegetarian (animal rennet).",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "uncertain"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": true,
+"main": [],
+"minor": [],
+"note": "Parmesan is traditionally made with animal rennet.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "uncertain"
+}
+],
+"3622": [
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"beef"
+],
+"minor": [],
+"note": "Sour cream and cheddar appear only as serving suggestions in the steps.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"beef"
+],
+"minor": [],
+"note": "Sour cream and cheddar appear only in the serving step, not in the ingredient list.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"52768": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"52776": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"52824": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [
+"beef"
+],
+"minor": [],
+"note": "Steps mention gravy, which is not in the ingredient list and has no source named.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [
+"beef"
+],
+"minor": [],
+"note": "Gravy is named in the steps but not listed and no animal source is given.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"52830": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"chicken"
+],
+"minor": [],
+"note": "'2 cup mexican' is a garbled shredded cheese line; canned refried beans may contain lard.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"chicken"
+],
+"minor": [],
+"note": "Line '2 cup mexican' is garbled (shredded cheese per steps); canned refried beans may contain lard.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"52854": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"52900": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"52936": [
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [
+"beef"
+],
+"honey": false,
+"main": [
+"fish"
+],
+"minor": [],
+"note": "Suet in the dumplings counted as beef flavouring.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [
+"beef"
+],
+"honey": false,
+"main": [
+"fish"
+],
+"minor": [],
+"note": "Suet in the dumplings counted as beef flavouring; the '2 tsp jerusalem artichokes' line looks garbled.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"53043": [
+{
+"confidence": "high",
+"dairy": false,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [
+"fish"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": false,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [
+"fish"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"53137": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"53209": [
+{
+"confidence": "high",
+"dairy": false,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [
+"shellfish"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": false,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [
+"shellfish"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"53239": [
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"shellfish"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"shellfish"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"53248": [
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"fish"
+],
+"minor": [],
+"note": "Steps use butter but no ingredient line lists it, so dairy is false per the ingredient-line rule; ingredient list looks incomplete.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"fish"
+],
+"minor": [],
+"note": "Steps use butter that is missing from the ingredient list, so dairy is in fact present.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"53249": [
+{
+"confidence": "low",
+"dairy": false,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [
+"turkey"
+],
+"minor": [
+"game & other meat"
+],
+"note": "50 g chicken liver (used as pate) filed as offal; could instead be read as chicken. Eggs via mayonnaise.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "low",
+"dairy": false,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [
+"turkey"
+],
+"minor": [
+"game & other meat"
+],
+"note": "50 g chicken liver (used as pate) recorded as offal under game & other meat; it could instead be read as chicken.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"53323": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"53362": [
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"shellfish"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"shellfish"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"53394": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "yes"
+}
+],
+"53495": [
+{
+"confidence": "high",
+"dairy": false,
+"eggs": true,
+"flavour": [
+"chicken"
+],
+"honey": false,
+"main": [
+"fish"
+],
+"minor": [],
+"note": "Chicken broth and fish sauce; red curry paste may also contain shrimp paste.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": false,
+"eggs": true,
+"flavour": [
+"chicken"
+],
+"honey": false,
+"main": [
+"fish"
+],
+"minor": [],
+"note": "Chicken broth as flavouring; red curry paste may also contain shrimp paste.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"53558": [
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "Only plantain and oil are listed; the filling is left to the cook and is unspecified.",
+"steps_only": [],
+"vegan": "yes",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "Only plantain and oil are listed; the filling is left to the cook ('your favorite filling').",
+"steps_only": [],
+"vegan": "yes",
+"vegetarian": "yes"
+}
+],
+"53580": [
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "yes",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "yes",
+"vegetarian": "yes"
+}
+],
+"61": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "Parmesan not marked vegetarian (animal rennet).",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "uncertain"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": true,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "Parmesan is traditionally made with animal rennet.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "uncertain"
+}
+],
+"7010": [
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "yes",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "yes",
+"vegetarian": "yes"
+}
+],
+"7036": [
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "yes",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "yes",
+"vegetarian": "yes"
+}
+],
+"7159": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"beef"
+],
+"minor": [],
+"note": "Dairy from ghee.",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"beef"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+],
+"7175": [
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "Set with cornstarch, no gelatin.",
+"steps_only": [],
+"vegan": "yes",
+"vegetarian": "yes"
+},
+{
+"confidence": "high",
+"dairy": false,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "yes",
+"vegetarian": "yes"
+}
+],
+"7206": [
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"shellfish"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+},
+{
+"confidence": "high",
+"dairy": true,
+"eggs": false,
+"flavour": [],
+"honey": false,
+"main": [
+"shellfish"
+],
+"minor": [],
+"note": "",
+"steps_only": [],
+"vegan": "no",
+"vegetarian": "no"
+}
+]
+},
+"scored": "Once, on 2026-12-18, against the table frozen in f4a84f8. Used up: do not tune rules on these rows.",
+"seed": "stage3a-protein-exam-after-freeze-f4a84f8"
+}

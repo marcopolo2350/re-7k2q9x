@@ -48,6 +48,16 @@ The only input is the recipe list the app itself builds, read from this checkout
 
 `validation-2026-12-16.json` records the closeout sample: the seed, the recipe ids, what the independent reviewers judged and how each disagreement was settled.
 
+## Corrections of 2026-12-18 (branch `stage1-corrections`, cut from the closed Stage 1 branch)
+Six recorded defects, each fixed by one narrow rule and a permanent test (`F_Corrections`). 33 rows changed; the Stage 3a report lists every id.
+- Niter kibbeh is dairy. "Black honey" (asal eswed) is molasses, not honey. Shaki, ponmo, kpomo and cow skin are offal.
+- Monterey Jack, fromage frais, tzatziki and the spelling "mozarella" are dairy.
+- Chocolate-coated marshmallow treats are held for review instead of asserted to contain gelatin.
+- A flavouring the steps name but no ingredient line has (dashi, fish sauce, oyster sauce, Worcestershire, gelatin, lard, a meat stock or fat) holds the recipe for review. It is never asserted: the product goes in `fg` (so "exclude" filters stay safe) and the recipe is not labelled vegetarian or vegan until someone checks. Nouns only: "dripping wet" and "(not lard)" do not count. All 17 recipes this holds were read one by one.
+- Not changed: an unspecified "stock cube" offered in the steps (Vegan Lasagna, 52775) is left as it was.
+
+`validation-2026-12-18.json` records the blind sample taken after the corrections were frozen (f4a84f8): 150 recipes, scored once. Main proteins matched on 138 of 141 classified recipes with none wrong (3 differ only on main versus minor); no vegetarian, vegan or seafood label was contradicted. Both reviewers were the same AI model and agreed on every field, so this is one AI reading, not human verification. What it found and was left unfixed is in `OPEN-FINDINGS-2026-12-18.md`.
+
 Dish types are deliberately not part of this stage.
 
 ## Stage 2: dish types (2026-12-16)

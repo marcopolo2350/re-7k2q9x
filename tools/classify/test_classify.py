@@ -185,7 +185,7 @@ class E_Closeout(unittest.TestCase):
     def test_marshmallows_are_not_vegetarian(self):
         for line in ("miniature marshmallows", "large marshmallows", "marshmallow"): self.assertEqual(flav(line), {"other animal product"}, line)
         for line in ("vegan marshmallows", "gelatin-free marshmallows"): self.assertEqual(flav(line), set(), line)
-        for i in (3559, 52786, 52787, 220113, 200049, 200349, 200563, 200841, 201345, 201813, 201866, 201867, 210323):
+        for i in (3559, 52786, 52787, 220113, 200049, 200349, 200563, 200841, 201345, 201813, 201866, 201867):     # 210323 (chocolate-coated treats) moved to review on 2026-12-18, see F_Corrections
             self.assertNotIn("veg", self.c(i), i); self.assertNotIn("vegan", self.c(i), i); self.assertIn("other animal product", self.c(i)["f"], i)
         self.assertNotIn("veg", self.c(202349), "Trifle: Jell-O is gelatin")
     def test_marshmallow_creme_is_held_for_review(self):
@@ -197,8 +197,11 @@ class E_Closeout(unittest.TestCase):
         for i in (200517, 201052):   # Chocolate and Banana Bread (Nutella), Hot Cocoa (Ovaltine)
             c = self.c(i); self.assertTrue(c.get("vq"), i); self.assertEqual(c.get("veg"), 1, i); self.assertNotIn("vegan", c, i); self.assertNotIn("d", c, i)
     def test_unknown_products_withhold_vegan_only(self):
-        for i, what in ((220111, "butterscotch chips"), (200525, "wonton or dumpling wrappers"), (201791, "Quorn"), (201890, "cookies, wafers or biscuits")):
+        for i, what in ((220111, "butterscotch chips"), (201791, "Quorn"), (201890, "cookies, wafers or biscuits")):
             c = self.c(i); self.assertIn(what, c.get("vq", []), i); self.assertEqual(c.get("veg"), 1, i); self.assertNotIn("vegan", c, i)
+        # 200525 Chow Mein was the wonton example; since 2026-12-18 it is held for review (its steps name oyster sauce), so the rule is tested directly
+        self.assertIn("wonton or dumpling wrappers", rules.packaged({"n": "x", "i": [[1, "", "dry wonton noodles", ""]]})[1])
+        self.assertNotIn("veg", self.c(200525)); self.assertNotIn("vegan", self.c(200525))
         c = self.c(210454); self.assertNotIn("vegan", c, "Vegan Tortellini One-Pot: the title does not settle what is in bought tortellini"); self.assertTrue(c.get("vq"))
         self.assertEqual(self.c(201802).get("vegan"), 1, "a crust made in the recipe is not a bought product")
     def test_products_that_may_hide_meat_are_held(self):
@@ -231,6 +234,65 @@ class E_Closeout(unittest.TestCase):
         for i, c in T.items():
             if c.get("vegan"): self.assertFalse(c.get("vq") or c.get("flag") or c.get("d") or c.get("e") or c.get("h"), i)
             if c.get("vq"): self.assertEqual(c.get("veg"), 1, i)
+
+class F_Corrections(unittest.TestCase):
+    """The six defects recorded after Stage 1 closed, corrected on 2026-12-18 (Stage 3a). Each fix is narrow; these keep it that way."""
+    def dairy(self, line): return ("dairy", "dairy") in rules.line_hits(line)[0]
+    def test_niter_kibbeh_is_dairy(self):
+        for line in ["niter kibbeh", "niter kibbeh (spiced clarified butter)", "olive oil or niter kibbeh"]: self.assertTrue(self.dairy(line), line)
+        self.assertFalse(self.dairy("kibbeh"), "kibbeh alone is the meat dish, not butter")
+        for i in (200801, 201186, 202456): self.assertTrue(T[i].get("d")); self.assertTrue(T[i].get("veg")); self.assertFalse(T[i].get("vegan"), i)
+        self.assertTrue(T[202486].get("d"))
+    def test_black_honey_is_molasses(self):
+        self.assertFalse(T[7222].get("h")); self.assertTrue(T[7222].get("vegan"))
+        self.assertTrue(any(c.get("h") for c in T.values()))
+    def test_tripe_and_cow_skin_are_offal(self):
+        for line in ["shaki", "kpomo", "ponmo/kanda (cow skin)", "assorted meat (beef, shaki, goat meat, ponmo)"]:
+            self.assertIn(("game & other meat", "offal"), subs(line), line)
+        for i in (201546, 201508, 201516, 200018, 200106, 201481): self.assertTrue(has_any(T[i], "game & other meat"), i)
+    def test_four_dairy_terms(self):
+        for line in ["monterey jack", "monterrey jack", "fromage frais", "tzatziki", "corn arepa filled with mozarella"]: self.assertTrue(self.dairy(line), line)
+        for i in (52765, 52839, 53334, 210347): self.assertTrue(T[i].get("d"), i)
+    def test_marshmallow_treats_are_held_not_asserted(self):
+        c = T[210323]
+        self.assertNotIn("other animal product", c.get("f", [])); self.assertIn("marshmallow treats", c.get("flag", "")); self.assertFalse(c.get("veg"))
+        self.assertIn("other animal product", flav("mini marshmallows"))       # ordinary marshmallows are still gelatin
+    def test_step_flavourings_are_nouns_only(self):
+        f = lambda s: [g for _, g in rules.step_flavour(s)]
+        self.assertEqual(f("or 200ml dashi and 200ml water"), ["fish"])
+        self.assertEqual(f("use chicken or beef broth"), ["chicken"])
+        self.assertEqual(f("sprinkle gelatin over cold water"), ["other animal product"])
+        self.assertEqual(f("add shortening or lard and mix"), ["pork"])
+        for s in ["put it, still dripping wet, in a bowl", "to catch drippings", "reserve the eggplant drippings", "a little cooking oil (not lard)",
+                  "larding needle", "vegetarian oyster sauce", "vegan fish sauce", "gelatin-free", "add the vegetable stock"]:
+            self.assertEqual(f(s), [], s)
+    def test_step_flavourings_hold_for_review(self):
+        """All 17 were read by hand on 2026-12-18. None is asserted to contain the product: each is held (never vegetarian or vegan)."""
+        held = {52784: "fish", 52815: "chicken", 52873: "fish", 53033: "fish", 53034: "fish", 53057: "pork", 53124: "beef", 53298: "pork", 53439: "chicken",
+                53563: "pork", 53570: "other animal product", 200126: "beef", 200525: "shellfish", 200870: "chicken", 201149: "fish", 201346: "other animal product", 201709: "beef"}
+        for i, g in held.items():
+            c = T[i]
+            self.assertIn("steps name", c.get("flag", ""), i); self.assertIn(g, c.get("fg", []), i); self.assertFalse(c.get("veg"), i)
+            self.assertNotIn(g, c.get("m", []) + c.get("n", []) + c.get("f", []), i)      # held, not asserted
+        self.assertEqual(sum(1 for c in T.values() if "steps name" in c.get("flag", "")), 17)
+        for i in (53337, 220076, 201204, 201313, 210181, 210459, 210572): self.assertNotIn("steps name", T[i].get("flag", ""), i)   # "dripping" as a verb
+        for i in (201128, 201572): self.assertNotIn("steps name", T[i].get("flag", ""), i)                                          # "(not lard)"
+
+class G_BlindSample(unittest.TestCase):
+    """The 2026-12-18 blind sample (AI reviewers, scored once). The table may get better against it, never worse."""
+    V = json.load(open(os.path.join(HERE, "validation-2026-12-18.json"), encoding="utf8"))
+    def test_sample_is_frozen(self):
+        self.assertEqual(len(set(self.V["ids"])), 150); self.assertEqual(set(map(int, self.V["rows"])), set(self.V["ids"]))
+        self.assertEqual(hashlib.sha256(",".join(map(str, self.V["ids"])).encode()).hexdigest()[:16], "1ce6b26280f1fa88")
+    def test_floor(self):
+        sea = {"fish", "shellfish"}; right = vegbad = veganbad = miss = 0
+        for i in self.V["ids"]:
+            c = T[i]; a, b = self.V["rows"][str(i)]
+            if not c.get("flag") and set(c.get("m", [])) in (set(a["main"]), set(b["main"])): right += 1
+            if c.get("veg") and "no" in (a["vegetarian"], b["vegetarian"]): vegbad += 1
+            if c.get("vegan") and "no" in (a["vegan"], b["vegan"]): veganbad += 1
+            if all(sea & set(r["main"] + r["minor"] + r["flavour"] + r["steps_only"]) for r in (a, b)) and not any(has_any(c, g) for g in sea): miss += 1
+        self.assertGreaterEqual(right, self.V["result"]["main_right"]); self.assertEqual((vegbad, veganbad, miss), (0, 0, 0))
 
 class D_Reproducible(unittest.TestCase):
     """Checks that need only committed files, so they run on a clean checkout with no recipe export.
