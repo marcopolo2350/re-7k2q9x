@@ -12,7 +12,7 @@ The app runs with its isolated test storage (?testenv=1) and a set of made-up "o
   4. Layout at phone width (390) and desktop width (1280): no sideways scrolling, chips at least 44 px tall.
   5. Search. Every recipe is the first result for its own full title; the 21 titles that used to be hidden; and for a
      sample of queries the results are exactly what the search before this stage returned, apart from the title matches
-     now placed first (the old search.js is read from the main branch for this).
+     now placed first (search-before-stage3c.js.txt is search.js as released in v5.28.3).
   6. Saved data. Nothing the app stores (favorites, ratings, notes, plan, own recipes, pantry) changes while filtering.
 
 Writes tab-check.json. Exits 1 on any failure.
@@ -234,9 +234,8 @@ def main():
     shots = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else None
     if shots: os.makedirs(shots, exist_ok=True)
     os.makedirs(P(".input"), exist_ok=True)
-    old = subprocess.run(["git", "show", "main:search.js"], cwd=APP, capture_output=True)
-    if old.returncode: sys.exit("could not read search.js from the main branch: " + old.stderr.decode("utf8", "replace")[:300])
-    old = old.stdout.decode("utf8"); a = old.index("const SEARCH = (() => {"); b = old.index("})();", old.index("return { run, suggest", a)) + 5
+    old = open(P("search-before-stage3c.js.txt"), encoding="utf8", newline="").read()   # search.js as released in v5.28.3 (main, e20d557), kept for this comparison
+    a = old.index("const SEARCH = (() => {"); b = old.index("})();", old.index("return { run, suggest", a)) + 5
     oldload = old[a:b].replace("const SEARCH = (() => {", "window.SEARCH_OLD = (() => {", 1) + "; typeof SEARCH_OLD"   # run by the test harness itself, not by the page
     port = free_port(); url = f"http://localhost:{port}/index.html"
     server = subprocess.Popen([sys.executable, os.path.join("tools", "serve.py"), str(port)], cwd=APP, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
