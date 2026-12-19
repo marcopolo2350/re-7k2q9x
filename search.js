@@ -73,13 +73,32 @@ const SEARCH = (() => {
     s += e.cz / 20 + (e.fav ? 1 : 0);
     return s;
   }
+  /* ---------- titles typed as they are written ---------- */
+  function titleHits(q, ix) {
+    const raw = q.raw, out = []; if (!raw) return out;
+    const phrase = (q.not.length || q.max) && raw.indexOf(" ") > 0 ? " " + raw + " " : "";
+    for (const e of ix) {
+      if (e.title === raw) out.push([1000, e]);
+      else if (phrase && (" " + e.title + " ").includes(phrase)) out.push([500, e]);
+    }
+    return out.sort((a, b) => b[0] - a[0] || a[1].title.localeCompare(b[1].title) || a[1].id - b[1].id);
+  }
+  /* the recipes whose whole title is this query (used by the Recipes tab, which reads dish words out of a query first) */
+  function exact(qs) { const raw = norm(qs); return raw ? index().filter(e => e.title === raw).map(e => e.r) : []; }
   /* ---------- search ---------- */
   function run(qs, filt, nocap) {
     const q = parse(qs), ix = index(), res = { recipes: [], chapters: [], cuisines: [], pantry: [], grocery: [], plans: [], history: [], q };
     if (!q.raw) return res;
     const want = t => !filt || filt === "all" || filt === t;
     if (want("recipes")) {
-      const sc = ix.map(e => [score(e, q), e]).filter(([s]) => s > 0).sort((a, b) => b[0] - a[0] || a[1].title.localeCompare(b[1].title) || a[1].id - b[1].id);
+      let sc = ix.map(e => [score(e, q), e]).filter(([s]) => s > 0).sort((a, b) => b[0] - a[0] || a[1].title.localeCompare(b[1].title) || a[1].id - b[1].id);
+      /* v5.29.0 fix (the fault was there before): a recipe's own title always finds it. "No-Bake Cheesecake" and
+         "Wheat-Free Baking Mix" contain words this search reads as "leave that out" (no, without, free...), so typing
+         the title used to hide the very recipe it names. Now: a recipe whose whole title is the query comes first, and
+         when a leave-out word was read, recipes whose title contains the query word for word come next. Everything the
+         search returned before is still returned, in the same order, after them. */
+      const th = titleHits(q, ix);
+      if (th.length) { const got = new Set(th.map(x => x[1].id)); sc = th.concat(sc.filter(x => !got.has(x[1].id))); }
       res.recipes = (nocap ? sc : sc.slice(0, 200)).map(([s, e]) => ({ id: e.id, s, e: e }));
     }
     const tok = q.words.join(" ");
@@ -104,7 +123,7 @@ const SEARCH = (() => {
   const RK = () => KEY + ".recent";
   const recent = () => { try { return JSON.parse(localStorage.getItem(RK()) || "[]"); } catch (e) { return []; } };
   function remember(q) { q = String(q || "").trim(); if (q.length < 2) return; try { localStorage.setItem(RK(), JSON.stringify([q, ...recent().filter(x => x !== q)].slice(0, 8))); } catch (e) {} }
-  return { run, suggest, recent, remember, parse, norm, index, clearRecent: () => { try { localStorage.removeItem(RK()); } catch (e) {} } };
+  return { run, suggest, recent, remember, parse, norm, index, exact, clearRecent: () => { try { localStorage.removeItem(RK()); } catch (e) {} } };
 })();
 /* ---------- the search sheet (opens from every screen's header) ---------- */
 let gFilt = "all", gQ = "";

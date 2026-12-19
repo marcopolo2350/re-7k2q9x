@@ -11,7 +11,9 @@ Found when the frozen table was scored. The rules were not changed afterwards: t
 
 Still open from before: an unspecified "stock cube" offered in the steps of Vegan Lasagna (52775).
 
-## Found in Stage 3b (the app's own search; not changed, not fixed)
+## Found in Stage 3b (the app's own search). FIXED in Stage 3c, branch `stage3c-recipes-tab`, not released
+
+Fixed on 2026-12-18 in `search.js` and `discover.js`: a recipe is always the first result for its own full title, and the leave-out words keep working. `tab_check.py` searches every title and compares a sample of queries with the search as it was. The live app (v5.28.3) still has the fault until this branch is released. The original record follows.
 
 The app's search reads "no X", "without X" and "X-free" as "leave X out". Typing the exact full title of 21 recipes therefore does not list that recipe (for example "No-Bake Cheesecake", "No-Churn Vanilla Ice Cream", "Wheat-Free Baking Mix", "Cookies and Cream Ice Cream", "Fairy Cakes"). Each of the 21 is found by a single word of its title. None is lost. The ids are in `filter-parity.json`. This is how live v5.28.3 behaves; the search code was not touched.
 

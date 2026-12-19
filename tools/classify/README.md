@@ -1,7 +1,7 @@
 # Protein classification (Stage 1)
 
 A table of what animal protein each recipe contains, read from its ingredient lines. It is a separate file keyed by recipe id.
-Nothing here edits recipes, photos, translations or saved data, and the app does not load the table yet.
+Nothing here edits recipes, photos, translations or saved data. Since Stage 3c (branch `stage3c-recipes-tab`, not released) the Recipes tab reads the tables; see the last section.
 
 ## Files
 - `rules.py`: what counts as each protein, the look-alikes that do not, and what is flavour only (stock, fish sauce, gelatin).
@@ -90,5 +90,21 @@ This branch joins the corrected protein table (`stage1-corrections`) and the acc
 - `filter_parity.py` runs the engine inside the real app in a headless browser (isolated test storage) and compares it with the reference by id, with the app's current `applyFilters` for the filters the app already has, and checks every recipe is still found by title. It writes `filter-parity.json`; `test_filters.py` fails if the tables or engine change after that run.
 - Clean checkout order: `export.py`, `filter_parity.py`, then `test_classify.py`, `test_dish.py`, `test_filters.py`, then both builds. Nothing may be skipped and `git status` must stay empty.
 - Rules: include = main protein; exclude = any role; within a group choices widen, across groups they narrow; a held recipe never matches a role or attribute and is handed back separately; expected results are always computed from the tables, never written into a test.
-- The user's own recipes are not in the tables. Role = the Type chosen when the recipe was added (Soup: soup; Treats & snacks: dessert and snack; Breakfast: main, with the breakfast attribute; every other type: main). Protein include uses the app's existing main-ingredient guess. Under a diet or exclude choice they are returned as `unchecked`, never as matching.
+- (Protein and diet for own recipes changed in Stage 3c, see below.) The user's own recipes are not in the tables. Role = the Type chosen when the recipe was added (Soup: soup; Treats & snacks: dessert and snack; Breakfast: main, with the breakfast attribute; every other type: main). Protein include uses the app's existing main-ingredient guess. Under a diet or exclude choice they are returned as `unchecked`, never as matching.
 
+## Stage 3c: the Recipes tab (2026-12-18, branch `stage3c-recipes-tab`, not merged, not released)
+The Recipes tab now reads `classes.js` and `dishes.js` through `filters.js`. The app loads five files from this folder (see `index.html`): `classes.js`, `dishes.js`, `filters.js`, `ownrules.js`, `own.js`. The screen code is `rfilters.js` in the app folder, with small hooks in `v525.js`.
+
+- **Dish type** (eleven chips) and **protein / diet** (nine proteins, Vegetarian, Vegan) are chip rows above the results. **Leave out**, **Stews and curries only** and **Breakfast dishes only** are in the Filters panel, with a plain-words note about what the labels are based on.
+- The older "Dish type" and "Main ingredient" lists are gone from this tab only. The search sheet keeps them. The Plan tab is untouched.
+- **Held recipes** never appear under a dish type. A line under the count says how many match the other choices; "Show them" lists them without a dish type.
+- **Own recipes**: dish type from the Type the user chose. Protein and diet are read from their own ingredient lines by `own.js`, which applies the Stage 1 rules in the app:
+  - `gen_own.py` copies the patterns out of `rules.py`, `roles.py` and `build.py` into `ownrules.js` (generated; `python tools/classify/gen_own.py`). Regenerate it whenever a rule file changes; `test_own.py` fails if it is stale.
+  - `own.js` follows the Python line by line. `test_own.py` runs it on all 5,306 library recipes and requires the same row as the Python, field for field.
+  - A recipe with no ingredient lines, or one the rules would hold for review, is never listed as matching a protein, diet or leave-out choice. It is returned as "unchecked" and shown apart as "Not yet checked".
+  - If a browser cannot run the patterns (they need Unicode classes and look-behind, Safari 16.4 or later), `own.js` returns nothing and every own recipe is "Not yet checked". Nothing is assumed.
+- `filters.js` changed for this (version 2): own recipes use the row from `own.js` instead of the app's older main-ingredient guess, and a `mainHas` helper was added for chip counts. `filter_reference.py` was changed the same way, independently; `test_filters.py` and `filter_parity.py` compare them as before.
+- **Search fix** (`search.js`, `discover.js`): a recipe is always found by its own full title, first. Words such as "no", "without" and "free" still mean "leave that out"; when one was read, recipes whose title contains the typed words come first and everything the search returned before follows in the same order.
+- `tab_check.py [screenshot-folder]` drives the real tab in a headless browser and writes `tab-check.json`. `test_own.py` fails if the app files changed after that run.
+
+Order on a clean checkout: `export.py`, `filter_parity.py`, `tab_check.py`, then `test_classify.py`, `test_dish.py`, `test_filters.py`, `test_own.py`, then `build.py` and `build_dish.py` (no file may change).

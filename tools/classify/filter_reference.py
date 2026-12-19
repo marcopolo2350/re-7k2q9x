@@ -17,7 +17,7 @@ MARKS = {"eggs": "e", "dairy": "d", "honey": "h"}
 OWN_ROLES = {"soup": ["soup"], "comfort": ["main"], "light": ["main"], "lunch": ["main"], "quick": ["main"], "prep": ["main"],
              "breakfast": ["main"], "treats": ["dessert", "snack"]}
 # Their protein and diet come from their own ingredient lines, read with the Stage 1 rules (decision 2026-12-18, Stage 3c).
-# own_rows: {id: row or None}. None = not read. A row with a flag = read, but something is in doubt. Neither is ever assumed.
+# own_rows: {id: row or None}, rows as build.py writes them (flag = the reasons in words). None = not read.
 
 
 def as_list(v):
@@ -60,7 +60,9 @@ class Reference:
         self.vegan = {i for i in self.tabled if P[i].get("vegan") and not P[i].get("flag") and not P[i].get("vq")}
         rows = own_rows or {}
         self.orow = {i: (rows.get(i) or rows.get(str(i)) or None) for i in self.own}
-        self.own_sure = {i for i in self.own if self.orow[i] is not None and not self.orow[i].get("flag")}
+        # an ingredient nobody can identify: the two flag reasons build.py words this way
+        blind = lambda o: any(w in (o.get("flag") or "") for w in ("unreadable ingredient line", "broth or stock with no source named"))
+        self.own_blind = {i for i in self.own if self.orow[i] is None or blind(self.orow[i])}
         self.fav = set(fav)
 
     # ---- own recipes, one question at a time: "yes", "no" or "unknown"
@@ -72,6 +74,11 @@ class Reference:
         if ":" in tok:
             g, sub = tok.split(":", 1); return g in m and sub in o.get("s", {}).get(g, [])
         return tok in m
+
+    def own_named(self, i, tok):
+        """The title or steps name this protein, no ingredient line has it."""
+        fg = self.orow[i].get("fg", []); g = tok.split(":", 1)[0]
+        return ("fish" in fg or "shellfish" in fg) if g == "seafood" else g in fg
 
     def own_diet(self, i, d):
         o = self.orow[i]
@@ -144,7 +151,7 @@ class Reference:
         mine = base & self.own; base -= self.own; open_ = set()
         if s["protein"]:
             yes = {i for i in mine if any(self.own_main_yes(i, t) for t in s["protein"])}
-            maybe = (mine - yes) - self.own_sure
+            maybe = {i for i in mine - yes if self.orow[i] is None or any(self.own_named(i, t) for t in s["protein"])}
             mine = yes | maybe; open_ |= maybe
         if s["diet"]:
             ans = {i: [self.own_diet(i, d) for d in s["diet"]] for i in mine}
@@ -152,7 +159,7 @@ class Reference:
             open_ |= {i for i in mine if "yes" not in ans[i]}
         if s["exclude"]:
             mine = {i for i in mine if not any(self.own_has(i, t) for t in s["exclude"])}
-            open_ |= mine - self.own_sure
+            open_ |= mine & self.own_blind
         open_ &= mine
         if s["protein"]: base &= set().union(*(self.main_set(t) for t in s["protein"]))
         unchecked = set()

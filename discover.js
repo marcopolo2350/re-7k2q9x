@@ -309,11 +309,15 @@ function baseResults(q) {
   const qq = norm(q);
   if (!qq) return { list: fullPool().slice(), tags: [] };
   const { tags, rest } = parseQ(qq);
-  if (tags.length && !rest) { const L = fullPool().filter(r => tags.every(k => hasTag(r, k))); return { list: L, tags, tagOnly: true }; }
+  /* v5.29.0 fix: a recipe whose whole title is the query is always in the results, first, whatever dish words or
+     leave-out words the query also contains ("No-Bake Cheesecake", "Wheat-Free Baking Mix") */
+  let own = []; try { own = SEARCH.exact ? SEARCH.exact(q) : []; } catch (e) { own = []; }
+  const lead = L => { if (!own.length) return L; const ids = new Set(own.map(r => r.id)); return own.concat(L.filter(r => !ids.has(r.id))); };
+  if (tags.length && !rest) { const L = fullPool().filter(r => tags.every(k => hasTag(r, k))); return { list: lead(L), tags, tagOnly: true, own }; }
   let L = [];
   try { const res = SEARCH.run(tags.length ? rest : q, "recipes", true); L = (res.recipes || []).map(x => x.e && x.e.r || x.r || x).filter(r => r && r.id != null); } catch (e) { L = []; }
   if (tags.length) { const L2 = L.filter(r => tags.every(k => hasTag(r, k))); if (L2.length) L = L2; }
-  return { list: L, tags };
+  return { list: lead(L), tags };
 }
 const PSTAT = new Map(); let PSIG = "";
 function pstat(r) { const sig = (S.pantry || []).length + "|" + (S.pantry || [])[0] + "|" + (S.pantry || []).slice(-1)[0]; if (sig !== PSIG) { PSIG = sig; PSTAT.clear(); } let v = PSTAT.get(r.id); if (!v) { try { const s = stats(r); v = { have: s.have, tot: s.tot, buy: s.buy.length, tier: s.tier, pct: s.pct }; } catch (e) { v = { have: 0, tot: (r.keys || []).length, buy: 99, tier: "almost", pct: 0 }; } PSTAT.set(r.id, v); } return v; }
@@ -341,7 +345,8 @@ function sortL(L, base) {
   if (s === "pantry") return L.slice().sort((a, b) => pstat(a).buy - pstat(b).buy || pstat(b).pct - pstat(a).pct || a.n.localeCompare(b.n));
   /* relevance: search order; for browsing (no words), photographed and favourite recipes first, then name */
   if (base && !base.tagOnly && norm(DS.q)) return L;
-  return L.slice().sort((a, b) => (isFav(b.id) - isFav(a.id)) || ((!!realImg(b)) - (!!realImg(a))) || a.n.localeCompare(b.n));
+  const top = new Set(((base && base.own) || []).map(r => r.id));   /* a recipe whose whole title was typed stays first */
+  return L.slice().sort((a, b) => (top.has(b.id) - top.has(a.id)) || (isFav(b.id) - isFav(a.id)) || ((!!realImg(b)) - (!!realImg(a))) || a.n.localeCompare(b.n));
 }
 let LAST = null;
 function compute() {

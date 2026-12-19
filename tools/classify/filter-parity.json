@@ -3,7 +3,7 @@
  "cases_compared": 13095,
  "cases_with_held": 9535,
  "cases_with_results": 4703,
- "cases_with_unchecked": 754,
+ "cases_with_unchecked": 944,
  "cuisines_used": 203,
  "differences": 0,
  "existing_filter_cases": 931,
@@ -12,15 +12,17 @@
  "files": {
   "classes.js": "fb5cae64ee2ac1cf708c786600582d1a63b24f6d2e09e2c5e2a4068d1a81d9a9",
   "dishes.js": "187e7027317d63f5030d47c4475ee52e114d8cf9316102f02312d3fd90bf2815",
-  "filter_reference.py": "fd5e2a82c0a59ea9837b98dc30d7703ab8ee35bf596c2bbde905a612094bddde",
-  "filters.js": "0c6b72c718be0cdf9f23b683f3870dfa1f365f13dbae601c39641600e38cb107"
+  "filter_reference.py": "5a4dd04b0684f1c41a646d5d6214ed62ef5c0c8030e27686144730ce7f7da1ee",
+  "filters.js": "77e0ea8c78849c960f734f4060dd51e1432cd8cbb21133e4d0dd3ca247c943e8",
+  "own.js": "144544c12547f1646a39032da6b7635283afa16a76ffd67f19335923b43eb848",
+  "ownrules.js": "d0d0626f0797b9f1b67fa0958f54264f99f5c2ef8f763a01bf113aea67985a15"
  },
  "held": {
   "not_found_by_any_ingredient": [],
   "recipes": 510,
   "shown_with_a_role": 0
  },
- "ids_compared": 2290394,
+ "ids_compared": 2292533,
  "named": {
   "beef mains": {
    "held": 6,
@@ -67,36 +69,16 @@
    "recipes": 1591
   }
  },
- "own_test_recipes": 8,
+ "own_rows_differing_from_the_python_rules": [],
+ "own_test_recipes": 15,
+ "own_test_recipes_not_settled": 4,
  "recipes": 5306,
  "tags_used": 90,
  "title_search": {
   "not_found_at_all": [],
-  "not_found_by_the_full_title": [
-   53206,
-   53347,
-   200776,
-   201520,
-   201521,
-   201522,
-   201523,
-   201524,
-   201528,
-   201631,
-   202433,
-   210007,
-   210084,
-   210089,
-   210341,
-   210368,
-   210588,
-   220054,
-   220168,
-   220194,
-   220210
-  ],
-  "of_those_found_by_a_word_of_the_title": 21,
-  "recipes_searched": 5314
+  "not_found_by_the_full_title": [],
+  "of_those_found_by_a_word_of_the_title": 0,
+  "recipes_searched": 5321
  },
  "what": "filters.js run inside the app in a headless browser, compared with filter_reference.py by recipe id. Written by filter_parity.py."
 }

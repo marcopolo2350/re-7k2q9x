@@ -634,3 +634,13 @@ body.night .art.cover .cv .cv-k{color:#E39079}
 [dir=rtl] .cstar.half,[dir=rtl] .rating.r5 button.half{background-image:linear-gradient(270deg,#C9A24B 50%,#d9cfc9 50%)}
 body.night .cstar.half,body.night .rating.r5 button.half{background-image:linear-gradient(90deg,#E2B95A 50%,#5A4A4E 50%)}
 [dir=rtl] body.night .cstar.half,[dir=rtl] body.night .rating.r5 button.half{background-image:linear-gradient(270deg,#E2B95A 50%,#5A4A4E 50%)}
+
+/* Stage 3c: dish type, protein and leave-out choices on the Recipes tab (rfilters.js) */
+.rf-note{margin:2px 0 10px;padding:10px 12px;border:1px dashed var(--line);border-radius:12px;font-size:13.5px;line-height:1.45;color:var(--ink2)}
+.rf-note.on{border-style:solid;background:var(--paper)}
+.rf-note .link{min-height:44px;padding:0 4px;font-weight:600}
+.rf-grp{display:grid;gap:6px}.rf-lab{font-size:13px;color:var(--mut)}
+.rf-chips{display:flex;flex-wrap:wrap;gap:8px}.rf-chips .chip{min-height:44px}
+.rf-hint{font-size:12.5px;color:var(--mut)}
+.rf-about{margin:2px 0 0;line-height:1.45}
+body.night .rf-note.on{background:#2A201C;border-color:#4A3A32}

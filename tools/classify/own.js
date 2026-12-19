@@ -185,6 +185,9 @@
       if (eggs) o.e = 1; if (dairy) o.d = 1; if (honey) o.h = 1;
       if (veg) o.veg = 1; if (plain && !veganq.length) o.vegan = 1;
       if (flag) o.flag = "1";
+      /* u: an ingredient could not be identified at all (a line with no name on it, or a stock with no source). Only then is
+         "this recipe does not contain X" left open; the other reasons for a flag concern vegetarian and vegan only. */
+      if (bad.length || (stock && !(main.length || minor.length))) o.u = 1;
       if (plain && veganq.length) o.vq = veganq;
       return o;
     } catch (e) { return null; }

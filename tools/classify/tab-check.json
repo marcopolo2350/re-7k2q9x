@@ -1,0 +1,202 @@
+{
+ "checks": {
+  "1 dish chips are named Main ... Sauces & dips ... Basics": true,
+  "1 eleven dish chips, each with the count the tables give": true,
+  "1 nine protein chips with the table counts": true,
+  "1 no line about held or unchecked recipes before a choice is made": true,
+  "1 the tab shows the whole library with nothing chosen": true,
+  "1 vegetarian and vegan chips with the table counts": true,
+  "10 a finer chip combines with a dish type": true,
+  "10 the finer chips still work (Cookies)": true,
+  "11 the Breakfast / Lunch / Dinner row is unchanged": true,
+  "12 a choice made here does not leak into the search sheet": true,
+  "12 the search sheet keeps its own Dish type and Main ingredient lists": true,
+  "13 search words and a dish type work together": true,
+  "14 every new chip is at least 44 px tall": true,
+  "14 no sideways scrolling": true,
+  "15 nothing the app saves changed while filtering": true,
+  "15 only test storage was written": true,
+  "16 no script error": true,
+  "2 Chicken + Main: the count": true,
+  "2 both chips show as chosen": true,
+  "2 cards carry the table dish type, never the old guess": true,
+  "2 no card line starts with a stray separator": true,
+  "2 own recipes: not-yet-checked line only when one cannot be settled": true,
+  "2 the held line gives the number that match the other choices": true,
+  "2 the other dish counts follow the protein": true,
+  "3 Back to results returns the list": true,
+  "3 Show them lists exactly the held recipes": true,
+  "3 a held recipe shows no dish type on its card": true,
+  "3 the count shows the held number": true,
+  "3 the line says the dish type is not confirmed": true,
+  "4 a recipe with two dish types is listed once": true,
+  "4 two dish types widen (Main or Soup)": true,
+  "5 All dish types clears the dish choice only": true,
+  "5 Steak + Main": true,
+  "5 two proteins widen (Steak or Chicken mains)": true,
+  "6 Filters panel: Leave out comes first": true,
+  "6 Filters panel: eleven leave-out chips": true,
+  "6 Filters panel: stew and breakfast switches": true,
+  "6 Filters panel: the note says how many recipes are not sorted yet": true,
+  "6 Filters panel: the other filters are all still there": true,
+  "6 Filters panel: the two older lists are gone": true,
+  "6 Vegetarian, leave out eggs": true,
+  "6 cuisine counts in the panel follow the new choices": true,
+  "6 the Filters button counts the leave-out choice": true,
+  "7 Show them lists exactly the not-yet-checked own recipes": true,
+  "7 a settled own recipe is listed like any other": true,
+  "7 own recipes that cannot be settled get their own line": true,
+  "7 the line says nothing is assumed": true,
+  "8 Clear filters clears every new choice": true,
+  "8 Main, leave out seafood": true,
+  "8 nothing left in has fish or shellfish in any role": true,
+  "8 the stew switch narrows further": true,
+  "9 a choice saved by the older lists is carried over": true,
+  "A card dish types are in Arabic": true,
+  "A dish chips are in Arabic": true,
+  "A leave-out chips and hint are in Arabic": true,
+  "A no sideways scrolling in Arabic": true,
+  "A protein and diet chips are in Arabic": true,
+  "A the held line is in Arabic with the number": true,
+  "A the not-yet-checked line is in Arabic": true,
+  "A the note is in Arabic with the held number": true,
+  "A the open held list explains itself in Arabic": true,
+  "A the page is right to left": true,
+  "A the same results in Arabic (Chicken + Main)": true,
+  "A the two switches are in Arabic": true,
+  "D desktop: Chicken + Main": true,
+  "D desktop: no sideways scrolling": true,
+  "D desktop: rows are drawn": true,
+  "D desktop: the held line and the panel are on screen": true
+ },
+ "checks_failed": [],
+ "combinations": 824,
+ "combinations_compared": 824,
+ "combinations_with_held": 570,
+ "combinations_with_not_yet_checked": 329,
+ "combinations_with_results": 765,
+ "differences": 0,
+ "files": {
+  "discover.js": "ca5ae5cdb41174144eb39cce9fa0c7192ff41846cb61de480935b14a643ced45",
+  "rfilters.js": "ed6cde25f1ba0cc783bf154030b5b4e65a6566b3da09cb220e84e1a17a564fd4",
+  "search.js": "3ae48a38a179872cca95ef168515706cb65f659b1df351acfc6a08ec903015d5",
+  "tools/classify/classes.js": "fb5cae64ee2ac1cf708c786600582d1a63b24f6d2e09e2c5e2a4068d1a81d9a9",
+  "tools/classify/dishes.js": "187e7027317d63f5030d47c4475ee52e114d8cf9316102f02312d3fd90bf2815",
+  "tools/classify/filters.js": "77e0ea8c78849c960f734f4060dd51e1432cd8cbb21133e4d0dd3ca247c943e8",
+  "tools/classify/own.js": "144544c12547f1646a39032da6b7635283afa16a76ffd67f19335923b43eb848",
+  "tools/classify/ownrules.js": "d0d0626f0797b9f1b67fa0958f54264f99f5c2ef8f763a01bf113aea67985a15",
+  "v525.js": "12569cfbf6ad9b308ad481727cd32b8df273c7f8159612c5dc6ba8db9c622228"
+ },
+ "ids_compared": 548434,
+ "lists_with_a_recipe_twice": 0,
+ "numbers": {
+  "all": 5321,
+  "diet": [
+   [
+    "vegetarian",
+    2672
+   ],
+   [
+    "vegan",
+    790
+   ]
+  ],
+  "heldAll": 510,
+  "prot": [
+   [
+    "chicken",
+    465
+   ],
+   [
+    "beef",
+    562
+   ],
+   [
+    "beef:steak",
+    112
+   ],
+   [
+    "pork",
+    454
+   ],
+   [
+    "lamb & goat",
+    120
+   ],
+   [
+    "turkey",
+    37
+   ],
+   [
+    "duck & other poultry",
+    25
+   ],
+   [
+    "fish",
+    273
+   ],
+   [
+    "shellfish",
+    210
+   ]
+  ],
+  "roles": [
+   [
+    "main",
+    2207
+   ],
+   [
+    "side",
+    349
+   ],
+   [
+    "appetizer",
+    214
+   ],
+   [
+    "soup",
+    326
+   ],
+   [
+    "salad",
+    236
+   ],
+   [
+    "dessert",
+    1189
+   ],
+   [
+    "bread",
+    160
+   ],
+   [
+    "snack",
+    59
+   ],
+   [
+    "drink",
+    108
+   ],
+   [
+    "condiment",
+    319
+   ],
+   [
+    "component",
+    43
+   ]
+  ]
+ },
+ "own_test_recipes": 15,
+ "recipes": 5306,
+ "search": {
+  "of_those_with_title_matches_moved_first": 467,
+  "queries_compared_with_the_search_before": 490,
+  "queries_that_otherwise_differ": [],
+  "tab_title_not_first_or_missing": [],
+  "title_not_first_or_missing": [],
+  "titles_searched": 5321,
+  "titles_tried_in_the_tab": 154
+ },
+ "what": "The Recipes tab checked in the app in a headless browser (Stage 3c). Written by tab_check.py."
+}

@@ -152,13 +152,21 @@ class B_Rules(unittest.TestCase):
         open_ = [I[n] for n in ("Own nothing written", "Own pot", "Own chicken salad", "Own pasta")]
         self.assertIsNone(OWNROWS[I["Own nothing written"]])
         for n in ("Own pot", "Own chicken salad", "Own pasta"): self.assertTrue(OWNROWS[I[n]].get("flag"), n)
-        for sel in ({"diet": ["vegetarian"]}, {"diet": ["vegan"]}, {"exclude": ["seafood"]}, {"exclude": ["dairy", "eggs"]}, {"protein": ["chicken"]},
-                    {"diet": ["vegetarian", "vegan"], "exclude": ["pork"]}):
+        for sel in ({"diet": ["vegetarian"]}, {"diet": ["vegan"]}, {"diet": ["vegetarian", "vegan"], "exclude": ["pork"]}):       # diet: any doubt leaves it open
             r = run(sel)
             for i in open_:
                 self.assertNotIn(i, r["l"], (sel, i))
-                settled_no = (sel.get("exclude") and any(REF.own_has(i, t) for t in sel["exclude"])) or (sel.get("diet") and all(REF.own_diet(i, d) == "no" for d in sel["diet"]))
-                if not settled_no: self.assertIn(i, r["u"], (sel, i))
+                if not all(REF.own_diet(i, d) == "no" for d in sel["diet"]): self.assertIn(i, r["u"], (sel, i))
+        # leave out: open only when an ingredient cannot be identified (nothing written, a stock with no source)
+        r = run({"exclude": ["seafood"]})
+        for n in ("Own nothing written", "Own pot"): self.assertIn(I[n], r["u"], n); self.assertNotIn(I[n], r["l"], n)
+        for n in ("Own chicken salad", "Own pasta"): self.assertIn(I[n], r["l"], n)             # a doubt about rennet or a title says nothing about seafood
+        self.assertNotIn(I["Own chicken salad"], run({"exclude": ["chicken"]})["l"]); self.assertNotIn(I["Own chicken salad"], run({"exclude": ["chicken"]})["u"])   # the title names it: left out
+        # protein: open only when nothing was read, or the title names it and no line has it
+        r = run({"protein": ["chicken"]})
+        for n in ("Own nothing written", "Own chicken salad"): self.assertIn(I[n], r["u"], n); self.assertNotIn(I[n], r["l"], n)
+        for n in ("Own pot", "Own pasta"): self.assertNotIn(I[n], r["u"], n); self.assertNotIn(I[n], r["l"], n)
+        self.assertEqual(run({"protein": ["beef"]})["u"], [I["Own nothing written"]])
         self.assertIn(I["Own brownies"], run({"diet": ["vegan"]})["u"]); self.assertNotIn(I["Own brownies"], run({"diet": ["vegan"]})["l"])     # chocolate: label not known
         self.assertNotIn(I["Own pasta"], run({"exclude": ["dairy"]})["u"])                                                                 # parmesan is dairy: settled
         self.assertEqual(run({"roles": ["soup"], "exclude": ["eggs"]})["u"], [I["Own pot"]])
@@ -201,6 +209,8 @@ class C_BrowserRunStillCurrent(unittest.TestCase):
     def test_every_recipe_was_still_found_by_search(self):
         rec = json.load(open(P("filter-parity.json"), encoding="utf8")); t = rec["title_search"]; held = {i for i, d in DISH.items() if d.get("rev")}
         self.assertGreaterEqual(t["recipes_searched"], 5306); self.assertEqual(t["not_found_at_all"], [])
+        self.assertEqual(t["not_found_by_the_full_title"], [])                      # Stage 3c fix: a title always finds its own recipe
+        self.assertEqual(rec["own_rows_differing_from_the_python_rules"], [])
         self.assertEqual(rec["held"]["recipes"], len(held)); self.assertEqual(rec["held"]["not_found_by_any_ingredient"], []); self.assertEqual(rec["held"]["shown_with_a_role"], 0)
     def test_recorded_counts_are_what_the_tables_give_now(self):
         rec = json.load(open(P("filter-parity.json"), encoding="utf8")); plain = FR.Reference(RECS, PROT, DISH)

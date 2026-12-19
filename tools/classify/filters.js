@@ -21,9 +21,12 @@
                or attribute; the interface can offer them as "not sorted by dish type yet". Empty unless roles/bk/stew is chosen.
      unchecked the user's own recipes for which a protein, diet or exclude choice cannot be settled from their ingredients,
                and which match everything else. Own recipes are not in the tables; the host reads their ingredient lines
-               with the same rules (own.js). Settled: listed or left out like any other recipe. Not settled (no ingredient
-               lines, the rules cannot run, or the recipe would be held for review): never listed, returned here so the
-               interface can show them apart as "not yet checked". Nothing is ever assumed about them.
+               with the same rules (own.js). Settled: listed or left out like any other recipe. Not settled: never listed,
+               returned here so the interface can show them apart as "not yet checked". Nothing is assumed. Not settled means:
+                 any of the three  no ingredient lines, or the rules cannot run in this browser
+                 protein           the title or steps name it but no ingredient line has it
+                 diet              the recipe would be held for review (any reason) and no animal product was read
+                 exclude           an ingredient could not be identified (a line with no name, a stock with no source)
      ignored   choice values the engine does not know (for example a value saved by an older version). They are skipped. */
 (function (root) {
   "use strict";
@@ -49,19 +52,22 @@
     var ownRow = host.ownRow || function () { return null; };
 
     /* What is known about one recipe. kind: "table" (both tables have it), "own" (added by the user), "none". */
+    var FC = {};   /* the tables never change while the app runs, so a library recipe's facts are worked out once */
     function facts(r) {
       var p = P[r.id], d = D[r.id];
       if (!r.mine && p && d) {
+        if (FC[r.id]) return FC[r.id];
         var any = [].concat(p.m || [], p.n || [], p.f || [], p.fg || []);
         var held = !!d.rev;
-        return { kind: "table", held: held, roles: held ? [] : [d.p].concat(d.a || []), primary: held ? "" : d.p, bk: !held && !!d.bk, stew: !held && !!d.stew,
+        return FC[r.id] = { kind: "table", held: held, roles: held ? [] : [d.p].concat(d.a || []), primary: held ? "" : d.p, bk: !held && !!d.bk, stew: !held && !!d.stew,
           main: p.m || [], any: any, sub: p.s || {}, e: !!p.e, d: !!p.d, h: !!p.h,
           veg: !!p.veg && !p.flag, vegan: !!p.vegan && !p.flag && !p.vq };
       }
       if (r.mine) {
         var roles = OWN_ROLES[r.c] || ["main"], o = ownRow(r) || null, flesh = o ? [].concat(o.m || [], o.n || [], o.f || []) : [];
-        /* checked: the ingredient lines were read. sure: and nothing about them is in doubt (the row carries no review flag). */
-        return { kind: "own", held: false, roles: roles, primary: roles[0], bk: r.c === "breakfast", stew: false, checked: !!o, sure: !!o && !o.flag,
+        /* checked: the ingredient lines were read. unk: one of them could not be identified (no name on the line, or a stock
+           with no source). named: proteins the title or steps name that no ingredient line has. */
+        return { kind: "own", held: false, roles: roles, primary: roles[0], bk: r.c === "breakfast", stew: false, checked: !!o, unk: !!(o && o.u), named: o ? o.fg || [] : [],
           main: o ? o.m || [] : [], any: o ? flesh.concat(o.fg || []) : [], sub: o ? o.s || {} : {}, e: !!(o && o.e), d: !!(o && o.d), h: !!(o && o.h),
           animal: flesh.length > 0, veg: !!(o && o.veg && !o.flag), vegan: !!(o && o.vegan && !o.flag && !(o.vq && o.vq.length)) };
       }
@@ -111,6 +117,11 @@
       return true;
     }
 
+    /* An own recipe whose title or steps name this protein although no ingredient line has it: it may well be the main. */
+    function namedHas(f, token) {
+      var g = String(token).split(":")[0];
+      return g === "seafood" ? SEAFOOD.some(function (x) { return has(f.named, x); }) : has(f.named, g);
+    }
     /* An own recipe and one diet: 1 it is, -1 it is not (an animal product was read), 0 cannot be settled. */
     function ownDiet(f, v) {
       if (!f.checked) return 0;
@@ -122,13 +133,13 @@
       if (!passesExisting(r, s, except)) return "";
       var f = facts(r), unchecked = false, own = f.kind === "own";
       if (s.protein.length && except !== "protein" && !s.protein.some(function (t) { return mainHas(f, t); })) {
-        if (own && !f.sure) unchecked = true; else return "";
+        if (own && (!f.checked || s.protein.some(function (t) { return namedHas(f, t); }))) unchecked = true; else return "";
       }
       var diet = except === "diet" ? [] : s.diet, excl = except === "exclude" ? [] : s.exclude;
       if (diet.length || excl.length) {
         if (own) {
           if (diet.length) { var best = Math.max.apply(null, diet.map(function (v) { return ownDiet(f, v); })); if (best < 0) return ""; if (!best) unchecked = true; }
-          if (excl.length) { if (excl.some(function (t) { return anyHas(f, t); })) return ""; if (!f.sure) unchecked = true; }
+          if (excl.length) { if (excl.some(function (t) { return anyHas(f, t); })) return ""; if (!f.checked || f.unk) unchecked = true; }
         }
         else if (f.kind !== "table") unchecked = true;
         else {
@@ -164,7 +175,9 @@
     /* What a recipe card may say about dish type. A held recipe says nothing. */
     function roleLabels(r) { return facts(r).roles.map(function (x) { return ROLE_NAMES[x]; }); }
 
-    return { apply: apply, matches: function (r, sel) { return verdict(r, tidy(sel)) === "match"; }, facts: facts, roleLabels: roleLabels, tidy: tidy };
+    return { apply: apply, matches: function (r, sel) { return verdict(r, tidy(sel)) === "match"; }, facts: facts, roleLabels: roleLabels, tidy: tidy,
+      /* for counting what one more choice would give: is this a MAIN protein of the recipe ("chicken", "seafood", "beef:steak") */
+      mainHas: function (r, token) { return mainHas(facts(r), String(token)); } };
   }
 
   var api = { version: 2, create: create, ROLES: ROLES, ROLE_NAMES: ROLE_NAMES, PROTEINS: PROTEINS, DIETS: DIETS, EXCLUDE_MARKS: Object.keys(MARKS), OWN_ROLES: OWN_ROLES };

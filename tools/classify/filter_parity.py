@@ -20,13 +20,18 @@ OWN = [{"id": 1001 + k, "n": n, "c": c, "t": 20 + 5 * k, "s": 4, "d": "", "ing":
     ("Test own chicken soup", "soup", ["1 lb chicken thighs", "2 carrots"]), ("Test own beef bake", "comfort", ["1 lb ground beef", "1 cup cheese"]),
     ("Test own shrimp plate", "light", ["1 lb shrimp", "1 lemon"]), ("Test own sandwich", "lunch", ["2 slices bread", "1 tomato"]),
     ("Test own steak", "quick", ["2 ribeye steaks", "1 tbsp butter"]), ("Test own pork rice", "prep", ["1 lb pork shoulder", "2 cups rice"]),
-    ("Test own oats", "breakfast", ["1 cup oats", "1 cup milk"]), ("Test own cookies", "treats", ["2 cups flour", "1 cup sugar"])])]
+    ("Test own oats", "breakfast", ["1 cup oats", "1 cup milk"]), ("Test own cookies", "treats", ["2 cups flour", "1 cup sugar"]),
+    # Stage 3c: own recipes are read from their ingredient lines. These cannot be settled, or only partly:
+    ("Test own nothing written", "comfort", []), ("Test own pot", "soup", ["4 cups stock", "2 potatoes"]),
+    ("Test own noodles", "comfort", ["8 oz rice noodles", "2 tbsp fish sauce"]), ("Test own brownies", "treats", ["1 cup flour", "1 cup chocolate", "1 cup sugar"]),
+    ("Test own chicken salad", "light", ["2 lettuce", "1 cucumber"]), ("Test own pasta", "light", ["8 oz spaghetti", "1 cup parmesan"]),
+    ("Test own tomato toast", "lunch", ["2 slices bread", "1 tomato", "1 tbsp olive oil"])])]
 
 SETUP = """(()=>{ S.mine=%s; syncMine(); S.fav=RECIPES.filter((r,i)=>i%%37===0).slice(0,60).map(r=>r.id).concat([1002,1008]); S.pantry=ALLITEMS.slice(0,400).filter((x,i)=>i%%3===0);
-  window.__eng=RFILTER.create({protein:RCLASS.r,dish:RDISH.r},{hasTag:hasTag,isFav:isFav,pantry:pstat}); window.__all=RECIPES.concat(RECIPES.slice(0,25)); return RECIPES.length })()""" % json.dumps(OWN)
-INJECT = "(()=>{ for(const f of ['classes.js','dishes.js','filters.js']){const s=document.createElement('script');s.src='/tools/classify/'+f;document.head.appendChild(s)} return 1 })()"
-READY = "typeof RFILTER!=='undefined' && typeof RCLASS!=='undefined' && typeof RDISH!=='undefined'"
-FACTS = "JSON.stringify({recs:__all.map(r=>({id:r.id,n:r.n,t:r.t,cu:r.cu||'',isNew:!!r.isNew,mine:!!r.mine,c:r.c,mn:[...(r.mn||[])],tags:[...tagsOf(r)],key:(r.keys||[])[0]||''})),fav:S.fav,method:Object.keys(DTAG).filter(k=>DTAG[k][0]==='method'),occ:Object.keys(DTAG).filter(k=>DTAG[k][0]==='occ')})"
+  window.__eng=RFILTER.create({protein:RCLASS.r,dish:RDISH.r},{hasTag:hasTag,isFav:isFav,pantry:pstat,ownRow:r=>ROWN.classify(r)}); window.__all=RECIPES.concat(RECIPES.slice(0,25)); return RECIPES.length })()""" % json.dumps(OWN)
+INJECT = "1"   # since Stage 3c the app loads the tables, the engine and own.js itself (index.html); nothing is injected
+READY = "typeof RFILTER!=='undefined' && typeof RCLASS!=='undefined' && typeof RDISH!=='undefined' && typeof ROWN!=='undefined' && ROWN.ready()"
+FACTS = "JSON.stringify({recs:__all.map(r=>({id:r.id,n:r.n,t:r.t,cu:r.cu||'',isNew:!!r.isNew,mine:!!r.mine,c:r.c,mn:[...(r.mn||[])],tags:[...tagsOf(r)],key:(r.keys||[])[0]||'',s:r.s,i:r.mine?r.i.map(x=>[x.q==null?null:x.q,x.u||'',x.item||'',x.note||'']):undefined,st:r.mine?r.st:undefined,ownrow:r.mine?ROWN.classify(r):undefined})),fav:S.fav,method:Object.keys(DTAG).filter(k=>DTAG[k][0]==='method'),occ:Object.keys(DTAG).filter(k=>DTAG[k][0]==='occ')})"
 RUN = "(()=>{const ids=L=>L.map(r=>r.id);return JSON.stringify(__cases.slice(%d,%d).map(c=>{const r=__eng.apply(__all,c.sel,{except:c.x,primaryFirst:!!c.pf});return {l:ids(r.list),h:ids(r.held),u:ids(r.unchecked),g:r.ignored}}))})()"
 # the filters the app already has: its own applyFilters against the engine, same recipes, same state
 EXISTING = """(()=>{ const keep=JSON.stringify({f:DS.f,chips:DS.chips}); const cu={}; RECIPES.forEach(r=>{if(r.cu)cu[r.cu]=(cu[r.cu]||0)+1});
@@ -41,8 +46,8 @@ EXISTING = """(()=>{ const keep=JSON.stringify({f:DS.f,chips:DS.chips}); const c
     const a=applyFilters(RECIPES).map(r=>r.id), b=__eng.apply(RECIPES,{cu:t.f.cu,method:t.f.method,occ:t.f.occ,time:t.f.time,fav:t.f.fav,nu:t.f.nu,pantry:t.f.pantry,chips:t.chips}).list.map(r=>r.id);
     if(a.length)nonempty++; if(a.length!==b.length||a.some((x,i)=>x!==b[i])) bad.push({t,app:a.length,engine:b.length}) });
   const k=JSON.parse(keep); DS.f=k.f; DS.chips=k.chips; return JSON.stringify({cases:T.length,nonempty,bad:bad.slice(0,10),nbad:bad.length}) })()"""
-# Search is the app's own and is not changed. Its query language reads "no X", "without X" and "X-free" as "leave X out", so a few
-# full titles (No-Bake Cheesecake) do not find their own recipe; a word from the title does. Both are recorded.
+# Search reads "no X", "without X" and "X-free" as "leave X out". Until Stage 3c that hid 21 recipes from their own full title
+# (No-Bake Cheesecake). Fixed in Stage 3c: every recipe must now be found by its full title; any miss fails this run.
 TITLES = """(()=>{ const found=(q,id)=>baseResults(q).list.some(x=>x.id===id), miss=[], L=RECIPES.slice(%d,%d);
   L.forEach(r=>{ if(found(r.n,r.id)) return; const w=norm(r.n).replace(/[^a-z0-9' ]/g,' ').split(' ').filter(x=>x.length>3); miss.push([r.id, w.find(x=>found(x,r.id))||'']) }); return JSON.stringify({searched:L.length,miss}) })()"""
 HELD = """(()=>{ const held=RECIPES.filter(r=>RDISH.r[r.id]&&RDISH.r[r.id].rev), miss=[], found=(q,id)=>SEARCH.run(q,'recipes',true).recipes.map(x=>x.e&&x.e.r||x.r||x).some(x=>x&&x.id===id);
@@ -98,7 +103,17 @@ def main():
     missing += [k for k in ["existing"] + ["title%d" % k for k in range(nt)] + ["held%d" % k for k in range(8)] if not isinstance(got.get(k), str)]
     if missing: sys.exit("the browser run did not finish (missing %s); output ended: %s" % (missing[:5], " | ".join(l[:300] for l in out.splitlines()[-4:])))
     engine = [c for k in range(nchunk) for c in json.loads(got["chunk%d" % k])]
-    ref = FR.Reference(recs, fav=facts["fav"]); expect = FR.run_all(ref, cases)
+    # own recipes: the Python rules read the same parsed ingredient lines the app holds; own.js (in the app) must agree row for row
+    import build
+    own_rows = {r["id"]: (build.compact(build.finish(build.classify_recipe(r))) if r["i"] else None) for r in recs if r["mine"]}
+    def same_row(a, b):
+        if a is None or b is None: return a is None and b is None
+        blind = any(w in (a.get("flag") or "") for w in ("unreadable ingredient line", "broth or stock with no source named"))   # own.js marks these with u
+        a = dict(a); a["flag"] = "1" if a.get("flag") else None; b = dict(b); b["flag"] = "1" if b.get("flag") else None
+        if bool(b.pop("u", 0)) != blind: return False
+        return {k: v for k, v in a.items() if v} == {k: v for k, v in b.items() if v}
+    own_diff = [r["id"] for r in recs if r["mine"] and not same_row(own_rows[r["id"]], r.get("ownrow"))]
+    ref = FR.Reference(recs, fav=facts["fav"], own_rows=own_rows); expect = FR.run_all(ref, cases)
     diff = [(c, {k: (len(e[k]), len(g[k])) for k in "lhug" if e[k] != g[k]}) for c, e, g in zip(cases, expect, engine) if e != g]
     ex = json.loads(got["existing"])
     tt = [json.loads(got["title%d" % k]) for k in range(nt)]; hh = [json.loads(got["held%d" % k]) for k in range(8)]
@@ -110,7 +125,8 @@ def main():
     plain = FR.Reference([r for r in recs if not r["mine"]])
     named = {name: (lambda r: {"recipes": len(r["l"]), "held": len(r["h"])})(plain.run(sel)) for name, sel in FR.NAMED.items()}
     record = {"what": "filters.js run inside the app in a headless browser, compared with filter_reference.py by recipe id. Written by filter_parity.py.",
-              "files": {n: build_dish.sha(P(n)) for n in ("filters.js", "classes.js", "dishes.js", "filter_reference.py")},
+              "files": {n: build_dish.sha(P(n)) for n in ("filters.js", "classes.js", "dishes.js", "filter_reference.py", "own.js", "ownrules.js")},
+              "own_rows_differing_from_the_python_rules": own_diff, "own_test_recipes_not_settled": sum(1 for v in own_rows.values() if v is None or v.get("flag")),
               "recipes": len(plain.order), "own_test_recipes": sum(1 for r in recs if r["mine"]) , "cases": len(cases), "cases_compared": len(engine),
               "cases_with_results": sum(1 for e in expect if e["l"]), "cases_with_held": sum(1 for e in expect if e["h"]), "cases_with_unchecked": sum(1 for e in expect if e["u"]),
               "ids_compared": sum(len(e[k]) for e in expect for k in "lhu"), "differences": len(diff),
@@ -124,6 +140,8 @@ def main():
     problems = []
     if diff: problems.append("%d cases differ from the reference, first: %s" % (len(diff), diff[:3]))
     if ex["nbad"]: problems.append("%d existing-filter cases differ from the app: %s" % (ex["nbad"], ex["bad"][:3]))
+    if own_diff: problems.append("own.js and the Python rules disagree on own recipes %s" % own_diff)
+    if se["not_full"]: problems.append("%d recipes not found by their own full title: %s" % (len(se["not_full"]), se["not_full"][:30]))
     if se["lost"]: problems.append("%d recipes not found by their title or any word of it: %s" % (len(se["lost"]), se["lost"]))
     if se["nmissIng"]: problems.append("%d held recipes not found by any ingredient: %s" % (se["nmissIng"], se["missIng"]))
     if se["roleShown"]: problems.append("%d held recipes show a role" % se["roleShown"])

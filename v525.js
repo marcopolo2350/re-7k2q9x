@@ -118,9 +118,11 @@ watchMore = function () { try { if (SMORE) SMORE.stop(); SMORE = smartMore($("#d
    3. The Recipes tab: the whole library in one place, separate from the animated Cookbook
    =================================================================================================================== */
 const RS_KEY = "re-recipes-v1";
-const RS_F0 = () => ({ cu: "", course: "", mn: "", method: "", time: 0, pantry: "", occ: "", fav: false, nu: false, eq: false, part: 0, meal: "", taste: "" });
+const RS_F0 = () => ({ cu: "", course: "", mn: "", method: "", time: 0, pantry: "", occ: "", fav: false, nu: false, eq: false, part: 0, meal: "", taste: "", roles: [], prot: [], diet: [], excl: [], bk: false, stew: false });
 let RS = { q: "", chips: [], f: RS_F0(), sort: "rel", lim: 30, view: "grid", kind: "recipes" };
 try { const s = JSON.parse(sessionStorage.getItem(RS_KEY) || "null"); if (s && s.f) RS = Object.assign(RS, s, { f: Object.assign(RS_F0(), s.f) }); } catch (e) {}
+RS.show = "";   /* Stage 3c: "held" or "unchecked" while one of those two side lists is open; never kept between visits */
+const RFX = () => typeof RF !== "undefined" ? RF : null;   /* rfilters.js: dish type, protein, diet and leave-out choices */
 const rsSave = () => { try { sessionStorage.setItem(RS_KEY, JSON.stringify(RS)); } catch (e) {} };
 /* the discovery functions read the global DS; the Recipes tab lends them its own state for the length of one call */
 function withRS(fn) { const keep = DS; DS = RS; try { return fn(); } finally { DS = keep; } }
@@ -139,11 +141,22 @@ function rsCompute() {
     if (q) { base = baseResults(q); base.list = base.list.slice(); const ids = new Set(base.list.map(r => r.id)); const mq = norm(q); rsMine().forEach(r => { if (!ids.has(r.id) && norm(r.n + " " + (r.keys || []).join(" ")).includes(mq)) base.list.push(r); }); }
     else base = { list: rsPool(), tags: [] };
     base.list = base.list.filter(r => !(S.hidden || []).includes(r.id));
-    let L = applyFilters(base.list);
+    const rf = RFX(); if (rf) rf.fix(RS.f);
+    let L = rf ? rf.raw(() => applyFilters(base.list)) : applyFilters(base.list);
     if (RS.f.eq && typeof missingEq === "function") L = L.filter(r => !missingEq(r).length);
     if (+RS.f.part) L = L.filter(r => (r.mine ? MINE_P : r.p) === +RS.f.part);
+    /* Stage 3c: dish type, protein, diet and leave-out are answered by the filter engine from the classification tables.
+       held = dish type not confirmed yet; unchecked = your own recipes whose ingredients do not settle the choice.
+       Neither is ever listed as matching; both are counted against every other choice so they can be shown apart. */
+    const mt = r => !(RS.f.meal || RS.f.taste) || MEALX.ok(r, RS.f.meal, RS.f.taste);
+    const pool = L.filter(mt);   /* everything but the engine's choices: what the dish and protein chips count from */
+    let held = [], unchecked = [];
+    if (rf && rf.on(RS.f)) { const res = rf.apply(L, RS.f); L = res.list; held = res.held.filter(mt); unchecked = res.unchecked.filter(mt); }
     const pre = L; /* before the meal and taste choice, so their counts show what each would give */
-    if (RS.f.meal || RS.f.taste) L = L.filter(r => MEALX.ok(r, RS.f.meal, RS.f.taste));
+    if (RS.f.meal || RS.f.taste) L = L.filter(mt);
+    const matched = L.length;
+    if (RS.show === "held" && held.length) L = held; else if (RS.show === "unchecked" && unchecked.length) L = unchecked; else RS.show = "";
+    const two = r => rf ? rf.second(r, RS.f) : 0;
     /* browsing order never depends on what is saved: a saved recipe must stay under the finger, so Favorites are not sorted first here */
     const cookedN = r => (S.hist[r.id] || []).length + (isCooked(r.id) ? 1 : 0);
     L = RS.sort === "za" ? L.slice().sort((a, b) => b.n.localeCompare(a.n))
@@ -151,9 +164,9 @@ function rsCompute() {
       : RS.sort === "cooked" ? L.slice().sort((a, b) => cookedN(b) - cookedN(a) || a.n.localeCompare(b.n))
       : RS.sort === "steps" ? L.slice().sort((a, b) => (a.st || []).length - (b.st || []).length || a.n.localeCompare(b.n))
       : RS.sort === "new" ? L.slice().sort((a, b) => addedRank(b) - addedRank(a) || b.id - a.id)
-      : (RS.sort === "rel" && !q) ? L.slice().sort((a, b) => ((!!realImg(b)) - (!!realImg(a))) || a.n.localeCompare(b.n))
+      : (RS.sort === "rel" && !q) ? L.slice().sort((a, b) => (two(a) - two(b)) || ((!!realImg(b)) - (!!realImg(a))) || a.n.localeCompare(b.n))
       : sortL(L, base);
-    return { base, L, pre };
+    return { base, L, pre, pool, held, unchecked, matched, show: RS.show };
   });
 }
 let RLAST = null;
@@ -165,11 +178,21 @@ function rgCard(r) {
   return `<div class="rg-card" data-a="dOpen" data-id="${r.id}" role="button" tabindex="0" aria-label="${esc(r.n)}"><div class="rg-ph">${u ? `<img src="${u}" alt="" loading="lazy" decoding="async">` : art(r)}</div><div class="rg-b"><b class="rg-n">${esc(r.n)}</b><span class="rg-m">${esc(subOf(r))}${r.cu ? " · " + esc(r.cu) : ""}${r.t ? " · " + tmin(r.t) : ""}</span>${avail(r)}</div><button class="dt-h rg-h${f ? " on" : ""}" data-a="dFav" data-id="${r.id}" aria-pressed="${f}" aria-label="${f ? "Remove from favorites" : "Save to favorites"}">${ic("heart")}</button></div>`;
 }
 const rsNo = n => n ? `<i class="rs-no" data-noi18n aria-hidden="true">${n}</i>` : "";
-const rsCard = (r, n) => { if (RS.view === "list") return rcard(r).replace(/^(<[^>]*>)/, "$1" + rsNo(n)).replace(/^<div class="dt-card"/, '<div class="dt-card rs-numd"'); return rgCard(r).replace(/^(<[^>]*>)/, "$1" + rsNo(n)); };
+const rsCard0 = (r, n) => { if (RS.view === "list") return rcard(r).replace(/^(<[^>]*>)/, "$1" + rsNo(n)).replace(/^<div class="dt-card"/, '<div class="dt-card rs-numd"'); return rgCard(r).replace(/^(<[^>]*>)/, "$1" + rsNo(n)); };
+/* on this tab a card's dish type comes from the dish-type table (nothing is shown for a recipe still held for review) */
+const rsCard = (r, n) => { const rf = RFX(); return rf ? rf.wrap(() => rsCard0(r, n)) : rsCard0(r, n); };
 const rsCount = (n, shown) => n > shown ? `Showing ${shown} of ${n} recipes` : `${n} recipe${n === 1 ? "" : "s"}`;
-const rsActive = () => Object.entries(RS.f).filter(([k, v]) => v && k !== "meal" && k !== "taste" && !(k === "time" && !+v) && !(k === "part" && !+v)).length;
-function rsFilters(base) {
+const RS_ENG = ["roles", "prot", "diet", "excl", "bk", "stew"];
+const rsActive = () => Object.entries(RS.f).filter(([k, v]) => v && k !== "meal" && k !== "taste" && !RS_ENG.includes(k) && !(k === "time" && !+v) && !(k === "part" && !+v)).length + (RFX() ? RFX().inPanel(RS.f) : 0);
+/* the dish, protein and diet chips are visible choices of their own, like the meal row: not counted on the Filters button */
+const rsChosen = () => RFX() ? RFX().chosen(RS.f) : 0;
+function rsFilters(base, pool) {
   let h = withRS(() => filtersPanel(base));
+  const rf = RFX();
+  if (rf && rf.eng()) {   /* the two older lists are replaced by the dish and protein chips above the results */
+    h = h.replace(/<label>Dish type<select[\s\S]*?<\/select><\/label>\n?/, "").replace(/<label>Main ingredient<select[\s\S]*?<\/select><\/label>\n?/, "");
+    h = h.replace('<div class="row g8" style="margin-top:6px">', () => rf.panel(pool || [], RS.f) + '<div class="row g8" style="margin-top:6px">').replace(/(<div class="dt-filt" id="dtFilt">\n?)/, (m, a) => a + rf.panelTop(RS.f));
+  }
   h = h.replace(/data-ch="dF"/g, 'data-ch="rF"').replace(/data-ch="dFav"/g, 'data-ch="rFav"').replace(/data-a="dFiltClose"/g, 'data-a="rFiltClose"').replace(/data-a="dFiltReset"/g, 'data-a="rFiltReset"').replace('id="dtFilt"', 'id="rsFilt"');
   const parts = [1, 2, 3, 4, 5, 6, 7, 8].filter(p => p < MINE_P || rsMine().length);
   const extra = `<label>Cookbook part<select class="inp" data-ch="rF" data-k="part">${opt(0, RS.f.part, "All parts")}${parts.map(p => opt(p, RS.f.part, stripLab(PARTS[p]))).join("")}</select></label>
@@ -179,16 +202,17 @@ function rsFilters(base) {
 }
 let RFOPEN = false;
 function rsResults() {
-  const { base, L, pre } = RLAST = rsCompute();
+  const { base, L, pre, pool } = RLAST = rsCompute();
+  const rf = RFX(), rfOn = !!(rf && rf.eng());
   const n = L.length, shown = Math.min(n, Math.max(30, RS.lim));
   const chips = withRS(() => chipList(base));
   /* categories: dish types with their counts in the current results */
-  const cc = {}; withRS(() => applyFilters(base.list, "course")).forEach(r => tagsOf(r).forEach(k => { if (DTAG[k] && DTAG[k][0] === "course") cc[k] = (cc[k] || 0) + 1; }));
+  const cc = {}; if (!rfOn) withRS(() => applyFilters(base.list, "course")).forEach(r => tagsOf(r).forEach(k => { if (DTAG[k] && DTAG[k][0] === "course") cc[k] = (cc[k] || 0) + 1; }));
   const cats = Object.keys(DTAG).filter(k => DTAG[k][0] === "course" && cc[k]);
   const ar = typeof LANG !== "undefined" && LANG.cur() === "ar", ML = (en, a) => ar ? a : en;
   const mc = {}, tc = {}; MEALX.MEALS.forEach(([k]) => mc[k] = pre.filter(r => MEALX.ok(r, k, RS.f.taste)).length); MEALX.TASTES.forEach(([k]) => tc[k] = pre.filter(r => MEALX.ok(r, RS.f.meal, k)).length);
   const mealRow = `<div class="rs-meals" role="group" aria-label="${ML("Meal and taste", "الوجبة والطعم")}" data-noi18n><button class="chip rs-m${!RS.f.meal ? " on" : ""}" data-a="rMeal" data-k="" aria-pressed="${!RS.f.meal}">${ML("Any meal", "أي وجبة")}</button>${MEALX.MEALS.map(([k, en, a]) => `<button class="chip rs-m${RS.f.meal === k ? " on" : ""}" data-a="rMeal" data-k="${k}" aria-pressed="${RS.f.meal === k}">${ML(en, a)} <span class="dt-c">${mc[k]}</span></button>`).join("")}<span class="rs-sep" aria-hidden="true"></span>${MEALX.TASTES.map(([k, en, a]) => `<button class="chip rs-t${RS.f.taste === k ? " on" : ""}" data-a="rTaste" data-k="${k}" aria-pressed="${RS.f.taste === k}">${ML(en, a)} <span class="dt-c">${tc[k]}</span></button>`).join("")}</div>`;
-  const catRow = `<div class="rs-cats" role="group" aria-label="Categories"><button class="chip${!RS.f.course ? " on" : ""}" data-a="rCat" data-k="" aria-pressed="${!RS.f.course}">All</button>${cats.map(k => `<button class="chip${RS.f.course === k ? " on" : ""}" data-a="rCat" data-k="${k}" aria-pressed="${RS.f.course === k}">${esc(DTAG[k][1])} <span class="dt-c">${cc[k]}</span></button>`).join("")}</div>`;
+  const catRow = rfOn ? rf.rows(pool, RS.f) : `<div class="rs-cats" role="group" aria-label="Categories"><button class="chip${!RS.f.course ? " on" : ""}" data-a="rCat" data-k="" aria-pressed="${!RS.f.course}">All</button>${cats.map(k => `<button class="chip${RS.f.course === k ? " on" : ""}" data-a="rCat" data-k="${k}" aria-pressed="${RS.f.course === k}">${esc(DTAG[k][1])} <span class="dt-c">${cc[k]}</span></button>`).join("")}</div>`;
   const sel = RS.chips.map(k => `<button class="chip on" data-a="rChip" data-k="${k}" aria-pressed="true">${esc(DTAG[k][1])} ✕</button>`).join("");
   const sub = chips.filter(([k]) => DTAG[k][0] !== "course").map(([k, c]) => `<button class="chip" data-a="rChip" data-k="${k}" aria-pressed="false">${esc(DTAG[k][1])} <span class="dt-c">${c}</span></button>`).join("");
   const af = rsActive();
@@ -197,17 +221,17 @@ function rsResults() {
 <div class="dt-bar rs-bar"><button class="btn sm ghost dt-fb" data-a="rFilt" aria-expanded="${RFOPEN}">Filters${af ? ` <b class="dt-badge">${af}</b>` : ""}</button>
 <label class="dt-sort"><span class="sr">Sort</span><select class="inp" data-ch="rSort" aria-label="Sort recipes">${opt("rel", RS.sort, "Most relevant")}${opt("alpha", RS.sort, "A to Z")}${opt("quick", RS.sort, "Cooking time")}${opt("new", RS.sort, "Newest additions")}${opt("pantry", RS.sort, "Best pantry match")}${opt("fewest", RS.sort, "Fewest ingredients")}${opt("steps", RS.sort, "Fewest steps")}${opt("rated", RS.sort, "Highest rated by you")}${opt("cooked", RS.sort, "Most cooked")}${opt("za", RS.sort, "Z to A")}</select></label>
 <span class="rs-view" role="group" aria-label="Layout"><button class="rs-vb${RS.view === "grid" ? " on" : ""}" data-a="rView" data-v="grid" aria-pressed="${RS.view === "grid"}" aria-label="Large photos">${ic("grid")}</button><button class="rs-vb${RS.view === "list" ? " on" : ""}" data-a="rView" data-v="list" aria-pressed="${RS.view === "list"}" aria-label="List">${ic("list")}</button></span></div>
-${RFOPEN ? rsFilters(base) : ""}
-<p class="mut small dt-count rs-count" aria-live="polite">${rsCount(n, shown)}</p>
+${RFOPEN ? rsFilters(base, pool) : ""}
+<p class="mut small dt-count rs-count" aria-live="polite">${rsCount(n, shown)}</p>${rfOn ? rf.notes(RLAST) : ""}
 <div class="${RS.view === "list" ? "dt-list" : "rg-grid"}" id="rsList">${L.slice(0, shown).map((r, i) => rsCard(r, i + 1)).join("")}</div>
 ${n > shown ? `<button class="btn ghost full dt-more" data-a="rMore" id="rsMore">Load more recipes<small>${n - shown} more recipe${n - shown === 1 ? "" : "s"} available</small></button>` : ""}
 ${!n ? `<div class="empty">Nothing matches all of these. <button class="link" data-a="rFiltReset">Clear filters</button>${q ? `<br><a class="tt-alt" href="${esc(TKX.discover(q))}" target="_blank" rel="noopener noreferrer">Find “${esc(q)}” on TikTok</a>` : ""}</div>` : ""}`;
 }
 function rsRecent() {
-  if (String(RS.q || "").trim() || rsActive() || RS.chips.length || RS.f.meal || RS.f.taste) return "";
+  if (String(RS.q || "").trim() || rsActive() || rsChosen() || RS.chips.length || RS.f.meal || RS.f.taste) return "";
   const L = RECIPES.filter(r => r.isNew && !(S.hidden || []).includes(r.id));
   if (!L.length) return "";
-  return `<section class="rs-new"><div class="row sb"><h3>Recently added</h3><button class="link" data-a="rNewAll">See all ${L.length}</button></div><div class="rs-strip">${L.slice(0, 14).map(rgCard).join("")}</div></section>`;
+  return `<section class="rs-new"><div class="row sb"><h3>Recently added</h3><button class="link" data-a="rNewAll">See all ${L.length}</button></div><div class="rs-strip">${L.slice(0, 14).map(r => RFX() ? RFX().wrap(() => rgCard(r)) : rgCard(r)).join("")}</div></section>`;
 }
 V.recipes = function () {
   const bc = Object.keys(S.basket).length;
@@ -228,7 +252,7 @@ function rsRefresh(top) {
   if (top) { const t = box.getBoundingClientRect().top + scrollY - 70; if (scrollY > t) scrollTo(0, Math.max(0, t)); } else scrollTo(0, y);
   rsSave(); rsWatch(); try { favSync(box); } catch (e) {}
 }
-const rsReset = () => { RS.lim = 30; };
+const rsReset = () => { RS.lim = 30; RS.show = ""; };
 A.rMeal = el => { RS.f.meal = RS.f.meal === el.dataset.k ? "" : el.dataset.k; rsReset(); rsRefresh(true); };
 A.rTaste = el => { RS.f.taste = RS.f.taste === el.dataset.k ? "" : el.dataset.k; rsReset(); rsRefresh(true); };
 A.rCat = el => { RS.f.course = el.dataset.k; RS.chips = RS.chips.filter(k => DTAG[k][0] !== "course"); rsReset(); rsRefresh(true); };

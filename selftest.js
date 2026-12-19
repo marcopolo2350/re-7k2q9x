@@ -45,22 +45,28 @@
     if (window.V525) {
       tab = "recipes"; render();
       const RS = V525.RS(), keep = JSON.stringify(RS);
-      const cus = [...new Set(RECIPES.map(r => r.cu).filter(Boolean))], mns = ["", ...MAINS.map(m => m[0])], courses = ["", ...Object.keys(DTAG).filter(k => DTAG[k][0] === "course")];
+      const cus = [...new Set(RECIPES.map(r => r.cu).filter(Boolean))], mns = ["", "chicken", "beef", "pork", "lamb & goat", "turkey", "duck & other poultry", "fish", "shellfish", "veg"], courses = ["", ...RFILTER.ROLES];
+      /* Stage 3c: dish type and protein on this tab come from the classification tables (dishes.js, classes.js). The independent
+         count reads the tables directly: a held recipe is under no dish type; a protein counts only as a main protein;
+         "veg" stands for the Vegetarian chip. (No own recipes exist in this fresh profile.) */
+      const PT = RCLASS.r, DT = RDISH.r;
+      const roleIs = (r, x) => !!DT[r.id] && !DT[r.id].rev && (DT[r.id].p === x || (DT[r.id].a || []).includes(x));
+      const mainIs = (r, m) => !!PT[r.id] && (m === "veg" ? !!PT[r.id].veg && !PT[r.id].flag : (PT[r.id].m || []).includes(m));
       let ft = 0, ff = 0, fx = [];
-      const chk = o => { RS.q = ""; RS.chips = []; RS.f = Object.assign({ cu: "", course: "", mn: "", method: "", time: 0, pantry: "", occ: "", fav: false, nu: false, eq: false, part: 0 }, o); ft++;
+      const chk = o => { RS.q = ""; RS.chips = []; RS.f = Object.assign({ cu: "", course: "", mn: "", method: "", time: 0, pantry: "", occ: "", fav: false, nu: false, eq: false, part: 0, meal: "", taste: "" }, o, { course: "", mn: "", roles: o.course ? [o.course] : [], prot: o.mn && o.mn !== "veg" ? [o.mn] : [], diet: o.mn === "veg" ? ["vegetarian"] : [], excl: [], bk: false, stew: false }); ft++;
         const got = V525.rsCompute().L.length;
-        const exp = RECIPES.filter(r => (!o.cu || r.cu === o.cu) && (!o.mn || (r.mn || []).includes(o.mn)) && (!o.time || (r.t && r.t <= o.time)) && (!o.course || DISC.hasTag(r, o.course)) && (!o.eq || !missingEq(r).length) && (!o.part || (r.mine ? MINE_P : r.p) === o.part)).length;
+        const exp = RECIPES.filter(r => (!o.cu || r.cu === o.cu) && (!o.mn || mainIs(r, o.mn)) && (!o.time || (r.t && r.t <= o.time)) && (!o.course || roleIs(r, o.course)) && (!o.eq || !missingEq(r).length) && (!o.part || (r.mine ? MINE_P : r.p) === o.part)).length;
         if (got !== exp) { ff++; if (fx.length < 5) fx.push(JSON.stringify(o) + " " + got + "/" + exp); } };
       for (const c of courses) for (const u of ["", ...cus]) chk({ course: c, cu: u });
       for (const c of courses) for (const m of mns) chk({ course: c, mn: m });
       for (const u of cus) for (const m of mns) chk({ cu: u, mn: m });
-      for (const c of courses) for (const u of cus.slice(0, 25)) for (const m of ["chicken", "veg", "dessert"]) chk({ course: c, cu: u, mn: m });
+      for (const c of courses) for (const u of cus.slice(0, 25)) for (const m of ["chicken", "veg", "fish"]) chk({ course: c, cu: u, mn: m });
       chk({ time: 30 }); chk({ time: 30, cu: "Egyptian" }); chk({ time: 15, mn: "chicken" });
       for (const c of courses) chk({ course: c, eq: true });
       for (let p = 1; p <= 8; p++) chk({ part: p });
       ok("filters", "Recipes tab: every filter combination matches an independent count", ff === 0, `${ft} combinations, ${ff} wrong ${fx.join("; ")}`);
       /* the shown count and the cuisine choices' counts */
-      RS.f = Object.assign(RS.f, { cu: "", course: "", mn: "", time: 0, eq: false, part: 0 }); RS.lim = 30; render();
+      RS.f = Object.assign(RS.f, { cu: "", course: "", mn: "", time: 0, eq: false, part: 0, roles: [], prot: [], diet: [], excl: [], bk: false, stew: false }); RS.lim = 30; render();
       const shown = +($(".rs-count").textContent.match(/(\d+) recipes/) || [])[1];
       ok("filters", "Recipes tab: the count shows the whole library", shown === RECIPES.length, shown + " / " + RECIPES.length);
       A.rFilt(); let dd = 0, ddf = 0; for (const o of document.querySelectorAll('select[data-ch=rF][data-k=cu] option')) { if (!o.value) continue; dd++; const n = +(o.textContent.match(/\((\d+)\)/) || [])[1]; if (n !== RECIPES.filter(r => r.cu === o.value).length) ddf++; } A.rFilt();
