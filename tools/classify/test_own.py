@@ -6,6 +6,7 @@ A: ownrules.js is exactly what rules.py / roles.py / build.py produce, and own.j
    user typed in) gives the same row as the Python rules for every one of the 5,306 library recipes, field for field.
 B: what own.js says about typed-in recipes that cannot be settled.
 C: the recorded browser run of the Recipes tab (tab-check.json, written by tab_check.py) still describes these files and passed.
+D: the same for the Plan tab's recipe picker (plan-check.json, written by plan_check.py, Stage 3d).
 No test is skipped.
 """
 import json, os, subprocess, sys, unittest
@@ -80,6 +81,20 @@ class C_RecipesTabRunStillCurrent(unittest.TestCase):
         s = self.rec["search"]
         self.assertGreaterEqual(s["titles_searched"], 5306); self.assertEqual(s["title_not_first_or_missing"], []); self.assertEqual(s["tab_title_not_first_or_missing"], [])
         self.assertGreater(s["queries_compared_with_the_search_before"], 400); self.assertEqual(s["queries_that_otherwise_differ"], [])
+
+class D_PlanPickerRunStillCurrent(unittest.TestCase):
+    """Stage 3d: plan_check.py drives the Plan tab's recipe picker in a browser. This fails if the files changed after that run."""
+    def setUp(self):
+        self.assertTrue(os.path.exists(P("plan-check.json")), "run tools/classify/plan_check.py"); self.rec = json.load(open(P("plan-check.json"), encoding="utf8"))
+    def test_recorded_run_matches_these_files(self):
+        for name, h in self.rec["files"].items(): self.assertEqual(h, build_dish.sha(os.path.join(APP, name)), name + " changed since the Plan picker run")
+    def test_recorded_run_passed(self):
+        r = self.rec
+        self.assertEqual(r["recipes"], 5306); self.assertEqual(r["differences"], 0); self.assertEqual(r["lists_with_a_recipe_twice"], 0)
+        self.assertEqual(r["combinations_compared"], r["combinations"]); self.assertGreater(r["combinations"], 1000)
+        self.assertEqual(r["combinations_where_no_choice_gives_the_picker_list_unchanged"], r["combinations"])
+        self.assertGreater(r["combinations_with_held"], 100); self.assertGreater(r["combinations_with_not_yet_checked"], 100)
+        self.assertEqual(r["checks_failed"], []); self.assertGreaterEqual(len(r["checks"]), 45); self.assertTrue(all(r["checks"].values()))
 
 if __name__ == "__main__":
     unittest.main(verbosity=1)

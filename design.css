@@ -644,3 +644,8 @@ body.night .cstar.half,body.night .rating.r5 button.half{background-image:linear
 .rf-hint{font-size:12.5px;color:var(--mut)}
 .rf-about{margin:2px 0 0;line-height:1.45}
 body.night .rf-note.on{background:#2A201C;border-color:#4A3A32}
+
+/* Stage 3d: the same choices in the Plan tab's recipe picker (pfilters.js) */
+#pfc{margin-top:6px}#pfc .rs-cats{padding-bottom:6px}
+.pf-lab{flex:none;align-self:center;font-size:13px;color:var(--mut);padding:0 2px}
+.pf-about{margin:0 0 6px;font-size:12.5px}

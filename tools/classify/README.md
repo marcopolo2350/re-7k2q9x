@@ -107,4 +107,13 @@ The Recipes tab now reads `classes.js` and `dishes.js` through `filters.js`. The
 - **Search fix** (`search.js`, `discover.js`): a recipe is always found by its own full title, first. Words such as "no", "without" and "free" still mean "leave that out"; when one was read, recipes whose title contains the typed words come first and everything the search returned before follows in the same order.
 - `tab_check.py [screenshot-folder]` drives the real tab in a headless browser and writes `tab-check.json`. `test_own.py` fails if the app files changed after that run.
 
-Order on a clean checkout: `export.py`, `filter_parity.py`, `tab_check.py`, then `test_classify.py`, `test_dish.py`, `test_filters.py`, `test_own.py`, then `build.py` and `build_dish.py` (no file may change).
+Order on a clean checkout: `export.py`, `filter_parity.py`, `tab_check.py`, `plan_check.py`, then `test_classify.py`, `test_dish.py`, `test_filters.py`, `test_own.py`, then `build.py` and `build_dish.py` (no file may change).
+
+## Stage 3d: the Plan tab's recipe picker (2026-12-19, branch `stage3d-plan-tab`, not merged, not released)
+- `pfilters.js` (app folder) adds the same three choices to "Add to the planner": a dish-type row, a protein / diet row and a leave-out row, under the picker's own search, "Suits <meal>" / "All recipes" and time chips.
+- The picker's own controls are unchanged and come first; the new choices narrow their list and keep its order. With no new choice the list is exactly what it was.
+- Held and own recipes follow the same rules as the Recipes tab, with the same lines and "Show them". A held recipe can still be picked.
+- The choices live only in the open picker and start empty each time it opens. Nothing is saved.
+- Not in the picker: the stew and breakfast switches (the picker already has "Suits breakfast").
+- `rfilters.js`, `app.js` and the Recipes tab are not changed. `pfilters.js` uses `RF`'s engine and lists, and wraps the picker's own `pdItems`, `pdListHTML` and `dPlan`.
+- `plan_check.py [screenshot-folder]` drives the picker in a headless browser and writes `plan-check.json`. `test_own.py` (part D) fails if the files changed after that run.
