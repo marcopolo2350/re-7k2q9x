@@ -92,7 +92,7 @@ const SEARCH = (() => {
     const want = t => !filt || filt === "all" || filt === t;
     if (want("recipes")) {
       let sc = ix.map(e => [score(e, q), e]).filter(([s]) => s > 0).sort((a, b) => b[0] - a[0] || a[1].title.localeCompare(b[1].title) || a[1].id - b[1].id);
-      /* v5.29.0 fix (the fault was there before): a recipe's own title always finds it. "No-Bake Cheesecake" and
+      /* Stage 3c fix (the fault was there before): a recipe's own title always finds it. "No-Bake Cheesecake" and
          "Wheat-Free Baking Mix" contain words this search reads as "leave that out" (no, without, free...), so typing
          the title used to hide the very recipe it names. Now: a recipe whose whole title is the query comes first, and
          when a leave-out word was read, recipes whose title contains the query word for word come next. Everything the

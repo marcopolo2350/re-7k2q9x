@@ -77,9 +77,9 @@
  "combinations_with_results": 765,
  "differences": 0,
  "files": {
-  "discover.js": "ca5ae5cdb41174144eb39cce9fa0c7192ff41846cb61de480935b14a643ced45",
+  "discover.js": "7b30f1ad3a4efd7d84c18554715ebdaf24519f7a480543c55c3df8a01141ebba",
   "rfilters.js": "ed6cde25f1ba0cc783bf154030b5b4e65a6566b3da09cb220e84e1a17a564fd4",
-  "search.js": "3ae48a38a179872cca95ef168515706cb65f659b1df351acfc6a08ec903015d5",
+  "search.js": "7a4bbb6869d3a0d907298491d8cdd951d6f2ef9158e6024716167522635e02e2",
   "tools/classify/classes.js": "fb5cae64ee2ac1cf708c786600582d1a63b24f6d2e09e2c5e2a4068d1a81d9a9",
   "tools/classify/dishes.js": "187e7027317d63f5030d47c4475ee52e114d8cf9316102f02312d3fd90bf2815",
   "tools/classify/filters.js": "77e0ea8c78849c960f734f4060dd51e1432cd8cbb21133e4d0dd3ca247c943e8",

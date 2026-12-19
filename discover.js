@@ -309,7 +309,7 @@ function baseResults(q) {
   const qq = norm(q);
   if (!qq) return { list: fullPool().slice(), tags: [] };
   const { tags, rest } = parseQ(qq);
-  /* v5.29.0 fix: a recipe whose whole title is the query is always in the results, first, whatever dish words or
+  /* Stage 3c fix: a recipe whose whole title is the query is always in the results, first, whatever dish words or
      leave-out words the query also contains ("No-Bake Cheesecake", "Wheat-Free Baking Mix") */
   let own = []; try { own = SEARCH.exact ? SEARCH.exact(q) : []; } catch (e) { own = []; }
   const lead = L => { if (!own.length) return L; const ids = new Set(own.map(r => r.id)); return own.concat(L.filter(r => !ids.has(r.id))); };
