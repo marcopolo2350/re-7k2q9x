@@ -114,6 +114,6 @@ Order on a clean checkout: `export.py`, `filter_parity.py`, `tab_check.py`, `pla
 - The picker's own controls are unchanged and come first; the new choices narrow their list and keep its order. With no new choice the list is exactly what it was.
 - Held and own recipes follow the same rules as the Recipes tab, with the same lines and "Show them". A held recipe can still be picked.
 - The choices live only in the open picker and start empty each time it opens. Nothing is saved.
-- Not in the picker: the stew and breakfast switches (the picker already has "Suits breakfast").
+- Refinement (2026-12-20, approved): an "Only" row with "Breakfast dishes only" and "Stews and curries only", the Recipes tab's two switches, with the same rules and the same count (recipes left with the switch on). They sit alongside "Suits breakfast", which is a different reading (meals.js) and is unchanged.
 - `rfilters.js`, `app.js` and the Recipes tab are not changed. `pfilters.js` uses `RF`'s engine and lists, and wraps the picker's own `pdItems`, `pdListHTML` and `dPlan`.
 - `plan_check.py [screenshot-folder]` drives the picker in a headless browser and writes `plan-check.json`. `test_own.py` (part D) fails if the files changed after that run.

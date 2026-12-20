@@ -94,7 +94,8 @@ class D_PlanPickerRunStillCurrent(unittest.TestCase):
         self.assertEqual(r["combinations_compared"], r["combinations"]); self.assertGreater(r["combinations"], 1000)
         self.assertEqual(r["combinations_where_no_choice_gives_the_picker_list_unchanged"], r["combinations"])
         self.assertGreater(r["combinations_with_held"], 100); self.assertGreater(r["combinations_with_not_yet_checked"], 100)
-        self.assertEqual(r["checks_failed"], []); self.assertGreaterEqual(len(r["checks"]), 45); self.assertTrue(all(r["checks"].values()))
+        self.assertGreater(r["combinations_with_a_switch"], 200)
+        self.assertEqual(r["checks_failed"], []); self.assertGreaterEqual(len(r["checks"]), 60); self.assertTrue(all(r["checks"].values()))
 
 if __name__ == "__main__":
     unittest.main(verbosity=1)

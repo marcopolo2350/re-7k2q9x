@@ -3,12 +3,14 @@
     python tools/classify/plan_check.py [screenshot-folder]     (after tools/classify/export.py; needs Node and Microsoft Edge)
 
 The app runs with its isolated test storage (?testenv=1) and the same made-up "own" recipes as tab_check.py. Checked:
-  1. Results. For several hundred combinations of the new choices (dish type, protein, diet, leave out), each under a set
+  1. Results. For several hundred combinations of the new choices (dish type, "breakfast dishes only", "stews and curries
+     only", protein, diet, leave out), each under a set
      of the picker's own settings (meal, "Suits"/"All recipes", time limit, search words, sort), the list the picker
      shows, its held list and its not-yet-checked list must equal filter_reference.py's answer, id for id, in the
      picker's own order. With no new choice, the list must be exactly what the picker gave before this stage.
-  2. The screen. Real taps: the picker opens from the Plan tab, the three chip rows and their counts, the held line and its
-     list, the not-yet-checked line and its list, Back, OR within a row, leave out, the search box updating the counts,
+  2. The screen. Real taps: the picker opens from the Plan tab, the four chip rows and their counts, the held line and its
+     list, the not-yet-checked line and its list, Back, OR within a row, leave out, the two switches (their counts, alone,
+     together, with a dish type, with "Suits breakfast", their held recipes), the search box updating the counts,
      picking a held recipe, an existing meal being edited, the choices starting empty when the picker opens again.
   3. Arabic. Every new label, line and chip in Arabic, right to left, same results.
   4. Layout at phone width (390) and desktop width (1280): no sideways scrolling, chips at least 44 px tall.
@@ -28,7 +30,7 @@ HELP = """(()=>{ window.__err=[]; addEventListener('error',e=>__err.push(String(
   const g=document.getElementById('gate'); if(g) g.remove();
   window.__P={ open(ctx){ pd={uid:null,id:0,date:todayIso(),m:ctx.m||'D',s:2,q:ctx.q||''}; pd.f=null; const f=pdF(); f.sug=ctx.sug?1:0; f.time=ctx.time||0; f.sort=ctx.sort||'best'; return f },
     run(c){ const f=this.open(c.ctx); Object.assign(f,JSON.parse(JSON.stringify(c.sel))); const R=PF.compute(), ids=L=>L.map(x=>x.id);
-      f.roles=[];f.prot=[];f.diet=[];f.excl=[]; const before=PF.compute().list; return {p:ids(R.pool),l:ids(R.list),h:ids(R.held),u:ids(R.unchecked),same:ids(before).join()===ids(R.pool).join()} } };
+      f.roles=[];f.prot=[];f.diet=[];f.excl=[];f.bk=false;f.stew=false; const before=PF.compute().list; return {p:ids(R.pool),l:ids(R.list),h:ids(R.held),u:ids(R.unchecked),same:ids(before).join()===ids(R.pool).join()} } };
   return 1 })()"""
 RUN = "JSON.stringify(__pc.slice(%d,%d).map(c=>__P.run(c)))"
 
@@ -45,7 +47,9 @@ DOM = r"""(async()=>{ const out={}; const ok=(n,c,i)=>{out[n]=[!!c,String(i==nul
  const add=document.querySelector('[data-a="planDlg"]');
  ok('1 the Plan tab has an add button that opens the picker', !!add); add.click(); await wait(300);
  const f=pdF(); f.sug=1; f.time=0; f.sort='best'; pd.m='D'; pd.q=''; rerSheet(); await wait(100);
- ok('1 the picker shows three new chip rows', document.querySelectorAll('#pfc .rs-cats').length===3);
+ ok('1 the picker shows four new chip rows', document.querySelectorAll('#pfc .rs-cats').length===4);
+ ok('1b the two switches sit in their own row, off', document.querySelectorAll('#pfc .pf-only [data-a="pBk"]').length===1 && document.querySelectorAll('#pfc .pf-only [data-a="pStew"]').length===1 && !document.querySelector('#pfc .pf-only .chip.on'));
+ ok('1b the switch counts are the Recipes tab\'s (recipes left with it on)', chipN('pf-only','bk')===E.bk.l && chipN('pf-only','stew')===E.st.l, chipN('pf-only','bk')+' '+chipN('pf-only','stew')+' / '+E.bk.l+' '+E.st.l);
  ok('1 the picker keeps its own controls (search, Suits, time, sort)', !!document.querySelector('[data-in="pdq"]') && !!document.querySelector('[data-a="pdSug"]') && !!document.querySelector('[data-a="pdTime"]') && !!document.querySelector('[data-ch="pdsort"]'));
  ok('1 with no new choice the list is the picker\'s own list', cnt()===E.pool, cnt()+'/'+E.pool);
  ok('1 no new line before a choice is made', notes().length===0 && !document.querySelector('#pdl .pf-about'));
@@ -53,6 +57,28 @@ DOM = r"""(async()=>{ const out={}; const ok=(n,c,i)=>{out[n]=[!!c,String(i==nul
  ok('1 protein chips carry the counts the tables give', E.prot.every(([k,n])=>chipN('pf-prot',k)===(n||null)), E.prot.map(([k,n])=>k+' '+chipN('pf-prot',k)+'/'+n).join(', '));
  ok('1 vegetarian and vegan chips carry the counts the tables give', E.diet.every(([k,n])=>chipN('pf-prot',k)===n), E.diet.map(([k,n])=>k+' '+chipN('pf-prot',k)+'/'+n).join(', '));
  ok('1 eleven leave-out chips', document.querySelectorAll('#pfc .pf-excl [data-a="pExcl"]').length===11);
+ /* the two switches */
+ click('#pfc [data-a="pStew"]');
+ ok('S stews and curries only: the count and list', cnt()===E.st.l && JSON.stringify(ids())===JSON.stringify(E.st.lid.slice(0,30)), cnt()+'/'+E.st.l);
+ ok('S the switch shows as on', document.querySelector('#pfc [data-a="pStew"]').classList.contains('on') && document.querySelector('#pfc [data-a="pStew"]').getAttribute('aria-pressed')==='true');
+ { const n=notes(); ok('S held recipes get the same line as under a dish type', E.st.h===0 ? !n.some(x=>/more recipe/.test(x)) : n.some(x=>x.startsWith(E.st.h+' more recipe')), n.join(' || ')+' / '+E.st.h); }
+ if (E.st.h) { click('#pdl [data-a="pShow"][data-k="held"]'); ok('S Show them lists exactly the held recipes', JSON.stringify(ids())===JSON.stringify(E.st.hid.slice(0,30)), ids().length+' / '+E.st.h); click('#pdl [data-a="pShow"][data-k=""]'); }
+ ok('S dish chip counts follow the switch', E.stRoles.every(([k,n])=>chipN('pf-roles',k)===(n||null)), E.stRoles.map(([k,n])=>k+' '+chipN('pf-roles',k)+'/'+n).join(', '));
+ click('#pfc [data-a="pRole"][data-k="main"]');
+ ok('S stews and curries only + Main', cnt()===E.stm.l, cnt()+'/'+E.stm.l);
+ click('#pfc [data-a="pBk"]');
+ ok('S both switches together', cnt()===E.bkst.l && PF.last().held.length===E.bkst.h, cnt()+'/'+E.bkst.l);
+ click('#pfc [data-a="pStew"]');
+ ok('S breakfast dishes only + Main', cnt()===E.bkm.l, cnt()+'/'+E.bkm.l);
+ click('#pfc [data-a="pRole"][data-k=""]');
+ ok('S breakfast dishes only: the count and list', cnt()===E.bk.l && JSON.stringify(ids())===JSON.stringify(E.bk.lid.slice(0,30)), cnt()+'/'+E.bk.l);
+ pd.m='B'; rerSheet(); await wait(50);
+ ok('S breakfast dishes only combines with "Suits breakfast"', cnt()===E.bkB.l && pdF().sug===1, cnt()+'/'+E.bkB.l);
+ ok('S "Suits breakfast" is still there and on', !!document.querySelector('[data-a="pdSug"]') && pdF().sug===1);
+ click('#pfc [data-a="pBk"]');
+ ok('S switches off: "Suits breakfast" alone again', cnt()===E.poolB && notes().length===0, cnt()+'/'+E.poolB);
+ pd.m='D'; rerSheet(); await wait(50);
+ ok('S switches off: the picker\'s own list again', cnt()===E.pool && notes().length===0, cnt());
  click('#pfc [data-a="pRole"][data-k="main"]'); click('#pfc [data-a="pProt"][data-k="chicken"]');
  ok('2 Main + Chicken: the count', cnt()===E.cm.l, cnt()+'/'+E.cm.l);
  ok('2 Main + Chicken: the list in the picker\'s order', JSON.stringify(ids())===JSON.stringify(E.cm.lid.slice(0,30)), ids().slice(0,5)+' / '+E.cm.lid.slice(0,5));
@@ -101,7 +127,7 @@ DOM = r"""(async()=>{ const out={}; const ok=(n,c,i)=>{out[n]=[!!c,String(i==nul
  ok('9 Change brings the list and the choices back', !!document.querySelector('#pfc') && pd.id===0 && pdF().roles.join()==='main', pdF().roles.join());
  closeSheet(); await wait(100); tab='plan'; render(); await wait(200);
  const add2=document.querySelector('[data-a="planDlg"]'); ok('10 the add button is still there after closing', !!add2); add2.click(); await wait(300);
- ok('10 the choices start empty when the picker opens again', !document.querySelector('#pfc .chip.on[data-a="pRole"]:not([data-k=""])') && pdF().roles.length===0 && notes().length===0);
+ ok('10 the choices start empty when the picker opens again', !document.querySelector('#pfc .chip.on[data-a="pRole"]:not([data-k=""])') && !document.querySelector('#pfc .pf-only .chip.on') && pdF().roles.length===0 && !pdF().bk && !pdF().stew && notes().length===0);
  closeSheet(); await wait(100);
  planDlg(0,null,{uid:'t-1',id:E.someId,date:todayIso(),m:'D',s:2,q:''}); await wait(200);
  ok('10 editing a planned meal shows the chosen recipe, not the rows', !document.querySelector('#pfc') && !!document.querySelector('.prow.sel'));
@@ -126,6 +152,10 @@ ARABIC = r"""(async()=>{ const out={}; const ok=(n,c,i)=>{out[n]=[!!c,String(i==
  ok('A the page is right to left', document.documentElement.dir==='rtl');
  ok('A dish chips are in Arabic', texts('#pfc .pf-roles .chip').length>=10 && texts('#pfc .pf-roles .chip').every(t=>arab(t)&&!latin(t)), texts('#pfc .pf-roles .chip').join(' | '));
  ok('A protein and diet chips are in Arabic', texts('#pfc .pf-prot .chip').every(t=>arab(t)&&!latin(t)), texts('#pfc .pf-prot .chip').join(' | '));
+ ok('A the switch row label and switches are in Arabic', texts('#pfc .pf-only > *').length===3 && texts('#pfc .pf-only > *').every(t=>arab(t)&&!latin(t)), texts('#pfc .pf-only > *').join(' | '));
+ document.querySelector('#pfc [data-a="pStew"]').click();
+ ok('A the same results in Arabic (stews and curries only)', PF.last().matched===E.st.l && PF.last().held.length===E.st.h, PF.last().matched);
+ document.querySelector('#pfc [data-a="pStew"]').click();
  ok('A leave-out label and chips are in Arabic', texts('#pfc .pf-excl > *').every(t=>arab(t)&&!latin(t)), texts('#pfc .pf-excl > *').join(' | '));
  document.querySelector('#pfc [data-a="pRole"][data-k="main"]').click(); document.querySelector('#pfc [data-a="pProt"][data-k="chicken"]').click();
  ok('A the same results in Arabic (Main + Chicken)', PF.last().matched===E.cm.l && PF.last().held.length===E.cm.h, PF.last().matched+' '+PF.last().held.length);
@@ -142,7 +172,7 @@ DESK = r"""(async()=>{ const out={}; const ok=(n,c,i)=>{out[n]=[!!c,String(i==nu
  tab='plan'; render(); await wait(200); document.querySelector('[data-a="planDlg"]').click(); await wait(300);
  const f=pdF(); f.sug=1; f.time=0; f.sort='best'; pd.m='D'; pd.q=''; rerSheet(); await wait(100);
  document.querySelector('#pfc [data-a="pRole"][data-k="main"]').click(); document.querySelector('#pfc [data-a="pProt"][data-k="chicken"]').click();
- ok('D desktop: three rows', document.querySelectorAll('#pfc .rs-cats').length===3);
+ ok('D desktop: four rows', document.querySelectorAll('#pfc .rs-cats').length===4);
  ok('D desktop: Main + Chicken', PF.last().matched===__pe.cm.l && PF.last().held.length===__pe.cm.h, PF.last().matched);
  ok('D desktop: no sideways scrolling', document.documentElement.scrollWidth<=innerWidth+1, document.documentElement.scrollWidth+' / '+innerWidth);
  return JSON.stringify(out) })()"""
@@ -157,15 +187,30 @@ def contexts():
     for s in ("quick", "pantry", "fav", "alpha"): out.append({"m": "L", "sug": 1, "time": 0, "q": "", "sort": s})
     return out
 
+KEYS = ("roles", "prot", "diet", "excl")
+def norm(f): s = {k: list(f.get(k, [])) for k in KEYS}; s["bk"] = bool(f.get("bk")); s["stew"] = bool(f.get("stew")); return s
+
+def switch_cases():
+    """the two switches with every other choice the picker has"""
+    out = []; add = lambda **f: out.append(f)
+    for sw in ({"bk": True}, {"stew": True}, {"bk": True, "stew": True}):
+        add(**sw)
+        for x in ROLES: add(roles=[x], **sw)
+        for p in PROT: add(prot=[p], **sw); add(prot=[p], roles=["main"], **sw)
+        for d in DIET: add(diet=[d], **sw); add(diet=[d], roles=["main"], **sw)
+        for e in EXCL: add(excl=[e], **sw)
+        add(roles=["main", "soup"], **sw); add(roles=["main"], prot=["chicken", "beef"], excl=["dairy"], **sw); add(diet=["vegetarian"], excl=["eggs"], **sw)
+    return out
+
 def selections():
     keep = []
-    for f in TC.tab_cases([]):
-        if set(f) - {"roles", "prot", "diet", "excl"}: continue
-        s = {k: f.get(k, []) for k in ("roles", "prot", "diet", "excl")}
+    for f in TC.tab_cases([]) + switch_cases():
+        if set(f) - {"roles", "prot", "diet", "excl", "bk", "stew"}: continue
+        s = norm(f)
         if s not in keep: keep.append(s)
     return keep
 
-def to_sel(s): return {"roles": s["roles"], "protein": s["prot"], "diet": s["diet"], "exclude": s["excl"]}
+def to_sel(s): return {"roles": s["roles"], "protein": s["prot"], "diet": s["diet"], "exclude": s["excl"], "bk": s["bk"], "stew": s["stew"]}
 
 def main():
     shots = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else None
@@ -187,6 +232,7 @@ def main():
         ctxs = contexts(); sels = selections()
         cases = [{"ctx": ctxs[0], "sel": s} for s in sels]
         sample = sels[::max(1, len(sels) // 30)][:30]
+        sample += [s for s in sels if (s["bk"] or s["stew"]) and sum(len(s[k]) for k in KEYS) <= 1][::4][:12]   # the switches under every other picker setting too
         cases += [{"ctx": c, "sel": s} for c in ctxs[1:] for s in sample]
         json.dump(cases, open(P(".input/plan-cases.json"), "w", encoding="utf8"), ensure_ascii=False)
         CH = 40; nch = (len(cases) + CH - 1) // CH
@@ -212,7 +258,7 @@ def main():
         base = [r for r in res if True]
         g0 = res[0]; pool0 = g0["p"]
         def ex(s, pool=pool0):
-            L, H, U = verdict({"roles": s.get("roles", []), "prot": s.get("prot", []), "diet": s.get("diet", []), "excl": s.get("excl", [])})
+            L, H, U = verdict(norm(s))
             l = [i for i in pool if i in L]; h = [i for i in pool if i in H]; u = [i for i in pool if i in U]
             return {"l": len(l), "h": len(h), "u": len(u), "lid": l, "hid": h, "uid": u}
         cnt_ctx = lambda ctx: next(g["p"] for c, g in zip(cases, res) if c["ctx"] == ctx)
@@ -220,7 +266,8 @@ def main():
         exp = {"pool": len(pool0), "roles": [[x, ex({"roles": [x]})["l"]] for x in ROLES], "prot": [[p, ex({"prot": [p]})["l"]] for p in PROT],
                "diet": [[d, ex({"diet": [d]})["l"]] for d in DIET], "cm": ex({"roles": ["main"], "prot": ["chicken"]}), "cms": ex({"roles": ["main", "soup"], "prot": ["chicken"]}),
                "cbms": ex({"roles": ["main", "soup"], "prot": ["chicken", "beef"]}), "mxs": ex({"roles": ["main"], "excl": ["seafood"]}), "ve": ex({"diet": ["vegetarian"], "excl": ["eggs"]}),
-               "someId": pool0[0]}
+               "someId": pool0[0], "bk": ex({"bk": True}), "st": ex({"stew": True}), "stm": ex({"roles": ["main"], "stew": True}),
+               "bkm": ex({"roles": ["main"], "bk": True}), "bkst": ex({"bk": True, "stew": True}), "stRoles": [[x, ex({"roles": [x], "stew": True})["l"]] for x in ROLES]}
         if not (exp["cm"]["h"] and exp["ve"]["u"]): sys.exit("the test recipes do not exercise the held or not-yet-checked lines")
     finally:
         server.terminate()
@@ -230,12 +277,13 @@ def main():
         for _ in range(40):
             try: urllib.request.urlopen(url, timeout=3).read(64); break
             except Exception: time.sleep(0.5)
-        POOLS = "JSON.stringify({q:__P.run({ctx:{m:'D',sug:1,time:0,q:'chicken',sort:'best'},sel:{roles:[],prot:[],diet:[],excl:[]}}).p,t30:__P.run({ctx:{m:'D',sug:1,time:30,q:'',sort:'best'},sel:{roles:[],prot:[],diet:[],excl:[]}}).p,all:__P.run({ctx:{m:'D',sug:0,time:0,q:'',sort:'best'},sel:{roles:[],prot:[],diet:[],excl:[]}}).p})"
+        POOLS = "JSON.stringify({q:__P.run({ctx:{m:'D',sug:1,time:0,q:'chicken',sort:'best'},sel:{roles:[],prot:[],diet:[],excl:[]}}).p,t30:__P.run({ctx:{m:'D',sug:1,time:30,q:'',sort:'best'},sel:{roles:[],prot:[],diet:[],excl:[]}}).p,all:__P.run({ctx:{m:'D',sug:0,time:0,q:'',sort:'best'},sel:{roles:[],prot:[],diet:[],excl:[]}}).p,bf:__P.run({ctx:{m:'B',sug:1,time:0,q:'',sort:'best'},sel:{roles:[],prot:[],diet:[],excl:[]}}).p})"
         g1, o1 = TC.browser(port, [{"eval": HELP, "label": "phelp"}, {"eval": POOLS, "label": "pools"}], "plan-run3.json")
         if "pools" not in g1: sys.exit("could not read the picker's lists: " + o1[-600:])
         pools = json.loads(g1["pools"])
         exp["qMain"] = ex({"roles": ["main"]}, pools["q"]); exp["qSoup"] = ex({"roles": ["soup"]}, pools["q"])["l"]
         exp["m30"] = ex({"roles": ["main"]}, pools["t30"]); exp["mAll"] = ex({"roles": ["main"]}, pools["all"])
+        exp["bkB"] = ex({"bk": True}, pools["bf"]); exp["poolB"] = len(pools["bf"])
         json.dump(exp, open(P(".input/plan-exp.json"), "w", encoding="utf8"))
         shot = lambda n: [{"wait": 500}, {"shot": os.path.join(shots, n)}] if shots else []
         fetch = {"eval": "fetch('/tools/classify/.input/plan-exp.json').then(r=>r.json()).then(j=>{window.__pe=j;return 1})", "label": "fetch"}
@@ -246,6 +294,8 @@ def main():
         steps += [{"eval": "(()=>{document.querySelector('#pfc [data-a=\"pRole\"][data-k=\"main\"]').click();document.querySelector('#pfc [data-a=\"pProt\"][data-k=\"chicken\"]').click();return 1})()"}, {"eval": scrollTo("#pfc")}] + shot("plan-2-main-chicken-held-line.png")
         steps += [{"eval": "(()=>{document.querySelector('#pdl [data-a=\"pShow\"][data-k=\"held\"]').click();return 1})()"}, {"eval": scrollTo("#pdl")}] + shot("plan-3-held-shown.png")
         steps += [{"eval": "(()=>{document.querySelector('#pdl [data-a=\"pShow\"][data-k=\"\"]').click();document.querySelector('#pfc [data-a=\"pProt\"][data-k=\"\"]').click();document.querySelector('#pfc [data-a=\"pRole\"][data-k=\"\"]').click();document.querySelector('#pfc [data-a=\"pDiet\"][data-k=\"vegetarian\"]').click();document.querySelector('#pfc [data-a=\"pExcl\"][data-k=\"eggs\"]').click();return 1})()"}, {"eval": scrollTo("#pfc")}] + shot("plan-4-vegetarian-no-eggs-not-yet-checked.png")
+        steps += [{"eval": open_}, {"eval": "(()=>{document.querySelector('#pfc [data-a=\"pStew\"]').click();return 1})()"}, {"eval": scrollTo("#pfc")}] + shot("plan-7-stews-switch.png")
+        steps += [{"eval": "(async()=>{pd.m='B';rerSheet();await new Promise(r=>setTimeout(r,50));document.querySelector('#pfc [data-a=\"pStew\"]').click();document.querySelector('#pfc [data-a=\"pBk\"]').click();return 1})()"}, {"eval": scrollTo("#pfc")}] + shot("plan-8-breakfast-switch-with-suits-breakfast.png")
         steps += [{"eval": ARABIC, "label": "arabic"}, {"eval": scrollTo("#pfc")}] + shot("plan-5-arabic.png") + [{"eval": AR_OFF, "label": "english again"}]
         got, out = TC.browser(port, steps, "plan-run4.json")
         for k in ("dom", "arabic", "english again"):
@@ -263,6 +313,7 @@ def main():
               "combinations": len(cases), "combinations_compared": len(res), "ids_compared": ids, "differences": len(diff),
               "combinations_where_no_choice_gives_the_picker_list_unchanged": same_off,
               "combinations_with_held": sum(1 for c, g in zip(cases, res) if g["h"]), "combinations_with_not_yet_checked": sum(1 for c, g in zip(cases, res) if g["u"]),
+              "combinations_with_a_switch": sum(1 for c in cases if c["sel"]["bk"] or c["sel"]["stew"]),
               "lists_with_a_recipe_twice": sum(1 for g in res if len(g["l"]) != len(set(g["l"]))),
               "checks": {k: v[0] for k, v in sorted(checks.items())}, "checks_failed": sorted(k for k, v in checks.items() if not v[0])}
     json.dump(record, open(P("plan-check.json"), "w", encoding="utf8", newline="\n"), indent=1, sort_keys=True, ensure_ascii=False)
@@ -273,7 +324,7 @@ def main():
     if record["lists_with_a_recipe_twice"]: problems.append("a list holds a recipe twice")
     if same_off != len(cases): problems.append("with no choice the picker's list changed in %d combinations" % (len(cases) - same_off))
     if record["checks_failed"]: problems.append("screen checks failed: %s" % record["checks_failed"])
-    if record["recipes"] != 5306 or len(res) != len(cases) or len(checks) < 45: problems.append("wrong number of recipes, combinations or checks (%d, %d, %d)" % (record["recipes"], len(res), len(checks)))
+    if record["recipes"] != 5306 or len(res) != len(cases) or len(checks) < 60: problems.append("wrong number of recipes, combinations or checks (%d, %d, %d)" % (record["recipes"], len(res), len(checks)))
     if problems: print("\nFAILED\n" + "\n".join(problems)); sys.exit(1)
     print("\nOK: the Plan tab's picker matches the reference on every combination; every screen, Arabic, layout and saved-data check passed")
 
