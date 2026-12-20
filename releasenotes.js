@@ -11,6 +11,18 @@
    icon is a name from nav.js ICONS. */
 const RELEASE_NOTES = [
   {
+    v: "5.29.0", date: "2026-12-20", title: "Find recipes by dish type, protein and diet",
+    items: [
+      ["bowl", "Browse by dish type", "On the Recipes tab, choose Main, Side, Soup, Salad, Appetizer, Dessert, Snack, Drink, Bread, Sauces & dips or Basics. Each choice shows how many recipes it has, and you can pick more than one.", "new"],
+      ["check", "Choose a protein or a diet", "Pick chicken, beef, steak, pork, lamb, fish, shellfish and more, or Vegetarian or Vegan. A recipe counts only when that protein is a main part of the dish, not a splash of stock.", "new"],
+      ["shield", "Leave out what you don't eat", "Leave out seafood, fish, shellfish, chicken, beef, pork, lamb, eggs, dairy and more. This removes every recipe that has it anywhere, even in a stock or a sauce.", "new"],
+      ["pot", "Breakfast dishes and stews", "Two switches show only breakfast dishes, or only stews and curries.", "new"],
+      ["cal", "The same choices when you plan", "When you add a meal on the Plan tab, the same dish type, protein, diet and leave-out choices are there, next to Suits breakfast and the time chips. They start fresh each time you open it.", "new"],
+      ["search", "Exact recipe names come first", "Search for a recipe's full name and that recipe is at the top. Names such as No-Bake Cheesecake are now found as written.", "better"],
+      ["help", "Sorted automatically, nothing hidden", "Dish type and protein come from an automatic reading of each recipe, so a few may be off. Recipes not sorted yet are never hidden: they stay in search and are offered under Show them. For your own recipes, protein and diet are read from their ingredients.", "better"]
+    ]
+  },
+  {
     popup: false, v: "5.28.3", date: "2026-12-15", title: "Half-star ratings and a grocery list fix",
     items: [
       ["star", "Half stars for in-between ratings", "A rating saved on the old 1 to 10 scale now shows exactly: a 7 is three and a half stars, not four. Nothing saved was changed.", "fixed"],
