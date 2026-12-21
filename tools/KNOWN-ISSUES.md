@@ -17,3 +17,37 @@ Defects that are known, reproduced and not yet fixed. Each stays here until a ta
 - **Impact:** about one turn in 25 needs a second swipe on a portrait iPad-sized screen. No data is affected and the right recipe is always shown.
 - **Not verified:** reproduced with programmatic turns in headless Edge only; not confirmed with a finger swipe on a physical iPad.
 - **Rule for the fix:** change only the window-edge handling in `bookwindow.js`; the two checks above must pass at 768x1024, 820x1180 and 1024x1366, and the whole `finish`, `nav` and `reader` suites must still pass at 390x844 and 1280x800.
+
+## KI-2: Pages scroll sideways by 18 px on a 320-px-wide phone with enlarged text (English)
+
+- **Status:** open. First recorded 2026-12-20 during the v5.29.0 release audit. Present in v5.28.3 with the identical measurement, so not caused by v5.29.0. Earliest affected version not yet identified.
+- **What happens:** on the `p320zoom` screen in `tools/layout.mjs` (a 320-px-wide phone with enlarged text, 246 CSS px of page width), the page is 264 px wide, so it scrolls sideways by 18 px.
+- **Failing checks:** "no sideways page scrolling", 14 of the screens visited by the `p320zoom` English run. The first failure is on `recipes-list`. Every screen after it also fails: cook, cook-step2, book, book-recipe, search-results, search-filters, occasions, holiday, contents, whats-new, update-history, update-history-older and book-continue. The same run's other checks pass, the Arabic `p320zoom` run passes, and the other 23 screen sizes pass in both languages.
+- **Run the checks:** serve the app, `node tools/layout.mjs <baseUrl> <outdir>`, then `node tools/cdp.mjs <outdir>/layout-p320zoom.json`.
+- **Not yet known:** which element is wider than the page. Because the failure continues after leaving the Recipes list, something drawn there may stay wider than the page. Not confirmed.
+- **Not verified:** headless Edge only; not seen on a physical phone.
+- **Rule for the fix:** find the element first. Change only that, then all 24 layout sizes must pass in English and Arabic, and the nine suites must still pass at 390x844 and 1280x900.
+
+## KI-3: 510 recipes are held without a dish type
+
+- **Status:** open, a known limitation of the Stage 2 dish-type table, not a code defect. Recorded 2026-12-20, v5.29.0.
+- **Where:** `tools/classify/dishes.js`, rows with `rev` (510 of 5,306). The reasons are recorded per row.
+- **What the app does:** a held recipe is never listed under a dish type, and no dish type is guessed for it. When a dish type or a breakfast or stews switch is chosen, the held recipes that match every other choice are counted in a line ("N more recipes match your other choices but are not sorted by dish type yet") and can be shown with "Show them". They stay in search, in the cookbook and in the Plan picker, and can be planned.
+- **Impact:** browsing by dish type alone misses these recipes until "Show them" is tapped.
+- **Rule for resolving:** classify held rows through `tools/classify/dish-corrections.json` with a recorded reason, then rebuild with `build_dish.py`. Change no recipe text. `test_dish.py`, `plan_check.py` and `tab_check.py` must pass afterwards.
+
+## KI-4: 689 dish types were reviewed by AI, not by a person
+
+- **Status:** open, a known limitation. Recorded 2026-12-20, v5.29.0.
+- **Where:** `tools/classify/dishes.js`, rows with `"st":"ai-reviewed"` (689). No row is `human-verified` (0).
+- **Evidence so far:** the rules were validated against exam samples graded once each. The last exam had primary roles 92.7% correct and 3.6% wrong (acceptance: at least 90% correct, at most 5% wrong). Rule-classified rows alone were 91.5% correct and 4.2% wrong. The AI-reviewed corrections were checked by AI reviewers only.
+- **What the app says:** the filter notes state that dish type and protein come from an automatic reading of each recipe and that nobody has checked every one.
+- **Rule for resolving:** a person checks a sample or all rows. Confirmed rows can be marked `human-verified` in `dish-corrections.json`; any change goes through the corrections file and the dish tests.
+
+## KI-5: the Arabic text of the v5.29.0 What's New has had no independent language review
+
+- **Status:** open. Recorded 2026-12-20.
+- **Where:** 15 interface lines added in v5.29.0 to `ar/ui.<hash>.js` (`ar/ui.3905127308.js` at v5.29.0): the title, and the heading and text of the seven items. Written by Claude, the same author as the English.
+- **Checked:** every line has an Arabic translation, and none contains Latin letters. One defect was found and fixed before release: a line quoted the English recipe name "No-Bake Cheesecake" (commit 57bbe1b). The "Arabic Settings has no English text" check in the `v525` suite passes at 390x844 and 1280x900.
+- **Not checked:** accuracy, fluency and terminology, by a reviewer other than the author.
+- **Rule for resolving:** a reviewer reads the 15 lines against the English. Any correction changes only those dictionary entries. Rebuild the file name and `i18n-files.js` / `sw.js` with `tools/release.py build`, and the `v525` suite must pass.
