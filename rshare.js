@@ -19,7 +19,7 @@
     let t = r.n + "\n";
     if (r.d) t += r.d + "\n";
     if (window.RNOTES) RNOTES(r).forEach(x => { t += "Note: " + x + "\n"; });
-    t += "\nIngredients (serves " + sv + ")\n" + r.i.map(g => "• " + conv(ingText(g, f))).join("\n");
+    t += "\nIngredients (serves " + sShort(r, sv) + ")\n" + r.i.map(g => "• " + conv(ingText(g, f))).join("\n");
     const plain = h => { const d = document.createElement("div"); d.innerHTML = h; return d.textContent; };
     t += "\n\nDirections\n" + r.st.map((s, k) => (k + 1) + ". " + conv(typeof scaleText === "function" ? plain(scaleText(s, f)) : s)).join("\n");
     if (withLink && pub(r)) t += "\n\n" + link(r.id);
@@ -101,7 +101,7 @@
     const ing = r.i.map(g => `<li>${escH(ingText(g, 1))}</li>`).join(""), st = r.st.map(s => `<li>${escH(s)}</li>`).join("");
     o.innerHTML = `<div class="rsbar"><button class="rsx" data-x="1"><span aria-hidden="true" class="chev"></span>Close</button><span>Rose's EATS</span></div>
 <div class="rsbody"><div class="kick">Shared recipe</div><h2>${escH(r.n)}</h2>${r.d ? `<p class="desc">${escH(r.d)}</p>` : ""}
-<h3>Ingredients <small>serves ${r.s}</small></h3><ul>${ing}</ul><h3>Directions</h3>${window.RNOTE_BOX ? RNOTE_BOX(r) : ""}<ol>${st}</ol>
+<h3>Ingredients <small>serves ${sShort(r)}</small></h3><ul>${ing}</ul><h3>Directions</h3>${window.RNOTE_BOX ? RNOTE_BOX(r) : ""}<ol>${st}</ol>
 <button class="rsx full" data-x="1">Close</button></div>`;
     o.addEventListener("click", e => { if (e.target.closest("[data-x]")) { o.remove(); clearHash(); } });
     document.body.appendChild(o);

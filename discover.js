@@ -330,7 +330,7 @@ function applyFilters(L, except) {
     if (f.mn && except !== "mn" && !(r.mn || []).includes(f.mn)) return false;
     if (f.method && except !== "method" && !hasTag(r, f.method)) return false;
     if (f.occ && except !== "occ" && !hasTag(r, f.occ)) return false;
-    if (+f.time && except !== "time" && !(r.t && r.t <= +f.time)) return false;
+    if (+f.time && except !== "time" && !tFits(r, +f.time)) return false;
     if (f.fav && except !== "fav" && !isFav(r.id)) return false;
     if (f.nu && !r.isNew) return false;
     if (f.pantry && except !== "pantry") { const p = pstat(r); if (f.pantry === "ready" && p.tier === "almost") return false; if (f.pantry === "near" && p.buy > 2) return false; }
@@ -375,10 +375,10 @@ function chipList(base) {
 /* ============ 5. rendering ============ */
 function thumb(r) { const u = realImg(r); return u ? `<img class="dt-img" src="${u}" alt="" loading="lazy" decoding="async" width="88" height="88">` : `<span class="dt-img dt-none" aria-hidden="true"></span>`; }
 function avail(r) { const p = pstat(r); if (!p.tot) return ""; const cls = p.tier === "ready" || p.tier === "minor" ? "ok" : p.buy <= 2 ? "near" : ""; return `<span class="dt-av ${cls}">${p.tier === "ready" || p.tier === "minor" ? "Ready to make" : p.tier === "subs" ? "Ready with swaps" : "Have " + p.have + " of " + p.tot}</span>`; }
-const tmin = m => !m ? "" : m >= 120 ? Math.round(m / 60) + " hr" : m + " min";
+const tmin = m => !m ? "" : fmtT(m);
 function rcard(r) {
   const f = isFav(r.id);
-  return `<div class="dt-card" data-a="dOpen" data-id="${r.id}" role="button" tabindex="0" aria-label="${esc(r.n)}">${thumb(r)}<div class="dt-b"><b class="dt-n">${esc(r.n)}</b><span class="dt-m">${esc(subOf(r))}${r.cu ? " · " + esc(r.cu) : ""}${r.t ? " · " + tmin(r.t) : ""}</span>${avail(r)}</div><button class="dt-h${f ? " on" : ""}" data-a="dFav" data-id="${r.id}" aria-pressed="${f}" aria-label="${f ? "Remove from favorites" : "Save to favorites"}">${ic("heart")}</button></div>`;
+  return `<div class="dt-card" data-a="dOpen" data-id="${r.id}" role="button" tabindex="0" aria-label="${esc(r.n)}">${thumb(r)}<div class="dt-b"><b class="dt-n">${esc(r.n)}</b><span class="dt-m">${esc(subOf(r))}${r.cu ? " · " + esc(r.cu) : ""}${r.t ? " · " + tShort(r) : ""}</span>${avail(r)}</div><button class="dt-h${f ? " on" : ""}" data-a="dFav" data-id="${r.id}" aria-pressed="${f}" aria-label="${f ? "Remove from favorites" : "Save to favorites"}">${ic("heart")}</button></div>`;
 }
 function opt(v, cur, label) { return `<option value="${esc(v)}"${String(cur) === String(v) ? " selected" : ""}>${esc(label)}</option>`; }
 function filtersPanel(base) {

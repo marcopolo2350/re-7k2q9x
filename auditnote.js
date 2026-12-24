@@ -37,6 +37,7 @@
     if (!held) return `<div class="rnote" role="note">${L}</div>`;
     return `<div class="risk flagged hold" role="note"><p><b>⛔ The steps are hidden for your safety</b></p>${L}<p>Our copy of this recipe had left this warning out. The steps stay hidden, and cooking mode, serving changes and suggestions stay off, until a person qualified in food safety has reviewed the recipe.</p><p class="small">Not reviewed yet. Nothing was deleted: the recipe is stored exactly as it was imported.</p></div>`;
   }
+  if (typeof LANG !== "undefined" && typeof provAr === "function") provAr();
   if (typeof LANG !== "undefined") {
     const A2 = {
       "Warning from the recipe's source page": "تحذير من صفحة مصدر الوصفة",
@@ -58,7 +59,7 @@
     };
     const say = k => A2[k] || k, ext = typeof SAFETY_AR !== "undefined" ? SAFETY_AR : {};
     for (const i in SAF) for (const n of SAF[i].n) if (ext[n[2]]) { const w = n[0] === "pub" ? " (" + n[3] + ")" : ""; A2[LEAD[n[0]] + w + ": " + n[2]] = say(LEAD[n[0]]) + w + ": " + ext[n[2]]; }
-    LANG.addUI(A2);
+    LANG.addUI(A2); const C2 = {}; for (const o of [ext, A2]) for (const k in o) if (!k.includes("{#}")) C2[LANG.h(k)] = o[k]; LANG.addC(C2);
   }
   const snoteText = r => { const b = baseOf(r), x = b && SAF[b.id]; return x ? x.n.map(n => LEAD[n[0]] + (n[0] === "pub" ? " (" + n[3] + ")" : "") + ": " + n[2]) : []; };
   function safety(r) {
@@ -110,6 +111,6 @@
     rCook = function () { const v = _c.apply(this, arguments); try { const r = R_(ck.id), b = document.getElementById("ckBody"); if (r && b && ck.i <= 0 && !b.querySelector(".rnote")) b.insertAdjacentHTML("afterbegin", box(r)); } catch (e) {} return v; };
   }
   const st = document.createElement("style");
-  st.textContent = `.rnote{border:1.5px solid #d39b2a;background:color-mix(in srgb,#f2c14e 16%,transparent);border-radius:14px;padding:10px 12px;margin:10px 0;font-size:14px;line-height:1.4}.rnote p{margin:0}.rnote p+p,.srcn p+p,.srcn details{margin-top:6px}.srcn+.srcn,.srcn+p{margin-top:12px}.srcn a,.rnote a{text-decoration:underline}.risk.hold{font-size:15px;line-height:1.45}.risk.hold p{margin:0 0 6px}.srcn summary{cursor:pointer;min-height:32px}`;
+  st.textContent = `.rnote{border:1.5px solid #d39b2a;background:color-mix(in srgb,#f2c14e 16%,transparent);border-radius:14px;padding:10px 12px;margin:10px 0;font-size:14px;line-height:1.4}.rnote p{margin:0}.prov{font-size:14px;line-height:1.45;margin:2px 0 12px;color:var(--mut,#6B5A4E)}.prov p{margin:0 0 3px}.prov summary{cursor:pointer;min-height:32px;display:flex;align-items:center;text-decoration:underline}.prov q{font-style:italic}.prov details p{margin:0 0 10px}.rnote p+p,.srcn p+p,.srcn details{margin-top:6px}.srcn+.srcn,.srcn+p{margin-top:12px}.srcn a,.rnote a{text-decoration:underline}.risk.hold{font-size:15px;line-height:1.45}.risk.hold p{margin:0 0 6px}.srcn summary{cursor:pointer;min-height:32px}`;
   document.head.appendChild(st);
 })();

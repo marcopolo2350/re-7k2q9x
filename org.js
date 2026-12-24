@@ -159,7 +159,7 @@ const ORG = (() => {
     ["Latin American & Caribbean", /^(Mexican|Tex-Mex|Cuban|Puerto Rican|Dominican|Jamaican|Caribbean|Brazilian|Colombian|Venezuelan|Peruvian|Chilean|Argentinian|Salvadoran|Guatemalan|Haitian|Trinidadian|Latin American)$/],
     ["European", /^(Italian|French|Spanish|Portuguese|Greek|German|Austrian|Swiss|Dutch|Belgian|British|English|Scottish|Welsh|Irish|Scandinavian|Danish|Swedish|Norwegian|Finnish|Icelandic|Polish|Russian|Ukrainian|Hungarian|Bulgarian|Croatian|Serbian|Romanian|Czech|Slovak|Slovenian|Albanian|Estonian|Latvian|Lithuanian|Gibraltarian|Cypriot|Maltese|Georgian|European|Mediterranean)$/],
     ["American, Canadian & Australian", /^(American|Southern|Cajun|Canadian|Australian|New Zealand|Native American)$/],
-    ["Quick (30 minutes or less)", r => (+r.t || 99) <= 30], ["Slow-cooked & weekend", r => true], ["Takes a little longer", r => true]];
+    ["Quick (30 minutes or less)", r => tFits(r, 30)], ["Slow-cooked & weekend", r => true], ["Takes a little longer", r => true]];
   const REGN = REG.map(x => x[0]);
   const SWEETCH = new Set(["desserts", "sauces", "baking", "drinks", "breakfast", "apps"]);
   const regionOf = (r, ch) => { const cu = r.cu || ""; const f = REG.find(([, t]) => typeof t === "function" ? t(r) : t.test(cu)); return f[0] === "Slow-cooked & weekend" && SWEETCH.has(ch) ? "Takes a little longer" : f[0]; };
@@ -194,7 +194,7 @@ const ORG = (() => {
   }
   /* ---------- browse tags (alternative indexes) ---------- */
   const TIMEB = [[15, "15 minutes or less"], [30, "30 minutes or less"], [45, "45 minutes or less"], [60, "1 hour or less"], [1e9, "More than an hour"]];
-  const timeOf = r => (TIMEB.find(([m]) => (+r.t || 0) <= m) || TIMEB[4])[1];
+  const timeOf = r => (TIMEB.find(([m]) => (typeof tNeed === "function" ? tNeed(r) : +r.t || 0) <= m) || TIMEB[4])[1];
   const METH = [["Air fryer", r => reqEqS(r).includes("airfryer")], ["Slow cooker", r => reqEqS(r).includes("slowcooker")], ["Pressure cooker", r => reqEqS(r).includes("pressure")], ["Grill", r => reqEqS(r).includes("grill")], ["Oven", r => reqEqS(r).includes("oven")], ["Deep-fried", r => /deep[- ]fr|deep fat|hot oil|350°f oil|fry in batches|until golden in (the )?oil/i.test(stepsOf(r).join(" ")) || /\bfried\b/.test(low(r.n)) && !/stir|rice/.test(low(r.n))], ["Stovetop", r => /skillet|saucepan|pot\b|pan over|over medium|over high|over low|simmer|boil|sauté|saute|wok/i.test(stepsOf(r).join(" "))], ["No-cook", r => !/heat|cook|bake|boil|simmer|fry|roast|grill|toast|microwave|oven|skillet|pan\b/i.test(stepsOf(r).join(" "))]];
   const MEAL = r => { const ch = place(r).ch; return ch === "breakfast" ? "Breakfast" : ch === "desserts" ? "Dessert" : ch === "drinks" ? "Drinks" : ch === "apps" ? "Snacks & starters" : ch === "sides" || ch === "sauces" ? "Sides" : r.c === "lunch" || ch === "sandwich" || ch === "salads" ? "Lunch" : "Dinner"; };
   const MOODS = [["Cozy", r => (+r.cz || 0) >= 9], ["Comfort food", r => r.c === "comfort"], ["Soup", r => place(r).ch === "soups"], ["Lunch", r => r.c === "lunch"], ["Light", r => r.c === "light"], ["Quick", r => r.c === "quick" || (+r.t || 99) <= 30]];

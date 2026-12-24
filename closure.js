@@ -42,7 +42,7 @@ dDetail = function () {
   { const r0 = R_(det.id); if (r0 && r0.hold) det.s = r0.s; }
   let h = _dDetail4(); const r = R_(det.id); if (!riskRestricted(r)) return h;
   if (heldBase(r)) {
-    h = h.replace(/<button class="btn full big rose"[^>]*data-a="cook"[^>]*>[^<]*<\/button>/, "").replace(/<div class="sec-h"><h3>Ingredients<\/h3><div class="stepper">[\s\S]*?<\/div><\/div>/, m => (window.SNOTE_BOX ? SNOTE_BOX(r) : "") + (r.hold ? `<div class="sec-h"><h3>Ingredients</h3></div>` : m));
+    h = h.replace(/<button class="btn full big rose"[^>]*data-a="cook"[^>]*>[^<]*<\/button>/, "").replace(/<div class="d-meta">/, m => (window.SNOTE_BOX ? SNOTE_BOX(r) : "") + m).replace(/<div class="sec-h"><h3>Ingredients<\/h3><div class="stepper">[\s\S]*?<\/div><\/div>/, m => (r.hold ? `<div class="sec-h"><h3>Ingredients</h3></div>` : m));
     if (!r.hold) h = h.replace(/<ol class="steps">[\s\S]*?<\/ol>/, ol => `<details class="gsec2"><summary>Show your own steps (not reviewed)</summary>${ol}</details>`);
     return h;
   }

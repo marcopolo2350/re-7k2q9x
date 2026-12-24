@@ -47,7 +47,7 @@ const SEARCH = (() => {
       const ing = (r.keys || []).map(k => norm(k)).join(" ");
       const extra = norm([tg.chapter, tg.section, tg.meal, tg.main, tg.time, (tg.method || []).join(" "), (tg.equipment || []).join(" "), (tg.moods || []).join(" "), r.gf || "", r.d || ""].join(" "));
       const tokens = new Set([...(title + " " + cu + " " + ing + " " + extra).split(" ").filter(Boolean).map(w => canon(stem(w)))]);
-      return { r, id: r.id, title, cu, cuRaw: r.cu || "", ing, extra, tokens, tg, min: +r.t || 0, cz: +r.cz || 0, fav: (S.fav || []).includes(r.id), pantryHave: null };
+      return { r, id: r.id, title, cu, cuRaw: r.cu || "", ing, extra, tokens, tg, min: tNeed(r), cz: +r.cz || 0, fav: (S.fav || []).includes(r.id), pantryHave: null };
     });
     IXkey = key; return IX;
   }

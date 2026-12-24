@@ -38,7 +38,7 @@ const RF = (function () {
   }
   function eng() {
     if (!ENG && typeof RFILTER !== "undefined" && typeof RCLASS !== "undefined" && typeof RDISH !== "undefined") {
-      try { ENG = RFILTER.create({ protein: RCLASS.r, dish: RDISH.r }, { hasTag, isFav, pantry: pstat, ownRow }); } catch (e) { ENG = null; }
+      try { ENG = RFILTER.create({ protein: RCLASS.r, dish: RDISH.r }, { hasTag, isFav, pantry: pstat, ownRow, timeOk: tFits }); } catch (e) { ENG = null; }
     }
     return ENG;
   }

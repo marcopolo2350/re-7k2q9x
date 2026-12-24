@@ -43,7 +43,7 @@
     const eq = EQUIP.filter(([, re]) => re.test(all)).map(([n]) => n);
     const waits = r.st.reduce((a, s) => a + waitMins(s), 0);
     const prep = r.st.map((s, k) => ({ s, k })).filter(x => isPrep(x.s));
-    return `<section class="cf-sec cf-before"><h3>Before you start</h3><div class="cf-facts"><span><b>${fmtMin(r.t)}</b> total</span>${waits ? `<span><b>${fmtMin(waits)}</b> of it waiting</span>` : ""}<span><b>${r.st.length}</b> steps</span></div>${eq.length ? `<div class="small"><b>You'll use:</b> ${eq.join(", ")}</div>` : ""}${prep.length ? `<div class="small" style="margin-top:6px"><b>Prep you can do first:</b> step ${prep.map(x => x.k + 1).join(", ")}</div>` : ""}</section>`;
+    return `<section class="cf-sec cf-before"><h3>Before you start</h3><div class="cf-facts"><span><b>${tShort(r)}</b>${r.t ? " total" : ""}</span>${waits ? `<span><b>${fmtMin(waits)}</b> of it waiting</span>` : ""}<span><b>${r.st.length}</b> steps</span></div>${eq.length ? `<div class="small"><b>You'll use:</b> ${eq.join(", ")}</div>` : ""}${prep.length ? `<div class="small" style="margin-top:6px"><b>Prep you can do first:</b> step ${prep.map(x => x.k + 1).join(", ")}</div>` : ""}</section>`;
   }
 
   const _rCook = rCook;

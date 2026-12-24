@@ -175,7 +175,7 @@ if (typeof ICONS !== "undefined") { ICONS.recipes = RICON; ICONS.grid = '<rect x
 /* the large-photo card; the heart has its own 44 x 44 corner over the photo and plays the Enchanted Rose */
 function rgCard(r) {
   const f = isFav(r.id), u = realImg(r);
-  return `<div class="rg-card" data-a="dOpen" data-id="${r.id}" role="button" tabindex="0" aria-label="${esc(r.n)}"><div class="rg-ph">${u ? `<img src="${u}" alt="" loading="lazy" decoding="async">` : art(r)}</div><div class="rg-b"><b class="rg-n">${esc(r.n)}</b><span class="rg-m">${esc(subOf(r))}${r.cu ? " · " + esc(r.cu) : ""}${r.t ? " · " + tmin(r.t) : ""}</span>${avail(r)}</div><button class="dt-h rg-h${f ? " on" : ""}" data-a="dFav" data-id="${r.id}" aria-pressed="${f}" aria-label="${f ? "Remove from favorites" : "Save to favorites"}">${ic("heart")}</button></div>`;
+  return `<div class="rg-card" data-a="dOpen" data-id="${r.id}" role="button" tabindex="0" aria-label="${esc(r.n)}"><div class="rg-ph">${u ? `<img src="${u}" alt="" loading="lazy" decoding="async">` : art(r)}</div><div class="rg-b"><b class="rg-n">${esc(r.n)}</b><span class="rg-m">${esc(subOf(r))}${r.cu ? " · " + esc(r.cu) : ""}${r.t ? " · " + tShort(r) : ""}</span>${avail(r)}</div><button class="dt-h rg-h${f ? " on" : ""}" data-a="dFav" data-id="${r.id}" aria-pressed="${f}" aria-label="${f ? "Remove from favorites" : "Save to favorites"}">${ic("heart")}</button></div>`;
 }
 const rsNo = n => n ? `<i class="rs-no" data-noi18n aria-hidden="true">${n}</i>` : "";
 const rsCard0 = (r, n) => { if (RS.view === "list") return rcard(r).replace(/^(<[^>]*>)/, "$1" + rsNo(n)).replace(/^<div class="dt-card"/, '<div class="dt-card rs-numd"'); return rgCard(r).replace(/^(<[^>]*>)/, "$1" + rsNo(n)); };

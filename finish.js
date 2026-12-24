@@ -219,7 +219,7 @@ const _saveResumeMB = saveResume; saveResume = function () { if (MYB) return; re
 /* --- printable PDF (the phone's own Print → Save as PDF) --- */
 function printHTML(b) {
   const CH = b.chapters.map(c => ({ name: c.name, rs: c.ids.map(id => RID[id]).filter(Boolean) })).filter(c => c.rs.length);
-  const rec = r => { const u = realImg(r); return `<section class="pr-rec" id="pr-${r.id}">${u ? `<img class="pr-img" src="${u}" alt="">` : ""}<div class="pr-kick">${esc(r.from ? "From " + r.from : r.cu || (CATS[r.c] ? CATS[r.c].n : ""))}</div><h2>${esc(r.n)}</h2>${r.d ? `<p class="pr-d">${esc(r.d)}</p>` : ""}<p class="pr-meta">Serves ${r.s} · ${r.t >= 120 ? Math.round(r.t / 60) + " hours" : r.t + " minutes"}</p><div class="pr-cols"><div><h3>Ingredients</h3><ul>${ingLi(r, r.s)}</ul></div><div><h3>Method</h3>${window.RNOTES ? RNOTES(r).map(x => `<p class="pr-note">${esc(x)}</p>`).join("") : ""}<ol>${r.st.map(s => `<li>${esc(s)}</li>`).join("")}</ol></div></div>${r.story ? `<div class="pr-note"><b>The story</b> ${esc(r.story)}</div>` : ""}${S.notes[r.id] ? `<div class="pr-note"><b>Our notes</b> ${esc(S.notes[r.id])}</div>` : ""}</section>`; };
+  const rec = r => { const u = realImg(r); return `<section class="pr-rec" id="pr-${r.id}">${u ? `<img class="pr-img" src="${u}" alt="">` : ""}<div class="pr-kick">${esc(r.from ? "From " + r.from : r.cu || (CATS[r.c] ? CATS[r.c].n : ""))}</div><h2>${esc(r.n)}</h2>${r.d ? `<p class="pr-d">${esc(r.d)}</p>` : ""}<p class="pr-meta">Serves ${sShort(r)} · ${tShort(r)}</p><div class="pr-cols"><div><h3>Ingredients</h3><ul>${ingLi(r, r.s)}</ul></div><div><h3>Method</h3>${window.RNOTES ? RNOTES(r).map(x => `<p class="pr-note">${esc(x)}</p>`).join("") : ""}<ol>${r.st.map(s => `<li>${esc(s)}</li>`).join("")}</ol></div></div>${r.story ? `<div class="pr-note"><b>The story</b> ${esc(r.story)}</div>` : ""}${S.notes[r.id] ? `<div class="pr-note"><b>Our notes</b> ${esc(S.notes[r.id])}</div>` : ""}</section>`; };
   return `<section class="pr-cover">${coverHTML(b)}</section>${b.ded ? `<section class="pr-ded"><p>${esc(b.ded).replace(/\n/g, "<br>")}</p></section>` : ""}
 <section class="pr-toc"><h1>Contents</h1>${CH.map((c, i) => `<div class="pr-tc"><b>${i + 1}. ${esc(c.name)}</b>${c.rs.map(r => `<a href="#pr-${r.id}">${esc(r.n)}</a>`).join("")}</div>`).join("")}</section>
 ${CH.map((c, i) => `<section class="pr-chap"><span>Chapter ${i + 1}</span><h1>${esc(c.name)}</h1></section>${c.rs.map(rec).join("")}`).join("")}`;
@@ -310,7 +310,8 @@ dDetail = function () {
   root.querySelectorAll(".d-body div, .d-body section").forEach(d => { if (!d.children.length && !d.textContent.trim() && !d.className.match(/art|cv/)) d.remove(); });
   const box = document.createElement("div"); box.className = "rd-main";
   const meta = root.querySelector(".d-meta"), desc = root.querySelector(".d-desc");
-  (meta || desc || title).after(box);
+  const prov = root.querySelector(".prov"); if (prov && meta) meta.after(prov); /* where the time and servings come from, right under them */
+  ((prov && meta && prov) || meta || desc || title).after(box);
   box.appendChild(cook);
   box.insertAdjacentHTML("beforeend", `<div class="rq-row">${quick}</div><details class="rd-more"><summary>More options</summary></details>`);
   box.querySelector(".rd-more").appendChild(more);

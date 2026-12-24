@@ -6,7 +6,7 @@ const tocOrderIds = (ids) => tocSort === "alpha" ? [...ids].sort((a, b) => RID[a
 function tocHTML(open) {
   const B = ORG.book();
   const q = SEARCH.norm(tocQ);
-  const rows = (ids) => tocOrderIds(ids).filter(id => !q || SEARCH.norm(RID[id].n).includes(q)).map(id => `<button class="prow toc-r" data-a="gOpen" data-id="${id}"><span class="pn">${esc(RID[id].n)}</span><small class="mut">${esc(RID[id].cu || "")}${RID[id].t ? " · " + RID[id].t + " min" : ""}</small></button>`).join("");
+  const rows = (ids) => tocOrderIds(ids).filter(id => !q || SEARCH.norm(RID[id].n).includes(q)).map(id => `<button class="prow toc-r" data-a="gOpen" data-id="${id}"><span class="pn">${esc(RID[id].n)}</span><small class="mut">${esc(RID[id].cu || "")}${RID[id].t ? " · " + tShort(RID[id]) : ""}</small></button>`).join("");
   const chs = B.chapters.map(c => {
     const secs = c.secs.map(s => { const body = rows(s.ids); return body ? `<details class="toc-s" ${open || q ? "open" : ""}><summary id="sec-${c.k}-${esc(s.name).replace(/\W+/g, "")}">${esc(s.name)} <span class="mut small">${s.ids.length}</span></summary>${body}</details>` : ""; }).join("");
     return secs ? `<details class="toc-c" id="ch-${c.k}" ${open || q ? "open" : ""}><summary>${c.e} <b>${c.no}. ${esc(c.n)}</b> <span class="mut small">${c.count} recipes</span> <button class="link small" data-a="gChapter" data-k="${c.k}">Open chapter</button></summary>${secs}</details>` : "";
@@ -26,7 +26,7 @@ A.gChapter = el => { closeSheet(); openChapter(el.dataset.k); };
 function openChapter(k) {
   const B = ORG.book(), c = B.chapters.find(x => x.k === k); if (!c) { toast("That chapter is empty"); return; }
   sheet(`<div class="d-body" style="padding-top:22px"><div class="kick">Chapter ${c.no} of ${B.chapters.length}</div><h2 class="d-t">${c.e} ${esc(c.n)}</h2><p class="mut">${c.count} recipes</p>
-${c.secs.map(s => `<h3>${esc(s.name)} <span class="mut small">${s.ids.length}</span></h3>${tocOrderIds(s.ids).map(id => `<button class="prow" data-a="gOpen" data-id="${id}"><span class="pn">${esc(RID[id].n)}</span><small class="mut">${esc(RID[id].cu || "")}${RID[id].t ? " · " + RID[id].t + " min" : ""}</small></button>`).join("")}`).join("")}
+${c.secs.map(s => `<h3>${esc(s.name)} <span class="mut small">${s.ids.length}</span></h3>${tocOrderIds(s.ids).map(id => `<button class="prow" data-a="gOpen" data-id="${id}"><span class="pn">${esc(RID[id].n)}</span><small class="mut">${esc(RID[id].cu || "")}${RID[id].t ? " · " + tShort(RID[id]) : ""}</small></button>`).join("")}`).join("")}
 <div class="row g8" style="margin-top:12px"><button class="btn ghost" data-a="tocOpen">‹ All contents</button>${c.no > 1 ? `<button class="btn ghost" data-a="gChapter" data-k="${B.chapters[c.no - 2].k}">‹ Previous chapter</button>` : ""}${c.no < B.chapters.length ? `<button class="btn ghost" data-a="gChapter" data-k="${B.chapters[c.no].k}">Next chapter ›</button>` : ""}</div></div>`, "toc");
 }
 A.egypt = () => {

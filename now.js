@@ -27,7 +27,7 @@
   function nowHTML() {
     const { out, next } = three(NOW.list, NOW.at); NOW.next = next;
     const cards = out.map(x => { const r = x.r, n = x.st.miss.length;
-      return `<button class="nowc" data-a="open" data-id="${r.id}">${mini(r)}<span class="pn"><b>${esc(nm(r))}</b><small>⏱ ${r.t} ${L("min", "د")} · ${n ? L(`missing ${n}`, `ينقص ${n}`) : L("you have everything", "كل شيء متوفر")}${isFav(r.id) ? " · ♥" : ""}</small></span><span class="nowgo">›</span></button>`; }).join("");
+      return `<button class="nowc" data-a="open" data-id="${r.id}">${mini(r)}<span class="pn"><b>${esc(nm(r))}</b><small>⏱ ${typeof LANG !== "undefined" ? LANG.tr(tShort(r)) : tShort(r)} · ${n ? L(`missing ${n}`, `ينقص ${n}`) : L("you have everything", "كل شيء متوفر")}${isFav(r.id) ? " · ♥" : ""}</small></span><span class="nowgo">›</span></button>`; }).join("");
     return `<div class="d-body" style="padding-top:22px" data-noi18n><h2 class="d-t">${L("Cook right now", "اطبخ الآن")}</h2>
 <p class="mut small" style="margin-top:-4px">${L(`Three ideas for ${MN[NOW.meal][0]}, starting with what your pantry already covers.`, `ثلاث أفكار لـ${MN[NOW.meal][1]}، تبدأ بما يغطيه مخزنك.`)}</p>
 ${cards || `<div class="empty">${L("Nothing fits right now.", "لا شيء مناسب الآن.")}</div>`}

@@ -110,7 +110,7 @@
       if (s.cu.length && except !== "cu" && !has(s.cu, r.cu || "")) return false;
       if (s.method.length && except !== "method" && !s.method.some(function (k) { return hasTag(r, k); })) return false;
       if (s.occ.length && except !== "occ" && !s.occ.some(function (k) { return hasTag(r, k); })) return false;
-      if (s.time && except !== "time" && !(r.t && r.t <= s.time)) return false;
+      if (s.time && except !== "time" && !(host && host.timeOk ? host.timeOk(r, s.time) : r.t && r.t <= s.time)) return false;
       if (s.fav && except !== "fav" && !isFav(r.id)) return false;
       if (s.nu && !r.isNew) return false;
       if (s.pantry && except !== "pantry") { var p = pantry(r); if (s.pantry === "ready" && p.tier === "almost") return false; if (s.pantry === "near" && p.buy > 2) return false; }
