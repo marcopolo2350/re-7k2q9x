@@ -77,7 +77,7 @@ def browser(port, steps, name):
 def side_by_side(fn, groups):
     """Runs groups of steps that do not depend on each other, each in its own browser, and joins what they returned."""
     from concurrent.futures import ThreadPoolExecutor
-    with ThreadPoolExecutor(len(groups)) as ex: res = list(ex.map(lambda g: fn(*g), groups))
+    with ThreadPoolExecutor(int(os.environ.get("SIDE", len(groups)))) as ex:      # SIDE=2 on a computer short of memory res = list(ex.map(lambda g: fn(*g), groups))
     got = {}
     for g, _ in res: got.update(g)
     return got, "\n".join(o for _, o in res)
