@@ -24,6 +24,24 @@ Before you start: on each phone, open the app's Settings and tap **Export full b
 
 Report back: the item numbers that failed and what you saw, with screenshots if possible.
 
+## New in v5.30.0 (about 15 minutes)
+
+These were tested in a desktop browser at phone and tablet sizes, not on a real iPhone or iPad. Please try them on yours.
+
+| # | Test | What should happen | Pass? |
+|---|---|---|---|
+| N1 | **Update keeps everything:** note how many favorites and planned meals you have, close the app fully, reopen it twice | What's New appears once. The same favorites, plan, pantry, notes and photos are there | |
+| N2 | **Backup, cancelled:** Settings, **Export full backup**, then close the share sheet without saving | It does not say a backup was made | |
+| N3 | **Backup, saved:** do it again and choose **Save to Files** | It says the backup was made, and the file is in Files | |
+| N4 | **Timers while cooking:** start two timers in cooking mode | They sit above **Back** and **Done, next**, and never cover them | |
+| N5 | **Undo:** on Plan tap **Remove** on a meal, then **Undo** | The meal comes back on the same day | |
+| N6 | **Paused recipe:** search for **Chili Oil** and open it | A red box with the source's warning. The steps are hidden, and there is no way to start cooking it | |
+| N7 | **Doubling:** open any recipe, change servings from 4 to 8 | Both amounts on a line double, for example 8 tablespoons (113 g) becomes 16 tablespoons (226 g). Oven temperatures and times stay the same | |
+| N8 | **Large text:** iPhone Settings, Accessibility, Display & Text Size, Larger Text, then open the app | Nothing is cut off, and pages do not slide sideways | |
+| N9 | **VoiceOver:** turn it on and open a recipe, then cooking mode | Buttons are read by name, and the step is read when you move on | |
+| N10 | **iPad, upright:** open the Cookbook and turn about 30 pages forward, then back | Every swipe turns one page | |
+| N11 | **Arabic:** Settings, Arabic, then cook a recipe | Everything is in Arabic, and amounts read correctly from right to left | |
+
 ## Household sharing (both phones)
 
 You need both iPhones next to each other. It takes about 20 minutes. Write down anything that looks wrong, even small things.
