@@ -370,10 +370,10 @@ function invHave(key) { const e = S.inv[key]; if (!e || !e.q) return null; const
 amtText = function (e) {
   const parts = []; let v = e.v + (e.m ? e.m / 4.929 : 0), w = e.w + (e.g ? e.g / 28.35 : 0); const h = invHave(e.key);
   let note = "";
-  if (h && h.v != null && v) { const need = v - h.v; note = need <= 0 ? " (pantry has enough)" : ` (have ${qtyText(h.v / 48, "cup")})`; v = Math.max(0, need); }
-  if (h && h.w != null && w) { const need = w - h.w; note = need <= 0 ? " (pantry has enough)" : ` (have ${h.w >= 16 ? qtyText(h.w / 16, "lb") : qtyText(h.w, "oz")})`; w = Math.max(0, need); }
-  if (v) parts.push(v >= 12 ? qtyText(v / 48, "cup") : v >= 3 ? qtyText(v / 3, "tbsp") : qtyText(v, "tsp"));
-  if (w) parts.push(w >= 16 ? qtyText(w / 16, "lb") : qtyText(w, "oz"));
+  if (h && h.v != null && v) { const need = v - h.v; note = need <= 0 ? " (pantry has enough)" : ` (have ${SCALE.total(h.v, "v")})`; v = Math.max(0, need); }
+  if (h && h.w != null && w) { const need = w - h.w; note = need <= 0 ? " (pantry has enough)" : ` (have ${SCALE.total(h.w, "w")})`; w = Math.max(0, need); }
+  if (v) parts.push(SCALE.total(v, "v"));
+  if (w) parts.push(SCALE.total(w, "w", !e.w));
   for (const [u, q] of Object.entries(e.o)) { let qq = q; if (h && h.n != null && !u) { const need = q - h.n; note = need <= 0 ? " (pantry has enough)" : ` (have ${h.n})`; qq = Math.max(0, need); } if (qq) parts.push(qtyText(qq, u)); }
   let s = parts.join(" + "); if (e.taste) s += s ? " (+ to taste)" : "to taste"; if (e.see) s += s ? " (+ see recipe)" : "see recipe"; return (s || "none needed") + note;
 };

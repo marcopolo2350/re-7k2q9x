@@ -21,7 +21,7 @@
     if (window.RNOTES) RNOTES(r).forEach(x => { t += "Note: " + x + "\n"; });
     t += "\nIngredients (serves " + sShort(r, sv) + ")\n" + r.i.map(g => "• " + conv(ingText(g, f))).join("\n");
     const plain = h => { const d = document.createElement("div"); d.innerHTML = h; return d.textContent; };
-    t += "\n\nDirections\n" + r.st.map((s, k) => (k + 1) + ". " + conv(typeof scaleText === "function" ? plain(scaleText(s, f)) : s)).join("\n");
+    t += "\n\nDirections\n" + r.st.map((s, k) => (k + 1) + ". " + conv(typeof scaleText === "function" ? plain(scaleText(s, f, "step", r)) : s)).join("\n");
     if (withLink && pub(r)) t += "\n\n" + link(r.id);
     return t;
   }

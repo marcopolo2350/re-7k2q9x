@@ -15,7 +15,7 @@ const R = EN.ev("RECIPES"), before = JSON.stringify(R), byId = new Map(R.map(r =
 ok("library has 5,306 recipes", R.length === 5306, String(R.length));
 const ingText = EN.ev("ingText"), stepHtml = EN.ev("scaleText"), arIng = AR.ev("(g,f)=>LANG.trAlways(ingText(g,f))"), arStep = AR.ev("scaleText");
 const plain = h => String(h).replace(/<[^>]*>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
-const step = (t, f, m) => plain(stepHtml(t, f, m));
+const step = (t, f, m, r) => plain(stepHtml(t, f, m, r)); /* r: the recipe the direction belongs to, as on the recipe page */
 
 /* ================= 1. hand-written cases ================= */
 {
@@ -76,7 +76,7 @@ for (const [t, f, want] of [["1 cup milk + 1 tbsp vinegar", 2, "2 cups milk + 2 
 /* library lines in both languages: [recipe, ingredient number, factor, English, Arabic] */
 const LIB = JSON.parse(fs.readFileSync(path.join(ROOT, "tools", "scale_cases.json"), "utf8"));
 for (const [id, k, f, en, ar] of LIB.ing) { const g = byId.get(id).i[k], t = ingText(g, f), a = arIng(AR.ev(`R_(${id})`).i[k], f); ok(`${id} ingredient ${k + 1} x${f}`, t === en, `got  ${t}\n     want ${en}`); ok(`${id} ingredient ${k + 1} x${f}, Arabic`, a === ar, `got  ${a}\n     want ${ar}`); }
-for (const [id, k, f, en, ar] of LIB.step) { const s = byId.get(id).st[k - 1], t = step(s, f), a = plain(arStep(s, f)); ok(`${id} step ${k} x${f}`, t.includes(en), `got  ${t}\n     want ${en}`); ok(`${id} step ${k} x${f}, Arabic`, a.includes(ar), `got  ${a}\n     want ${ar}`); }
+for (const [id, k, f, en, ar] of LIB.step) { const s = byId.get(id).st[k - 1], t = step(s, f, "step", byId.get(id)), a = plain(arStep(s, f, "step", AR.ev(`R_(${id})`))); ok(`${id} step ${k} x${f}`, t.includes(en), `got  ${t}\n     want ${en}`); ok(`${id} step ${k} x${f}, Arabic`, a.includes(ar), `got  ${a}\n     want ${ar}`); }
 const hand = pass + fails.length;
 console.log(`1. hand-written: ${pass} passed, ${fails.length} failed (${ING.length + STEP.length + 3} written lines, ${LIB.ing.length + LIB.step.length} library lines in two languages)`);
 
@@ -90,6 +90,39 @@ console.log(`1. hand-written: ${pass} passed, ${fails.length} failed (${ING.leng
     [I(1, "can (400 g)", "chickpeas", ""), 3, "3 cans (400 g)"], [I(null, "", "salt", "to taste"), 2, null], [I(null, "", "vinegar", "1-½ cups"), 2, "3 cups"], [I(null, "", "lemon juice", "from 1 lemon"), 2, "2 lemons"]
   ]) { const t = shop(g, f); ok(`grocery amount of "${ingText(g, 1)}" x${f}`, t === want, `got  ${t}\n     want ${want}`); }
   for (const [id, f, item, want] of [[200833, 2, "bean sprouts", "2 packs"], [210536, 2, "North Sea brown shrimp", "2 cups"], [52787, 2, "white chocolate chips", "2 ⅔ cups"], [210536, 2, "dill", "to taste"], [210638, 2, "beurre manié", "see recipe"], [3558, 2, "semisweet chocolate", "12 oz"]]) { const t = list(id, f, item); ok(`grocery list ${id} x${f} ${item}`, t === want, `got  ${t}\n     want ${want}`); }
+  /* review S1, S8: the number of the recipe page, with the name of the food beside it (recipe, line from 1, times, name, amount) */
+  const at = EN.ev(`((id, k, f) => { const b = S.basket, m = S.gmode; S.basket = { [id]: R_(id).s * f }; S.gmode = "selected"; const e = grocery().find(x => x.key === R_(id).i[k - 1].item); S.basket = b; S.gmode = m; return e ? e.name + ": " + amtText(e) : "(not on the list)"; })`);
+  for (const [id, k, f, want] of [
+    [200210, 1, 2, "ground beef: 7 lb"], [200210, 1, 3, "ground beef: 10 ½ lb"], [200437, 12, 2, "rigatoni pasta: 3 lb"], [200152, 5, 2, "white flour: 5 cups"], [201300, 7, 2, "shrimp stock: 5 cups"], [201677, 1, 2, "ground beef: 3 lb"],
+    [201216, 2, 2, "cameroonian smoked fish: 3 cups"], [201216, 5, 2, "bite-size smoked turkey pieces: 3 cups"], [200724, 8, 2, "black and/or white pepper: 1 tbsp"], [200790, 3, 2, "cayenne pepper: 1 tbsp"], [201618, 8, 2, "cooked small pasta (see notes): 3 cups"],
+    [201734, 9, 2, "ground or whole cumin (jeera): 1 tbsp"], [201745, 7, 2, "empty sour cream cups filled with dill: 3"], [201791, 1, 2, "red pepper flakes: 1 tbsp"], [200871, 1, 2, "halibut fillets (about 6 oz each): 8"], [200109, 10, 2, "piece of ginger: 10 cm"], [201729, 10, 2, "cheddar cheese soup: 2 cans"]
+  ]) { const t = at(id, k, f); ok(`grocery list ${id} ingredient ${k} x${f}`, t === want, `got  ${t}\n     want ${want}`); }
+  const total = EN.ev(`(o => amtText(Object.assign({ key: "x", v: 0, w: 0, g: 0, m: 0, o: {} }, o)))`);
+  for (const [o, want] of [[{ m: 250 }, "about 1 cup"], [{ g: 400 }, "14 oz"], [{ g: 5 }, "5 g"], [{ w: 16, g: 453.6 }, "2 lb"], [{ v: 48 }, "1 cup"], [{ v: 6 }, "2 tbsp"], [{ v: 4 }, "4 tsp"], [{ o: { can: 2 } }, "2 cans"], [{ o: { box: 2 } }, "2 boxes"], [{ o: { "can (400 g)": 3 } }, "3 cans (400 g)"]]) { const t = total(o); ok("grocery total " + JSON.stringify(o), t === want, `got  ${t}\n     want ${want}`); }
+  /* every line that starts with an amount: read the recipe page and the list with this file's own reader and compare.
+     Sensible units: never a cup or more in spoons, never two pounds or more in ounces, at most 7% rounded */
+  const line = EN.ev(`((r, g, f) => { const a = shopFor(r, g, f); if (!a) return null; const e = { key: "zz", v: 0, w: 0, g: 0, m: 0, o: {} }; for (const { q, u } of a) { if (UB[u]) e[UB[u][0]] += q * UB[u][1]; else e.o[u] = (e.o[u] || 0) + q; } return amtText(e); })`);
+  const SZ = { tsp: ["v", 1], teaspoon: ["v", 1], tbsp: ["v", 3], tablespoon: ["v", 3], cup: ["v", 48], ml: ["v", 1 / 4.929], l: ["v", 1000 / 4.929], oz: ["w", 1], ounce: ["w", 1], lb: ["w", 16], pound: ["w", 16], g: ["w", 1 / 28.35], gram: ["w", 1 / 28.35], kg: ["w", 1000 / 28.35] };
+  const FR = { "½": .5, "⅓": 1 / 3, "⅔": 2 / 3, "¼": .25, "¾": .75, "⅛": .125, "⅜": .375, "⅝": .625, "⅞": .875, "⅙": 1 / 6, "⅚": 5 / 6 };
+  const read = s => { const m = /^(?:about )?(\d+(?:\.\d+)?(?:\/\d+)?)?(?: ?([½⅓⅔¼¾⅛⅜⅝⅞⅙⅚]))?(?: (\d)\/(\d))?(?: ?([a-z]+?)s?\b)?(.*)$/i.exec(s); if (!m || m[1] == null && !m[2]) return null; const n = m[1] && m[1].includes("/") ? m[1].split("/")[0] / m[1].split("/")[1] : +(m[1] || 0), x = n + (FR[m[2]] || 0) + (m[3] ? m[3] / m[4] : 0), u = SZ[(m[5] || "").toLowerCase()]; return { k: u ? u[0] : "n", x: x * (u ? u[1] : 1), u: m[5] || "", rest: m[6] }; };
+  let n = 0; const off = [], odd = [];
+  for (const r of R) r.i.forEach((g, k) => { for (const f of [.5, 1, 2, 3]) {
+    const a = line(r, g, f), T = ingText(g, f), p = read(T); if (!a) continue;
+    for (const s of a.split(" + ")) { const q = read(s); if (q && (/^tb?sp$/.test(q.u) && q.x >= 48 || q.u === "oz" && q.x >= 32)) odd.push(`${r.id}.i${k + 1} x${f}: ${s}`); }
+    if (!p || a.includes(" + ") || /^\S+(?: \S+)?(?: \S+)?\s*(?:-|–|\bto|\bplus|\band|\+)\s*[\d½⅓⅔¼¾⅛⅜⅝⅞⅙]|per |original recipe|\+ [\d½]|^\d+ \d\/\d-inch/i.test(T)) continue;
+    if (/^0\.13 l /.test(T)) p.x *= .125 / .13; const q = read(a); if (!q || q.k !== p.k) continue; n++; if (Math.abs(q.x / p.x - 1) > .072) off.push(`${r.id}.i${k + 1} x${f}: page "${T}", list "${a}"`);
+  } });
+  console.log(`   grocery list against recipe page: ${n} amounts compared`);
+  ok("grocery list has the amounts of the recipe page", n > 100000 && !off.length, off.length + ": " + off.slice(0, 70).join("\n     ")); ok("grocery amounts are in sensible units", !odd.length, odd.slice(0, 15).join("\n     "));
+  /* review S7: the box "what do I need" shows the swap of the ingredient row, in both languages */
+  let nw = 0; const diff = [];
+  for (const [E, L] of [[EN, "en"], [AR, "ar"]]) { const need = E.ev(`((r, k, f) => whatNeed({ sub: [{ k: r.i[k].item, sb: r.cf.sub[k] }], buy: [], rec: [], opt: [] }, f))`), row = E.ev("(x, f) => scaleText(x, f, 'swap')");
+    for (const r of E.ev("RECIPES").filter(r => r.id < 400 || /^(?:200|210|220|52|53)\d\d0$/.test(r.id))) for (const k of Object.keys((r.cf || {}).sub || {})) for (const f of [1, 2]) { nw++; const box = plain((/: <span>(.*?)<\/span>/s.exec(need(r, k, f)) || [])[1]), want = plain(row(r.cf.sub[k].x, f)); if (!(L === "ar" ? E.ev("LANG.trAlways")(box) : box).endsWith(want)) diff.push(`${L} ${r.id}.${k} x${f}: ${want} <> ${box}`); } }
+  ok(`"what you need" shows the same swap as the row (${nw} swaps)`, nw > 1000 && !diff.length, diff.length + ": " + diff.slice(0, 40).join("\n     "));
+  const box = EN.ev("(id => { const r = R_(id), k = Object.keys(r.cf.sub)[0]; return whatNeed({ sub: [{ k: r.i[k].item, sb: r.cf.sub[k] }], buy: [], rec: [], opt: [] }, 2); })");
+  ok("recipe 2 x2: swap for the cream", /4 cups half-and-half/.test(box(2)), box(2));
+  /* the nine paused recipes have no usable quantities: they stay at their own servings */
+  ok("nine recipes are paused", R.filter(r => r.hold).length === 9);
   /* 220001: 1/2 cup light brown sugar for 16; with a second recipe the amounts add up */
   ok("grocery list 220001 x2 light brown sugar", list(220001, 2, "light brown sugar") === "1 cup", list(220001, 2, "light brown sugar"));
   ok("grocery list adds two recipes (garlic 200833 x2 = 6, 53202 x2 = 2)", /\b6 cloves\b/.test(two([200833, 2], [53202, 2], "garlic")) && /\b2\b/.test(two([200833, 2], [53202, 2], "garlic")), two([200833, 2], [53202, 2], "garlic"));
@@ -184,7 +217,8 @@ function sweep(kind, id, T, scaledText, old, judge, f, q) {
   });
 }
 /* a length of ginger or cinnamon is an amount; every other length, time, temperature and percentage is fixed */
-const fixed = T => lex(T).filter((t, i) => t.dim === "fix" && !(t.u === "len" && i < 2 && /\b(?:ginger|cinnamon|turmeric|galangal|cassia|ginseng)\b/i.test(T) && lex(T)[0].u === "len" && lex(T)[0].s === 0)).map(t => t.raw.replace(/\s+/g, "")).join("|");
+/* "3 day-old bread rolls" are three rolls, not three days */
+const fixed = T => lex(T).filter((t, i) => t.dim === "fix" && !(i === 0 && t.s === 0 && /^[\d\s½⅓⅔¼¾]+ day-old\b/.test(T)) && !(t.u === "len" && i < 2 && /\b(?:ginger|cinnamon|turmeric|galangal|cassia|ginseng)\b/i.test(T) && lex(T)[0].u === "len" && lex(T)[0].s === 0)).map(t => t.raw.replace(/\s+/g, "")).join("|");
 /* many recipes share a line ("1 tsp salt"): each different line is worked out once and counted for every recipe that has it */
 const doneI = new Map();
 /* four lines are corrected on purpose: 0.25 ml was shown as 0.3 ml */
@@ -192,6 +226,8 @@ const TINY = new Set(["201561.i6", "201561.i7", "201561.i8", "201739.i17"]);
 let nI = 0, nS = 0, nX = 0; const same1 = [], fixBad = [], arBad = [], arW = new Set(); let arN = 0;
 const digits = s => (s.replace(/[⁦⁩]/g, "").match(new RegExp(`\\d+(?:[.,/]\\d+)*|[${GC}]`, "g")) || []).map(x => x.replace(/,/g, ""));
 const bag = s => digits(s).sort().join(" "), row = s => digits(s).join(" ");
+/* the amounts written as words; when one of them changes, the Arabic text has a digit where the English has a word */
+const words = s => (s.match(/\b(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|half|an?|another)\b/gi) || []).join(" ");
 const EE = EN.ev("esc"), arR = AR.ev("RECIPES"), arC = AR.ev("LANG.content");
 R.forEach((r, ri) => {
   r.i.forEach((g, k) => {
@@ -206,8 +242,8 @@ R.forEach((r, ri) => {
   r.st.forEach((s, k) => {
     const id = r.id + ".s" + (k + 1), T = String(s); nS++; if (stepHtml(s, 1) !== EE(s)) same1.push(id); const ar1 = arC(T.trim()), par = ar1 && bag(T) === bag(ar1), inOrder = ar1 && row(T) === row(ar1);
     if (!/[\d½⅓⅔¼¾⅛]|\b(?:one|two|three|four|six|half|an?)\b/i.test(T)) return;
-    for (const f of FS) { const n = step(s, f); sweep("step", id, T, n, null, judgeStep, f); if (fixed(T) !== fixed(n)) fixBad.push([id, f, T, n]);
-      if (par && n !== T) { arN++; const a = plain(arStep(s, f)); if (inOrder ? row(a) !== row(n) : bag(a) !== bag(n)) (/\b(?:one|two|three|four|five|six|eight|half|an?)\s+(?:\w+\s+)?(?:cups?|tablespoons?|teaspoons?|egg|litre|liter|pound|stick|can|clove|quart|pint|tbsp|tsp|ounce)/i.test(T) ? arW.add(id) : arBad.push([id, f, n, a])); } }
+    for (const f of FS) { const n = step(s, f, "step", r); sweep("step", id, T, n, null, judgeStep, f); if (fixed(T) !== fixed(n)) fixBad.push([id, f, T, n]);
+      if (par && n !== T) { arN++; const a = plain(arStep(s, f, "step", arR[ri])); if (inOrder ? row(a) !== row(n) : bag(a) !== bag(n)) (words(T) !== words(n) || /\b(?:one|two|three|four|five|six|eight|half|an?)\s+(?:\w+\s+)?(?:cups?|tablespoons?|teaspoons?|egg|litre|liter|pound|stick|can|clove|quart|pint|tbsp|tsp|ounce)/i.test(T) ? arW.add(id) : arBad.push([id, f, n, a])); } }
   });
   if (r.cf && r.cf.sub) for (const [k, x] of Object.entries(r.cf.sub)) { nX++; const T = String(x.x), id = r.id + ".x" + k; if (stepHtml(T, 1, "swap") !== EE(T)) same1.push(id); if (/\d/.test(T)) for (const f of FS) { const n = step(T, f, "swap"); sweep("swap", id, T, n, null, judgeIng, f); if (fixed(T) !== fixed(n)) fixBad.push([id, f, T, n]); } }
 });

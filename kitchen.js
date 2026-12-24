@@ -63,12 +63,15 @@ function plU(u, x) { const one = x <= 1 + 1e-9; if (/^(cups?|tablespoons?|teaspo
 function scaleHtml(parts) {
   return parts.map(p => !p.ed ? esc(p.text) : p.ed.kind === "scale" ? `<b class="scq" title="${p.was != null ? "" : "Original: "}${esc(p.was != null ? p.was : p.ed.t.raw)}">${esc(p.text)}</b>` : p.ed.kind === "unit" ? esc(p.text) : `<span class="scn">${esc(p.text)}</span>`).join("");
 }
-function scaleText(t, f, mode) {
+/* r: the recipe a direction belongs to; its ingredient list decides what "the 3 yolks" and "8 prawns" are */
+const STEPCTX = new WeakMap();
+const stepCtx = r => { if (!r || !r.i || !r.st) return null; let c = STEPCTX.get(r); if (!c || c.i !== r.i || c.st !== r.st) STEPCTX.set(r, c = Object.assign(SCALE.context(r.i.map(g => [g, ...amtOf(g)]), r.st), { i: r.i, st: r.st })); return c; };
+function scaleText(t, f, mode, r) {
   t = String(t || ""); if (SCALE.same(f)) return esc(t);
-  return scaleHtml(SCALE.text(t, f, mode || "step").parts);
+  return scaleHtml(SCALE.text(t, f, mode || "step", stepCtx(r)).parts);
 }
 /* a step as plain text at the chosen servings, for reading aloud */
-const stepSay = () => { const r = R_(ck.id), d = document.createElement("div"); d.innerHTML = scaleText(r.st[ck.i], ck.s / r.s); return d.textContent; };
+const stepSay = () => { const r = R_(ck.id), d = document.createElement("div"); d.innerHTML = scaleText(r.st[ck.i], ck.s / r.s, "step", r); return d.textContent; };
 function stepIngs(r, k) {
   const t = " " + String(r.st[k] || "").toLowerCase().replace(/[^a-zÀ-ſ ]/g, " ") + " ";
   const full = [], head = [];
@@ -102,7 +105,7 @@ function scalePanel(r) {
 }
 /* ---------- recipe detail additions ---------- */
 function stepsHtml(r, f) {
-  return `<ol class="steps">${r.st.map((s, k) => { const ix = stepIngs(r, k); return `<li>${scaleText(s, f)}${ix.length ? `<div class="sing">${ix.map(j => `<span>${esc(ingText(r.i[j], f))}</span>`).join("")}</div>` : ""}${stepTip(r, k)}</li>`; }).join("")}</ol>`;
+  return `<ol class="steps">${r.st.map((s, k) => { const ix = stepIngs(r, k); return `<li>${scaleText(s, f, "step", r)}${ix.length ? `<div class="sing">${ix.map(j => `<span>${esc(ingText(r.i[j], f))}</span>`).join("")}</div>` : ""}${stepTip(r, k)}</li>`; }).join("")}</ol>`;
 }
 const AI_NOTE = `<p class="ainote">Chef notes, tips and kitchen guidance are AI-generated and checked by automated rules and USDA food-safety reference values. They have not been reviewed by a professional chef.</p>`;
 /* The generated food-safety lines were chosen by keyword, and "minced garlic" counted as minced meat, "licorice" as rice. A line is
@@ -273,7 +276,7 @@ rCook = function () {
 <div class="ck-prog"><div style="width:${Math.round(100 * nd / n)}%"></div></div>
 <div class="ck-dots">${["🧺"].concat(r.st.map((_, k) => k + 1)).map((x, k) => `<button class="${k - 1 === ck.i ? "on" : ck.done[k - 1] ? "past" : ""}" data-a="ckGo" data-v="${k - 1}">${ck.done[k - 1] ? "✓" : x}</button>`).join("")}</div>
 <div class="ck-body" id="ckBody">${onIng ? `<div class="ck-k">Get everything out first</div><div class="ck-serv"><span>Making</span><div class="stepper"><button data-a="ckS" data-v="-1">−</button><span>${ck.s}</span><button data-a="ckS" data-v="1">＋</button></div><span>servings</span></div><ul class="ck-ing">${r.i.map((g, k) => `<li class="${ck.got[k] ? "got" : ""}" data-a="ckGot" data-v="${k}"><span class="cb">${ck.got[k] ? "✓" : ""}</span>${esc(ingText(g, f))}</li>`).join("")}</ul>${(r.cf && r.cf.tips || []).filter(x => x.s < 0).map(x => `<div class="ck-tip">💡 ${esc(x.t)}</div>`).join("")}${guideSafety(r) ? `<div class="ck-warn">⚠ ${esc(guideSafety(r))}</div>` : ""}${!canSpeak() ? `<div class="mut small">Spoken steps aren't available on this device.</div>` : ""}`
-      : `<div class="ck-k">Step ${ck.i + 1} of ${n}${ck.done[ck.i] ? " · ✓ done" : ""}</div><div class="ck-step">${scaleText(step, f)}</div>${ix.length ? `<div class="sing big">${ix.map(j => `<span>${esc(ingText(r.i[j], f))}</span>`).join("")}</div>` : ""}${stepTip(r, ck.i, "ck-tip")}${warn}${findT(step).map(t => `<button class="ck-timer" data-a="ckTimer" data-v="${t.mins}">⏱ Start a ${fmtMin(t.mins)} timer</button>`).join("")}<button class="btn ghost full" style="margin-top:10px" data-a="kSpeakNow">🔊 Read this step</button>`}</div>
+      : `<div class="ck-k">Step ${ck.i + 1} of ${n}${ck.done[ck.i] ? " · ✓ done" : ""}</div><div class="ck-step">${scaleText(step, f, "step", r)}</div>${ix.length ? `<div class="sing big">${ix.map(j => `<span>${esc(ingText(r.i[j], f))}</span>`).join("")}</div>` : ""}${stepTip(r, ck.i, "ck-tip")}${warn}${findT(step).map(t => `<button class="ck-timer" data-a="ckTimer" data-v="${t.mins}">⏱ Start a ${fmtMin(t.mins)} timer</button>`).join("")}<button class="btn ghost full" style="margin-top:10px" data-a="kSpeakNow">🔊 Read this step</button>`}</div>
 <div class="ck-nav"><button class="btn ghost" data-a="ckGo" data-v="${ck.i - 1}" ${ck.i < 0 ? "disabled" : ""}>‹ Back</button>${ck.i < n - 1 ? `<button class="btn" data-a="kNext">${onIng ? "Let's cook ›" : "Done, next ›"}</button>` : `<button class="btn sage" data-a="ckDone">🎉 Finished!</button>`}</div>`;
   ck.i = Math.max(-1, ck.i); saveSess();
 };
