@@ -312,10 +312,10 @@ def main():
         steps += [{"eval": "(()=>{__T.reset();V525.RS().sort='rel';V525.RS().q='No-Bake Cheesecake';tab='recipes';render();scrollTo(0,0);return 1})()"}] + shot("phone-7-search-no-bake-cheesecake.png")
         steps += [{"eval": "(()=>{__T.reset();return 1})()"}, {"eval": ARABIC, "label": "arabic"}]
         steps += [{"eval": "(()=>{A.rFilt();scrollTo(0,0);return 1})()"}] + shot("phone-8-arabic.png") + [{"eval": AR_OFF, "label": "english again"}]
-        steps += [{"eval": TITLES % (k * SB, (k + 1) * SB), "label": "title%d" % k} for k in range(nt)]
+        titles = [{"eval": TITLES % (k * SB, (k + 1) * SB), "label": "title%d" % k} for k in range(nt)]
         steps += [{"eval": TABTITLES % json.dumps(KNOWN21 + ids[::40]), "label": "tabtitles"}, {"eval": oldload, "label": "oldsearch"}]
         steps += [{"eval": OLDCMP % (k * OB, (k + 1) * OB), "label": "old%d" % k} for k in range(no)] + [{"eval": LEAVERUN, "label": "leave"}]
-        got, out = browser(port, steps, "tab-run2.json")
+        got, out = FP.side_by_side(browser, [(port, steps, "tab-run2.json"), (port, titles[::2], "tab-run2b.json"), (port, titles[1::2], "tab-run2c.json")])
         need = ["case%d" % k for k in range(nch)] + ["dom", "arabic", "tabtitles", "english again"] + ["title%d" % k for k in range(nt)] + ["old%d" % k for k in range(no)]
         missing = [k for k in need if not isinstance(got.get(k), str)]
         if missing: sys.exit("the browser run did not finish (missing %s); output ended: %s" % (missing[:5], " | ".join(l[:400] for l in out.splitlines()[-4:])))

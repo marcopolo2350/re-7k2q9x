@@ -53,6 +53,15 @@ class A_SameAsThePythonRules(unittest.TestCase):
         self.assertGreater(sum(1 for x in rows if x.get("flag")), 100); self.assertGreater(sum(1 for x in rows if x.get("vq")), 10)
         self.assertGreater(sum(1 for x in rows if x.get("n")), 200); self.assertGreater(sum(1 for x in rows if x.get("f")), 200)
 
+class A2_FastLetterClass(unittest.TestCase):
+    def test_the_european_letter_class_is_exact(self):
+        """own.js reads text with accents and fractions through a short list of letters; it must agree with all of Unicode there."""
+        js = r'''require(process.argv[1]+"/ownrules.js");const O=require(process.argv[1]+"/own.js");const a=new RegExp("["+O.LW+"]"),u=/[\p{L}\p{N}_]/u,bad=[];
+          for(let c=0;c<=0x2189;c++){const ok=c<=0x24f||(c>=0x2010&&c<=0x2027)||(c>=0x2030&&c<=0x205e)||c>=0x2150;if(!ok)continue;const s=String.fromCharCode(c);if(a.test(s)!==u.test(s))bad.push(c.toString(16))}
+          console.log(JSON.stringify(bad))'''
+        out = subprocess.run(["node", "-e", js, HERE], capture_output=True, text=True, timeout=60)
+        self.assertEqual(out.stdout.strip(), "[]", out.stderr[-400:])
+
 class B_TypedRecipes(unittest.TestCase):
     def test_lines_kept_as_objects_are_read(self):
         self.assertEqual(JS["900001"].get("m"), ["chicken"]); self.assertNotIn("veg", JS["900001"])

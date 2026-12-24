@@ -11,6 +11,19 @@
    icon is a name from nav.js ICONS. */
 const RELEASE_NOTES = [
   {
+    v: "5.30.0", date: "2026-12-24", title: "Safer recipes, honest numbers, and saves you can rely on",
+    items: [
+      ["shield", "Nine recipes are paused for safety", "The pages they came from carry serious warnings that this app was missing. The warnings are back, and the steps are hidden until a qualified person has checked them. Nothing was deleted.", "fixed"],
+      ["bowl", "Change the servings and every amount follows", "Second amounts in brackets, ranges, fractions and amounts inside the steps now change too: 8 tablespoons (113 g) becomes 16 tablespoons (226 g). Times, temperatures and package sizes stay as they are.", "fixed"],
+      ["search", "Leaving something out really leaves it out", "Search for gluten free cake, no dairy or eggless, and recipes that contain it are gone. The ones we can't be sure about are left out too, and counted. Gluten and nuts are new under Leave out. This is not an allergy check: always read the labels.", "fixed"],
+      ["timer", "See where times and servings come from", "Each recipe says if its time and servings come from the original recipe, were estimated, or were written for this app. Estimates say about.", "new"],
+      ["jar", "Ready to cook means ready", "A recipe counts as ready only when you have everything it needs. Small missing things and swaps are listed apart, by name.", "fixed"],
+      ["check", "Your changes stay saved", "If the app is open twice, changes made in both are kept. And a backup you cancel no longer counts as a backup.", "fixed"],
+      ["cal", "Easier every day", "Meals show their full names and today comes first. Removed something by mistake? Tap Undo. Timers no longer cover Back and Next while you cook.", "better"],
+      ["globe", "Arabic cooking mode, complete", "Every cooking screen is now in Arabic, with amounts in the right order.", "fixed"]
+    ]
+  },
+  {
     v: "5.29.0", date: "2026-12-20", title: "Find recipes by dish type, protein and diet",
     items: [
       ["bowl", "Browse by dish type", "On the Recipes tab, choose Main, Side, Soup, Salad, Appetizer, Dessert, Snack, Drink, Bread, Sauces & dips or Basics. Each choice shows how many recipes it has, and you can pick more than one.", "new"],

@@ -14,7 +14,11 @@
   /* Python's \b and \w follow Unicode letters ("consommé" ends at a word boundary); JavaScript's do not. Rewrite both. */
   const WC = "\\p{L}\\p{N}_";
   const WB = "(?:(?<=[" + WC + "])(?![" + WC + "])|(?<![" + WC + "])(?=[" + WC + "]))";
-  function conv(src) {
+  /* The same two rewrites for European letters, digits and fraction signs only: exact for text that has nothing above U+024F
+     but common punctuation and fractions, and far faster than all alphabets. LW is checked against \\p{L}\\p{N} in test_own.py. */
+  const LW = "0-9A-Za-z_\\u00aa\\u00b2-\\u00b3\\u00b5\\u00b9-\\u00ba\\u00bc-\\u00be\\u00c0-\\u00d6\\u00d8-\\u00f6\\u00f8-\\u024f\\u2150-\\u2189";
+  const LB = "(?:(?<=[" + LW + "])(?![" + LW + "])|(?<![" + LW + "])(?=[" + LW + "]))";
+  function conv(src, WB, WC) {
     let o = "", cls = false;
     for (let i = 0; i < src.length; i++) {
       const c = src[i];
@@ -25,24 +29,33 @@
     return o;
   }
   const CACHE = new Map();
-  function rx(src, flags) { const k = (flags || "") + "\u0001" + src; let r = CACHE.get(k); if (!r) { r = new RegExp(conv(src), "u" + (flags || "")); CACHE.set(k, r); } return r; }
-  const search = (src, t) => rx(src).exec(t);
-  const finditer = (src, t) => Array.from(t.matchAll(rx(src, "g")));
-  const sub = (src, rep, t, fl) => t.replace(rx(src, "g" + (fl || "")), typeof rep === "function" ? (...a) => rep(a) : () => rep);
-  const fullmatch = (src, t) => rx("^(?:" + src + ")$").exec(t);
+  function rx(src, flags) { const k = (flags || "") + "\u0001" + src; let r = CACHE.get(k); if (!r) { r = new RegExp(conv(src, WB, WC), "u" + (flags || "")); CACHE.set(k, r); } return r; }
+  /* Plain letters only (most lines): JavaScript's own \b and \w mean the same as Python's there and are many times faster. */
+  const ACACHE = new Map(), WIDE = /[^\x00-\x7f]/;
+  function ax(src, flags) { const k = (flags || "") + "\u0001" + src; let r = ACACHE.get(k); if (!r) { r = new RegExp(src, (/\\p\{/.test(src) ? "u" : "") + (flags || "")); ACACHE.set(k, r); } return r; }
+  const LCACHE = new Map(), OTHER = /[^\x00-\u024f\u2010-\u2027\u2030-\u205e\u2150-\u2189]/;
+  function lx(src, flags) { const k = (flags || "") + "\u0001" + src; let r = LCACHE.get(k); if (!r) { r = new RegExp(conv(src, LB, LW), (/\\p\{/.test(src) ? "u" : "") + (flags || "")); LCACHE.set(k, r); } return r; }
+  const rt = (src, flags, t) => !WIDE.test(t) ? ax(src, flags) : OTHER.test(t) ? rx(src, flags) : lx(src, flags);
+  const search = (src, t) => rt(src, "", t).exec(t);
+  const finditer = (src, t) => Array.from(t.matchAll(rt(src, "g", t)));
+  const sub = (src, rep, t, fl) => t.replace(rt(src, "g" + (fl || ""), t), typeof rep === "function" ? (...a) => rep(a) : () => rep);
+  const fullmatch = (src, t) => rt("^(?:" + src + ")$", "", t).exec(t);
   const norm = s => String(s == null ? "" : s).toLowerCase().replace(/’/g, "'").replace(/\s+/gu, " ").trim();
   const line = x => Array.isArray(x) ? x : [x.q, x.u, x.item, x.note];
   let READY = null;
+  /* every pattern, compiled on purpose (own_run.mjs, before the comparison with the Python rules) */
+  function compileAll() { [D.FLAVOR, D.FLAVOR2, D.NOTMEAT, D.NONDAIRY, D.LISTBROTH, D.STEAKOF, D.STEP_FLAV, D.DESCRIPTOR, D.CURED, D.CUREDWORD, D.DIET.NEGATED, D.DIET.SERVE, D.DIET.SENTENCE, D.DIET.NOTE_LABEL, D.DIET.NOTE_SEG, D.DIET.NOTE_FOR, D.DIET.NOTE_THE].forEach(p => rx(p)); D.RULES.forEach(x => rx(x[2])); D.PACK_VEG.concat(D.PACK_VEGAN).forEach(x => rx(x[0])); ["FREE", "OPEN", "YES", "MAY", "STEPNOT", "STEPYES", "STEPMAY", "TITLENOT", "TITLEYES"].forEach(n => D.DIET[n].forEach(p => rx(p))); return true; }
+  /* can this browser run the patterns at all? The rest is prepared when it is first needed; a failure then leaves the recipe "not checked". */
   function ready() {
     if (READY !== null) return READY;
-    try { if (!D) throw new Error("no rules"); [D.FLAVOR, D.FLAVOR2, D.NOTMEAT, D.NONDAIRY, D.LISTBROTH, D.STEAKOF, D.STEP_FLAV, D.DESCRIPTOR, D.CURED, D.CUREDWORD, D.DIET.NEGATED, D.DIET.SERVE, D.DIET.SENTENCE, D.DIET.NOTE_LABEL, D.DIET.NOTE_SEG, D.DIET.NOTE_FOR, D.DIET.NOTE_THE].forEach(p => rx(p)); D.RULES.forEach(x => rx(x[2])); D.PACK_VEG.concat(D.PACK_VEGAN).forEach(x => rx(x[0])); ["FREE", "OPEN", "YES", "MAY", "STEPNOT", "STEPYES", "STEPMAY", "TITLENOT", "TITLEYES"].forEach(n => D.DIET[n].forEach(p => rx(p))); READY = true; } catch (e) { READY = false; api.error = e; }
+    try { if (!D) throw new Error("no rules"); new RegExp(conv("\\b\\w", WB, WC), "u"); new RegExp(conv("\\b\\w", LB, LW)); READY = true; } catch (e) { READY = false; api.error = e; }
     return READY;
   }
 
   /* ---- rules.py ---- */
   const OTHERFLESH = () => new Set(D.OTHERFLESH);
   function savoury(r) { let n = 0; for (const x of r.i) { const t = norm(line(x)[2]); if (search(D.SAVOURY, t) && !t.includes("mincemeat")) n++; } return n >= 2; }
-  const uncured = item => { const t = norm(item); return rx(D.CURED).test(t) ? sub(D.CURED, a => a[1] + " cured", t) : t; };
+  const uncured = item => { const t = norm(item); return search(D.CURED, t) ? sub(D.CURED, a => a[1] + " cured", t) : t; };
   const noPorkCured = r => r.i.some(x => search(D.CURED, norm(x[2]))) && !r.i.some(x => lineHits(uncured(x[2]), x[3], false)[0].some(h => h[0] === "pork"));
   function lineHits(item, note, meatMince) {
     let t = norm(item);
@@ -159,7 +172,7 @@
   const T = () => D.DIET;
   const negated = t => sub(T().NEGWORD, " ", sub(T().NEGATED, "\u0001", t));
   function noteText(note) {
-    const d = T(); let t = rx(d.NOTE_LABEL).exec(norm(note)) ? norm(note).replace(rx(d.NOTE_LABEL), " ") : norm(note);
+    const d = T(); let t = norm(note); t = t.replace(rt(d.NOTE_LABEL, "", t), " ");
     t = sub(d.NOTE_SEG, a => a[1] || "", t); t = sub(d.NOTE_FOR, " ", t); return sub(d.NOTE_THE, " ", t);
   }
   function lineText(item, note) { const n = note ? noteText(note) : ""; return negated(norm(item) + (n.trim() ? ", " + n : "")); }
@@ -180,7 +193,7 @@
     const plant = d.KEYS[k] === "d" && !hs.includes("milk") && lines.some(t => search(d.PLANT_MILK, t)), hx = hs.length ? "\\b(?:" + hs.join("|") + ")\\b" : "";
     for (const st of steps) {
       let t = sub(d.STEPNOT[k], " ", sub(d.FREE[k], " ", norm(st))); if (hx) t = sub(hx, " ", t);
-      for (const s of t.split(rx(d.SENTENCE))) {
+      for (const s of t.split(rt(d.SENTENCE, "", t))) {
         let s2 = negated(s);
         if (plant) { const s3 = sub("\\bmilk\\b", " ", s2); if (s3 !== s2) best = 1; s2 = s3; }
         if (search(d.STEPYES[k], s2)) { if (!search(d.SERVE, s2)) return 2; best = 1; }
@@ -244,7 +257,7 @@
       return o;
     } catch (e) { return null; }
   }
-  const api = { classify, ready, known: null };
+  const api = { compileAll, LW, classify, ready, known: null };
   root.ROWN = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

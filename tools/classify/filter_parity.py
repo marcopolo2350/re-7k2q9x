@@ -28,10 +28,10 @@ OWN = [{"id": 1001 + k, "n": n, "c": c, "t": 20 + 5 * k, "s": 4, "d": "", "ing":
     ("Test own tomato toast", "lunch", ["2 slices bread", "1 tomato", "1 tbsp olive oil"])])]
 
 SETUP = """(()=>{ S.mine=%s; syncMine(); S.fav=RECIPES.filter((r,i)=>i%%37===0).slice(0,60).map(r=>r.id).concat([1002,1008]); S.pantry=ALLITEMS.slice(0,400).filter((x,i)=>i%%3===0);
-  window.__eng=RFILTER.create({protein:RCLASS.r,dish:RDISH.r,codes:RCLASS.a},{hasTag:hasTag,isFav:isFav,pantry:pstat,ownRow:RF.ownRow,timeOk:tFits}); window.__all=RECIPES.concat(RECIPES.slice(0,25)); return RECIPES.length })()""" % json.dumps(OWN)
+  window.__eng=RFILTER.create({protein:RCLASS.r,dish:RDISH.r,codes:RCLASS.a},{hasTag:(r,k)=>hasTag(r,k)&&vegOk(r,k),isFav:isFav,pantry:pstat,ownRow:RF.ownRow,timeOk:tFits}); window.__all=RECIPES.concat(RECIPES.slice(0,25)); return RECIPES.length })()""" % json.dumps(OWN)
 INJECT = "1"   # since Stage 3c the app loads the tables, the engine and own.js itself (index.html); nothing is injected
 READY = "typeof RFILTER!=='undefined' && typeof RCLASS!=='undefined' && typeof RDISH!=='undefined' && typeof ROWN!=='undefined' && ROWN.ready()"
-FACTS = "JSON.stringify({recs:__all.map(r=>({id:r.id,n:r.n,t:r.t,pt:!r.mine&&PROV[r.id]&&PROV[r.id].t?PROV[r.id].t[0]:null,cu:r.cu||'',isNew:!!r.isNew,mine:!!r.mine,c:r.c,mn:[...(r.mn||[])],tags:[...tagsOf(r)],key:(r.keys||[])[0]||'',s:r.s,i:r.mine?r.i.map(x=>[x.q==null?null:x.q,x.u||'',x.item||'',x.note||'']):undefined,st:r.mine?stepsOf(r):undefined,ownrow:r.mine?ROWN.classify(r):undefined})),fav:S.fav,method:Object.keys(DTAG).filter(k=>DTAG[k][0]==='method'),occ:Object.keys(DTAG).filter(k=>DTAG[k][0]==='occ')})"
+FACTS = "JSON.stringify({recs:__all.map(r=>({id:r.id,n:r.n,t:r.t,pt:!r.mine&&PROV[r.id]&&PROV[r.id].t?PROV[r.id].t[0]:null,cu:r.cu||'',isNew:!!r.isNew,mine:!!r.mine,c:r.c,mn:[...(r.mn||[])],tags:[...tagsOf(r)].filter(k=>vegOk(r,k)),key:(r.keys||[])[0]||'',s:r.s,i:r.mine?r.i.map(x=>[x.q==null?null:x.q,x.u||'',x.item||'',x.note||'']):undefined,st:r.mine?stepsOf(r):undefined,ownrow:r.mine?ROWN.classify(r):undefined})),fav:S.fav,method:Object.keys(DTAG).filter(k=>DTAG[k][0]==='method'),occ:Object.keys(DTAG).filter(k=>DTAG[k][0]==='occ')})"
 RUN = "(()=>{const ids=L=>L.map(r=>r.id);return JSON.stringify(__cases.slice(%d,%d).map(c=>{const r=__eng.apply(__all,c.sel,{except:c.x,primaryFirst:!!c.pf});return {l:ids(r.list),h:ids(r.held),u:ids(r.unchecked),g:r.ignored}}))})()"
 # the filters the app already has: its own applyFilters against the engine, same recipes, same state
 EXISTING = """(()=>{ const keep=JSON.stringify({f:DS.f,chips:DS.chips}); const cu={}; RECIPES.forEach(r=>{if(r.cu)cu[r.cu]=(cu[r.cu]||0)+1});
@@ -66,13 +66,21 @@ def browser(port, steps, name):
             {"eval": INJECT, "label": "inject"}, {"until": READY, "ms": 30000, "label": "engine ready"}, {"eval": SETUP, "label": "setup"}]
     run = P(".input/" + name)
     json.dump({"width": 390, "height": 844, "mobile": True, "steps": base + steps}, open(run, "w", encoding="utf8"))
-    out = subprocess.run(["node", os.path.join("tools", "cdp.mjs"), run], cwd=APP, capture_output=True, timeout=900).stdout.decode("utf8", "replace")
+    out = subprocess.run(["node", os.path.join("tools", "cdp.mjs"), run], cwd=APP, capture_output=True, timeout=1500).stdout.decode("utf8", "replace")
     got = {}
     for line in out.splitlines():
         if line.startswith("{"):
             try: got.update(json.loads(line))
             except ValueError: pass
     return got, out
+
+def side_by_side(fn, groups):
+    """Runs groups of steps that do not depend on each other, each in its own browser, and joins what they returned."""
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(len(groups)) as ex: res = list(ex.map(lambda g: fn(*g), groups))
+    got = {}
+    for g, _ in res: got.update(g)
+    return got, "\n".join(o for _, o in res)
 
 def main():
     os.makedirs(P(".input"), exist_ok=True)
@@ -86,17 +94,21 @@ def main():
         got, out = browser(port, [{"eval": FACTS, "label": "facts"}], "parity-run1.json")
         if "facts" not in got: sys.exit("the app did not return its recipe facts; output began: " + out[:400])
         facts = json.loads(got["facts"]); recs = facts["recs"]
+        # the old "vegetarian" chip: only recipes the table calls vegetarian may carry it (checked here against the table itself)
+        rows = build_dish.load_protein()
+        wrong = [r["id"] for r in recs if not r["mine"] and "vegetarian" in r["tags"] and not (rows[r["id"]].get("veg") and not rows[r["id"]].get("flag"))]
+        if wrong: sys.exit("%d recipes carry the vegetarian chip although the table does not call them vegetarian: %s" % (len(wrong), wrong[:10]))
         tags = sorted({t for r in recs for t in r["tags"]}); cuisines = sorted({r["cu"] for r in recs if r["cu"]})
         cases = FR.cases(tags, cuisines)
         json.dump(cases, open(P(".input/filter-cases.json"), "w", encoding="utf8"), ensure_ascii=False)
-        steps = [{"eval": "fetch('/tools/classify/.input/filter-cases.json').then(r=>r.json()).then(j=>{window.__cases=j}),1", "label": "fetch"},
+        first = [{"eval": "fetch('/tools/classify/.input/filter-cases.json').then(r=>r.json()).then(j=>{window.__cases=j}),1", "label": "fetch"},
                  {"until": "window.__cases && __cases.length", "ms": 30000, "label": "cases ready"}]
         nchunk = (len(cases) + CHUNK - 1) // CHUNK
-        steps += [{"eval": RUN % (k * CHUNK, (k + 1) * CHUNK), "label": "chunk%d" % k} for k in range(nchunk)]
+        chunks = [{"eval": RUN % (k * CHUNK, (k + 1) * CHUNK), "label": "chunk%d" % k} for k in range(nchunk)]
         nrec = len(recs) - 25; nt = (nrec + SB - 1) // SB
-        steps += [{"eval": EXISTING, "label": "existing"}] + [{"eval": TITLES % (k * SB, (k + 1) * SB), "label": "title%d" % k} for k in range(nt)]
-        steps += [{"eval": HELD % (k * 100, (k + 1) * 100), "label": "held%d" % k} for k in range(8)]
-        got, out = browser(port, steps, "parity-run2.json")
+        titles = [{"eval": TITLES % (k * SB, (k + 1) * SB), "label": "title%d" % k} for k in range(nt)]
+        rest = [{"eval": EXISTING, "label": "existing"}] + [{"eval": HELD % (k * 100, (k + 1) * 100), "label": "held%d" % k} for k in range(8)]
+        got, out = side_by_side(browser, [(port, first + chunks, "parity-run2.json"), (port, titles[::2] + rest, "parity-run2b.json"), (port, titles[1::2], "parity-run2c.json")])
     finally:
         server.terminate()
     missing = [k for k in range(nchunk) if "chunk%d" % k not in got]
