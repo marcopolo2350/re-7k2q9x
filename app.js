@@ -65,6 +65,14 @@ if(st.length<=2&&st.join(" ").length>150){const out=[];st.join(" ").split(/(?<=[
 r.st=st.length?st:r.st}
 BASE.forEach(r=>{if(r.id===53076)r.i.forEach(x=>{if(x.item==="salt"&&!x.u)x.u="tsp"});normSteps(r);applyFix(r);prepChef(r)});
 BASE.forEach(r=>{if(r.id<1000&&typeof ORIG_CU!=="undefined")r.cu=ORIG_CU[r.id]||"American";r.cu=CU_FIX[r.cu]||r.cu;r.mdb=/^https:\/\/www\.themealdb\.com\//.test(r.img||"")?r.img.replace(/\/(medium|small|large|preview)$/,""):"";const ph=typeof PHOTO!=="undefined"&&PHOTO[r.id]&&!(r.mdb&&typeof PHOTO_HIDE!=="undefined"&&PHOTO_HIDE.has(r.id))?PHOTO[r.id]:"";r.img=ph||r.mdb||(typeof ILLUS!=="undefined"?ILLUS(r):r.img);r.mn=mainOf(r)});
+/* Recipes whose steps stay hidden until a person qualified in food safety has reviewed them (reasons and source wording: safety.js).
+   The list is repeated here on purpose: if safety.js were ever missing, the steps still stay hidden. The imported steps are kept
+   unchanged in r.stHeld; taking a number out of this list (and hold:1 out of safety.js) brings that one recipe back as it was. */
+const SAFE_HOLD=new Set([201025,201001,200993,201561,201418,200467,200465,200537,201895]);
+const HOLD_STEP="The steps are hidden until a person qualified in food safety has reviewed this recipe.";
+BASE.forEach(r=>{if(SAFE_HOLD.has(r.id)||(typeof SAFETY!=="undefined"&&SAFETY[r.id]&&SAFETY[r.id].hold)){r.hold=true;r.stHeld=r.st;r.st=[HOLD_STEP];if(r.cf&&r.cf.tips)r.cf=Object.assign({},r.cf,{tips:[]})}});
+/* the steps as imported, for sorting and searching only; never for showing */
+const stepsOf=r=>r.stHeld||r.st||[];
 const RECIPES=[];const RID={};
 const R_=id=>RID[id];
 let ALLITEMS=[];

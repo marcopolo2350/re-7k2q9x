@@ -213,7 +213,7 @@ function verForm(src, v) {
 <label>Our Pro Tips (one per line)</label><textarea class="inp" id="vT" rows="3">${esc(v ? (v.tips || []).join("\n") : "")}</textarea></div>
 <button class="btn full big" style="margin-top:12px" data-a="lVerSave">Save version</button></div>`;
 }
-A.lVerNew = el => { sheet(verForm(R_(+el.dataset.id)), "ver"); };
+A.lVerNew = el => { const h0 = R_(+el.dataset.id); if (h0 && h0.hold) { toast("You can make your own version once this recipe has been reviewed"); return; } sheet(verForm(R_(+el.dataset.id)), "ver"); };
 let verOpen = ""; /* the version as it was when the form opened */
 A.lVerEdit = el => { const v = S.ver[el.dataset.id]; verOpen = JSON.stringify(v); sheet(verForm(R_(v.base), v), "ver"); };
 A.lVerSave = () => {

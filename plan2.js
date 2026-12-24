@@ -75,7 +75,7 @@
     const seenC = {}, seenU = {};
     weekEntries(S.week).forEach(e => { const r = R_(e.id); if (r) { seenC[r.c] = (seenC[r.c] || 0) + 1; if (r.cu) seenU[r.cu] = (seenU[r.cu] || 0) + 1; } });
     const pools = {};
-    const pool = m => pools[m] || (pools[m] = RECIPES.filter(r => !hid.has(r.id) && !recent.has(r.id) && !lowRated(r.id) && fits(r, m) && !(m === "D" && (r.t || 0) > 150)).map(r => {
+    const pool = m => pools[m] || (pools[m] = RECIPES.filter(r => !hid.has(r.id) && !(typeof riskRestricted === "function" && riskRestricted(r)) && !recent.has(r.id) && !lowRated(r.id) && fits(r, m) && !(m === "D" && (r.t || 0) > 150)).map(r => {
       let s = Math.random() * 1.5 + stats(r).pct / 40;
       if (isFav(r.id)) s += 3; if ((S.rating[r.id] || 0) >= 8) s += 2;
       if (m !== "D" && (r.t || 0) <= 30) s += 1; if (m === "D" && (r.t || 0) <= 60) s += .5;

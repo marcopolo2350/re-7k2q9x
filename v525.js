@@ -162,7 +162,7 @@ function rsCompute() {
     L = RS.sort === "za" ? L.slice().sort((a, b) => b.n.localeCompare(a.n))
       : RS.sort === "rated" ? L.slice().sort((a, b) => (S.rating[b.id] || 0) - (S.rating[a.id] || 0) || a.n.localeCompare(b.n))
       : RS.sort === "cooked" ? L.slice().sort((a, b) => cookedN(b) - cookedN(a) || a.n.localeCompare(b.n))
-      : RS.sort === "steps" ? L.slice().sort((a, b) => (a.st || []).length - (b.st || []).length || a.n.localeCompare(b.n))
+      : RS.sort === "steps" ? L.slice().sort((a, b) => stepsOf(a).length - stepsOf(b).length || a.n.localeCompare(b.n))
       : RS.sort === "new" ? L.slice().sort((a, b) => addedRank(b) - addedRank(a) || b.id - a.id)
       : (RS.sort === "rel" && !q) ? L.slice().sort((a, b) => (two(a) - two(b)) || ((!!realImg(b)) - (!!realImg(a))) || a.n.localeCompare(b.n))
       : sortL(L, base);

@@ -66,7 +66,7 @@ const ORG = (() => {
     if (N.drink.test(n) && !p.length && !/\b(cake|cookie|pudding|bread|chicken|beef|braised|glazed|poached)\b/.test(n)) return "drinks";
     if (N.sauce.test(n) && !proteins(r).length && !/\b(en|al|with|bil|bel|and|in|de|con|mit|met|style)\b/.test(n) && !N.soup.test(n) && !N.salad.test(n)) return "sauces";
     if (c === "breakfast" || (N.breakfast.test(n) && !N.dessert.test(n) && c !== "treats")) return "breakfast";
-    if (N.soup.test(n) || (c === "soup" && /simmer|broth|stock|soup|stew|chowder|bisque|pot\b/i.test((r.st || []).join(" ")))) return "soups";
+    if (N.soup.test(n) || (c === "soup" && /simmer|broth|stock|soup|stew|chowder|bisque|pot\b/i.test(stepsOf(r).join(" ")))) return "soups";
     if (c === "treats" || c === "baking") {
       if (N.dessert.test(n) || (r.mn || []).includes("dessert") && !p.length) return "desserts";
       if (N.baking.test(n) || c === "baking") return "baking";
@@ -195,7 +195,7 @@ const ORG = (() => {
   /* ---------- browse tags (alternative indexes) ---------- */
   const TIMEB = [[15, "15 minutes or less"], [30, "30 minutes or less"], [45, "45 minutes or less"], [60, "1 hour or less"], [1e9, "More than an hour"]];
   const timeOf = r => (TIMEB.find(([m]) => (+r.t || 0) <= m) || TIMEB[4])[1];
-  const METH = [["Air fryer", r => reqEqS(r).includes("airfryer")], ["Slow cooker", r => reqEqS(r).includes("slowcooker")], ["Pressure cooker", r => reqEqS(r).includes("pressure")], ["Grill", r => reqEqS(r).includes("grill")], ["Oven", r => reqEqS(r).includes("oven")], ["Deep-fried", r => /deep[- ]fr|deep fat|hot oil|350°f oil|fry in batches|until golden in (the )?oil/i.test((r.st || []).join(" ")) || /\bfried\b/.test(low(r.n)) && !/stir|rice/.test(low(r.n))], ["Stovetop", r => /skillet|saucepan|pot\b|pan over|over medium|over high|over low|simmer|boil|sauté|saute|wok/i.test((r.st || []).join(" "))], ["No-cook", r => !/heat|cook|bake|boil|simmer|fry|roast|grill|toast|microwave|oven|skillet|pan\b/i.test((r.st || []).join(" "))]];
+  const METH = [["Air fryer", r => reqEqS(r).includes("airfryer")], ["Slow cooker", r => reqEqS(r).includes("slowcooker")], ["Pressure cooker", r => reqEqS(r).includes("pressure")], ["Grill", r => reqEqS(r).includes("grill")], ["Oven", r => reqEqS(r).includes("oven")], ["Deep-fried", r => /deep[- ]fr|deep fat|hot oil|350°f oil|fry in batches|until golden in (the )?oil/i.test(stepsOf(r).join(" ")) || /\bfried\b/.test(low(r.n)) && !/stir|rice/.test(low(r.n))], ["Stovetop", r => /skillet|saucepan|pot\b|pan over|over medium|over high|over low|simmer|boil|sauté|saute|wok/i.test(stepsOf(r).join(" "))], ["No-cook", r => !/heat|cook|bake|boil|simmer|fry|roast|grill|toast|microwave|oven|skillet|pan\b/i.test(stepsOf(r).join(" "))]];
   const MEAL = r => { const ch = place(r).ch; return ch === "breakfast" ? "Breakfast" : ch === "desserts" ? "Dessert" : ch === "drinks" ? "Drinks" : ch === "apps" ? "Snacks & starters" : ch === "sides" || ch === "sauces" ? "Sides" : r.c === "lunch" || ch === "sandwich" || ch === "salads" ? "Lunch" : "Dinner"; };
   const MOODS = [["Cozy", r => (+r.cz || 0) >= 9], ["Comfort food", r => r.c === "comfort"], ["Soup", r => place(r).ch === "soups"], ["Lunch", r => r.c === "lunch"], ["Light", r => r.c === "light"], ["Quick", r => r.c === "quick" || (+r.t || 99) <= 30]];
   /* ---------- the primary place, cached ---------- */

@@ -109,7 +109,7 @@ const MEATK = /chicken|beef|steak|rib[- ]?eye|sirloin|brisket|\bribs?\b|pastrami
 function heatSteps(S) { return /oven|bake|baking|roast|boil|simmer|fry|frying|sauté|saute|grill|broil|toast|steam|microwave|heat\b|heat the|heated|stove|skillet|pan over|cook (for|until|the)|brown the|melt|poach|sear|scald|warm the|bring to|caramel/.test(S); }
 const SAVORY = /chicken|\bham\b|leek|zucchini|courgette|spinach|cheese(?!cake)|meat|beef|pork|fish|onion|mushroom|vegetable|potato|tomato|\beggs?\b|bacon|sausage|salmon|tuna|turkey|lamb|goat|feta|chard|herb|pigeon|kidney|steak|venison|asparagus|broccoli|cabbage|lentil|bean|\bpeas?\b|\bcorn\b|quiche/;
 const TAGS = new Map();
-function rtext(r) { return { T: (r.n || "").toLowerCase(), K: (r.keys || []).join(" | ").toLowerCase(), S: (r.st || []).join(" ").toLowerCase(), D: (r.d || "").toLowerCase() }; }
+function rtext(r) { return { T: (r.n || "").toLowerCase(), K: (r.keys || []).join(" | ").toLowerCase(), S: stepsOf(r).join(" ").toLowerCase(), D: (r.d || "").toLowerCase() }; }
 const LIB3_TYPE = { cookies: "cookies", cakes: "cakes", "brownies-bars": "brownies", "pies-tarts": "pies", cheesecakes: "cheesecakes", pastries: "pastries" };
 function classify(r) {
   const { T, K, S, D } = rtext(r); const t = new Set(); const mn = r.mn || []; const c = r.c, cu = (r.cu || "").toLowerCase();
@@ -206,7 +206,7 @@ function classify(r) {
   if (!dessert && !t.has("sauces") && (X(R1.braise, T) || (MEATK.test(K) || X(/bean|chickpea|lentil/, K)) && X(/\bbraise|braising|cover and (simmer|cook) (gently )?(for )?(about )?(1|2|3|4|one|two|three)\b.*hour|simmer.*(1|2|3|one|two|three)\b.*hours?|low heat for (1|2|3) hours|until (the meat is )?(fork[- ])?tender.*hour/, S))) t.add("braised");
   if (X(R1.steam, T) || X(/steamer|steam (for|until|over)|steaming basket|bamboo steamer/, S)) t.add("steamed");
   if (X(R1.smoke, T) || X(/\bsmoker\b|wood chips|smoke (for|at|until)/, S)) t.add("smoked");
-  if (!heatSteps(S) && !X(/baked|roast|fried|grill|toast|cooked|stew|soup|pie|cake|bread|cookie|brownie|muffin/, T) && (r.st || []).length) t.add("nocook");
+  if (!heatSteps(S) && !X(/baked|roast|fried|grill|toast|cooked|stew|soup|pie|cake|bread|cookie|brownie|muffin/, T) && stepsOf(r).length) t.add("nocook");
   /* ---- style ---- */
   if (X(R1.creamy, T) || !dessert && X(/heavy cream|double cream|whipping cream|cream cheese|mascarpone|crème fraîche|creme fraiche|sour cream|evaporated milk|half[- ]and[- ]half|cheese sauce|bechamel|béchamel/, K) && (t.has("pasta") || t.has("soups") || t.has("casseroles") || t.has("curries") || t.has("rice"))) { if (!dessert) t.add("creamy"); }
   if (!dessert && (X(R1.tomato, T) || X(/crushed tomatoes|tomato sauce|passata|tomato puree|tomato purée|diced tomatoes|canned tomatoes|tinned tomatoes|whole tomatoes|tomato paste|marinara|san marzano|chopped tomatoes/, K) && (t.has("pasta") || t.has("soups") || t.has("stews") || t.has("casseroles") || t.has("curries") || t.has("chili") || t.has("rice") || t.has("pizza")))) t.add("tomato");

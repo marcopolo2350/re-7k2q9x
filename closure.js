@@ -28,18 +28,26 @@ const RESTORE_STATE = checkInterruptedRestore();
 if (RESTORE_STATE === "interrupted") setTimeout(() => sheet(`<div class="d-body" style="padding-top:22px"><h2 class="d-t">A restore was interrupted</h2><p>The app closed before the backup finished loading. <b>Your previous data is still here, unchanged.</b> Photos from the backup may already have been added; nothing was removed.</p><button class="btn full" data-a="lImportFile">Try the restore again</button><button class="btn ghost full" style="margin-top:8px" data-a="lRestoreDismiss">Keep my current data</button></div>`, "restore"), 600);
 A.lRestoreDismiss = () => { try { localStorage.removeItem(RKEY); } catch (e) {} closeSheet(); };
 /* ---------- unverified high-risk procedures are restricted ---------- */
-const riskRestricted = r => { const x = typeof RISK !== "undefined" && RISK[r.isVer ? r.vbase : r.id]; return !!(x && x.status === "flagged"); };
+const heldBase = r => !!(r && (r.hold || (r.isVer && R_(r.vbase) && R_(r.vbase).hold)));
+const riskRestricted = r => { if (heldBase(r)) return true; const x = typeof RISK !== "undefined" && RISK[r.isVer ? r.vbase : r.id]; return !!(x && x.status === "flagged"); };
 const _openCook2 = openCook;
 openCook = function (id, serv) {
   const r = R_(id);
+  if (r && heldBase(r)) { sheet(`<div class="d-body" style="padding-top:22px"><h2 class="d-t">Cooking mode is off for this recipe</h2><p data-noi18n>${esc(r.n)}</p>${window.SNOTE_BOX ? SNOTE_BOX(r) : ""}</div>`, "risk"); return; }
   if (r && riskRestricted(r)) { sheet(`<div class="d-body" style="padding-top:22px"><h2 class="d-t">Cooking mode is off for this recipe</h2><p>${esc(r.n)} uses a curing or fermentation method that hasn't been validated against a tested source, so the app won't guide you through it step by step.</p>${(RISK[r.id].ref || []).map(([t, u]) => `<p><a href="${u}" target="_blank" rel="noopener">${esc(t)}</a></p>`).join("")}<p class="mut small">The original recipe text is kept for reference on the recipe page.</p></div>`, "risk"); return; }
   _openCook2(id, serv);
 };
 const _dDetail4 = dDetail;
 dDetail = function () {
+  { const r0 = R_(det.id); if (r0 && r0.hold) det.s = r0.s; }
   let h = _dDetail4(); const r = R_(det.id); if (!riskRestricted(r)) return h;
+  if (heldBase(r)) {
+    h = h.replace(/<button class="btn full big rose"[^>]*data-a="cook"[^>]*>[^<]*<\/button>/, "").replace(/<div class="sec-h"><h3>Ingredients<\/h3><div class="stepper">[\s\S]*?<\/div><\/div>/, m => (window.SNOTE_BOX ? SNOTE_BOX(r) : "") + (r.hold ? `<div class="sec-h"><h3>Ingredients</h3></div>` : m));
+    if (!r.hold) h = h.replace(/<ol class="steps">[\s\S]*?<\/ol>/, ol => `<details class="gsec2"><summary>Show your own steps (not reviewed)</summary>${ol}</details>`);
+    return h;
+  }
   h = h.replace(/<button class="btn full big rose"[^>]*data-a="cook"[^>]*>[^<]*<\/button>/, `<div class="risk flagged"><b>⛔ Step-by-step cooking is turned off</b><p>This method isn't validated for safety. The recipe text below is kept for reference only.</p></div>`);
-  h = h.replace(/<h3>Directions<\/h3>(<ol class="steps">[\s\S]*?<\/ol>)/, (m, ol) => `<h3>Directions</h3><details class="gsec2"><summary>Show the unverified steps (reference only)</summary>${ol}</details>`);
+  h = h.replace(/<h3>Directions<\/h3>([\s\S]*?)(<ol class="steps">[\s\S]*?<\/ol>)/, (m, pre, ol) => `<h3>Directions</h3>${pre}<details class="gsec2"><summary>Show the unverified steps (reference only)</summary>${ol}</details>`);
   return h;
 };
 const _recScore = recScore; recScore = function (r, q, af, now) { return riskRestricted(r) ? null : _recScore(r, q, af, now); };
@@ -55,7 +63,7 @@ function proteinPrep(ent) {
     const r = R_(e.id); if (!r || riskRestricted(r)) continue; const f = e.s / r.s;
     r.i.forEach((g, k) => {
       if (!PROT.test(g.item) || r.ilv[k] === "O" || /cooked|leftover|rotisserie|canned/.test(g.item + " " + g.note)) return;
-      const step = r.st.find(s => new RegExp("\\b" + g.item.split(" ").pop().replace(/s$/, "") + "s?\\b", "i").test(s)) || "";
+      const step = stepsOf(r).find(s => new RegExp("\\b" + g.item.split(" ").pop().replace(/s$/, "") + "s?\\b", "i").test(s)) || "";
       const mth = (METHOD.find(([, rx]) => rx.test(step)) || [null])[0]; if (!mth) return;
       if (/marinat|rub|coat|bread|batter|stuff/i.test(step)) return; /* recipe-specific seasoning before cooking: don't combine */
       const key = g.item + "|" + mth; (out[key] = out[key] || { item: g.item, mth, uses: [], q: 0, u: g.u, mixed: false });

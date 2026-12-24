@@ -85,6 +85,7 @@ function scaleNotes(r, f) {
   return `<div class="scalebox"><b>Scaling notes</b><ul>${N.join("")}</ul></div>`;
 }
 function scalePanel(r) {
+  if (r.hold) return `<div class="mut small">Amounts are for the original ${r.s} servings. Changing servings is off until this recipe has been reviewed.</div>`;
   const pre = [.5, 1, 1.5, 2, 3].map(x => Math.max(1, Math.round(r.s * x)));
   const uniq = [...new Set(pre)];
   return `<div class="scalebar">${uniq.map(n => `<button class="kc ${det.s === n ? "on" : ""}" data-a="kServ" data-v="${n}">${n === r.s ? n + " (original)" : n}</button>`).join("")}<input class="inp kserv" type="number" min="1" max="60" inputmode="numeric" value="${det.s}" data-k2="serv" aria-label="Custom servings">${det.s !== r.s ? `<button class="link" data-a="kServ" data-v="${r.s}">↺ Original</button>` : ""}</div>${scaleNotes(r, det.s / r.s)}`;
@@ -94,14 +95,28 @@ function stepsHtml(r, f) {
   return `<ol class="steps">${r.st.map((s, k) => { const ix = stepIngs(r, k); return `<li>${scaleText(s, f)}${ix.length ? `<div class="sing">${ix.map(j => `<span>${esc(ingText(r.i[j], f))}</span>`).join("")}</div>` : ""}${stepTip(r, k)}</li>`; }).join("")}</ol>`;
 }
 const AI_NOTE = `<p class="ainote">Chef notes, tips and kitchen guidance are AI-generated and checked by automated rules and USDA food-safety reference values. They have not been reviewed by a professional chef.</p>`;
+/* The generated food-safety lines were chosen by keyword, and "minced garlic" counted as minced meat, "licorice" as rice. A line is
+   shown only if the recipe really has that ingredient. */
+const SAFE_NEEDS = [
+  [/^Cook ground meat and sausages/, /\b(ground|minced?|finely chopped)\b[^,;.]{0,24}\b(beef|pork|lamb|veal|chicken|turkey|meat|venison|bison|mutton)|\b(beef|pork|lamb|veal|turkey|meat|chicken) mince\b|\bmince\b|minced? ?meat|hackfleisch|sausage|bratwurst|chorizo|burger|meat ?ball|meat ?loaf|kofta|kefta|\bmett\b/],
+  [/^Cool leftover rice/, /\brices?\b|risotto|arborio|basmati/]
+];
+const _gsMemo = new Map();
+function guideSafety(r) {
+  const g = r && G(r.id); if (!g || !g.safety) return ""; if (!(g.gen || r.id >= 220000)) return g.safety;
+  if (_gsMemo.has(r.id)) return _gsMemo.get(r.id);
+  const t = (r.n + " ; " + r.i.map(x => x.item + " " + (x.note || "")).join(" ; ") + " ; " + stepsOf(r).join(" ")).toLowerCase();
+  const v = g.safety.split(/(?<=\.)\s+(?=[A-Z])/).filter(s => { const n = SAFE_NEEDS.find(x => x[0].test(s)); return !n || n[1].test(t); }).join(" ");
+  _gsMemo.set(r.id, v); return v;
+}
+const guideSafetyBox = r => { const t = r.mine || r.isVer ? "" : guideSafety(r); return t ? `<div class="safety"><b>⚠ Food safety</b><p>${esc(t)}</p></div>` : ""; };
 function guideHtml(r) {
   const g = G(r.id);
   if (r.mine) return `<div class="card small unrated"><b>👩‍🍳 Chef notes</b><p class="mut" style="margin:4px 0 8px">${r.cf ? "You've added your own notes for this recipe." : "Culinary guidance hasn't been added to this recipe yet, so ingredients are marked \"Not rated\" rather than evaluated."}</p><button class="btn sm" data-a="kChefEdit" data-id="${r.id}">✏️ ${r.cf ? "Edit" : "Add"} chef notes</button></div>`;
   if (!g) return "";
   const st = g.store || {};
   const sec = (t, body, open) => body ? `<details class="gsec2"${open ? " open" : ""}><summary>${t}</summary>${body}</details>` : "";
-  return (g.safety ? `<div class="safety"><b>⚠ Food safety</b><p>${esc(g.safety)}</p></div>` : "")
-    + sec("🍽 What it should be like", (g.expect ? `<p>${esc(g.expect)}</p>` : "") + (g.done ? `<p><b>How to tell it's done:</b> ${esc(g.done)}</p>` : ""))
+  return sec("🍽 What it should be like", (g.expect ? `<p>${esc(g.expect)}</p>` : "") + (g.done ? `<p><b>How to tell it's done:</b> ${esc(g.done)}</p>` : ""))
     + sec("⚠ Common mistakes", (g.mistakes || []).length ? `<ul>${g.mistakes.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "")
     + sec("🧊 Storing, reheating & make-ahead", [["Fridge", st.fridge], ["Freezer", st.freeze], ["Reheat", st.reheat], ["Make ahead", st.ahead]].filter(x => x[1]).map(x => `<p><b>${x[0]}:</b> ${esc(x[1])}</p>`).join(""))
     + `<button class="btn ghost full" style="margin-top:8px" data-a="kHelp" data-id="${r.id}">🆘 Help! My dish went wrong</button>` + AI_NOTE;
@@ -115,7 +130,7 @@ dDetail = function () {
   let h = _dDetail(); const r = R_(det.id), f = det.s / r.s;
   h = h.replace(/(data-a="cook" data-id="\d+">[^<]*<\/button>)/, (m) => m + toolsRow(r));
   h = h.replace("Tap Have to update your pantry.</div>", "Tap Have to update your pantry.</div>" + scalePanel(r));
-  h = h.replace(/<ol class="steps">[\s\S]*?<\/ol>/, () => stepsHtml(r, f));
+  h = h.replace(/<ol class="steps">[\s\S]*?<\/ol>/, () => guideSafetyBox(r) + stepsHtml(r, f)); /* safety advice comes before the steps, not after them */
   h = h.replace("<h3>Our rating</h3>", () => guideHtml(r) + "<h3>Our rating</h3>");
   if (r.cf && !r.mine) h = h.replace('<div class="tipbox"><h3>👩‍🍳 Chef\'s Pro Tips</h3>', '<div class="tipbox"><h3>👩‍🍳 Chef\'s Pro Tips <small>AI-generated</small></h3>');
   return h;
@@ -247,7 +262,7 @@ rCook = function () {
   $("#cook").innerHTML = `<div class="ck-top"><button class="ibtn" data-a="closeCook" aria-label="Close">✕</button><div class="ck-t">${esc(r.n)}<small>${wake}</small></div><button class="ibtn" data-a="kSpeak" aria-label="Read aloud">${speakAuto ? "🔊" : "🔈"}</button><button class="ibtn" data-a="timers" aria-label="Timers">⏱</button><button class="ibtn" data-a="kHelp" data-id="${r.id}" aria-label="Help">🆘</button></div>
 <div class="ck-prog"><div style="width:${Math.round(100 * nd / n)}%"></div></div>
 <div class="ck-dots">${["🧺"].concat(r.st.map((_, k) => k + 1)).map((x, k) => `<button class="${k - 1 === ck.i ? "on" : ck.done[k - 1] ? "past" : ""}" data-a="ckGo" data-v="${k - 1}">${ck.done[k - 1] ? "✓" : x}</button>`).join("")}</div>
-<div class="ck-body" id="ckBody">${onIng ? `<div class="ck-k">Get everything out first</div><div class="ck-serv"><span>Making</span><div class="stepper"><button data-a="ckS" data-v="-1">−</button><span>${ck.s}</span><button data-a="ckS" data-v="1">＋</button></div><span>servings</span></div><ul class="ck-ing">${r.i.map((g, k) => `<li class="${ck.got[k] ? "got" : ""}" data-a="ckGot" data-v="${k}"><span class="cb">${ck.got[k] ? "✓" : ""}</span>${esc(ingText(g, f))}</li>`).join("")}</ul>${(r.cf && r.cf.tips || []).filter(x => x.s < 0).map(x => `<div class="ck-tip">💡 ${esc(x.t)}</div>`).join("")}${G(r.id) && G(r.id).safety ? `<div class="ck-warn">⚠ ${esc(G(r.id).safety)}</div>` : ""}${!canSpeak() ? `<div class="mut small">Spoken steps aren't available on this device.</div>` : ""}`
+<div class="ck-body" id="ckBody">${onIng ? `<div class="ck-k">Get everything out first</div><div class="ck-serv"><span>Making</span><div class="stepper"><button data-a="ckS" data-v="-1">−</button><span>${ck.s}</span><button data-a="ckS" data-v="1">＋</button></div><span>servings</span></div><ul class="ck-ing">${r.i.map((g, k) => `<li class="${ck.got[k] ? "got" : ""}" data-a="ckGot" data-v="${k}"><span class="cb">${ck.got[k] ? "✓" : ""}</span>${esc(ingText(g, f))}</li>`).join("")}</ul>${(r.cf && r.cf.tips || []).filter(x => x.s < 0).map(x => `<div class="ck-tip">💡 ${esc(x.t)}</div>`).join("")}${guideSafety(r) ? `<div class="ck-warn">⚠ ${esc(guideSafety(r))}</div>` : ""}${!canSpeak() ? `<div class="mut small">Spoken steps aren't available on this device.</div>` : ""}`
       : `<div class="ck-k">Step ${ck.i + 1} of ${n}${ck.done[ck.i] ? " · ✓ done" : ""}</div><div class="ck-step">${scaleText(step, f)}</div>${ix.length ? `<div class="sing big">${ix.map(j => `<span>${esc(ingText(r.i[j], f))}</span>`).join("")}</div>` : ""}${stepTip(r, ck.i, "ck-tip")}${warn}${findT(step).map(t => `<button class="ck-timer" data-a="ckTimer" data-v="${t.mins}">⏱ Start a ${fmtMin(t.mins)} timer</button>`).join("")}<button class="btn ghost full" style="margin-top:10px" data-a="kSpeakNow">🔊 Read this step</button>`}</div>
 <div class="ck-nav"><button class="btn ghost" data-a="ckGo" data-v="${ck.i - 1}" ${ck.i < 0 ? "disabled" : ""}>‹ Back</button>${ck.i < n - 1 ? `<button class="btn" data-a="kNext">${onIng ? "Let's cook ›" : "Done, next ›"}</button>` : `<button class="btn sage" data-a="ckDone">🎉 Finished!</button>`}</div>`;
   ck.i = Math.max(-1, ck.i); saveSess();

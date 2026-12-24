@@ -17,6 +17,50 @@
   const LEFT = /leftover|reheat|re-heat|will keep|keeps (?:for|well|in)|store (?:in|it|them|covered|leftover)|make.ahead|can be made ahead/;
   const NOTMEAT = /broth|stock|bouillon|cube|powder|seasoning|\bfat\b|gravy|soup|base|flavou?r|extract|cooked|leftover|roasted|rotisserie|smoked|cured|ham\b|salami|prosciutto|pepperoni|chorizo seco|jerky|canned|tinned|sauce|paste|dried|bonito|dashi|anchov|mushroom|crayfish|imitation|surimi|cheese|lettuce|\begg|fish ?cake|salt pork|salted|rind|milk|bean|tomato|suet|corned|chipped|salt beef|dried beef|matjes|rollmop|brown shrimp|north sea shrimp|bismarck|vinegar|wine|flour|paper|cereal|chex|krispies/;
   const memo = new Map(), memoS = new Map();
+  /* ---------- notes that belong to one recipe, each with its source (safety.js) ---------- */
+  const SAF = typeof SAFETY !== "undefined" ? SAFETY : {}, LICB = "https://creativecommons.org/licenses/by-sa/";
+  if (typeof LANG !== "undefined" && typeof SAFETY_AR !== "undefined") LANG.addUI(SAFETY_AR);
+  const baseOf = r => (r && r.isVer ? R_(r.vbase) || r : r);
+  const LEAD = { wb: "Warning from the recipe's source page", wbn: "Note from the recipe's source page", kw: "Warning from the recipe's source page", pub: "From the original recipe", gap: "This recipe leaves something out" };
+  const lk = (u, t) => `<a href="${esc(u)}" target="_blank" rel="noopener" data-noi18n>${esc(t)}</a>`;
+  function srcLine(b, n) {
+    if (n[0] === "wb" || n[0] === "wbn") return `<p class="small"><span>Source:</span> ${lk("https://en.wikibooks.org/w/index.php?oldid=" + n[1], "Wikibooks, " + String(b.src ? b.src[0] : b.n).replace(/^Cookbook:/, ""))}, ${lk(LICB + "4.0/", "CC BY-SA 4.0")}. <span>Their wording, without the page's links and formatting.</span></p>`;
+    if (n[0] === "kw") return `<details class="small"><summary>Our translation. Show the German original</summary><p lang="de" dir="ltr" data-noi18n>${esc(n[4])}</p></details><p class="small"><span>Source:</span> ${lk("https://www.kochwiki.org/w/index.php?oldid=" + n[1], "KochWiki, " + n[3])}, ${lk(LICB + "3.0/", "CC BY-SA 3.0")}.</p>`;
+    if (n[0] === "pub") return `<p class="small"><span>Source, in our own words:</span> ${lk(n[1], n[3])}</p>`;
+    return "";
+  }
+  const oneNote = (b, n) => `<div class="srcn noconv"><p><b>${LEAD[n[0]]}</b></p><p>${esc(n[2])}</p>${srcLine(b, n)}</div>`;
+  /* the box for one recipe: source notes, and why the steps are hidden */
+  function snote(r) {
+    const b = baseOf(r), x = b && SAF[b.id], held = b && b.hold; if (!x && !held) return "";
+    const L = x ? x.n.map(n => oneNote(b, n)).join("") : "";
+    if (!held) return `<div class="rnote" role="note">${L}</div>`;
+    return `<div class="risk flagged hold" role="note"><p><b>⛔ The steps are hidden for your safety</b></p>${L}<p>Our copy of this recipe had left this warning out. The steps stay hidden, and cooking mode, serving changes and suggestions stay off, until a person qualified in food safety has reviewed the recipe.</p><p class="small">Not reviewed yet. Nothing was deleted: the recipe is stored exactly as it was imported.</p></div>`;
+  }
+  if (typeof LANG !== "undefined") {
+    const A2 = {
+      "Warning from the recipe's source page": "تحذير من صفحة مصدر الوصفة",
+      "Note from the recipe's source page": "ملاحظة من صفحة مصدر الوصفة",
+      "From the original recipe": "من الوصفة الأصلية",
+      "This recipe leaves something out": "هذه الوصفة لا تذكر أمرًا مهمًا",
+      "Source:": "المصدر:",
+      "Source, in our own words:": "المصدر، بصياغتنا:",
+      "Their wording, without the page's links and formatting.": "النص من المصدر، مترجم من الإنجليزية، من دون روابط الصفحة وتنسيقها.",
+      "Our translation. Show the German original": "ترجمتنا. إظهار النص الألماني الأصلي",
+      "⛔ The steps are hidden for your safety": "⛔ الخطوات مخفية من أجل سلامتك",
+      "Our copy of this recipe had left this warning out. The steps stay hidden, and cooking mode, serving changes and suggestions stay off, until a person qualified in food safety has reviewed the recipe.": "كانت نسختنا من هذه الوصفة قد أسقطت هذا التحذير. ستبقى الخطوات مخفية، ويبقى وضع الطبخ وتغيير عدد الحصص والاقتراحات متوقفة، إلى أن يراجع الوصفة شخص مؤهل في سلامة الغذاء.",
+      "Not reviewed yet. Nothing was deleted: the recipe is stored exactly as it was imported.": "لم تُراجع بعد. لم يُحذف شيء: الوصفة محفوظة تمامًا كما استُوردت.",
+      "The steps are hidden until a person qualified in food safety has reviewed this recipe.": "الخطوات مخفية إلى أن يراجع هذه الوصفة شخص مؤهل في سلامة الغذاء.",
+      "Cooking mode is off for this recipe": "وضع الطبخ متوقف لهذه الوصفة",
+      "Amounts are for the original {#} servings. Changing servings is off until this recipe has been reviewed.": "الكميات للعدد الأصلي من الحصص: {#}. تغيير عدد الحصص متوقف إلى أن تُراجع هذه الوصفة.",
+      "Show your own steps (not reviewed)": "إظهار خطواتك أنت (لم تُراجع)",
+      "You can make your own version once this recipe has been reviewed": "يمكنك عمل نسختك الخاصة بعد مراجعة هذه الوصفة"
+    };
+    const say = k => A2[k] || k, ext = typeof SAFETY_AR !== "undefined" ? SAFETY_AR : {};
+    for (const i in SAF) for (const n of SAF[i].n) if (ext[n[2]]) { const w = n[0] === "pub" ? " (" + n[3] + ")" : ""; A2[LEAD[n[0]] + w + ": " + n[2]] = say(LEAD[n[0]]) + w + ": " + ext[n[2]]; }
+    LANG.addUI(A2);
+  }
+  const snoteText = r => { const b = baseOf(r), x = b && SAF[b.id]; return x ? x.n.map(n => LEAD[n[0]] + (n[0] === "pub" ? " (" + n[3] + ")" : "") + ": " + n[2]) : []; };
   function safety(r) {
     if (memoS.has(r.id)) return memoS.get(r.id);
     const out = [], low = (r.st || []).join(" ").toLowerCase(), name = String(r.n || "").toLowerCase();
@@ -50,9 +94,12 @@
     a.push(...safety(r));
     memo.set(r.id, a); return a;
   }
-  const box = r => { const n = notes(r); return n.length ? `<div class="rnote" role="note">${n.map(x => `<p>${/^Food safety:/.test(x) ? "🌡️ " : "⚠️ "}${esc(x)}</p>`).join("")}</div>` : ""; };
-  window.RNOTES = notes; window.RNOTE_BOX = box;
-  if (typeof stepsHtml === "function") { const _s = stepsHtml; stepsHtml = function (r, f) { return box(r) + _s.apply(this, arguments); }; }
+  const auto = r => { const n = notes(r); return n.length ? `<div class="rnote" role="note">${n.map(x => `<p>${/^Food safety:/.test(x) ? "🌡️ " : "⚠️ "}${esc(x)}</p>`).join("")}</div>` : ""; };
+  /* everything that must be read before cooking; on a recipe page the "steps hidden" box already stands above the ingredients */
+  const box = r => snote(r) + auto(r);
+  const all = r => (r ? snoteText(r).concat(notes(r)) : []);
+  window.RNOTES = all; window.RNOTE_BOX = box; window.SNOTE_BOX = snote;
+  if (typeof stepsHtml === "function") { const _s = stepsHtml; stepsHtml = function (r, f) { return (baseOf(r) && baseOf(r).hold ? auto(r) : box(r)) + _s.apply(this, arguments); }; }
   if (typeof bookPages === "function") {
     const _b = bookPages;
     const fix = h => typeof h === "string" ? h.replace(/<ol class="st2" id="bs-(-?\d+)">/g, (m, id) => box(R_(+id)) + m) : h;
@@ -63,6 +110,6 @@
     rCook = function () { const v = _c.apply(this, arguments); try { const r = R_(ck.id), b = document.getElementById("ckBody"); if (r && b && ck.i <= 0 && !b.querySelector(".rnote")) b.insertAdjacentHTML("afterbegin", box(r)); } catch (e) {} return v; };
   }
   const st = document.createElement("style");
-  st.textContent = `.rnote{border:1.5px solid #d39b2a;background:color-mix(in srgb,#f2c14e 16%,transparent);border-radius:14px;padding:10px 12px;margin:10px 0;font-size:14px;line-height:1.4}.rnote p{margin:0}.rnote p+p{margin-top:6px}`;
+  st.textContent = `.rnote{border:1.5px solid #d39b2a;background:color-mix(in srgb,#f2c14e 16%,transparent);border-radius:14px;padding:10px 12px;margin:10px 0;font-size:14px;line-height:1.4}.rnote p{margin:0}.rnote p+p,.srcn p+p,.srcn details{margin-top:6px}.srcn+.srcn,.srcn+p{margin-top:12px}.srcn a,.rnote a{text-decoration:underline}.risk.hold{font-size:15px;line-height:1.45}.risk.hold p{margin:0 0 6px}.srcn summary{cursor:pointer;min-height:32px}`;
   document.head.appendChild(st);
 })();
