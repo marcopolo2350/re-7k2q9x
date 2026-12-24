@@ -307,8 +307,8 @@ const HAS = (function () {
     const what = [dn.join(T(", ", "، ")), names.length ? T("without ", "بدون ") + names.join(T(" or ", " أو ")) : ""].filter(Boolean).join(T(", ", "، "));
     const Wh = what.charAt(0).toUpperCase() + what.slice(1);
     const why = c.out.length && !c.diet.length ? T(`${y === 1 ? "contains" : "contain"} ${names.join(" or ")}`, "تحتوي على " + names.join(" أو ")) : T(`${y === 1 ? "does" : "do"} not fit`, "لا تناسب اختيارك");
-    const en = `<b>${e(Wh)}.</b> Left out: ${num(y)} recipe${y === 1 ? "" : "s"} that ${why}, and ${num(u)} that could not be checked.${o.title ? " The recipe with exactly this title is shown first, whatever it contains." : ""} Based on the ingredient lists and steps only. This is not an allergy check: read the labels.`;
-    const ar = `<b>${e(Wh)}.</b> استُبعدت ${num(y)} وصفة ${why}، و${num(u)} وصفة تعذّر التحقق منها.${o.title ? " الوصفة التي تحمل هذا العنوان بالضبط تظهر أولًا مهما كانت مكوّناتها." : ""} يعتمد هذا على قوائم المكوّنات والخطوات فقط، وليس فحصًا للحساسية: اقرأ الملصقات.`;
+    const en = `<b>${e(Wh)}.</b> Left out: ${num(y)} recipe${y === 1 ? "" : "s"} that ${why}, and ${num(u)} that could not be checked.${o.title ? " The recipe with exactly this title is shown first, whatever it contains." : ""} Based on the ingredient lists and steps only.${c.out.some(t => t.a === "gluten") ? " Shop-bought broth is not counted, and some has gluten." : ""} This is not an allergy check: read the labels.`;
+    const ar = `<b>${e(Wh)}.</b> استُبعدت ${num(y)} وصفة ${why}، و${num(u)} وصفة تعذّر التحقق منها.${o.title ? " الوصفة التي تحمل هذا العنوان بالضبط تظهر أولًا مهما كانت مكوّناتها." : ""} يعتمد هذا على قوائم المكوّنات والخطوات فقط.${c.out.some(t => t.a === "gluten") ? " المرق الجاهز غير محسوب، وبعضه يحتوي على الغلوتين." : ""} وهذا ليس فحصًا للحساسية: اقرأ الملصقات.`;
     return `<p class="rf-note has-note" data-noi18n role="status">${T(en, ar)}</p>`;
   }
 
@@ -319,6 +319,7 @@ const HAS = (function () {
   if (typeof LANG !== "undefined" && LANG.addUI) LANG.addUI({
     "Vegetarian*": "نباتي*",
     "no gluten in the ingredient list (not verified; check labels)": "لا يوجد غلوتين في قائمة المكوّنات (غير مؤكَّد، راجع الملصقات)",
+    "Shop-bought broth is not counted, and some has gluten.": "المرق الجاهز غير محسوب، وبعضه يحتوي على الغلوتين.",
     "*Goes by the ingredient list and steps only. This is not an allergy check: read the labels. Recipes that may contain it, or that could not be read, are not suggested.": "*يعتمد على قائمة المكوّنات والخطوات فقط، وليس فحصًا للحساسية: اقرأ الملصقات. الوصفات التي قد تحتوي عليه أو تعذّرت قراءتها لا تُقترح."
   });
 

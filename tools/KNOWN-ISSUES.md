@@ -59,3 +59,36 @@ Defects that are known, reproduced and not yet fixed. Each stays here until a ta
 - **Checked:** every line has an Arabic translation, and none contains Latin letters. One defect was found and fixed before release: a line quoted the English recipe name "No-Bake Cheesecake" (commit 57bbe1b). The "Arabic Settings has no English text" check in the `v525` suite passes at 390x844 and 1280x900.
 - **Not checked:** accuracy, fluency and terminology, by a reviewer other than the author.
 - **Rule for resolving:** a reviewer reads the 15 lines against the English. Any correction changes only those dictionary entries. Rebuild the file name and `i18n-files.js` / `sw.js` with `tools/release.py build`, and the `v525` suite must pass.
+
+## KI-6: nine recipes wait for a qualified food-safety review
+
+- **Status:** open. Recorded 2026-12-24, v5.30.0. No qualified reviewer has been found yet.
+- **Where:** 200465, 200467, 200537, 200993, 201001, 201025, 201418, 201561, 201895 (`SAFE_HOLD` in `app.js`, `hold:1` in `safety.js`).
+- **What the app does:** shows the source's warning and the ingredients, hides the steps, and turns off cooking mode, serving changes and suggestions. Nothing was deleted.
+- **Also to review early:** 210015, 53324 and 53506 show a warning but keep their steps.
+- **Not done:** the comparison with the sources was made by an AI. 102 TheMealDB source pages could not be read. Keyword searches can miss a hazard.
+- **Rule for resolving:** only a person qualified in food safety can release a recipe. Steps are in `docs/SAFETY-CORRECTIONS.md`.
+
+## KI-7: "does it contain" answers are read by rules, not by a person
+
+- **Status:** open, a known limitation. Recorded 2026-12-24, v5.30.0.
+- **Where:** `contains.js`, `tools/classify/diet.py`, `RCLASS.a` in `classes.js`.
+- **Evidence so far:** two AI readers who could not see the app's answers judged 270 random recipes. Recipes the app calls free that they said contain it: gluten 0 of 181, dairy 0 of 183, eggs 0 of 195, nuts 0 of 215, vegetarian 0 of 169. No person has checked them.
+- **What the app says:** results go by the ingredient lists and steps only, it is not an allergy check, and shop-bought broth (which can contain gluten) is not counted.
+- **Rule for resolving:** a person checks a sample. A wrong recipe is corrected in `corrections.json` with its evidence, then the tables are rebuilt.
+
+## KI-8: most times and servings are estimates or differ from the source
+
+- **Status:** open, waits for the owner's decision. Recorded 2026-12-24, v5.30.0.
+- **Where:** `docs/time-servings-review.csv`. The source reads differently for 780 times and 775 servings.
+- **What the app does:** keeps its own value, says where it comes from and shows the source's value beside it. Nothing was replaced.
+
+## KI-9: scaling keeps some numbers for the original recipe
+
+- **Status:** open, a known limitation. Recorded 2026-12-24, v5.30.0.
+- **Where:** `scale.js`; the reviewed exceptions are in `tools/scale_cases.json` (read by an AI, not a person).
+- **What happens:** when the text does not say if a number belongs to the whole recipe or to one piece, it stays and is marked "(original recipe)". A count inside a sentence ("two pork chops") may also stay; the page says so above the steps.
+
+## KI-10: the Arabic text of v5.30.0 has had no independent language review
+
+- **Status:** open. Recorded 2026-12-24. Same situation as KI-5, for the new lines in `auditnote.js`, `contains.js`, `care.js`, `i18n-app.js` and the What's New.
