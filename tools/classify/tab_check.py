@@ -10,25 +10,39 @@ The app runs with its isolated test storage (?testenv=1) and a set of made-up "o
      list, the Filters panel, Clear filters, older saved choices, the finer chips, the meal row, the search sheet left alone.
   3. Arabic. Every new label, line and chip is in Arabic, right to left, with the same results.
   4. Layout at phone width (390) and desktop width (1280): no sideways scrolling, chips at least 44 px tall.
-  5. Search. Every recipe is the first result for its own full title; the 21 titles that used to be hidden; and for a
-     sample of queries the results are exactly what the search before this stage returned, apart from the title matches
+  5. Search. Searches that leave something out against word lists written in this file. Every recipe is the first result for its own full title; the 21 titles that used to be hidden; and for a
+     sample of ordinary queries the results are exactly what the search before this stage returned, apart from the title matches
      now placed first (search-before-stage3c.js.txt is search.js as released in v5.28.3).
   6. Saved data. Nothing the app stores (favorites, ratings, notes, plan, own recipes, pantry) changes while filtering.
 
 Writes tab-check.json. Exits 1 on any failure.
 """
-import itertools, json, os, socket, subprocess, sys, time, urllib.request
+import itertools, json, os, re, socket, subprocess, sys, time, urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__)); APP = os.path.dirname(os.path.dirname(HERE)); sys.path.insert(0, HERE)
 import build, build_dish, filter_reference as FR, filter_parity as FP
 P = build_dish.P
 ROLES = FR.ROLES
 PROT = ["chicken", "beef", "beef:steak", "pork", "lamb & goat", "turkey", "duck & other poultry", "fish", "shellfish"]
 DIET = ["vegetarian", "vegan"]
-EXCL = ["seafood", "fish", "shellfish", "chicken", "turkey", "duck & other poultry", "beef", "pork", "lamb & goat", "eggs", "dairy"]
+EXCL = ["seafood", "fish", "shellfish", "chicken", "turkey", "duck & other poultry", "beef", "pork", "lamb & goat", "eggs", "dairy", "gluten", "nuts"]
 KNOWN21 = [53206, 53347, 200776, 201520, 201521, 201522, 201523, 201524, 201528, 201631, 202433, 210007, 210084, 210089, 210341, 210368, 210588, 220054, 220168, 220194, 220210]
-OPS = ["no dairy", "chicken without nuts", "soup no cream", "pasta no cheese", "gluten free bread", "chicken under 30", "dessert without eggs", "salad minus onion",
-       "not spicy curry", "beef", "chicken soup", "koshari", "no", "without", "wheat free", "sugar free", "egg free", "no eggs", "without dairy", "rice no meat",
-       "chicken in 20 minutes", "soup under an hour", "cake except chocolate", "no bake", "no churn", "bread without yeast"]
+OPS = ["chicken under 30", "not spicy curry", "beef", "chicken soup", "koshari", "no", "without", "chicken in 20 minutes", "soup under an hour", "no bake", "no churn",
+       "no cook", "no knead bread", "free range chicken", "fat free", "creamy pasta", "garlic and potatoes", "egyptian dinner", "something sweet", "christmas cookies", "eggs", "butter", "nuts"]
+# Searches that leave something out changed on purpose (they used to return recipes that contain it). They are checked against the
+# words written here, not against the search's own rules: no result may have one of the words in an ingredient, note or step.
+NUT = "almonds?|walnuts?|pecans?|cashews?|pistachios?|hazelnuts?|peanuts?"; EGG = "eggs?|yolks?"; FLESH = "chicken|beef|pork|lamb|turkey|bacon|ham"
+LEAVE = [["no dairy", "milk|butter|cream|cheese|yogh?urt|ghee|parmesan|mozzarella|ricotta|feta"], ["dessert without eggs", EGG + "|mayonnaise"], ["egg free", EGG], ["eggless cake", EGG],
+         ["gluten free bread", "flour|wheat|barley|rye|couscous|semolina|spaghetti|soy sauce"], ["gluten free cake", "flour|wheat|semolina|breadcrumbs"], ["no flour", "flour"],
+         ["chicken without nuts", NUT], ["soup no cream", "cream"], ["pasta no cheese", "cheese|parmesan|mozzarella|cheddar|ricotta"], ["salad minus onion", "onions?|shallots?|scallions?"],
+         ["rice no meat", FLESH], ["bread without yeast", "yeast"], ["no salt", "salt"], ["cake except chocolate", "chocolate"], ["sugar free", "sugar"],
+         ["vegetarian dinner", FLESH + "|shrimp|salmon|tuna|gelatin|anchov(?:y|ies)|fish sauce"], ["vegan soup", FLESH + "|shrimp|butter|cheese|honey|" + EGG],
+         ["بدون بيض", EGG], ["بدون مكسرات", NUT], ["خالي من الجلوتين", "flour|wheat|barley|couscous|semolina|soy sauce"], ["من غير زبدة", "butter|ghee"], ["نباتي", FLESH + "|shrimp|salmon|tuna|gelatin"]]
+# phrases that hold one of those words without being the thing; taken out before looking
+HARMLESS = ["(?:peanut|almond|cashew|cocoa|cacao|shea|nut|seed|apple|sunflower|pumpkin|vegan|vegetable|plant(?:-based)?|soy|soya|oat|rice|coconut|hemp|dairy[- ]free|non[- ]?dairy) (?:butters?|milks?|cream(?:er)?|yogh?urt|cheese)",
+            "cream of (?:tartar|coconut)", "butter(?:ed)? (?:beans?|lettuce|knife|knives)", "(?:cream|creamed) (?:together|the|until)", "cheese ?cloths?",
+            "(?:rice|corn|tapioca|almond|coconut|chickpea|gram|potato|cassava|teff|sorghum|millet|oat|soy|buckwheat|garbanzo|bean|besan|maize|quinoa|plantain|yam|amaranth|gluten-free(?: all[- ]purpose)?|gluten free(?: all[- ]purpose)?|wheat-free) flours?",
+            "(?:walnut|egg|hazelnut|almond|pea)[- ](?:sized?|shaped)", "size of (?:an? |small |large |a small |a large )?[a-z]+", "garden eggs?", "like (?:an? )?[a-z]+", "consistency of [a-z]+ [a-z]+",
+            "(?:no|not|without|instead of|never|omit)(?: any| the| using| adding)? [a-z]+", "(?:gluten|dairy|egg|nut|wheat|sugar)[- ]free", "sugar snap", "ham hands", "beef(?:steak)? tomato(?:es)?"]
 
 HELP = """(()=>{ window.__err=[]; addEventListener('error',e=>__err.push(String(e.message)));
   const g=document.getElementById('gate'); if(g) g.remove();
@@ -85,20 +99,27 @@ DOM = r"""(async()=>{ const out={}; const ok=(n,c,i)=>{out[n]=[!!c,String(i==nul
    ok('6 Filters panel: the two older lists are gone', !!p && !p.querySelector('select[data-k="course"]') && !p.querySelector('select[data-k="mn"]') && !/Any dish type|Any main ingredient/.test(p.textContent));
    ok('6 Filters panel: Leave out comes first', p.firstElementChild.classList.contains('rf-grp'));
    ok('6 Filters panel: the other filters are all still there', ['Cuisine','Cooking method','Cooking time','Pantry','Holiday or occasion','Cookbook part','Only what my kitchen can make','Recently added only','Favorites only'].every(x=>p.textContent.includes(x)));
-   ok('6 Filters panel: eleven leave-out chips', p.querySelectorAll('[data-a="rExcl"]').length===11);
+   ok('6 Filters panel: thirteen leave-out chips, gluten and nuts among them', p.querySelectorAll('[data-a="rExcl"]').length===13 && ['gluten','nuts','eggs','dairy'].every(k=>p.querySelector('[data-a="rExcl"][data-k="'+k+'"]')));
    ok('6 Filters panel: stew and breakfast switches', !!p.querySelector('[data-ch="rStew"]')&&!!p.querySelector('[data-ch="rBk"]'));
    ok('6 Filters panel: the note says how many recipes are not sorted yet', p.querySelector('.rf-about').textContent.includes(E.heldAll+' recipes are not sorted by dish type yet'), p.querySelector('.rf-about').textContent.slice(0,200)); }
  click('#rsFilt [data-a="rExcl"][data-k="eggs"]');
  ok('6 Vegetarian, leave out eggs', total()===E.ve.l, total()+'/'+E.ve.l);
  ok('6 the Filters button counts the leave-out choice', (document.querySelector('.dt-fb .dt-badge')||{}).textContent==='1');
  { const o=[...document.querySelectorAll('#rsFilt select[data-k="cu"] option')].find(x=>x.value===E.veCu[0]); ok('6 cuisine counts in the panel follow the new choices', !!o && o.textContent.includes('('+E.veCu[1]+')'), o&&o.textContent); }
- { const t=[...document.querySelectorAll('.rf-note')].map(x=>x.textContent); ok('7 own recipes that cannot be settled get their own line', t.some(x=>/Not yet checked/.test(x)&&x.includes(E.ve.u+' of your own')), t.join(' || ')); }
+ { const t=[...document.querySelectorAll('.rf-note')].map(x=>x.textContent); ok('7 recipes that may contain eggs get their own line with their number', t.some(x=>/Not yet checked/.test(x)&&x.includes(E.ve.u+' more recipe')&&/may contain/.test(x)), t.join(' || ')+' / '+E.ve.u);
+   ok('7 the screen says it goes by the ingredient list and is not an allergy check', t.some(x=>/ingredient list/.test(x)&&/not an allergy check/.test(x)), t.join(' || ')); }
  ok('7 a settled own recipe is listed like any other', E.ve.ownIn.every(id=>RLAST.L.some(r=>r.id===id)) && E.ve.ownOut.every(id=>!RLAST.L.some(r=>r.id===id)), 'in '+E.ve.ownIn+' out '+E.ve.ownOut);
  click('.rf-note [data-a="rShow"][data-k="unchecked"]');
- ok('7 Show them lists exactly the not-yet-checked own recipes', RS.show==='unchecked' && JSON.stringify(listIds())===JSON.stringify(E.ve.uid), listIds().join(',')+' / '+E.ve.uid.join(','));
+ ok('7 Show them lists the recipes that may contain eggs', RS.show==='unchecked' && shown()===E.ve.u && listIds().length>0 && listIds().every(id=>E.ve.uid.includes(id)), shown()+' / '+E.ve.u);
+ click('.rf-note [data-a="rShow"]'); click('#rsFilt [data-a="rExcl"][data-k="eggs"]');
+ for(const k of ['gluten','nuts','dairy']){ click('#rsFilt [data-a="rExcl"][data-k="'+k+'"]'); ok('7 leave out '+k+': the count and the not-yet-checked number', total()===E.vx[k].l && RLAST.unchecked.length===E.vx[k].u, total()+' '+RLAST.unchecked.length+' / '+E.vx[k].l+' '+E.vx[k].u); click('#rsFilt [data-a="rExcl"][data-k="'+k+'"]'); }
+ click('#rsFilt [data-a="rExcl"][data-k="seafood"]');
+ { const t=[...document.querySelectorAll('.rf-note')].map(x=>x.textContent); ok('7 own recipes that cannot be settled get their own line', E.vs.u>0 && t.some(x=>/Not yet checked/.test(x)&&x.includes(E.vs.u+' of your own')), t.join(' || ')); ok('7 leaving out seafood shows no allergy line', !t.some(x=>/allergy/.test(x))); }
+ click('.rf-note [data-a="rShow"][data-k="unchecked"]');
+ ok('7 Show them lists exactly the not-yet-checked own recipes', RS.show==='unchecked' && JSON.stringify(listIds())===JSON.stringify(E.vs.uid), listIds().join(',')+' / '+E.vs.uid.join(','));
  ok('7 the line says nothing is assumed', /Nothing is assumed/.test(document.querySelector('.rf-note').textContent));
  click('.rf-note [data-a="rShow"]');
- click('#rsFilt [data-a="rExcl"][data-k="eggs"]'); click('.rf-prot .chip[data-k="vegetarian"]'); click('.rf-roles .chip[data-k="main"]'); click('#rsFilt [data-a="rExcl"][data-k="seafood"]');
+ click('.rf-prot .chip[data-k="vegetarian"]'); click('.rf-roles .chip[data-k="main"]');
  ok('8 Main, leave out seafood', total()===E.mxs.l, total()+'/'+E.mxs.l);
  ok('8 nothing left in has fish or shellfish in any role', RLAST.L.every(r=>{const p=(r.mine?RF.ownRow(r):RCLASS.r[r.id])||{};const a=[].concat(p.m||[],p.n||[],p.f||[],p.fg||[]);return !a.includes('fish')&&!a.includes('shellfish')}));
  document.querySelector('#rsFilt [data-ch="rStew"]').click();
@@ -160,9 +181,12 @@ AR_OFF = "(async()=>{ try{ if(document.getElementById('rsFilt')) A.rFilt(); __T.
 
 TITLES = """(()=>{ const L=RECIPES.slice(%d,%d), bad=[]; L.forEach(r=>{ const t=SEARCH.norm(r.n); if(!t) return; const a=SEARCH.run(r.n,'recipes',true).recipes; if(!a.length||a[0].e.title!==t||!a.some(x=>x.id===r.id)) bad.push(r.id) }); return JSON.stringify({n:L.length,bad}) })()"""
 TABTITLES = """(()=>{ const ids=%s, bad=[]; ids.forEach(id=>{ const r=R_(id); __T.reset(); V525.RS().q=r.n; V525.RS().sort='rel'; const L=V525.rsCompute().L; if(!L.length||SEARCH.norm(L[0].n)!==SEARCH.norm(r.n)||!L.some(x=>x.id===id)) bad.push(id) }); __T.reset(); return JSON.stringify({n:ids.length,bad}) })()"""
-OLDCMP = """(()=>{ const Q=__oq.slice(%d,%d), bad=[]; let moved=0; Q.forEach(q=>{ const o=SEARCH_OLD.run(q,'recipes',true).recipes.map(x=>x.id), nw=SEARCH.run(q,'recipes',true).recipes;
-  const lead=nw.filter(x=>x.s>=500).map(x=>x.id), rest=nw.filter(x=>x.s<500).map(x=>x.id), L=new Set(lead); const want=o.filter(id=>!L.has(id));
-  if(lead.length) moved++; if(rest.length!==want.length||rest.some((x,i)=>x!==want[i])||nw.slice(0,lead.length).some(x=>x.s<500)) bad.push(q) }); return JSON.stringify({n:Q.length,moved,bad}) })()"""
+OLDCMP = """(()=>{ const Q=__oq.slice(%d,%d), bad=[], skip=[]; let moved=0; Q.forEach(q=>{ const o=SEARCH_OLD.run(q,'recipes',true).recipes.map(x=>x.id), nw=SEARCH.run(q,'recipes',true).recipes;
+  if(HAS.parse(q)){skip.push(q);return} const lead=nw.filter(x=>x.s>=500).map(x=>x.id), rest=nw.filter(x=>x.s<500).map(x=>x.id), L=new Set(lead); const want=o.filter(id=>!L.has(id));
+  if(lead.length) moved++; if(rest.length!==want.length||rest.some((x,i)=>x!==want[i])||nw.slice(0,lead.length).some(x=>x.s<500)) bad.push(q) }); return JSON.stringify({n:Q.length-skip.length,moved,bad,skip}) })()"""
+LEAVERUN = r"""(()=>{ const out=[], H=new RegExp('\\b(?:'+%s.join('|')+')\\b','g');
+ for(const [q,w] of %s){ const rx=new RegExp('\\b(?:'+w+')\\b'), R=baseResults(q); const bad=R.list.filter(r=>!r.mine&&[...r.i.map(x=>Array.isArray(x)?x[2]+', '+(x[3]||''):x.item+', '+(x.note||'')),...r.st].some(s=>rx.test(s.toLowerCase().replace(H,' ')))).map(r=>r.id);
+  out.push({q,n:R.list.length,left:R.diet?R.diet.yes+R.diet.unknown:-1,note:R.diet?HAS.note(R.diet):'',bad}) } return JSON.stringify(out) })()""" % (json.dumps(HARMLESS), json.dumps(LEAVE, ensure_ascii=False))
 LAYOUT = r"""(()=>{ const out={}; const ok=(n,c,i)=>{out[n]=[!!c,String(i==null?'':i).slice(0,300)]}; const RS=V525.RS(); const g=document.getElementById('gate'); if(g) g.remove();
  __T.reset(); RS.sort='rel'; tab='recipes'; render();
  ok('D desktop: rows are drawn', document.querySelectorAll('.rf-roles .chip').length===12 && document.querySelectorAll('.rf-prot .chip').length===12);
@@ -248,7 +272,7 @@ def main():
         if "facts" not in got or "facts2" not in got: sys.exit("the app did not return its recipe facts; output began: " + out[:600])
         facts = json.loads(got["facts"]); recs = facts["recs"][:-25]; meal = {k: set(v) for k, v in json.loads(got["facts2"])["meal"].items()}
         own = [r for r in recs if r["mine"]]
-        own_rows = {r["id"]: (build.compact(build.finish(build.classify_recipe(r))) if r["i"] else None) for r in own}
+        own_rows = {r["id"]: (build.own_row(r) if r["i"] else None) for r in own}
         ref = FR.Reference(recs, fav=facts["fav"], own_rows=own_rows)
         cuisines = [c for c, _ in sorted({r["cu"]: sum(1 for x in recs if x["cu"] == r["cu"]) for r in recs if r["cu"]}.items(), key=lambda kv: (-kv[1], kv[0]))]
         cases = tab_cases(cuisines)
@@ -266,7 +290,7 @@ def main():
                "roles": [[x, len(expect({"roles": [x]})["l"])] for x in ROLES], "prot": [[p, len(expect({"prot": [p]})["l"])] for p in PROT], "diet": [[d, len(expect({"diet": [d]})["l"])] for d in DIET],
                "cm": ex({"roles": ["main"], "prot": ["chicken"]}), "c": ex({"prot": ["chicken"]}), "cms": ex({"roles": ["main", "soup"], "prot": ["chicken"]}),
                "chickenSoup": len(expect({"roles": ["soup"], "prot": ["chicken"]})["l"]), "sm": ex({"roles": ["main"], "prot": ["beef:steak"]}),
-               "scm": ex({"roles": ["main"], "prot": ["beef:steak", "chicken"]}), "ve": ve, "veCu": [cu0, len(expect({"diet": ["vegetarian"], "excl": ["eggs"], "cu": cu0})["l"])],
+               "scm": ex({"roles": ["main"], "prot": ["beef:steak", "chicken"]}), "ve": ve, "vs": ex({"diet": ["vegetarian"], "excl": ["seafood"]}), "vx": {k: ex({"diet": ["vegetarian"], "excl": [k]}) for k in ("gluten", "nuts", "dairy")}, "veCu": [cu0, len(expect({"diet": ["vegetarian"], "excl": ["eggs"], "cu": cu0})["l"])],
                "mxs": ex({"roles": ["main"], "excl": ["seafood"]}), "mxsStew": ex({"roles": ["main"], "excl": ["seafood"], "stew": True}),
                "cookieDessert": len([i for i in expect({"roles": ["dessert"]})["l"] if "cookies" in ref.rec[i]["tags"]])}
         if not (exp["cm"]["h"] and exp["ve"]["u"] and ve["ownIn"] and ve["ownOut"]): sys.exit("the test recipes do not exercise the held or not-yet-checked lines")
@@ -290,7 +314,7 @@ def main():
         steps += [{"eval": "(()=>{A.rFilt();scrollTo(0,0);return 1})()"}] + shot("phone-8-arabic.png") + [{"eval": AR_OFF, "label": "english again"}]
         steps += [{"eval": TITLES % (k * SB, (k + 1) * SB), "label": "title%d" % k} for k in range(nt)]
         steps += [{"eval": TABTITLES % json.dumps(KNOWN21 + ids[::40]), "label": "tabtitles"}, {"eval": oldload, "label": "oldsearch"}]
-        steps += [{"eval": OLDCMP % (k * OB, (k + 1) * OB), "label": "old%d" % k} for k in range(no)]
+        steps += [{"eval": OLDCMP % (k * OB, (k + 1) * OB), "label": "old%d" % k} for k in range(no)] + [{"eval": LEAVERUN, "label": "leave"}]
         got, out = browser(port, steps, "tab-run2.json")
         need = ["case%d" % k for k in range(nch)] + ["dom", "arabic", "tabtitles", "english again"] + ["title%d" % k for k in range(nt)] + ["old%d" % k for k in range(no)]
         missing = [k for k in need if not isinstance(got.get(k), str)]
@@ -307,9 +331,9 @@ def main():
     dup = sum(1 for g in tab if len(g["l"]) != len(set(g["l"])))
     checks = {}
     for k, src in (("dom", got), ("arabic", got), ("desktop", got2)): checks.update(json.loads(src[k]))
-    tt = [json.loads(got["title%d" % k]) for k in range(nt)]; tabt = json.loads(got["tabtitles"]); oc = [json.loads(got["old%d" % k]) for k in range(no)]
+    tt = [json.loads(got["title%d" % k]) for k in range(nt)]; tabt = json.loads(got["tabtitles"]); oc = [json.loads(got["old%d" % k]) for k in range(no)]; lv = json.loads(got["leave"]); skipped = sorted({q for o in oc for q in o["skip"]})
     record = {"what": "The Recipes tab checked in the app in a headless browser (Stage 3c). Written by tab_check.py.",
-              "files": {n: build_dish.sha(os.path.join(APP, n)) for n in ("rfilters.js", "v525.js", "search.js", "discover.js", "tools/classify/filters.js", "tools/classify/own.js", "tools/classify/ownrules.js", "tools/classify/classes.js", "tools/classify/dishes.js")},
+              "files": {n: build_dish.sha(os.path.join(APP, n)) for n in ("contains.js", "rfilters.js", "v525.js", "search.js", "discover.js", "tools/classify/filters.js", "tools/classify/own.js", "tools/classify/ownrules.js", "tools/classify/classes.js", "tools/classify/dishes.js")},
               "recipes": len(recs) - len(own), "own_test_recipes": len(own), "combinations": len(cases), "combinations_compared": len(tab),
               "combinations_with_results": sum(1 for w in want if w["l"]), "combinations_with_held": sum(1 for w in want if w["h"]), "combinations_with_not_yet_checked": sum(1 for w in want if w["u"]),
               "ids_compared": sum(len(w[k]) for w in want for k in "lhu"), "differences": len(diff), "lists_with_a_recipe_twice": dup,
@@ -317,7 +341,8 @@ def main():
               "search": {"titles_searched": sum(t["n"] for t in tt), "title_not_first_or_missing": sorted(i for t in tt for i in t["bad"]),
                          "titles_tried_in_the_tab": tabt["n"], "tab_title_not_first_or_missing": tabt["bad"],
                          "queries_compared_with_the_search_before": sum(o["n"] for o in oc), "of_those_with_title_matches_moved_first": sum(o["moved"] for o in oc),
-                         "queries_that_otherwise_differ": [q for o in oc for q in o["bad"]]},
+                         "queries_that_otherwise_differ": [q for o in oc for q in o["bad"]], "titles_with_diet_words_not_compared": skipped,
+                         "leave_out_searches": [{"q": x["q"], "results": x["n"], "left_out": x["left"], "results_with_the_words": x["bad"]} for x in lv]},
               "numbers": {k: exp[k] for k in ("all", "heldAll", "roles", "prot", "diet")}}
     json.dump(record, open(P("tab-check.json"), "w", encoding="utf8", newline="\n"), indent=1, sort_keys=True, ensure_ascii=False)
     for k, v in sorted(checks.items()): print(("  ok   " if v[0] else "  FAIL ") + k + ("" if v[0] else "   -> " + v[1]))
@@ -330,6 +355,10 @@ def main():
     if s["title_not_first_or_missing"]: problems.append("%d recipes are not first for their own title: %s" % (len(s["title_not_first_or_missing"]), s["title_not_first_or_missing"][:20]))
     if s["tab_title_not_first_or_missing"]: problems.append("in the tab, not first for their own title: %s" % s["tab_title_not_first_or_missing"][:20])
     if s["queries_that_otherwise_differ"]: problems.append("search results changed beyond the title fix for: %s" % s["queries_that_otherwise_differ"][:10])
+    if any(x["bad"] for x in lv): problems.append("leave-out searches return recipes that name the thing: %s" % [(x["q"], x["bad"][:12]) for x in lv if x["bad"]])
+    quiet = [x["q"] for x in lv if x["n"] < 5 or x["left"] < 1 or not x["note"]]
+    if quiet or len(lv) != len(LEAVE): problems.append("leave-out searches that give nothing, leave nothing out or say nothing: %s" % quiet)
+    if [q for q in skipped if not re.search(r"\b(no|without|free|vegan|vegetarian|veg|less)\b|less\b|[a-z]free\b", q.lower())]: problems.append("an ordinary title was read as a leave-out search: %s" % skipped)
     if record["recipes"] != 5306 or len(tab) != len(cases) or len(checks) < 55 or got.get("oldsearch") != "object": problems.append("wrong number of recipes, combinations or checks (%d, %d, %d)" % (record["recipes"], len(tab), len(checks)))
     if problems: print("\nFAILED\n" + "\n".join(problems)); sys.exit(1)
     print("\nOK: the Recipes tab matches the reference on every combination; every screen, Arabic, layout, search and saved-data check passed")

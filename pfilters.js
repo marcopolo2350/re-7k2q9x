@@ -13,7 +13,7 @@
         the held recipes that match every other choice are counted and can be shown apart, without a dish type.
      2. A recipe you added yourself gets its dish type from the Type you chose; its protein and diet are read from its own
         ingredient lines. If they cannot settle the question it is never listed as matching: it is shown apart as
-        "Not yet checked".
+        "Not yet checked", like a library recipe that may contain eggs, dairy, gluten or nuts when one of those is left out.
      3. Nothing is assumed about a recipe the tables or the ingredient lines cannot answer. */
 "use strict";
 const PF = (function () {
@@ -63,12 +63,10 @@ const PF = (function () {
     if (R.show === "held") return `<p class="rf-note on" data-noi18n role="status">${T(
       `${h === 1 ? "This recipe matches" : "These " + h + " recipes match"} your other choices. ${h === 1 ? "Its" : "Their"} dish type has not been confirmed yet.`,
       `${h === 1 ? "هذه الوصفة تطابق" : "هذه الوصفات (" + h + ") تطابق"} اختياراتك الأخرى. نوع الطبق لم يُؤكَّد بعد.`)} ${back}</p>`;
-    if (R.show === "unchecked") return `<p class="rf-note on" data-noi18n role="status"><b>${T("Not yet checked.", "لم يتم التحقق بعد.")}</b> ${T(
-      `${u === 1 ? "This recipe of yours matches" : "These " + u + " recipes of yours match"} your other choices, but the ingredients as written do not settle this one. Nothing is assumed about ${u === 1 ? "it" : "them"}.`,
-      `${u === 1 ? "وصفتك هذه تطابق" : "وصفاتك هذه (" + u + ") تطابق"} اختياراتك الأخرى، لكن المكوّنات كما كُتبت لا تحسم هذا الاختيار. لا نفترض عنها شيئًا.`)} ${back}</p>`;
-    let out = "";
+    if (R.show === "unchecked") return `<p class="rf-note on" data-noi18n role="status"><b>${T("Not yet checked.", "لم يتم التحقق بعد.")}</b> ${RF.uncheckedLine(R.unchecked, true)} ${back}</p>`;
+    let out = RF.listLine(x);
     if (h) out += `<p class="rf-note" data-noi18n>${T(`${h} more recipe${h === 1 ? " matches" : "s match"} your other choices but ${h === 1 ? "is" : "are"} not sorted by dish type yet.`, `${h === 1 ? "وصفة أخرى تطابق" : h + " وصفة أخرى تطابق"} اختياراتك الأخرى لكن لم يُحدَّد نوع طبقها بعد.`)} <button class="link" data-a="pShow" data-k="held">${T(h === 1 ? "Show it" : "Show them", "اعرضها")}</button></p>`;
-    if (u) out += `<p class="rf-note" data-noi18n><b>${T("Not yet checked:", "لم يتم التحقق بعد:")}</b> ${T(`${u} of your own recipes could not be settled from ${u === 1 ? "its" : "their"} ingredients.`, `${u === 1 ? "وصفة واحدة من وصفاتك" : u + " من وصفاتك"} لم تحسم مكوّناتها هذا الاختيار.`)} <button class="link" data-a="pShow" data-k="unchecked">${T(u === 1 ? "Show it" : "Show them", "اعرضها")}</button></p>`;
+    if (u) out += `<p class="rf-note" data-noi18n><b>${T("Not yet checked:", "لم يتم التحقق بعد:")}</b> ${RF.uncheckedLine(R.unchecked)} <button class="link" data-a="pShow" data-k="unchecked">${T(u === 1 ? "Show it" : "Show them", "اعرضها")}</button></p>`;
     out += `<p class="mut small pf-about" data-noi18n>${T("Dish type and protein come from an automatic reading of each recipe; nobody has checked every one.", "نوع الطبق والبروتين مأخوذان من قراءة آلية لكل وصفة، ولم يراجع أحدٌ كل وصفة على حدة.")}</p>`;
     return out;
   }

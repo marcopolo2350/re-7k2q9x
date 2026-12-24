@@ -1,7 +1,9 @@
 /* Rose's EATS universal search (Phase 5B). Runs entirely on the phone against the recipe library, the cookbook chapters
    (org.js) and the pantry, grocery list and meal plan. No network, no AI service. The index is built once and reused.
    Results never invent attributes: a recipe matches only on data it actually has (name, cuisine, chapter, ingredients,
-   method, time, cozy level, equipment). Dietary matches are ingredient-based estimates and carry the existing disclaimer. */
+   method, time, cozy level, equipment). A query that leaves something out ("no onion", "gluten free cake", "vegan soup") is read
+   by contains.js: what contains it or may contain it is not in the results, and the count is shown. Without such words the
+   search runs exactly as before. */
 "use strict";
 const SEARCH = (() => {
   const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/['’`]/g, "").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
@@ -60,7 +62,7 @@ const SEARCH = (() => {
   }
   function score(e, q) {
     if (!q.words.length && !q.max && !q.not.length) return 0;
-    if (q.not.some(n => e.tokens.has(n) || (n === "dairy" && typeof dairy === "function" && dairy(e.r)) || (n === "gluten" && typeof gluten === "function" && gluten(e.r)))) return -1;
+    if (q.not.some(n => e.tokens.has(n))) return -1;
     if (q.max && e.min > q.max) return -1;
     let s = 0, hit = 0;
     for (const w of q.words) { const v = wordScore(w, e); if (v) hit++; s += v; }
@@ -86,7 +88,23 @@ const SEARCH = (() => {
   /* the recipes whose whole title is this query (used by the Recipes tab, which reads dish words out of a query first) */
   function exact(qs) { const raw = norm(qs); return raw ? index().filter(e => e.title === raw).map(e => e.r) : []; }
   /* ---------- search ---------- */
+  const byScore = (a, b) => b[0] - a[0] || a[1].title.localeCompare(b[1].title) || a[1].id - b[1].id;
   function run(qs, filt, nocap) {
+    const c = typeof HAS !== "undefined" ? HAS.parse(qs) : null;
+    if (!c) return plainRun(qs, filt, nocap);
+    /* the rest of the query is searched as usual; then everything that contains, or may contain, what was left out goes.
+       A recipe whose whole title is the query still comes first, then titles that hold the query word for word. */
+    const raw = norm(qs), res = plainRun(c.rest, filt, true); res.q = Object.assign({}, res.q, { raw });
+    if (filt && filt !== "all" && filt !== "recipes") return res;
+    const all = c.rest ? res.recipes.map(x => [x.s, x.e]) : index().map(e => [5 + e.cz / 20 + (e.fav ? 1 : 0), e]).sort(byScore);
+    const th = titleHits({ raw, not: [1], max: 0 }, index()), top = th.filter(([s, e]) => s === 1000 || !HAS.check(e.r, c)), own = top.filter(x => x[0] === 1000);
+    const f = HAS.filter(all.map(x => x[1].r), c), ok = new Set(f.list.map(r => r.id)), got = new Set(top.map(x => x[1].id));
+    const sc = top.concat(all.filter(x => ok.has(x[1].id) && !got.has(x[1].id)));
+    res.diet = { c, yes: f.yes, unknown: f.unknown, title: own.some(x => HAS.check(x[1].r, c)) };
+    res.recipes = (nocap ? sc : sc.slice(0, 200)).map(([s, e]) => ({ id: e.id, s, e }));
+    return res;
+  }
+  function plainRun(qs, filt, nocap) {
     const q = parse(qs), ix = index(), res = { recipes: [], chapters: [], cuisines: [], pantry: [], grocery: [], plans: [], history: [], q };
     if (!q.raw) return res;
     const want = t => !filt || filt === "all" || filt === t;
@@ -141,7 +159,7 @@ function gHTML(qs, filt) {
   } else {
     const n = (r.recipes || []).length;
     body = `<div class="row g8 wrap" style="margin:6px 0">${F.map(([k, l]) => pill(k, l)).join("")}</div>
-<p class="mut small" aria-live="polite">${n} matching recipe${n === 1 ? "" : "s"}${filt && filt !== "all" ? "" : ""}${r.not && r.not.length ? "" : ""}</p>
+<p class="mut small" aria-live="polite">${n} matching recipe${n === 1 ? "" : "s"}</p>${r.diet ? HAS.note(r.diet) : ""}
 ${sug.length && n === 0 ? `<p class="small">No recipes matched. Did you mean: ${sug.slice(0, 4).map(x => `<button class="link" data-a="gUse" data-q="${esc(x)}">${esc(x)}</button>`).join(" · ")}?</p>` : ""}
 ${(gFilt === "all" || gFilt === "chapters") && r.chapters.length ? `<h3>Cookbook chapters</h3>${r.chapters.map(c => `<button class="prow" data-a="gChapter" data-k="${c.k}"><span class="pn">${c.e} ${esc(c.n)}</span></button>`).join("")}` : ""}
 ${(gFilt === "all" || gFilt === "cuisines") && r.cuisines.length ? `<h3>Cuisines</h3>${r.cuisines.map(c => `<button class="chip" data-a="gUse" data-q="${esc(c)}">${esc(c)}</button>`).join(" ")}` : ""}
@@ -151,7 +169,7 @@ ${(gFilt === "all" || gFilt === "plans") && r.plans.length ? `<h3>In your meal p
 ${(gFilt === "all" || gFilt === "history") && r.history.length ? `<h3>Cooked before</h3>${r.history.slice(0, 8).map(id => `<button class="prow" data-a="gOpen" data-id="${id}"><span class="pn">${esc(R_(id).n)}</span></button>`).join("")}` : ""}
 ${(gFilt === "all" || gFilt === "mine") && (r.mine || []).length ? `<h3>Our own recipes</h3>${r.mine.slice(0, 8).map(id => `<button class="prow" data-a="gOpen" data-id="${id}"><span class="pn">${esc((S.mine.find(m => m.id === id) || {}).n || "")}</span></button>`).join("")}` : ""}
 ${(gFilt === "all" || gFilt === "recipes") && n ? `<h3>Recipes</h3>${r.recipes.slice(0, 40).map(x => { const e = x.e, rr = e.r; return `<div class="prow" style="align-items:center"><button class="pn" style="text-align:left;flex:1" data-a="gOpen" data-id="${e.id}"><b>${esc(rr.n)}</b><small>${esc(rr.cu || e.cu || "")} · ${esc(e.tg.meal)} · ${e.min ? e.min + " min" : "time not listed"}${rr.cz ? " · cozy " + rr.cz + "/10" : ""}${e.fav ? " · ♥" : ""}</small></button><button class="btn sm ghost" data-a="gPlan" data-id="${e.id}">+ Plan</button></div>`; }).join("")}${n > 40 ? `<p class="mut small">Showing 40 of ${n}. Narrow the search to see more.</p>` : ""}` : ""}
-${isQ && n && /dairy|gluten|vegetarian/i.test(qs) ? `<p class="mut small">* Dietary matches are based on the ingredient list only, not a verified label. Check packaged ingredients yourself.</p>` : ""}`;
+${isQ && n && (r.diet || /dairy|gluten|vegetarian/i.test(qs)) ? `<p class="mut small">* Dietary matches are based on the ingredient list only, not a verified label. Check packaged ingredients yourself.</p>` : ""}`;
   }
   return `<div class="d-body" style="padding-top:22px"><h2 class="d-t">Search everything</h2>
 <input class="inp" id="gq" type="search" placeholder="Recipes, ingredients, chapters, cuisines…" value="${esc(qs)}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Search" data-ch="gq">

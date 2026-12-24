@@ -136,7 +136,13 @@
       if (!pendingAr) { pendingAr = true; LANG.load().then(() => { pendingAr = false; IDX = null; try { if (tab === "recipes" && typeof rsRefresh === "function") rsRefresh(); } catch (e) {} try { if (sheetKind === "search") refreshRes(true); } catch (e) {} }).catch(() => { pendingAr = false; }); }
       return { list: [], tags: [] };
     }
-    return { list: arSearch(q), tags: [] };
+    /* "كيك بدون بيض", "شوربة نباتية": the rest is searched as always, then what contains it or may contain it is left out (contains.js) */
+    const c = typeof HAS !== "undefined" ? HAS.parse(q) : null;
+    if (!c) return { list: arSearch(q), tags: [] };
+    const out = leaveOut(q, c, s => HAS_AR.test(s) ? { list: arSearch(s), tags: [] } : _base(s));
+    const p = anorm(q), named = c.rest ? out.list.filter(r => anorm(LANG.content(r.n) || "").includes(p)) : [];
+    if (named.length) { const ids = new Set(named.map(r => r.id)); out.list = named.concat(out.list.filter(r => !ids.has(r.id))); }
+    return out;
   };
   /* sorting A to Z follows the language shown */
   const _sortL = sortL;

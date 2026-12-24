@@ -5,6 +5,6 @@ const require = createRequire(import.meta.url);
 require("./ownrules.js"); const ROWN = require("./own.js");
 const [, , inp, out] = process.argv;
 const R = JSON.parse(fs.readFileSync(inp, "utf8")); const o = {};
-if (!ROWN.ready()) { console.error("patterns do not compile in this JavaScript engine"); process.exit(2); }
+if (!ROWN.ready()) { console.error("patterns do not compile in this JavaScript engine: " + ROWN.error); process.exit(2); }
 for (const r of R) o[r.id] = ROWN.classify(r);
 fs.writeFileSync(out, JSON.stringify(o));

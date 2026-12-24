@@ -305,9 +305,22 @@ function parseQ(q) {
   return { tags, rest };
 }
 function fullPool() { return RECIPES; }
+/* the library's "vegetarian" tag is only the absence of a known meat word; what is shown as vegetarian goes by contains.js */
+const vegOk = (r, k) => k !== "vegetarian" && k !== "veg" || typeof HAS === "undefined" || HAS.isVeg(r);
+/* a query that leaves something out ("gluten free cake", "vegan soup"): the other words are searched as always, then what
+   contains it, or may contain it, is taken out and counted (contains.js). lead: a recipe with exactly this title comes first. */
+function leaveOut(q, c, find) {
+  const b = c.rest ? find(c.rest) : { list: fullPool().slice(), tags: [], tagOnly: true };
+  const f = HAS.filter(b.list, c); let own = [], named = [];
+  try { own = SEARCH.exact(q); if (c.rest) { const p = " " + SEARCH.norm(q) + " "; named = f.list.filter(r => p.length > 4 && (" " + SEARCH.norm(r.n) + " ").includes(p)); } } catch (e) {}
+  const top = [...new Set(own.concat(named))], ids = new Set(top.map(r => r.id));
+  return Object.assign({}, b, { list: top.concat(f.list.filter(r => !ids.has(r.id))), own: top, diet: { c, yes: f.yes, unknown: f.unknown, title: own.some(r => HAS.check(r, c)) } });
+}
 function baseResults(q) {
   const qq = norm(q);
   if (!qq) return { list: fullPool().slice(), tags: [] };
+  const c = typeof HAS !== "undefined" ? HAS.parse(q) : null;
+  if (c) return leaveOut(q, c, baseResults);
   const { tags, rest } = parseQ(qq);
   /* Stage 3c fix: a recipe whose whole title is the query is always in the results, first, whatever dish words or
      leave-out words the query also contains ("No-Bake Cheesecake", "Wheat-Free Baking Mix") */
@@ -324,10 +337,10 @@ function pstat(r) { const sig = (S.pantry || []).length + "|" + (S.pantry || [])
 function applyFilters(L, except) {
   const f = DS.f;
   return L.filter(r => {
-    if (except !== "chips") for (const k of DS.chips) if (!hasTag(r, k)) return false;
+    if (except !== "chips") for (const k of DS.chips) if (!hasTag(r, k) || !vegOk(r, k)) return false;
     if (f.cu && except !== "cu" && (r.cu || "") !== f.cu) return false;
     if (f.course && except !== "course" && !hasTag(r, f.course)) return false;
-    if (f.mn && except !== "mn" && !(r.mn || []).includes(f.mn)) return false;
+    if (f.mn && except !== "mn" && !((r.mn || []).includes(f.mn) && vegOk(r, f.mn))) return false;
     if (f.method && except !== "method" && !hasTag(r, f.method)) return false;
     if (f.occ && except !== "occ" && !hasTag(r, f.occ)) return false;
     if (+f.time && except !== "time" && !(r.t && r.t <= +f.time)) return false;
@@ -357,9 +370,9 @@ function compute() {
 }
 /* contextual chips: only tags that actually split the current results, most useful first */
 function chipList(base) {
-  const pool = applyFilters(base.list, "chips").filter(r => DS.chips.every(k => hasTag(r, k)));
+  const pool = applyFilters(base.list, "chips").filter(r => DS.chips.every(k => hasTag(r, k) && vegOk(r, k)));
   const n = pool.length; if (!n) return [];
-  const cnt = {}; for (const r of pool) for (const k of tagsOf(r)) { if (k === "__n") continue; cnt[k] = (cnt[k] || 0) + 1; }
+  const cnt = {}; for (const r of pool) for (const k of tagsOf(r)) { if (k === "__n" || !vegOk(r, k)) continue; cnt[k] = (cnt[k] || 0) + 1; }
   const named = new Set([...(base.tags || []), ...DS.chips, DS.f.occ, DS.f.course, DS.f.method].filter(Boolean));
   const courseOn = DS.chips.some(k => DTAG[k][0] === "course") || (base.tags || []).some(k => DTAG[k] && DTAG[k][0] === "course") || DS.f.course;
   /* with a holiday open and no course chosen yet, the courses come first (Christmas -> Desserts -> Cookies); otherwise the
@@ -386,7 +399,7 @@ function filtersPanel(base) {
   const count = (key, val, test) => applyFilters(base.list, key).filter(test).length;
   const cus = {}; applyFilters(base.list, "cu").forEach(r => { if (r.cu) cus[r.cu] = (cus[r.cu] || 0) + 1; });
   const facet = (fac, key) => { const c = {}; applyFilters(base.list, key).forEach(r => tagsOf(r).forEach(k => { if (DTAG[k] && DTAG[k][0] === fac) c[k] = (c[k] || 0) + 1; })); return Object.entries(c).sort((a, b) => b[1] - a[1]); };
-  const mns = {}; applyFilters(base.list, "mn").forEach(r => (r.mn || []).forEach(m => mns[m] = (mns[m] || 0) + 1));
+  const mns = {}; applyFilters(base.list, "mn").forEach(r => (r.mn || []).forEach(m => { if (vegOk(r, m)) mns[m] = (mns[m] || 0) + 1; }));
   return `<div class="dt-filt" id="dtFilt">
 <label>Cuisine<select class="inp" data-ch="dF" data-k="cu">${opt("", f.cu, "Any cuisine")}${Object.entries(cus).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([c, n]) => opt(c, f.cu, c + " (" + n + ")")).join("")}</select></label>
 <label>Dish type<select class="inp" data-ch="dF" data-k="course">${opt("", f.course, "Any dish type")}${facet("course", "course").map(([k, n]) => opt(k, f.course, DTAG[k][1] + " (" + n + ")")).join("")}</select></label>
@@ -413,7 +426,7 @@ function resultsHTML() {
 <div class="dt-bar"><button class="btn sm ghost dt-fb" data-a="dFilt" aria-expanded="${FOPEN}">Filters${af ? ` <b class="dt-badge">${af}</b>` : ""}</button>
 <label class="dt-sort"><span class="sr">Sort</span><select class="inp" data-ch="dSort" aria-label="Sort results">${opt("rel", DS.sort, "Most relevant")}${opt("alpha", DS.sort, "A to Z")}${opt("quick", DS.sort, "Quickest")}${opt("fewest", DS.sort, "Fewest ingredients")}${opt("pantry", DS.sort, "Best pantry match")}</select></label></div>
 ${FOPEN ? filtersPanel(base) : ""}
-<p class="mut small dt-count" aria-live="polite">${n > shown ? `Showing ${shown} of ${n} recipes` : `${n} recipe${n === 1 ? "" : "s"}`}</p>
+<p class="mut small dt-count" aria-live="polite">${n > shown ? `Showing ${shown} of ${n} recipes` : `${n} recipe${n === 1 ? "" : "s"}`}</p>${base.diet ? HAS.note(base.diet) : ""}
 <div class="dt-list" id="dtList">${L.slice(0, shown).map(rcard).join("")}</div>
 ${n > shown ? `<button class="btn ghost full dt-more" data-a="dMore" id="dtMore">Load more recipes<small>${n - shown} more recipe${n - shown === 1 ? "" : "s"} available</small></button>` : ""}
 ${!n ? `<div class="empty">Nothing matches all of these. <button class="link" data-a="dFiltReset">Clear filters</button></div>` : ""}`;

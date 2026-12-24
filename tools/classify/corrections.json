@@ -1,4 +1,132 @@
 {
-  "about": "Hand-reviewed answers that override the rules. Key = recipe id. Fields: m (main proteins), n (minor), f (flavour only), s (sub-types), e/d/h (eggs/dairy/honey), reviewed (true clears the review flag), note (who decided and why). Empty until a person reviews the list in review-list.md.",
-  "recipes": {}
+ "about": "Reviewed answers that override the rules. Key = recipe id. Fields: m (main proteins), n (minor), f (flavour only), s (sub-types), e/d/h (eggs/dairy/honey), a (gluten g, dairy d, eggs e, nuts n: 0 not named, 1 may contain, 2 contains), fg, vq, reviewed (true clears the review flag). Every entry needs 'by' (who decided) and 'evidence' (what in the recipe supports it); 'status' is ai-reviewed or human-verified. An AI review is never shown as a person's check.",
+ "recipes": {
+  "200134": {
+   "m": [
+    "pork"
+   ],
+   "s": {
+    "pork": [
+     "sausage"
+    ]
+   },
+   "status": "ai-reviewed",
+   "by": "Claude (AI), 2026-12-24",
+   "evidence": "Line 1 is '16 slice bologna', a cooked sausage. The recipe was labelled vegetarian and vegan."
+  },
+  "201079": {
+   "m": [
+    "game & other meat"
+   ],
+   "s": {
+    "game & other meat": [
+     "game"
+    ]
+   },
+   "status": "ai-reviewed",
+   "by": "Claude (AI), 2026-12-24",
+   "evidence": "Line 1 is '2 medium iguanas'; the steps butcher, skin and boil them. The recipe was labelled vegetarian and vegan."
+  },
+  "201850": {
+   "m": [
+    "game & other meat"
+   ],
+   "s": {
+    "game & other meat": [
+     "game"
+    ]
+   },
+   "status": "ai-reviewed",
+   "by": "Claude (AI), 2026-12-24",
+   "evidence": "Line 1 is '1 medium iguana'; the steps butcher, skin and roast it. The recipe was labelled vegetarian and vegan."
+  },
+  "201075": {
+   "m": [
+    "game & other meat"
+   ],
+   "s": {
+    "game & other meat": [
+     "game"
+    ]
+   },
+   "status": "ai-reviewed",
+   "by": "Claude (AI), 2026-12-24",
+   "evidence": "Line 2 is '1 cup fresh or dried mopane worms' (caterpillars), the dish itself. The recipe was labelled vegetarian and vegan."
+  },
+  "210636": {
+   "f": [
+    "other animal product"
+   ],
+   "status": "ai-reviewed",
+   "by": "Claude (AI), 2026-12-24",
+   "evidence": "The note on 'Qimiq' says 'Austrian cream product set with gelatin'. The recipe was labelled vegetarian."
+  },
+  "200041": {
+   "f": [
+    "other animal product"
+   ],
+   "status": "ai-reviewed",
+   "by": "Claude (AI), 2026-12-24",
+   "evidence": "Lines 4 and 5 are musk and ambergris, both taken from animals. The recipe was labelled vegetarian and vegan."
+  },
+  "3294": {
+   "m": [
+    "beef"
+   ],
+   "s": {
+    "beef": [
+     "cured/corned"
+    ]
+   },
+   "status": "ai-reviewed",
+   "by": "Claude (AI), 2026-12-24",
+   "evidence": "'smoked sausage' has the note 'spicy beef sausage, sliced': beef, not pork."
+  },
+  "3316": {
+   "m": [
+    "beef"
+   ],
+   "s": {
+    "beef": [
+     "cured/corned"
+    ]
+   },
+   "status": "ai-reviewed",
+   "by": "Claude (AI), 2026-12-24",
+   "evidence": "'smoked sausage' has the note 'spicy beef sausage, sliced': beef, not pork."
+  },
+  "202094": {
+   "a": {
+    "e": 0
+   },
+   "status": "ai-reviewed",
+   "by": "Claude (AI), 2026-12-24",
+   "evidence": "The title says aioli, but the six lines are carrot, olive oil, salt, garlic, chile and orange juice, and the steps blend them with more olive oil. No egg."
+  },
+  "200617": {
+   "a": {
+    "e": 0
+   },
+   "status": "ai-reviewed",
+   "by": "Claude (AI), 2026-12-24",
+   "evidence": "The title says aioli, but the lines are lime, tomatoes, olive oil, salt, garlic, chiles and cilantro, and the steps blend them. No egg."
+  },
+  "210593": {
+   "a": {
+    "e": 0
+   },
+   "status": "ai-reviewed",
+   "by": "Claude (AI), 2026-12-24",
+   "evidence": "The title says mayonnaise, but it is mashed avocado with mustard, oil, vinegar and lemon juice, in the lines and in the steps. No egg."
+  },
+  "201802": {
+   "a": {
+    "g": 0,
+    "d": 0
+   },
+   "status": "ai-reviewed",
+   "by": "Claude (AI), 2026-12-24",
+   "evidence": "'0.25 recipe shortbread crust (see above)' is the crust made in this recipe from almond flour, coconut oil, salt, vanilla and maple syrup. No other line or step names wheat, milk or butter."
+  }
+ }
 }

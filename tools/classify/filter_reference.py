@@ -6,13 +6,25 @@ up as a difference. test_filters.py and filter_parity.py compare the two by reci
 
 Nothing here is loaded by the app. It reads classes.js, dishes.js and a list of recipe facts ({id, t, tags, cu, ...}).
 """
-import itertools, json
+import itertools, json, re
 import build_dish
 
 ROLES = ["main", "side", "appetizer", "soup", "salad", "dessert", "bread", "snack", "drink", "condiment", "component"]
 PROTEINS = ["chicken", "turkey", "duck & other poultry", "beef", "pork", "lamb & goat", "game & other meat", "fish", "shellfish",
             "unspecified meat", "other animal product"]
-MARKS = {"eggs": "e", "dairy": "d", "honey": "h"}
+MARKS = {"honey": "h"}
+# Gluten, dairy, eggs and nuts are kept as one character per recipe (classes.js "a", in ascending id order; an own row's "a").
+# Every character is spelled out here once: no = nothing names it, may = may contain it, yes = contains it.
+CLASSES = ["gluten", "dairy", "eggs", "nuts"]
+CODES = {("~" if chr(40 + n) == chr(92) else chr(40 + n)): dict(zip(CLASSES, words)) for n, words in enumerate(itertools.product(("no", "may", "yes"), repeat=4))}
+UNREAD = dict.fromkeys(CLASSES, "may")                     # no code: nothing is known, so nothing is claimed
+
+
+def load_codes(P):
+    js = open(build_dish.P("classes.js"), encoding="utf8").read()
+    s = json.loads(re.search(r'"a":("(?:[^"\\]|\\.)*")', js).group(1))
+    if len(s) != len(P): raise SystemExit("classes.js: %d class codes for %d recipes" % (len(s), len(P)))
+    return {i: CODES[ch] for i, ch in zip(sorted(P), s)}
 # The user's own recipes are not in the tables. The "Type" chosen when the recipe was added gives the role (decision 2026-12-18).
 OWN_ROLES = {"soup": ["soup"], "comfort": ["main"], "light": ["main"], "lunch": ["main"], "quick": ["main"], "prep": ["main"],
              "breakfast": ["main"], "treats": ["dessert", "snack"]}
@@ -26,9 +38,10 @@ def as_list(v):
 
 
 class Reference:
-    def __init__(self, recipes, protein=None, dish=None, fav=(), own_rows=None):
+    def __init__(self, recipes, protein=None, dish=None, fav=(), own_rows=None, codes=None):
         P = build_dish.load_protein() if protein is None else protein
         D = build_dish.load_dishes() if dish is None else dish
+        C = load_codes(P) if codes is None else codes
         self.order = []; seen = set()
         for r in recipes:                      # each id once, first position wins
             if r["id"] not in seen: seen.add(r["id"]); self.order.append(r["id"])
@@ -56,6 +69,8 @@ class Reference:
                 if g in P[i].get("m", []):
                     for s in subs: self.sub.setdefault(g + ":" + s, set()).add(i)
         self.mark = {name: {i for i in self.tabled if P[i].get(k)} for name, k in MARKS.items()}
+        for x in CLASSES: self.mark[x] = {i for i in self.tabled if C[i][x] == "yes"}
+        self.may = {x: {i for i in self.tabled if C[i][x] == "may"} for x in CLASSES}
         self.veg = {i for i in self.tabled if P[i].get("veg") and not P[i].get("flag")}
         self.vegan = {i for i in self.tabled if P[i].get("vegan") and not P[i].get("flag") and not P[i].get("vq")}
         rows = own_rows or {}
@@ -93,9 +108,14 @@ class Reference:
     def own_has(self, i, tok):
         o = self.orow[i]
         if o is None: return False
+        if tok in CLASSES: return CODES[o["a"]][tok] == "yes"
         if tok in MARKS: return bool(o.get(MARKS[tok]))
         anyrole = [p for k in ("m", "n", "f", "fg") for p in o.get(k, [])]
         return ("fish" in anyrole or "shellfish" in anyrole) if tok == "seafood" else tok in anyrole
+
+    def own_may(self, i, tok):
+        o = self.orow[i]
+        return tok in CLASSES and (UNREAD if o is None else CODES[o["a"]])[tok] == "may"
 
     # ---- one set per choice value
     def main_set(self, tok):
@@ -104,7 +124,7 @@ class Reference:
         return self.main[tok]
 
     def any_set(self, tok):
-        if tok in MARKS: return self.mark[tok]
+        if tok in self.mark: return self.mark[tok]
         if tok == "seafood": return self.anyrole["fish"] | self.anyrole["shellfish"]
         return self.anyrole[tok]
 
@@ -127,7 +147,7 @@ class Reference:
         except (TypeError, ValueError): t = 0
         s = {"roles": keep("roles", lambda v: v in ROLES), "bk": bool(sel.get("bk")), "stew": bool(sel.get("stew")),
              "protein": keep("protein", prot_or_sub), "diet": keep("diet", lambda v: v in ("vegetarian", "vegan")),
-             "exclude": keep("exclude", lambda v: prot(v) or v in MARKS), "time": t if t > 0 else 0,
+             "exclude": keep("exclude", lambda v: prot(v) or v in MARKS or v in CLASSES), "time": t if t > 0 else 0,
              "cu": as_list(sel.get("cu")), "method": as_list(sel.get("method")), "occ": as_list(sel.get("occ")), "chips": as_list(sel.get("chips")),
              "fav": bool(sel.get("fav")), "nu": bool(sel.get("nu"))}
         return s, ignored
@@ -160,6 +180,7 @@ class Reference:
         if s["exclude"]:
             mine = {i for i in mine if not any(self.own_has(i, t) for t in s["exclude"])}
             open_ |= mine & self.own_blind
+            open_ |= {i for i in mine if any(self.own_may(i, t) for t in s["exclude"])}
         open_ &= mine
         if s["protein"]: base &= set().union(*(self.main_set(t) for t in s["protein"]))
         unchecked = set()
@@ -168,17 +189,20 @@ class Reference:
             base &= self.tabled
             if s["diet"]: base &= set().union(*(self.vegan if d == "vegan" else self.veg for d in s["diet"]))
             for t in s["exclude"]: base -= self.any_set(t)
+            maybe = set().union(*(self.may.get(t, set()) for t in s["exclude"])) & base      # may contain it: never listed, handed back apart
+            base -= maybe; unchecked |= maybe
         base |= mine - open_; unchecked |= open_
         held = set()
         if s["roles"] or s["bk"] or s["stew"]:
             held = base & self.held
             sorted_ = self.tabled - self.held
             base &= sorted_ | self.own
-            unchecked &= self.own
+            waiting = unchecked & self.held; unchecked &= sorted_ | self.own      # held as well: stays under "may contain", not under "held"
             for group in (base, unchecked):
                 if s["roles"]: group &= set().union(*(self.role[x] for x in s["roles"]))
                 if s["bk"]: group &= self.bk
                 if s["stew"]: group &= self.stew
+            unchecked |= waiting
         inorder = lambda ids: [i for i in self.order if i in ids]
         lst = inorder(base)
         if primary_first and s["roles"]:
@@ -189,7 +213,7 @@ class Reference:
 # ---- the cases both implementations are run on
 PD = [None] + [("protein", p) for p in ("chicken", "beef", "pork", "lamb & goat", "turkey", "duck & other poultry", "game & other meat",
                                          "fish", "shellfish", "seafood", "beef:steak")] + [("diet", "vegetarian"), ("diet", "vegan")]
-EX = [None] + PROTEINS + ["seafood", "eggs", "dairy", "honey"]
+EX = [None] + PROTEINS + ["seafood", "eggs", "dairy", "gluten", "nuts", "honey"]
 NAMED = {
     "chicken mains": {"protein": ["chicken"], "roles": ["main"]},
     "beef mains": {"protein": ["beef"], "roles": ["main"]},
@@ -254,8 +278,9 @@ def cases(tags=(), cuisines=()):
                 {"nu": True}, {"nu": True, "roles": ["main"]}):
         add(sel)
     # values the engine does not know are skipped and reported
-    add({"roles": ["brunch"], "protein": ["tofu"], "diet": ["keto"], "exclude": ["gluten"], "course": "mains", "mn": "chicken"})
-    add({"roles": ["brunch", "soup"], "protein": ["chicken", "beef:"], "exclude": ["gluten", "seafood"]})
+    add({"roles": ["brunch"], "protein": ["tofu"], "diet": ["keto"], "exclude": ["wheat"], "course": "mains", "mn": "chicken"})
+    add({"roles": ["brunch", "soup"], "protein": ["chicken", "beef:"], "exclude": ["wheat", "seafood"]})
+    add({"exclude": ["gluten", "dairy", "eggs", "nuts"]}); add({"exclude": ["gluten"], "roles": ["dessert"], "time": 45})
     add({"roles": "main", "protein": "chicken", "time": "30"})      # single values and a number typed as text
     add({"time": -5}); add({"time": "abc", "roles": ["salad"]})
     # leaving one group out (the interface uses this to count what a choice would give)

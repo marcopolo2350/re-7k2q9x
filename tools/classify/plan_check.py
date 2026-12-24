@@ -56,7 +56,7 @@ DOM = r"""(async()=>{ const out={}; const ok=(n,c,i)=>{out[n]=[!!c,String(i==nul
  ok('1 dish chips carry the counts the tables give', E.roles.every(([k,n])=>chipN('pf-roles',k)===(n||null)), E.roles.map(([k,n])=>k+' '+chipN('pf-roles',k)+'/'+n).join(', '));
  ok('1 protein chips carry the counts the tables give', E.prot.every(([k,n])=>chipN('pf-prot',k)===(n||null)), E.prot.map(([k,n])=>k+' '+chipN('pf-prot',k)+'/'+n).join(', '));
  ok('1 vegetarian and vegan chips carry the counts the tables give', E.diet.every(([k,n])=>chipN('pf-prot',k)===n), E.diet.map(([k,n])=>k+' '+chipN('pf-prot',k)+'/'+n).join(', '));
- ok('1 eleven leave-out chips', document.querySelectorAll('#pfc .pf-excl [data-a="pExcl"]').length===11);
+ ok('1 thirteen leave-out chips, gluten and nuts among them', document.querySelectorAll('#pfc .pf-excl [data-a="pExcl"]').length===13 && ['gluten','nuts'].every(k=>document.querySelector('#pfc [data-a="pExcl"][data-k="'+k+'"]')));
  /* the two switches */
  click('#pfc [data-a="pStew"]');
  ok('S stews and curries only: the count and list', cnt()===E.st.l && JSON.stringify(ids())===JSON.stringify(E.st.lid.slice(0,30)), cnt()+'/'+E.st.l);
@@ -103,12 +103,17 @@ DOM = r"""(async()=>{ const out={}; const ok=(n,c,i)=>{out[n]=[!!c,String(i==nul
  click('#pfc [data-a="pExcl"][data-k="seafood"]'); click('#pfc [data-a="pRole"][data-k=""]');
  click('#pfc [data-a="pDiet"][data-k="vegetarian"]'); click('#pfc [data-a="pExcl"][data-k="eggs"]');
  ok('6 Vegetarian, leave out eggs', cnt()===E.ve.l, cnt()+'/'+E.ve.l);
- { const n=notes(); ok('6 own recipes that cannot be settled get their own line', E.ve.u>0 && n.some(x=>/Not yet checked/.test(x)&&x.includes(E.ve.u+' of your own')), n.join(' || ')); }
+ { const n=notes(); ok('6 recipes that may contain eggs get their own line with their number', E.ve.u>0 && n.some(x=>/Not yet checked/.test(x)&&x.includes(E.ve.u+' more recipe')&&/may contain/.test(x)), n.join(' || ')+' / '+E.ve.u);
+   ok('6 the screen says it goes by the ingredient list and is not an allergy check', n.some(x=>/ingredient list/.test(x)&&/not an allergy check/.test(x)), n.join(' || ')); }
+ click('#pfc [data-a="pExcl"][data-k="eggs"]');
+ for(const k of ['gluten','nuts','dairy']){ click('#pfc [data-a="pExcl"][data-k="'+k+'"]'); ok('6 leave out '+k+': the count and the not-yet-checked number', cnt()===E.vx[k].l && PF.last().unchecked.length===E.vx[k].u, cnt()+' '+PF.last().unchecked.length+' / '+E.vx[k].l+' '+E.vx[k].u); click('#pfc [data-a="pExcl"][data-k="'+k+'"]'); }
+ click('#pfc [data-a="pExcl"][data-k="seafood"]');
+ { const n=notes(); ok('6 own recipes that cannot be settled get their own line', E.vs.u>0 && n.some(x=>/Not yet checked/.test(x)&&x.includes(E.vs.u+' of your own')), n.join(' || ')); }
  click('#pdl [data-a="pShow"][data-k="unchecked"]');
- ok('6 Show them lists exactly the not-yet-checked own recipes', JSON.stringify(ids().slice().sort((a,b)=>a-b))===JSON.stringify(E.ve.uid.slice().sort((a,b)=>a-b)), ids()+' / '+E.ve.uid);
+ ok('6 Show them lists exactly the not-yet-checked own recipes', JSON.stringify(ids().slice().sort((a,b)=>a-b))===JSON.stringify(E.vs.uid.slice().sort((a,b)=>a-b)), ids()+' / '+E.vs.uid);
  ok('6 the line says nothing is assumed', notes().some(x=>/Nothing is assumed/.test(x)));
  click('#pdl [data-a="pShow"][data-k=""]');
- click('#pfc [data-a="pProt"][data-k=""]'); click('#pfc [data-a="pExcl"][data-k="eggs"]');
+ click('#pfc [data-a="pProt"][data-k=""]'); click('#pfc [data-a="pExcl"][data-k="seafood"]');
  click('#pfc [data-a="pRole"][data-k="main"]');
  { const inp=document.querySelector('[data-in="pdq"]'); inp.value='chicken'; inp.dispatchEvent(new Event('input',{bubbles:true})); await wait(100); }
  ok('7 typing in the search box narrows the list', cnt()===E.qMain.l, cnt()+'/'+E.qMain.l);
@@ -227,7 +232,7 @@ def main():
         if "facts" not in got: sys.exit("the app did not return its recipe facts; output began: " + out[:600])
         facts = json.loads(got["facts"]); recs = facts["recs"][:-25]
         own = [r for r in recs if r["mine"]]
-        own_rows = {r["id"]: (build.compact(build.finish(build.classify_recipe(r))) if r["i"] else None) for r in own}
+        own_rows = {r["id"]: (build.own_row(r) if r["i"] else None) for r in own}
         ref = FR.Reference(recs, fav=facts["fav"], own_rows=own_rows)
         ctxs = contexts(); sels = selections()
         cases = [{"ctx": ctxs[0], "sel": s} for s in sels]
@@ -265,7 +270,7 @@ def main():
         # pools for other settings come from the browser run itself (the picker's own list, unchanged by this stage)
         exp = {"pool": len(pool0), "roles": [[x, ex({"roles": [x]})["l"]] for x in ROLES], "prot": [[p, ex({"prot": [p]})["l"]] for p in PROT],
                "diet": [[d, ex({"diet": [d]})["l"]] for d in DIET], "cm": ex({"roles": ["main"], "prot": ["chicken"]}), "cms": ex({"roles": ["main", "soup"], "prot": ["chicken"]}),
-               "cbms": ex({"roles": ["main", "soup"], "prot": ["chicken", "beef"]}), "mxs": ex({"roles": ["main"], "excl": ["seafood"]}), "ve": ex({"diet": ["vegetarian"], "excl": ["eggs"]}),
+               "cbms": ex({"roles": ["main", "soup"], "prot": ["chicken", "beef"]}), "mxs": ex({"roles": ["main"], "excl": ["seafood"]}), "ve": ex({"diet": ["vegetarian"], "excl": ["eggs"]}), "vs": ex({"diet": ["vegetarian"], "excl": ["seafood"]}), "vx": {k: ex({"diet": ["vegetarian"], "excl": [k]}) for k in ("gluten", "nuts", "dairy")}, 
                "someId": pool0[0], "bk": ex({"bk": True}), "st": ex({"stew": True}), "stm": ex({"roles": ["main"], "stew": True}),
                "bkm": ex({"roles": ["main"], "bk": True}), "bkst": ex({"bk": True, "stew": True}), "stRoles": [[x, ex({"roles": [x], "stew": True})["l"]] for x in ROLES]}
         if not (exp["cm"]["h"] and exp["ve"]["u"]): sys.exit("the test recipes do not exercise the held or not-yet-checked lines")
@@ -308,7 +313,7 @@ def main():
     checks = {}
     for k, src in (("dom", got), ("arabic", got), ("desktop", got2)): checks.update(json.loads(src[k]))
     record = {"what": "The Plan tab's recipe picker checked in the app in a headless browser (Stage 3d). Written by plan_check.py.",
-              "files": {n: build_dish.sha(os.path.join(APP, n)) for n in ("pfilters.js", "rfilters.js", "app.js", "tools/classify/filters.js", "tools/classify/own.js", "tools/classify/ownrules.js", "tools/classify/classes.js", "tools/classify/dishes.js")},
+              "files": {n: build_dish.sha(os.path.join(APP, n)) for n in ("contains.js", "pfilters.js", "rfilters.js", "app.js", "tools/classify/filters.js", "tools/classify/own.js", "tools/classify/ownrules.js", "tools/classify/classes.js", "tools/classify/dishes.js")},
               "recipes": len(recs) - len(own), "own_test_recipes": len(own), "picker_settings": len(ctxs), "choice_sets": len(sels),
               "combinations": len(cases), "combinations_compared": len(res), "ids_compared": ids, "differences": len(diff),
               "combinations_where_no_choice_gives_the_picker_list_unchanged": same_off,

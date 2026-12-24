@@ -28,7 +28,7 @@ OWN = [{"id": 1001 + k, "n": n, "c": c, "t": 20 + 5 * k, "s": 4, "d": "", "ing":
     ("Test own tomato toast", "lunch", ["2 slices bread", "1 tomato", "1 tbsp olive oil"])])]
 
 SETUP = """(()=>{ S.mine=%s; syncMine(); S.fav=RECIPES.filter((r,i)=>i%%37===0).slice(0,60).map(r=>r.id).concat([1002,1008]); S.pantry=ALLITEMS.slice(0,400).filter((x,i)=>i%%3===0);
-  window.__eng=RFILTER.create({protein:RCLASS.r,dish:RDISH.r},{hasTag:hasTag,isFav:isFav,pantry:pstat,ownRow:r=>ROWN.classify(r)}); window.__all=RECIPES.concat(RECIPES.slice(0,25)); return RECIPES.length })()""" % json.dumps(OWN)
+  window.__eng=RFILTER.create({protein:RCLASS.r,dish:RDISH.r,codes:RCLASS.a},{hasTag:hasTag,isFav:isFav,pantry:pstat,ownRow:r=>ROWN.classify(r)}); window.__all=RECIPES.concat(RECIPES.slice(0,25)); return RECIPES.length })()""" % json.dumps(OWN)
 INJECT = "1"   # since Stage 3c the app loads the tables, the engine and own.js itself (index.html); nothing is injected
 READY = "typeof RFILTER!=='undefined' && typeof RCLASS!=='undefined' && typeof RDISH!=='undefined' && typeof ROWN!=='undefined' && ROWN.ready()"
 FACTS = "JSON.stringify({recs:__all.map(r=>({id:r.id,n:r.n,t:r.t,cu:r.cu||'',isNew:!!r.isNew,mine:!!r.mine,c:r.c,mn:[...(r.mn||[])],tags:[...tagsOf(r)],key:(r.keys||[])[0]||'',s:r.s,i:r.mine?r.i.map(x=>[x.q==null?null:x.q,x.u||'',x.item||'',x.note||'']):undefined,st:r.mine?r.st:undefined,ownrow:r.mine?ROWN.classify(r):undefined})),fav:S.fav,method:Object.keys(DTAG).filter(k=>DTAG[k][0]==='method'),occ:Object.keys(DTAG).filter(k=>DTAG[k][0]==='occ')})"
@@ -105,7 +105,7 @@ def main():
     engine = [c for k in range(nchunk) for c in json.loads(got["chunk%d" % k])]
     # own recipes: the Python rules read the same parsed ingredient lines the app holds; own.js (in the app) must agree row for row
     import build
-    own_rows = {r["id"]: (build.compact(build.finish(build.classify_recipe(r))) if r["i"] else None) for r in recs if r["mine"]}
+    own_rows = {r["id"]: (build.own_row(r) if r["i"] else None) for r in recs if r["mine"]}
     def same_row(a, b):
         if a is None or b is None: return a is None and b is None
         blind = any(w in (a.get("flag") or "") for w in ("unreadable ingredient line", "broth or stock with no source named"))   # own.js marks these with u
