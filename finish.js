@@ -178,7 +178,7 @@ document.addEventListener("input", e => {
   else if (t.id === "mbSub") { b.sub = t.value.slice(0, 80); save(); }
   else if (t.id === "mbDed") { b.ded = t.value.slice(0, 400); save(); }
   else if (t.dataset && t.dataset.mbch != null) { b.chapters[+t.dataset.mbch].name = t.value.slice(0, 50) || "Untitled chapter"; save(); }
-  else if (t.dataset && t.dataset.mbnote) { const id = +t.dataset.mbnote; if (t.value.trim()) S.notes[id] = t.value.slice(0, 500); else delete S.notes[id]; save(); }
+  else if (t.dataset && t.dataset.mbnote) { const id = +t.dataset.mbnote; if (t.value.trim()) S.notes[id] = t.value.slice(0, 4000); else delete S.notes[id]; save(); }
   else if (t.id === "mbQ") { mbQ = t.value; const r = $("#mbRes"); if (r) { const tmp = document.createElement("div"); tmp.innerHTML = mbPickHTML(b); r.innerHTML = tmp.querySelector("#mbRes").innerHTML; } }
 });
 document.addEventListener("change", e => {
@@ -260,7 +260,7 @@ function importCookbook(text) {
   const B = o.book;
   const nb = { id: Date.now(), title: String(B.title || "Cookbook").slice(0, 60), sub: String(B.sub || "").slice(0, 80), ded: String(B.ded || "").slice(0, 400), cover: COVERS.some(c => c[0] === B.cover) ? B.cover : "classic", img: /^data:image\//.test(B.img || "") ? B.img : "",
     chapters: B.chapters.slice(0, 40).map(c => ({ name: String(c.name || "Chapter").slice(0, 50), ids: (c.ids || []).map(id => map[id] || id).filter(id => RID[id]) })) };
-  for (const [id, n] of Object.entries(o.notes || {})) { const k = map[id] || +id; if (RID[k] && !S.notes[k]) S.notes[k] = String(n).slice(0, 500); }
+  for (const [id, n] of Object.entries(o.notes || {})) { const k = map[id] || +id; if (RID[k] && !S.notes[k]) S.notes[k] = String(n).slice(0, 4000); }
   S.books.push(nb); save(); return nb;
 }
 A.mbImport = () => { const i = document.createElement("input"); i.type = "file"; i.accept = ".json,application/json"; i.onchange = () => { const f = i.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => { try { const nb = importCookbook(rd.result); MBE = nb.id; sheet(mbEditor(), "mybooks"); toast("Opened “" + nb.title + "”"); } catch (e) { toast("That file isn't a Rose's EATS cookbook"); } }; rd.readAsText(f); }; i.click(); };

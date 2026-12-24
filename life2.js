@@ -29,7 +29,7 @@ A.lHistSave = async () => {
   if (hPhotos.length && (await photoRoom()) < need) failed = hPhotos.length;
   else for (const p of hPhotos) { const k = "h:" + id + ":" + Date.now() + ":" + h.ph.length; try { await IDB.put(k, p); h.ph.push(k); } catch (e) { failed++; } }
   hist(id).push(h);
-  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { hist(id).pop(); toast("Couldn't save: browser storage is full. Nothing was lost. Export a backup, then delete old photos."); return; }
+  if (!save()) { hist(id).pop(); toast("Couldn't save: browser storage is full. Nothing was lost. Export a backup, then delete old photos."); return; }
   if (h.r) S.rating[id] = h.r * 2; if (!isCooked(id)) S.cooked.push(id); if (h.again === "no") S.rej[id] = { n: 3, at: Date.now() }; save();
   toast(failed ? `Note saved. ${failed} photo(s) couldn't be stored: phone storage is nearly full.` : "📓 Saved to your kitchen notes");
   hPhotos = []; openDetail(id);

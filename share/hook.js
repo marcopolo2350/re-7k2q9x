@@ -5,15 +5,15 @@ const SHARE = (() => {
   const CFG = KEY + ".share", RESTORE = KEY + ".share-restore", DB = TESTENV ? "roses-eats-share-test" : "roses-eats-share";
   let eng = null, timer = null, gen = 0, quiet = false;
   const cfg = () => { try { return JSON.parse(localStorage.getItem(CFG) || "null"); } catch (e) { return null; } };
-  const on = () => !!(cfg() && cfg().on);
+  const on = () => !STORE.blocked && !!(cfg() && cfg().on); /* never treat unreadable saved data as "everything was deleted" */
   const setCfg = c => localStorage.setItem(CFG, JSON.stringify(c));
   const adapter = {
     get: () => S,
-    set: (ns, json) => { try { localStorage.setItem(KEY, json != null ? json : JSON.stringify(ns)); } catch (e) { return false; } S = ns; gen++; try { if (typeof syncMine === "function") syncMine(); render(true); } catch (e) {} return true; },
-    raw: () => localStorage.getItem(KEY), gen: () => gen
+    set: ns => { const o = STORE.outside(ns, "m"); if (o && o.changed) SMERGE.adopt(ns, o.merged); if (!STORE.replace(ns)) return false; S = ns; gen++; try { if (typeof syncMine === "function") syncMine(); render(true); } catch (e) {} return true; },
+    raw: () => { const t = localStorage.getItem(KEY); try { const o = JSON.parse(t); if (o && o._rev) { delete o._rev; return JSON.stringify(o); } } catch (e) {} return t; }, gen: () => gen
   };
   const photos = { get: k => IDB.get(k), put: (k, v) => IDB.put(k, v) };
-  const _save = save; save = function () { gen++; _save(); if (!quiet && on()) { clearTimeout(timer); timer = setTimeout(capture, 600); } };
+  const _save = save; save = function () { gen++; const ok = _save(); if (!quiet && on()) { clearTimeout(timer); timer = setTimeout(capture, 600); } return ok; };
   async function engine() { if (!eng) { eng = new HouseShare({ db: DB, state: adapter, photos }); await eng.init(); } return eng; }
   async function capture() { try { await (await engine()).capture(); SHARE.lastError = null; } catch (e) { SHARE.lastError = e.code || e.name || "error"; } }
   async function start(member) { setCfg({ on: true, member }); const e = await engine(); const r = await e.setup(member); return r; }

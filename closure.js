@@ -6,13 +6,17 @@ const RKEY = KEY + ".restore-pending";
 A.lImpYes = async () => {
   const v = pendingImport; if (!v) return;
   const id = "imp-" + Date.now().toString(36);
+  if (typeof DAMAGED !== "undefined" && DAMAGED) { /* the current data is unreadable: keep it aside instead of saving an empty undo copy */
+    const ns = migrate(Object.assign(fresh(), v.st)); let f = 0; for (const [k, d] of Object.entries(v.photos)) try { await IDB.put(k, d); } catch (e) { f++; }
+    if (await leaveDamaged(ns, f ? `Backup restored, but ${f} photo${f === 1 ? "" : "s"} could not be stored` : "Backup restored ♡")) pendingImport = null; return;
+  }
   try { localStorage.setItem(KEY + ".before-import", JSON.stringify({ at: Date.now(), state: S })); localStorage.setItem(RKEY, JSON.stringify({ id, at: Date.now() })); }
   catch (e) { toast("Not enough space to keep an undo copy. Export a backup first."); return; }
-  try { for (const [k, d] of Object.entries(v.photos)) await IDB.put(k, d); } catch (e) {}
+  let lostPh = 0; for (const [k, d] of Object.entries(v.photos)) try { await IDB.put(k, d); } catch (e) { lostPh++; }
   const ns = migrate(Object.assign(fresh(), v.st)); ns.importId = id;
-  try { localStorage.setItem(KEY, JSON.stringify(ns)); } catch (e) { try { localStorage.removeItem(RKEY); } catch (e2) {} toast("Import failed: not enough storage. Nothing was changed."); return; }
+  if (!STORE.replace(ns)) { try { localStorage.removeItem(RKEY); } catch (e2) {} toast("Import failed: not enough storage. Nothing was changed."); return; }
   try { localStorage.removeItem(RKEY); } catch (e) {}
-  S = ns; pendingImport = null; syncMine(); closeSheet(); toast("Backup restored ♡"); render();
+  S = ns; pendingImport = null; syncMine(); closeSheet(); toast(lostPh ? `Backup restored, but ${lostPh} photo${lostPh === 1 ? "" : "s"} could not be stored. Free some space and restore again to get them.` : "Backup restored ♡"); render();
 };
 function checkInterruptedRestore() {
   let m = null; try { m = JSON.parse(localStorage.getItem(RKEY) || "null"); } catch (e) {}

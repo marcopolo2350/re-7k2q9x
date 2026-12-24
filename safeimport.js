@@ -50,7 +50,7 @@ function codeIncoming(text) {
   if (has("plan")) { I.plan = {}; if (typeof o.plan === "object") for (const [d, E] of Object.entries(o.plan)) if (/^\d{4}-\d\d-\d\d$/.test(d) && Array.isArray(E)) { const L = E.filter(e => e && okId(e.id)).map(e => ({ uid: String(e.uid || uid()), id: +e.id, s: Math.min(24, Math.max(1, +e.s || 2)), m: MT[e.m] ? e.m : "D" })); if (L.length) I.plan[d] = L; } }
   if (has("tk")) I.tk = keyed(o.tk, v => validTk(v));
   if (has("rating")) I.rating = keyed(o.rating, v => v >= 1 && v <= 10, v => Math.round(v));
-  if (has("notes")) I.notes = keyed(o.notes, () => true, v => String(v).slice(0, 1200));
+  if (has("notes")) I.notes = keyed(o.notes, () => true, v => String(v).slice(0, 4000));
   if (has("photos")) I.photos = keyed(o.photos, v => typeof v === "string" && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v));
   if (has("gone")) I.gone = cln(f.gone);
   if (has("mine")) I.mine = cln(f.mine);

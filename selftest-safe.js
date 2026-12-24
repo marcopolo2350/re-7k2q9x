@@ -8,7 +8,7 @@
   const srt = x => Array.isArray(x) ? x.map(srt) : x && typeof x === "object" ? Object.fromEntries(Object.keys(x).sort().map(k => [k, srt(x[k])])) : x;
   const J = x => JSON.stringify(srt(x)); /* key order does not matter */
   const dk = (x, y) => { x = typeof x === "string" ? JSON.parse(x) : x; y = typeof y === "string" ? JSON.parse(y) : y; return [...new Set([...Object.keys(x), ...Object.keys(y)])].filter(k => J(x[k]) !== J(y[k])).map(k => k + ":" + String(J(x[k])).slice(0, 60) + "|" + String(J(y[k])).slice(0, 60)).join("  "); };
-  const stored = () => J(JSON.parse(localStorage.getItem(KEY)));
+  const stored = () => { const o = JSON.parse(localStorage.getItem(KEY)); delete o._rev; return J(o); }; /* _rev is the save counter of statemerge.js, not user data */
   const code = o => "ROSESEATS1:" + btoa(unescape(encodeURIComponent(JSON.stringify(o))));
   const tapA = a => { const b = document.querySelector(`#sheetIn [data-a="${a}"]`); if (b) b.click(); return !!b; };
   const sheetText = () => (document.getElementById("sheetIn") || {}).textContent || "";

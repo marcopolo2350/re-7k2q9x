@@ -24,7 +24,7 @@ function migrate(s) {
   if (!s.offline || typeof s.offline !== "object") s.offline = {}; /* was only set when the page loaded, so a restored backup without it broke Settings */
   if (!s.prefs || typeof s.prefs !== "object") s.prefs = {};
   (s.left || []).forEach(x => { if (!x.type) x.type = "dish"; });
-  s.schema = SCHEMA; return s;
+  delete s._rev; s.schema = SCHEMA; return s;
 }
 migrate(S); save();
 const _load = load; load = function () { return migrate(_load()); };
@@ -34,26 +34,45 @@ const IDB = { db: null, open() { return this.db ? Promise.resolve(this.db) : new
   put(k, v) { return this.tx("readwrite", s => s.put(v, k)); }, get(k) { return this.tx("readonly", s => s.get(k)); }, del(k) { return this.tx("readwrite", s => s.delete(k)); },
   async all() { const db = await this.open(); return new Promise((ok, no) => { const out = {}; const t = db.transaction("photos", "readonly"); const c = t.objectStore("photos").openCursor(); c.onsuccess = () => { const x = c.result; if (x) { out[x.key] = x.value; x.continue(); } }; t.oncomplete = () => ok(out); t.onerror = () => no(t.error); }); } };
 /* ================= backup, validated restore, storage info ================= */
-async function fullBackup() { let photos = {}; try { photos = await IDB.all(); } catch (e) {} return { app: "Rose's EATS", format: 2, schema: SCHEMA, exported: new Date().toISOString(), state: S, photos }; }
+async function fullBackup() { let photos = {}, bad = false; try { photos = await IDB.all(); } catch (e) { bad = true; } const b = { app: "Rose's EATS", format: 2, schema: SCHEMA, exported: new Date().toISOString(), state: S, photos }; if (bad) b.photosMissing = true; return b; }
+/* one broken entry must not stop the rest from being restored, or the app from opening afterwards */
+function cleanRecords(src) {
+  const st = JSON.parse(JSON.stringify(src)); let skipped = 0; delete st._rev;
+  const isO = x => !!x && typeof x === "object" && !Array.isArray(x);
+  const keep = (k, f) => { if (Array.isArray(st[k])) { const n = st[k].length; st[k] = st[k].filter(f); skipped += n - st[k].length; } };
+  const keepO = (k, f) => { if (isO(st[k])) for (const [a, v] of Object.entries(st[k])) if (!f(v, a)) { delete st[k][a]; skipped++; } };
+  const txt = a => Array.isArray(a) && a.every(x => typeof x === "string");
+  ["fav", "cooked", "hidden", "bm", "recent"].forEach(k => keep(k, x => Number.isFinite(x)));
+  ["pantry", "onhand", "soon", "myIng", "aisleOrder"].forEach(k => keep(k, x => typeof x === "string"));
+  keep("mine", m => isO(m) && Number.isFinite(m.id) && m.id >= 1000 && typeof m.n === "string" && txt(m.ing) && txt(m.st));
+  ["extras", "timers", "left"].forEach(k => keep(k, x => isO(x) && x.uid != null)); keep("extras", x => typeof x.name === "string"); keep("left", x => typeof x.date === "string"); keep("log", x => isO(x) && typeof x.date === "string");
+  keep("cols", c => isO(c) && Array.isArray(c.ids) && typeof c.name === "string"); keep("books", b => isO(b) && Array.isArray(b.chapters) && b.chapters.every(c => isO(c) && Array.isArray(c.ids)));
+  keepO("ver", v => Array.isArray(v) || (isO(v) && txt(v.ing) && txt(v.st))); keepO("hist", v => Array.isArray(v)); if (isO(st.hist)) for (const k in st.hist) st.hist[k] = st.hist[k].filter(x => isO(x) || (skipped++, false));
+  keepO("plan", (v, d) => /^\d{4}-\d\d-\d\d$/.test(d) && Array.isArray(v)); if (isO(st.plan)) for (const d in st.plan) st.plan[d] = st.plan[d].filter(e => (isO(e) && Number.isFinite(+e.id) && e.uid != null) || (skipped++, false));
+  keepO("notes", v => typeof v === "string"); keepO("rating", v => Number.isFinite(v)); keepO("basket", v => Number.isFinite(+v)); keepO("inv", isO); keepO("invTx", v => Array.isArray(v)); keepO("checked", isO); keepO("gone", isO);
+  return { st, skipped };
+}
 function validateBackup(o) {
   const errs = []; if (!o || typeof o !== "object") return { ok: false, errs: ["Not a Rose's EATS backup file."] };
   const st = o.state && typeof o.state === "object" ? o.state : (o.v ? o : null);
   if (!st) return { ok: false, errs: ["No saved data found in this file."] };
   if (st.schema && st.schema > SCHEMA) return { ok: false, errs: ["This backup was made by a newer version of the app (data format " + st.schema + "). Update the app first."] };
   if (o.format && o.format > 2) return { ok: false, errs: ["Unsupported backup format."] };
-  const arr = ["fav", "cooked", "pantry", "onhand", "mine", "extras", "left", "log"], obj = ["plan", "basket", "notes", "rating", "tk", "photos"];
+  const arr = ["fav", "cooked", "pantry", "onhand", "mine", "extras", "left", "log", "soon", "timers", "hidden", "myIng", "bm", "recent", "cols", "aisleOrder", "books"], obj = ["plan", "basket", "notes", "rating", "tk", "photos", "checked", "gone", "uconv", "offline", "hist", "ver", "rej", "inv", "invTx", "buyCount", "equip", "prefs"];
   arr.forEach(k => { if (st[k] != null && !Array.isArray(st[k])) errs.push(k + " should be a list"); });
-  obj.forEach(k => { if (st[k] != null && typeof st[k] !== "object") errs.push(k + " should be an object"); });
+  obj.forEach(k => { if (st[k] != null && (typeof st[k] !== "object" || Array.isArray(st[k]))) errs.push(k + " should be an object"); });
+  if (errs.length) return { ok: false, errs };
+  const cs = cleanRecords(st), st2 = cs.st;
   const photos = o.photos && typeof o.photos === "object" ? Object.fromEntries(Object.entries(o.photos).filter(([k, v]) => typeof v === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(v))) : {};
-  const cnt = { favorites: (st.fav || []).length, "cooking history entries": Object.values(st.hist || {}).reduce((a, x) => a + (x || []).length, 0), "recipe versions": Object.keys(st.ver || {}).length, "own recipes": (st.mine || []).length, collections: (st.cols || []).length, "pantry items": (st.pantry || []).length, "planned meals": Object.values(st.plan || {}).flat().length, "grocery extras": (st.extras || []).length, photos: Object.keys(photos).length + Object.keys(st.photos || {}).length };
-  return { ok: !errs.length, errs, st, photos, cnt };
+  const lost = o.photosMissing ? 1 : 0, cnt = (st => ({ favorites: (st.fav || []).length, "cooking history entries": Object.values(st.hist || {}).reduce((a, x) => a + (x || []).length, 0), "recipe versions": Object.keys(st.ver || {}).length, "own recipes": (st.mine || []).length, collections: (st.cols || []).length, "pantry items": (st.pantry || []).length, "planned meals": Object.values(st.plan || {}).flat().length, "grocery extras": (st.extras || []).length, photos: Object.keys(photos).length + Object.keys(st.photos || {}).length }))(st2);
+  return { ok: true, errs, st: st2, photos, cnt, skipped: cs.skipped, photosMissing: !!lost };
 }
 let pendingImport = null;
 async function importBackup(text) {
   let o; try { o = JSON.parse(text); } catch (e) { try { o = cleanImport(text); } catch (e2) { toast("That file or code isn't a valid backup"); return; } }
   const v = validateBackup(o); if (!v.ok) { sheet(`<div class="d-body" style="padding-top:22px"><h2 class="d-t">Can't import this</h2><ul>${v.errs.map(e => `<li>${esc(e)}</li>`).join("")}</ul><p class="mut">Nothing was changed.</p></div>`, "imp"); return; }
   pendingImport = v;
-  sheet(`<div class="d-body" style="padding-top:22px"><h2 class="d-t">Import preview</h2><p class="mut">This backup contains:</p><ul>${Object.entries(v.cnt).map(([k, n]) => `<li><b>${n}</b> ${esc(k)}</li>`).join("")}</ul>
+  sheet(`<div class="d-body" style="padding-top:22px"><h2 class="d-t">Import preview</h2><p class="mut">This backup contains:</p><ul>${Object.entries(v.cnt).map(([k, n]) => `<li><b>${n}</b> ${esc(k)}</li>`).join("")}</ul>${v.skipped ? `<p class="warn">${v.skipped} damaged ${v.skipped === 1 ? "entry" : "entries"} in this file can't be read and will be skipped.</p>` : ""}${v.photosMissing ? `<p class="warn">This backup was made without your personal photos.</p>` : ""}
 <p class="warn">Importing replaces the data on this phone. A copy of the current data is saved first, so you can undo it from Settings.</p>
 <button class="btn full big" data-a="lImpYes">Replace with this backup</button><button class="btn ghost full" style="margin-top:8px" data-a="closeSheet">Cancel</button></div>`, "imp");
 }
@@ -62,11 +81,11 @@ A.lImpYes = async () => {
   try { localStorage.setItem(KEY + ".before-import", JSON.stringify({ at: Date.now(), state: S })); } catch (e) { toast("Not enough space to keep an undo copy. Export a backup first."); return; }
   try { for (const [k, d] of Object.entries(v.photos)) await IDB.put(k, d); } catch (e) {}
   const ns = migrate(Object.assign(fresh(), v.st));
-  try { localStorage.setItem(KEY, JSON.stringify(ns)); } catch (e) { toast("Import failed: not enough storage. Nothing was changed."); return; }
+  if (!STORE.replace(ns)) { toast("Import failed: not enough storage. Nothing was changed."); return; }
   S = ns; pendingImport = null; syncMine(); closeSheet(); toast("Backup restored ♡"); render();
 };
-A.lUndoImport = () => { const b = localStorage.getItem(KEY + ".before-import"); if (!b) { toast("No import to undo"); return; } confirmDlg("Undo the last import?", "This puts back the data that was on this phone before the import.", "Undo import", () => { const o = JSON.parse(b); S = migrate(Object.assign(fresh(), o.state)); save(); syncMine(); closeSheet(); toast("Import undone"); render(); }); };
-A.lExport = async () => { const b = await fullBackup(); const t = JSON.stringify(b); const name = "roses-eats-backup-" + todayIso() + ".json"; try { const f = new File([t], name, { type: "application/json" }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: "Rose's EATS backup" }); S.prefs.lastBackup = Date.now(); save(); return; } } catch (e) {} dl(name, t, "application/json"); S.prefs.lastBackup = Date.now(); save(); };
+A.lUndoImport = () => { const b = localStorage.getItem(KEY + ".before-import"); if (!b) { toast("No import to undo"); return; } confirmDlg("Undo the last import?", "This puts back the data that was on this phone before the import.", "Undo import", () => { const o = JSON.parse(b); S = migrate(Object.assign(fresh(), o.state)); STORE.replace(S); save(); syncMine(); closeSheet(); toast("Import undone"); render(); }); };
+/* A.lExport is in datasafe.js */
 A.lImportFile = () => { const i = document.createElement("input"); i.type = "file"; i.accept = ".json,application/json,text/plain"; i.onchange = () => { const f = i.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => importBackup(rd.result); rd.readAsText(f); }; i.click(); };
 async function storageInfo() {
   const ls = (localStorage.getItem(KEY) || "").length * 2; let ph = 0, n = 0; try { const a = await IDB.all(); for (const v of Object.values(a)) { ph += v.length * .75; n++; } } catch (e) {}
@@ -195,11 +214,16 @@ function verForm(src, v) {
 <button class="btn full big" style="margin-top:12px" data-a="lVerSave">Save version</button></div>`;
 }
 A.lVerNew = el => { sheet(verForm(R_(+el.dataset.id)), "ver"); };
-A.lVerEdit = el => { const v = S.ver[el.dataset.id]; sheet(verForm(R_(v.base), v), "ver"); };
+let verOpen = ""; /* the version as it was when the form opened */
+A.lVerEdit = el => { const v = S.ver[el.dataset.id]; verOpen = JSON.stringify(v); sheet(verForm(R_(v.base), v), "ver"); };
 A.lVerSave = () => {
   const f = $("#vf"); const lines = id => $(id).value.split("\n").map(x => x.trim()).filter(Boolean);
   const ing = lines("#vI").slice(0, 80), st = lines("#vSt").slice(0, 60); if (!ing.length || !st.length) { toast("A version needs ingredients and steps"); return; }
+  syncOutside();
   const id = f.dataset.vid ? +f.dataset.vid : VBASE + 1 + Object.keys(S.ver).reduce((a, k) => Math.max(a, +k - VBASE), 0);
+  if (f.dataset.vid && S.ver[id] && verOpen && JSON.stringify(S.ver[id]) !== verOpen) { /* changed in another window meanwhile: keep both */
+    const o = S.ver[id], n = VBASE + 1 + Object.keys(S.ver).reduce((a, k) => Math.max(a, +k - VBASE), 0); S.ver[n] = { ...o, id: n, name: String(o.name || "Our version").slice(0, 60 - SMERGE.COPY_TAG.length) + SMERGE.COPY_TAG };
+  }
   S.ver[id] = { id, base: +f.dataset.base, name: ($("#vName").value.trim() || "Our version").slice(0, 60), s: Math.max(1, Math.min(60, +$("#vS").value || 4)), method: $("#vM").value.trim().slice(0, 200), ing, st, tips: lines("#vT").slice(0, 10), at: S.ver[id] ? S.ver[id].at : Date.now(), upd: Date.now() };
   save(); syncMine(); toast("✏️ Version saved"); openDetail(id);
 };
