@@ -37,6 +37,22 @@ LEAVE = [["no dairy", "milk|butter|cream|cheese|yogh?urt|ghee|parmesan|mozzarell
          ["rice no meat", FLESH], ["bread without yeast", "yeast"], ["no salt", "salt"], ["cake except chocolate", "chocolate"], ["sugar free", "sugar"],
          ["vegetarian dinner", FLESH + "|shrimp|salmon|tuna|gelatin|anchov(?:y|ies)|fish sauce"], ["vegan soup", FLESH + "|shrimp|butter|cheese|honey|" + EGG],
          ["بدون بيض", EGG], ["بدون مكسرات", NUT], ["خالي من الجلوتين", "flour|wheat|barley|couscous|semolina|soy sauce"], ["من غير زبدة", "butter|ghee"], ["نباتي", FLESH + "|shrimp|salmon|tuna|gelatin"]]
+# A result may hold one of the words only if this recipe and this word were read and are listed here with the reason (AI-read, 2026-12-24).
+REVIEWED = {(3187, "cream"): "the thick cream of coconut milk", (3193, "cream"): "the thick cream of coconut milk", (53571, "cream"): "an ice cream scoop, the tool",
+            (200059, "cream"): "blend eggs until it becomes a cream", (200150, "milk"): "the milk is rice or soy milk", (200322, "cream"): "cream sherry, a wine",
+            (201671, "milk"): "the milk is soy milk", (202316, "butter"): "veggie butter", (202420, "milk"): "a milk tin as a measure", (202428, "milk"): "the milk is coconut milk",
+            (210453, "cheese"): "vegan cheese, cheese-like", (210769, "cream"): "an ice cream maker, the tool", (52794, "eggs"): "flax eggs",
+            (200334, "egg"): "the shape of an egg roll", (202195, "egg"): "a motion used for egg whites, sushi rice", (202451, "egg"): "butter as big as an egg",
+            (200372, "flour"): "potato flour", (201494, "flour"): "masa (corn) flour", (53439, "flour"): "corn flour", (53422, "flour"): "sticky rice flour", (53325, "flour"): "cornmeal",
+            (220221, "flour"): "rice flour", (200676, "flour"): "gram flour", (201099, "flour"): "teff flour", (201191, "flour"): "sago and rice flour", (201361, "flour"): "maize flour",
+            (201606, "flour"): "black gram flour", (202056, "flour"): "millet flour", (202292, "flour"): "rice flour", (202353, "flour"): "tapioca flour", (201646, "flour"): "ground peanut",
+            (3160, "peanut"): "the colour of the roux", (201552, "walnut"): "a size", (200274, "walnut"): "a size", (201303, "walnut"): "a size and shape",
+            (210913, "almond"): "one of four flavours the pudding powder may have",
+            (210891, "lamb"): "lamb's lettuce", (210512, "lamb"): "lamb's lettuce", (210601, "lamb"): "lamb's lettuce", (210193, "lamb"): "lamb's lettuce",
+            (201172, "chicken"): "chicken eggs", (201218, "chicken"): "chicken eggs", (200208, "chicken"): "chicken eggs", (202266, "chicken"): "chicken eggs", (202415, "chicken"): "chicken eggs",
+            (200916, "bacon"): "imitation bacon bits, soy", (210713, "beef"): "vegetable broth is the first choice, beef broth another", (210713, "chicken"): "vegetable broth is the first choice, chicken broth another"}
+EGGPLANT = {52816, 52817, 53073, 53074, 53094, 53374, 53430}   # "egg plants", written as two words
+REVIEWED.update({(i, "egg"): "egg plants" for i in EGGPLANT})
 # phrases that hold one of those words without being the thing; taken out before looking
 HARMLESS = ["(?:peanut|almond|cashew|cocoa|cacao|shea|nut|seed|apple|sunflower|pumpkin|vegan|vegetable|plant(?:-based)?|soy|soya|oat|rice|coconut|hemp|dairy[- ]free|non[- ]?dairy) (?:butters?|milks?|cream(?:er)?|yogh?urt|cheese)",
             "cream of (?:tartar|coconut)", "butter(?:ed)? (?:beans?|lettuce|knife|knives)", "(?:cream|creamed) (?:together|the|until)", "cheese ?cloths?",
@@ -181,12 +197,13 @@ AR_OFF = "(async()=>{ try{ if(document.getElementById('rsFilt')) A.rFilt(); __T.
 
 TITLES = """(()=>{ const L=RECIPES.slice(%d,%d), bad=[]; L.forEach(r=>{ const t=SEARCH.norm(r.n); if(!t) return; const a=SEARCH.run(r.n,'recipes',true).recipes; if(!a.length||a[0].e.title!==t||!a.some(x=>x.id===r.id)) bad.push(r.id) }); return JSON.stringify({n:L.length,bad}) })()"""
 TABTITLES = """(()=>{ const ids=%s, bad=[]; ids.forEach(id=>{ const r=R_(id); __T.reset(); V525.RS().q=r.n; V525.RS().sort='rel'; const L=V525.rsCompute().L; if(!L.length||SEARCH.norm(L[0].n)!==SEARCH.norm(r.n)||!L.some(x=>x.id===id)) bad.push(id) }); __T.reset(); return JSON.stringify({n:ids.length,bad}) })()"""
-OLDCMP = """(()=>{ const Q=__oq.slice(%d,%d), bad=[], skip=[]; let moved=0; Q.forEach(q=>{ const o=SEARCH_OLD.run(q,'recipes',true).recipes.map(x=>x.id), nw=SEARCH.run(q,'recipes',true).recipes;
+# a recipe whose source gives a longer time than the limit is no longer listed (v5.30.0); nothing else may change for these
+OLDCMP = """(()=>{ const LIM={'chicken under 30':30,'chicken in 20 minutes':20,'soup under an hour':60}, Q=__oq.slice(%d,%d), bad=[], skip=[]; let moved=0; Q.forEach(q=>{ const o=SEARCH_OLD.run(q,'recipes',true).recipes.map(x=>x.id).filter(id=>!LIM[q]||tFits(R_(id),LIM[q])), nw=SEARCH.run(q,'recipes',true).recipes;
   if(HAS.parse(q)){skip.push(q);return} const lead=nw.filter(x=>x.s>=500).map(x=>x.id), rest=nw.filter(x=>x.s<500).map(x=>x.id), L=new Set(lead); const want=o.filter(id=>!L.has(id));
   if(lead.length) moved++; if(rest.length!==want.length||rest.some((x,i)=>x!==want[i])||nw.slice(0,lead.length).some(x=>x.s<500)) bad.push(q) }); return JSON.stringify({n:Q.length-skip.length,moved,bad,skip}) })()"""
-LEAVERUN = r"""(()=>{ const out=[], H=new RegExp('\\b(?:'+%s.join('|')+')\\b','g');
- for(const [q,w] of %s){ const rx=new RegExp('\\b(?:'+w+')\\b'), R=baseResults(q); const bad=R.list.filter(r=>!r.mine&&[...r.i.map(x=>Array.isArray(x)?x[2]+', '+(x[3]||''):x.item+', '+(x.note||'')),...stepsOf(r)].some(s=>rx.test(s.toLowerCase().replace(H,' ')))).map(r=>r.id);
-  out.push({q,n:R.list.length,left:R.diet?R.diet.yes+R.diet.unknown:-1,note:R.diet?HAS.note(R.diet):'',bad}) } return JSON.stringify(out) })()""" % (json.dumps(HARMLESS), json.dumps(LEAVE, ensure_ascii=False))
+LEAVERUN = r"""(()=>{ const out=[], H=new RegExp('\\b(?:'+%s.join('|')+')\\b','g'), OK=new Set(%s);
+ for(const [q,w] of %s){ const rx=new RegExp('\\b(?:'+w+')\\b','g'), R=baseResults(q); const bad=R.list.filter(r=>!r.mine&&[...r.i.map(x=>Array.isArray(x)?x[2]+', '+(x[3]||''):x.item+', '+(x.note||'')),...stepsOf(r)].some(s=>(s.toLowerCase().replace(H,' ').match(rx)||[]).some(m=>!OK.has(r.id+' '+m)))).map(r=>r.id);
+  out.push({q,n:R.list.length,left:R.diet?R.diet.yes+R.diet.unknown:-1,note:R.diet?HAS.note(R.diet):'',bad}) } return JSON.stringify(out) })()""" % (json.dumps(HARMLESS), json.dumps(["%d %s" % k for k in REVIEWED]), json.dumps(LEAVE, ensure_ascii=False))
 LAYOUT = r"""(()=>{ const out={}; const ok=(n,c,i)=>{out[n]=[!!c,String(i==null?'':i).slice(0,300)]}; const RS=V525.RS(); const g=document.getElementById('gate'); if(g) g.remove();
  __T.reset(); RS.sort='rel'; tab='recipes'; render();
  ok('D desktop: rows are drawn', document.querySelectorAll('.rf-roles .chip').length===12 && document.querySelectorAll('.rf-prot .chip').length===12);
@@ -341,7 +358,7 @@ def main():
               "search": {"titles_searched": sum(t["n"] for t in tt), "title_not_first_or_missing": sorted(i for t in tt for i in t["bad"]),
                          "titles_tried_in_the_tab": tabt["n"], "tab_title_not_first_or_missing": tabt["bad"],
                          "queries_compared_with_the_search_before": sum(o["n"] for o in oc), "of_those_with_title_matches_moved_first": sum(o["moved"] for o in oc),
-                         "queries_that_otherwise_differ": [q for o in oc for q in o["bad"]], "titles_with_diet_words_not_compared": skipped,
+                         "queries_that_otherwise_differ": [q for o in oc for q in o["bad"]], "titles_with_diet_words_not_compared": skipped, "leave_out_words_read_and_accepted": {"%d %s" % k: v for k, v in sorted(REVIEWED.items())},
                          "leave_out_searches": [{"q": x["q"], "results": x["n"], "left_out": x["left"], "results_with_the_words": x["bad"]} for x in lv]},
               "numbers": {k: exp[k] for k in ("all", "heldAll", "roles", "prot", "diet")}}
     json.dump(record, open(P("tab-check.json"), "w", encoding="utf8", newline="\n"), indent=1, sort_keys=True, ensure_ascii=False)

@@ -211,6 +211,7 @@ const HAS = (function () {
       const w = ws[i]; if (used[i]) continue;
       if (/^(?:vegans?|vegetarians?)$/.test(w)) { if (i && /^(?:non|not|no)$/.test(ws[i - 1])) continue; const d = w[4] === "n" ? "vegan" : "vegetarian"; if (!diet.includes(d)) diet.push(d); used[i] = true; continue; }
       if (LESS[w]) { add(THINGS[LESS[w]], i, 1); continue; }
+      if (w === "not" && /^(?:quite|just|only|so)$/.test(ws[i + 1] || "")) continue;     /* "not quite eggs benedict" is a name */
       if (/^(?:no|not|without|minus|except|excluding|exclude|avoid)$/.test(w)) { if (list(i + 1)) used[i] = true; continue; }
       if (w === "free" && /^(?:of|from)$/.test(ws[i + 1] || "") && list(i + 2)) { used[i] = used[i + 1] = true; continue; }
       if ((w === "free" || (w === "less" && ws[i + 1] !== "than" && !/^\d/.test(ws[i + 1] || ""))) && i && !/^(?:range|form)$/.test(ws[i + 1] || "")) {
