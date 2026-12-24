@@ -4,7 +4,11 @@ Defects that are known, reproduced and not yet fixed. Each stays here until a ta
 
 ## KI-1: Cookbook page turn is swallowed at the edge of the page window (tablet portrait)
 
-- **Status:** open. First recorded 2026-12-15. Present in v5.27.0, v5.28.2 and v5.28.3; not caused by the v5.28 changes. Earliest affected version not yet identified.
+- **Status:** fixed in v5.30.0 (`bookwindow.js`), recorded 2026-12-24. Not confirmed with a finger on a physical iPad. The original record follows.
+- **Cause:** the window was rebuilt around the current page while the next turn was still being started, so the new page engine never received that turn.
+- **Fix:** a turn that is being started now delays the rebuild (`BW.turning`). Nothing else in the page-turn code changed.
+- **Evidence:** the `finish` suite passes 55 of 55, both failing checks included, at 768x1024, 820x1180 and 1024x1366, and at 390x844 (headless Edge).
+- **Original record:** open. First recorded 2026-12-15. Present in v5.27.0, v5.28.2 and v5.28.3; not caused by the v5.28 changes. Earliest affected version not yet identified.
 - **Where:** the animated page-turn Cookbook (main book), `bookwindow.js`.
 - **What happens:** the book keeps only a window of about 50 pages loaded. On a portrait tablet-sized screen, the page turn that crosses the edge of that window rebuilds the window but does not move the page. The reader stays on the same page; the next turn works normally. Turns in the middle of a window are fine.
 - **Failing checks:** `finish` suite, two of 55:
@@ -20,7 +24,11 @@ Defects that are known, reproduced and not yet fixed. Each stays here until a ta
 
 ## KI-2: Pages scroll sideways by 18 px on a 320-px-wide phone with enlarged text (English)
 
-- **Status:** open. First recorded 2026-12-20 during the v5.29.0 release audit. Present in v5.28.3 with the identical measurement, so not caused by v5.29.0. Earliest affected version not yet identified.
+- **Status:** fixed in v5.30.0 (`design.css`), recorded 2026-12-24. Not seen on a physical phone. The original record follows.
+- **Cause:** the one-column recipe list (`.dt-list`) let a card grow to the width of its longest word. A second, smaller case (4 px) was found with a meal on today's plan: the meal's text on Home had the same fault. The old test only used an empty plan, so it could not see it.
+- **Fix:** both may now shrink to the page and wrap.
+- **Evidence:** `p320zoom` passes 207 of 207 checks in English and in Arabic. The layout test now also covers a plan with meals, its More panel and cooking with three timers running.
+- **Original record:** open. First recorded 2026-12-20 during the v5.29.0 release audit. Present in v5.28.3 with the identical measurement, so not caused by v5.29.0. Earliest affected version not yet identified.
 - **What happens:** on the `p320zoom` screen in `tools/layout.mjs` (a 320-px-wide phone with enlarged text, 246 CSS px of page width), the page is 264 px wide, so it scrolls sideways by 18 px.
 - **Failing checks:** "no sideways page scrolling", 14 of the screens visited by the `p320zoom` English run. The first failure is on `recipes-list`. Every screen after it also fails: cook, cook-step2, book, book-recipe, search-results, search-filters, occasions, holiday, contents, whats-new, update-history, update-history-older and book-continue. The same run's other checks pass, the Arabic `p320zoom` run passes, and the other 23 screen sizes pass in both languages.
 - **Run the checks:** serve the app, `node tools/layout.mjs <baseUrl> <outdir>`, then `node tools/cdp.mjs <outdir>/layout-p320zoom.json`.
