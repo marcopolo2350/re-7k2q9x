@@ -72,10 +72,10 @@
     ["كزبره", "كسبره"], ["سمك", "اسماك", "سمكه"], ["حلويات", "حلو", "حلا", "حلوي"], ["بسبوسه", "هريسه"], ["كنافه", "كنافة"], ["ملوخيه", "ملوخيا"], ["كشري", "كشاري"], ["فول", "فول مدمس"], ["محشي", "محشى", "محاشي"],
     ["فطير", "فطيره", "فطائر"], ["سلطه", "سلطات"], ["صوص", "صلصه"], ["بيض", "بيضه"], ["جبن", "جبنه"], ["زبده", "زبد"], ["سمنه", "سمن"], ["فلفل رومي", "فلفل حلو", "فليفله"], ["ليمون", "لمون"], ["موز", "موزه"]];
   const SYNM = new Map(); SYN_AR.forEach(g => { const n = g.map(x => strip(anorm(x))); n.forEach(x => SYNM.set(x, n)); });
-  let IDX = null, IDXN = 0;
+  let IDX = null, IDXN = "";
   function index() {
-    const pool = RECIPES; /* includes your own recipes */
-    if (IDX && IDXN === pool.length) return IDX;
+    const pool = RECIPES, key = pool.length + SEARCH.mineSig(); /* includes your own recipes, as they are after an edit */
+    if (IDX && IDXN === key) return IDX;
     IDX = pool.map(r => {
       const name = anorm((r.mine ? r.n : LANG.content(r.n) || "") + " " + (HAS_AR.test(r.d || "") ? (String(r.d).match(/[؀-ۿ\s]{3,}/g) || []).join(" ") : ""));
       const ing = anorm((r.i || []).map(g => r.mine ? g.item : LANG.content(g.item) || "").join(" "));
@@ -83,7 +83,7 @@
       const en = norm(r.n + " " + (r.keys || []).join(" "));
       return { r, n: name.split(" ").map(strip), i: ing.split(" ").map(strip), t: tags.split(" ").map(strip), name, en };
     });
-    IDXN = pool.length; return IDX;
+    IDXN = key; return IDX;
   }
   function arSearch(q) {
     const words = anorm(q).split(" ").filter(w => w.length > 1 && !/^(و|في|من|مع|عن|على|بدون|طريقه|عمل|وصفه|وصفات|اكله|اكلات)$/.test(w));

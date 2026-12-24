@@ -437,7 +437,7 @@ const _gHTML_d = gHTML;
 gHTML = function (qs, filt) {
   if (gFilt !== "all") { gFilt = "all"; filt = "all"; }
   const h = _gHTML_d(qs, filt);
-  const isQ = !!SEARCH.norm(qs);
+  const isQ = SEARCH.isQuery(qs);
   DS.q = qs || "";
   if (!isQ && !DS.f.occ && !DS.f.nu && !DS.chips.length && !activeFilters()) return h.replace('<h2 class="d-t">Search everything</h2>', '<h2 class="d-t">Find your next favorite</h2>').replace("<h3>Try</h3>", occStrip() + "<h3>Try</h3>");
   /* keep the non-recipe sections (chapters, pantry, plans, history, own recipes) and replace the recipe list */

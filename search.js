@@ -143,12 +143,14 @@ const SEARCH = (() => {
   const RK = () => KEY + ".recent";
   const recent = () => { try { return JSON.parse(localStorage.getItem(RK()) || "[]"); } catch (e) { return []; } };
   function remember(q) { q = String(q || "").trim(); if (q.length < 2) return; try { localStorage.setItem(RK(), JSON.stringify([q, ...recent().filter(x => x !== q)].slice(0, 8))); } catch (e) {} }
-  return { run, suggest, recent, remember, parse, norm, index, exact, clearRecent: () => { try { localStorage.removeItem(RK()); } catch (e) {} } };
+  /* Arabic has no Latin letters, so norm() alone would call it empty */
+  const isQuery = s => !!norm(s) || /[\u0621-\u064a]/.test(String(s || ""));
+  return { run, suggest, recent, remember, parse, norm, isQuery, mineSig, index, exact, clearRecent: () => { try { localStorage.removeItem(RK()); } catch (e) {} } };
 })();
 /* ---------- the search sheet (opens from every screen's header) ---------- */
 let gFilt = "all", gQ = "";
 function gHTML(qs, filt) {
-  const isQ = !!SEARCH.norm(qs);
+  const isQ = SEARCH.isQuery(qs);
   const r = isQ ? SEARCH.run(qs, filt) : null;
   const F = [["all", "All"], ["recipes", "Recipes"], ["chapters", "Chapters"], ["cuisines", "Cuisines"], ["pantry", "Pantry"], ["grocery", "Grocery"], ["plans", "Meal plan"], ["history", "Cooked"], ["mine", "Our recipes"]];
   const sug = SEARCH.suggest(qs);
