@@ -138,7 +138,7 @@ function rsCompute() {
   return withRS(() => {
     const q = String(RS.q || "").trim();
     let base;
-    if (q) { base = baseResults(q); base.list = base.list.slice(); const ids = new Set(base.list.map(r => r.id)); const mq = norm(q); rsMine().forEach(r => { if (!ids.has(r.id) && norm(r.n + " " + (r.keys || []).join(" ")).includes(mq)) base.list.push(r); }); }
+    if (q) { base = baseResults(q); base.list = base.list.slice(); const ids = new Set(base.list.map(r => r.id)); const mq = norm(q); rsMine().forEach(r => { if (!ids.has(r.id) && norm(r.n + " " + (r.keys || []).join(" ")).includes(mq) && !(base.diet && HAS.check(r, base.diet.c))) base.list.push(r); }); }
     else base = { list: rsPool(), tags: [] };
     base.list = base.list.filter(r => !(S.hidden || []).includes(r.id));
     const rf = RFX(); if (rf) rf.fix(RS.f);
@@ -222,7 +222,7 @@ function rsResults() {
 <label class="dt-sort"><span class="sr">Sort</span><select class="inp" data-ch="rSort" aria-label="Sort recipes">${opt("rel", RS.sort, "Most relevant")}${opt("alpha", RS.sort, "A to Z")}${opt("quick", RS.sort, "Cooking time")}${opt("new", RS.sort, "Newest additions")}${opt("pantry", RS.sort, "Best pantry match")}${opt("fewest", RS.sort, "Fewest ingredients")}${opt("steps", RS.sort, "Fewest steps")}${opt("rated", RS.sort, "Highest rated by you")}${opt("cooked", RS.sort, "Most cooked")}${opt("za", RS.sort, "Z to A")}</select></label>
 <span class="rs-view" role="group" aria-label="Layout"><button class="rs-vb${RS.view === "grid" ? " on" : ""}" data-a="rView" data-v="grid" aria-pressed="${RS.view === "grid"}" aria-label="Large photos">${ic("grid")}</button><button class="rs-vb${RS.view === "list" ? " on" : ""}" data-a="rView" data-v="list" aria-pressed="${RS.view === "list"}" aria-label="List">${ic("list")}</button></span></div>
 ${RFOPEN ? rsFilters(base, pool) : ""}
-<p class="mut small dt-count rs-count" aria-live="polite">${rsCount(n, shown)}</p>${rfOn ? rf.notes(RLAST) : ""}
+<p class="mut small dt-count rs-count" aria-live="polite">${rsCount(n, shown)}</p>${base.diet ? HAS.note(base.diet) : ""}${rfOn ? rf.notes(RLAST) : ""}
 <div class="${RS.view === "list" ? "dt-list" : "rg-grid"}" id="rsList">${L.slice(0, shown).map((r, i) => rsCard(r, i + 1)).join("")}</div>
 ${n > shown ? `<button class="btn ghost full dt-more" data-a="rMore" id="rsMore">Load more recipes<small>${n - shown} more recipe${n - shown === 1 ? "" : "s"} available</small></button>` : ""}
 ${!n ? `<div class="empty">Nothing matches all of these. <button class="link" data-a="rFiltReset">Clear filters</button>${q ? `<br><a class="tt-alt" href="${esc(TKX.discover(q))}" target="_blank" rel="noopener noreferrer">Find “${esc(q)}” on TikTok</a>` : ""}</div>` : ""}`;

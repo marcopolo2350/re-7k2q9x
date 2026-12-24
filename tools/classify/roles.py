@@ -55,7 +55,7 @@ def classify(r):
     """Returns dict group -> {subs, role, grams, why}, plus flavour-only set."""
     per = {}; flav = set(); mm = rules.savoury(r)
     for q, u, item, note in r["i"]:
-        hits, f = line_hits(item, note, mm); flav |= f
+        hits, f = line_hits(rules.uncured(item), note, mm); flav |= f
         opt = bool(OPTIONAL.search(re.sub(r"\(optional:[^)]*\)", " ", norm(item + " " + (note or "")))))   # "(optional: tripe, liver)" lists extras; the line itself is not optional
         for g, s in hits:
             d = per.setdefault(g, {"subs": set(), "g": 0.0, "known": False, "allopt": True, "lines": 0, "garn": True})

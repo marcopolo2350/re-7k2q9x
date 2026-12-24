@@ -215,8 +215,7 @@ const ORG = (() => {
       chapter: CHN[p.ch].n, section: p.sub, cuisine: r.cu || (r.mine ? "Our own" : "American"),
       main: pr.length ? { chicken: "Chicken & poultry", seafood: "Fish & seafood", beef: "Beef", lamb: "Lamb", pork: "Pork" }[pr[0]] : (place(r).ch === "desserts" ? "Sweet" : "Vegetables, beans & grains"),
       meal: MEAL(r), time: timeOf(r), method: METH.filter(([, f]) => { try { return f(r); } catch (e) { return false; } }).map(x => x[0]),
-      equipment: reqEqS(r), moods: MOODS.filter(([, f]) => f(r)).map(x => x[0]), difficulty: r.df || "",
-      diet: [!pr.length && !/\b(gelatin|lard|anchov|fish sauce|chicken broth|beef broth|chicken stock|beef stock|bone broth)\b/i.test((r.keys || []).join(" ")) ? "Vegetarian*" : "", typeof dairy === "function" && !dairy(r) ? "Dairy-free*" : "", typeof gluten === "function" && !gluten(r) ? "Gluten-free*" : ""].filter(Boolean)
+      equipment: reqEqS(r), moods: MOODS.filter(([, f]) => f(r)).map(x => x[0]), difficulty: r.df || ""
     };
   }
   /* ---------- the book: chapters -> sections -> recipe ids, in reading order ---------- */

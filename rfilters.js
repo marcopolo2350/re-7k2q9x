@@ -11,7 +11,8 @@
         the ones that match every other choice are counted and can be shown apart, without a dish type.
      2. A recipe you added yourself gets its dish type from the Type you chose. Its protein and diet are read from its own
         ingredient lines with the same rules as the library (tools/classify/own.js). If that cannot settle the question,
-        it is never listed as matching: it is shown apart as "Not yet checked".
+        it is never listed as matching: it is shown apart as "Not yet checked". The same goes for a library recipe that
+        may contain eggs, dairy, gluten or nuts when one of those is left out.
      3. The older "Dish type" and "Main ingredient" lists are replaced on this tab only. The finer chips (cookies, pasta,
         holidays...), the Breakfast / Lunch / Dinner row and every other filter work as before. */
 "use strict";
@@ -21,7 +22,8 @@ const RF = (function () {
   const ROLES = [["main", "طبق رئيسي"], ["dessert", "حلويات"], ["soup", "شوربة"], ["side", "طبق جانبي"], ["salad", "سلطة"], ["bread", "خبز"], ["appetizer", "مقبلات"], ["condiment", "صلصات وتغميسات"], ["drink", "مشروبات"], ["snack", "وجبة خفيفة"], ["component", "أساسيات"]];
   const PROT = [["chicken", "Chicken", "دجاج"], ["beef", "Beef", "لحم بقري"], ["beef:steak", "Steak", "ستيك"], ["pork", "Pork", "لحم خنزير"], ["lamb & goat", "Lamb & goat", "ضأن وماعز"], ["turkey", "Turkey", "ديك رومي"], ["duck & other poultry", "Duck & other poultry", "بط وطيور أخرى"], ["fish", "Fish", "سمك"], ["shellfish", "Shellfish", "قشريات ومحار"]];
   const DIET = [["vegetarian", "Vegetarian", "نباتي"], ["vegan", "Vegan", "نباتي صِرف"]];
-  const EXCL = [["seafood", "Seafood", "مأكولات بحرية"], ["fish", "Fish", "سمك"], ["shellfish", "Shellfish", "قشريات ومحار"], ["chicken", "Chicken", "دجاج"], ["turkey", "Turkey", "ديك رومي"], ["duck & other poultry", "Duck & other poultry", "بط وطيور أخرى"], ["beef", "Beef", "لحم بقري"], ["pork", "Pork", "لحم خنزير"], ["lamb & goat", "Lamb & goat", "ضأن وماعز"], ["eggs", "Eggs", "بيض"], ["dairy", "Dairy", "ألبان"]];
+  const EXCL = [["seafood", "Seafood", "مأكولات بحرية"], ["fish", "Fish", "سمك"], ["shellfish", "Shellfish", "قشريات ومحار"], ["chicken", "Chicken", "دجاج"], ["turkey", "Turkey", "ديك رومي"], ["duck & other poultry", "Duck & other poultry", "بط وطيور أخرى"], ["beef", "Beef", "لحم بقري"], ["pork", "Pork", "لحم خنزير"], ["lamb & goat", "Lamb & goat", "ضأن وماعز"], ["eggs", "Eggs", "بيض"], ["dairy", "Dairy", "ألبان"], ["gluten", "Gluten", "غلوتين"], ["nuts", "Nuts", "مكسرات"]];
+  const BYLIST = ["eggs", "dairy", "gluten", "nuts"];     /* these have a "may contain" answer: see contains.js */
   const roleName = k => { const x = ROLES.find(r => r[0] === k); return x ? T(RFILTER.ROLE_NAMES[k], x[1]) : k; };
   /* choices saved by the older lists on this tab, carried over once */
   const OLD_COURSE = { desserts: "dessert", breads: "bread", soups: "soup", salads: "salad", mains: "main", sides: "side", appetizers: "appetizer", drinks: "drink", sauces: "condiment", snacks: "snack" };
@@ -38,7 +40,7 @@ const RF = (function () {
   }
   function eng() {
     if (!ENG && typeof RFILTER !== "undefined" && typeof RCLASS !== "undefined" && typeof RDISH !== "undefined") {
-      try { ENG = RFILTER.create({ protein: RCLASS.r, dish: RDISH.r }, { hasTag, isFav, pantry: pstat, ownRow, timeOk: tFits }); } catch (e) { ENG = null; }
+      try { ENG = RFILTER.create({ protein: RCLASS.r, codes: RCLASS.a, dish: RDISH.r }, { hasTag, isFav, pantry: pstat, ownRow, timeOk: tFits }); } catch (e) { ENG = null; }
     }
     return ENG;
   }
@@ -78,7 +80,7 @@ const RF = (function () {
   /* the parts added to the Filters panel: "leave out" first, the two short lists and the plain-words note last */
   function panelTop(f) {
     if (!eng()) return "";
-    return `<div class="rf-grp" data-noi18n><span class="rf-lab">${T("Leave out", "بدون")}</span><div class="rf-chips" role="group" aria-label="${T("Leave out", "بدون")}">${EXCL.map(([k, en, ar]) => chip("rExcl", k, T(en, ar), f.excl.includes(k))).join("")}</div><span class="rf-hint">${T("Removes a recipe that has it anywhere, even as a stock or a sauce.", "يستبعد أي وصفة تحتوي عليه بأي شكل، حتى لو كان مرقًا أو صلصة.")}</span></div>`;
+    return `<div class="rf-grp" data-noi18n><span class="rf-lab">${T("Leave out", "بدون")}</span><div class="rf-chips" role="group" aria-label="${T("Leave out", "بدون")}">${EXCL.map(([k, en, ar]) => chip("rExcl", k, T(en, ar), f.excl.includes(k))).join("")}</div><span class="rf-hint">${T("Removes a recipe that has it anywhere, even as a stock or a sauce.", "يستبعد أي وصفة تحتوي عليه بأي شكل، حتى لو كان مرقًا أو صلصة.")} ${T("Goes by the ingredient list and steps. Not an allergy check.", "يعتمد على قائمة المكوّنات والخطوات، وليس فحصًا للحساسية.")}</span></div>`;
   }
   function panel(pool, f) {
     const e = eng(); if (!e) return "";
@@ -91,21 +93,34 @@ const RF = (function () {
       `Dish type, protein and “leave out” come from an automatic reading of each recipe's title and ingredients. Samples were checked, but nobody has read every recipe one by one. ${heldAll} recipes are not sorted by dish type yet: they stay in search and in the full list, and never appear under a dish type. The stew and breakfast lists are short and miss some recipes; search finds those.`,
       `نوع الطبق والبروتين وخيارات «بدون» مأخوذة من قراءة آلية لعنوان كل وصفة ومكوّناتها. رُوجعت عيّنات منها، لكن لم يقرأ أحدٌ كل وصفة على حدة. هناك ${heldAll} وصفة لم يُحدَّد نوع طبقها بعد: تبقى في البحث وفي القائمة الكاملة، ولا تظهر تحت أي نوع طبق. قائمتا اليخنات والفطور قصيرتان وقد تنقصهما بعض الوصفات، والبحث يجدها.`)}</p>`;
   }
+  /* What is said about recipes the choice could not be settled for. Your own recipes alone: their ingredients. Otherwise library
+     recipes are among them: something in them may contain what was left out. Used by the Recipes tab and the planner. */
+  function uncheckedLine(L, open) {
+    const n = L.length, one = n === 1;
+    if (L.every(r => r.mine)) return open ? T(
+      `${one ? "This recipe of yours matches" : "These " + n + " recipes of yours match"} your other choices, but the ingredients as written do not settle this one. Nothing is assumed about ${one ? "it" : "them"}.`,
+      `${one ? "وصفتك هذه تطابق" : "وصفاتك هذه (" + n + ") تطابق"} اختياراتك الأخرى، لكن المكوّنات كما كُتبت لا تحسم هذا الاختيار. لا نفترض عنها شيئًا.`)
+      : T(`${n} of your own recipes could not be settled from ${one ? "its" : "their"} ingredients.`, `${one ? "وصفة واحدة من وصفاتك" : n + " من وصفاتك"} لم تحسم مكوّناتها هذا الاختيار.`);
+    return open ? T(
+      `${one ? "This recipe matches" : "These " + n + " recipes match"} your other choices, but ${one ? "it" : "each"} may contain something you left out: a product that varies by brand, something suggested for serving, or an unclear line. Read ${one ? "it" : "them"} before you cook.`,
+      `${one ? "هذه الوصفة تطابق" : "هذه الوصفات (" + n + ") تطابق"} اختياراتك الأخرى، لكنها قد تحتوي على شيء استبعدته: منتج يختلف حسب الماركة، أو إضافة مقترحة عند التقديم، أو سطر غير واضح. اقرأها قبل الطبخ.`)
+      : T(`${n} more recipe${one ? "" : "s"} may contain something you left out, so ${one ? "it is" : "they are"} not listed.`, `${one ? "وصفة أخرى قد تحتوي" : n + " وصفة أخرى قد تحتوي"} على شيء استبعدته، لذلك لا تظهر هنا.`);
+  }
+  const listLine = f => arr(f.excl).some(k => BYLIST.includes(k)) ? `<p class="rf-note" data-noi18n>${T("Left out by the ingredient list and steps only. This is not an allergy check: read the labels.", "الاستبعاد يعتمد على قائمة المكوّنات والخطوات فقط، وليس فحصًا للحساسية: اقرأ الملصقات.")}</p>` : "";
   /* the lines under the result count: recipes that match everything else but cannot be listed as matching */
   function notes(res) {
     const h = res.held.length, u = res.unchecked.length, show = res.show;
-    if (!h && !u && !show) return "";
+    const about = typeof RS !== "undefined" ? listLine(RS.f) : "";
+    if (!h && !u && !show) return about;
     const back = `<button class="link" data-a="rShow" data-k="">${T("Back to results", "العودة إلى النتائج")}</button>`;
     if (show === "held") return `<p class="rf-note on" data-noi18n role="status">${T(
       `${h === 1 ? "This recipe matches" : "These " + h + " recipes match"} your other choices. ${h === 1 ? "Its" : "Their"} dish type has not been confirmed yet, so ${h === 1 ? "it is" : "they are"} not listed under a dish type.`,
       `${h === 1 ? "هذه الوصفة تطابق" : "هذه الوصفات (" + h + ") تطابق"} اختياراتك الأخرى. نوع الطبق لم يُؤكَّد بعد، لذلك لا تظهر تحت أي نوع طبق.`)} ${back}</p>`;
-    if (show === "unchecked") return `<p class="rf-note on" data-noi18n role="status"><b>${T("Not yet checked.", "لم يتم التحقق بعد.")}</b> ${T(
-      `${u === 1 ? "This recipe of yours matches" : "These " + u + " recipes of yours match"} your other choices, but the ingredients as written do not settle this one. Nothing is assumed about ${u === 1 ? "it" : "them"}.`,
-      `${u === 1 ? "وصفتك هذه تطابق" : "وصفاتك هذه (" + u + ") تطابق"} اختياراتك الأخرى، لكن المكوّنات كما كُتبت لا تحسم هذا الاختيار. لا نفترض عنها شيئًا.`)} ${back}</p>`;
+    if (show === "unchecked") return `<p class="rf-note on" data-noi18n role="status"><b>${T("Not yet checked.", "لم يتم التحقق بعد.")}</b> ${uncheckedLine(res.unchecked, true)} ${back}</p>`;
     let out = "";
     if (h) out += `<p class="rf-note" data-noi18n>${T(`${h} more recipe${h === 1 ? " matches" : "s match"} your other choices but ${h === 1 ? "is" : "are"} not sorted by dish type yet.`, `${h === 1 ? "وصفة أخرى تطابق" : h + " وصفة أخرى تطابق"} اختياراتك الأخرى لكن لم يُحدَّد نوع طبقها بعد.`)} <button class="link" data-a="rShow" data-k="held">${T(h === 1 ? "Show it" : "Show them", h === 1 ? "اعرضها" : "اعرضها")}</button></p>`;
-    if (u) out += `<p class="rf-note" data-noi18n><b>${T("Not yet checked:", "لم يتم التحقق بعد:")}</b> ${T(`${u} of your own recipes could not be settled from ${u === 1 ? "its" : "their"} ingredients.`, `${u === 1 ? "وصفة واحدة من وصفاتك" : u + " من وصفاتك"} لم تحسم مكوّناتها هذا الاختيار.`)} <button class="link" data-a="rShow" data-k="unchecked">${T(u === 1 ? "Show it" : "Show them", "اعرضها")}</button></p>`;
-    return out;
+    if (u) out += `<p class="rf-note" data-noi18n><b>${T("Not yet checked:", "لم يتم التحقق بعد:")}</b> ${uncheckedLine(res.unchecked)} <button class="link" data-a="rShow" data-k="unchecked">${T(u === 1 ? "Show it" : "Show them", "اعرضها")}</button></p>`;
+    return about + out;
   }
 
   /* ---- what a card on this tab says about dish type: the table's answer, or nothing for a held recipe ---- */
@@ -132,7 +147,7 @@ const RF = (function () {
   };
   function raw(fn) { RAW++; try { return fn(); } finally { RAW--; } }
 
-  return { eng, fix, on, chosen, inPanel, apply, second, rows, panel, panelTop, notes, wrap, raw, ownRow, ROLES, PROT, DIET, EXCL };
+  return { uncheckedLine, listLine, eng, fix, on, chosen, inPanel, apply, second, rows, panel, panelTop, notes, wrap, raw, ownRow, ROLES, PROT, DIET, EXCL };
 })();
 
 /* ---- taps ---- */

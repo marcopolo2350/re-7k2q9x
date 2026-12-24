@@ -11,7 +11,7 @@ No test is skipped.
 """
 import json, os, subprocess, sys, unittest
 HERE = os.path.dirname(os.path.abspath(__file__)); APP = os.path.dirname(os.path.dirname(HERE)); sys.path.insert(0, HERE)
-import build, build_dish, gen_own
+import build, build_dish, diet, gen_own
 P = build_dish.P
 if not os.path.exists(P(".input/recipes.json")): sys.exit("tools/classify/.input/recipes.json is missing: run tools/classify/export.py first (no test is skipped)")
 RECS = json.load(open(P(".input/recipes.json"), encoding="utf8"))
@@ -32,6 +32,7 @@ JS = run_own()
 
 def python_row(r):
     c = build.compact(build.finish(build.classify_recipe(r))); c.pop("rev", None)
+    c["a"] = diet.encode(diet.states(r))
     if c.get("flag"): c["flag"] = "1"
     return c
 

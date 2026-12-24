@@ -35,7 +35,7 @@ _OWN = [("soup", "Own chicken soup", [[1, "lb", "chicken thighs", ""], [2, "", "
         ("light", "Own pasta", [[8, "oz", "spaghetti", ""], [1, "cup", "parmesan", ""]])]            # rennet cheese: vegetarian withheld
 OWN = [{"id": 1001 + k, "n": n, "mine": True, "c": c, "t": 20 + 5 * k, "s": 4, "tags": [], "i": i, "st": ["Cook it."]} for k, (c, n, i) in enumerate(_OWN)]
 import build
-OWNROWS = {o["id"]: (build.compact(build.finish(build.classify_recipe(o))) if o["i"] else None) for o in OWN}   # the Python rules themselves
+OWNROWS = {o["id"]: (build.own_row(o) if o["i"] else None) for o in OWN}   # the Python rules themselves
 STRAY = [{"id": 999999, "n": "Not in the tables", "t": 10, "tags": []}]     # cannot happen today; must never be shown under a claim
 FAV = IDS[::37][:60] + [1002, 1008]
 ALL = RECS + OWN + STRAY + RECS[:25]                                         # the last part repeats 25 recipes on purpose
@@ -169,7 +169,11 @@ class B_Rules(unittest.TestCase):
         self.assertEqual(run({"protein": ["beef"]})["u"], [I["Own nothing written"]])
         self.assertIn(I["Own brownies"], run({"diet": ["vegan"]})["u"]); self.assertNotIn(I["Own brownies"], run({"diet": ["vegan"]})["l"])     # chocolate: label not known
         self.assertNotIn(I["Own pasta"], run({"exclude": ["dairy"]})["u"])                                                                 # parmesan is dairy: settled
-        self.assertEqual(run({"roles": ["soup"], "exclude": ["eggs"]})["u"], [I["Own pot"]])
+        u = run({"roles": ["soup"], "exclude": ["eggs"]})["u"]                             # own recipes: only the pot. Library recipes here are the ones that may contain eggs (since 2026-12-24)
+        self.assertEqual([i for i in u if 1001 <= i < 2000], [I["Own pot"]])
+        codes = FR.load_codes(PROT); self.assertTrue([i for i in u if i in codes])
+        for i in u:
+            if i in codes: self.assertEqual(codes[i]["eggs"], "may", i)
         for e, c in zip(EXPECT, CASES):                                                   # nothing is "not yet checked" unless a protein, diet or exclude choice is on
             if not (c["sel"].get("protein") or c["sel"].get("diet") or c["sel"].get("exclude")): self.assertEqual(e["u"], [], c)
     def test_a_recipe_missing_from_the_tables_is_never_shown_under_a_claim(self):
@@ -180,8 +184,8 @@ class B_Rules(unittest.TestCase):
         for sel in ({"protein": ["chicken"], "exclude": ["chicken"]}, {"protein": ["chicken"], "diet": ["vegan"]}, {"roles": ["drink"], "protein": ["beef"], "stew": True}):
             r = run(sel); self.assertEqual(r["l"], [], sel)
     def test_unknown_saved_values_are_ignored_and_reported(self):
-        r = run({"roles": ["brunch"], "protein": ["tofu"], "diet": ["keto"], "exclude": ["gluten"], "course": "mains", "mn": "chicken"})
-        self.assertEqual(r["l"], run({})["l"]); self.assertEqual(sorted(r["g"]), ["diet:keto", "exclude:gluten", "protein:tofu", "roles:brunch"])
+        r = run({"roles": ["brunch"], "protein": ["tofu"], "diet": ["keto"], "exclude": ["wheat"], "course": "mains", "mn": "chicken"})
+        self.assertEqual(r["l"], run({})["l"]); self.assertEqual(sorted(r["g"]), ["diet:keto", "exclude:wheat", "protein:tofu", "roles:brunch"])
     def test_named_examples_follow_from_the_tables(self):
         t = {x["id"]: x["t"] for x in RECS}
         role = lambda i, x: not DISH[i].get("rev") and (DISH[i]["p"] == x or x in DISH[i].get("a", []))

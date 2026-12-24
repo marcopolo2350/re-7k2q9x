@@ -1,11 +1,13 @@
 /* Rose's EATS: reading the ingredients of a recipe the user typed in (Stage 3c).
    The library's 5,306 recipes are classified ahead of time (classes.js). A recipe the user adds is not in that table,
    so this file applies the same Stage 1 rules to it in the app: the patterns come from ownrules.js (generated from
-   rules.py / roles.py / build.py) and the logic below follows those three files line by line. test_own.py runs this
+   rules.py / roles.py / build.py / diet.py) and the logic below follows those files line by line. test_own.py runs this
    file on every library recipe and compares the answer with the Python.
 
-   ROWN.classify(r) returns a row shaped like a classes.js row, or null when this browser cannot run the patterns or
-   the recipe has no ingredient lines. null always means "not checked": nothing is ever assumed. */
+   ROWN.classify(r) returns a row shaped like a classes.js row (with its gluten/dairy/eggs/nuts code in a), or null when this browser cannot run the patterns or
+   the recipe has no ingredient lines. null always means "not checked": nothing is ever assumed.
+   ROWN.known, when set, is a function that says whether an ingredient line names any food the library knows. A line that
+   names none ("the usual stuff") cannot be read, so the recipe is never called vegetarian or free of anything. */
 (function (root) {
   "use strict";
   const D = root.ROWN_RULES || (typeof require === "function" ? require("./ownrules.js") : null);
@@ -33,13 +35,15 @@
   let READY = null;
   function ready() {
     if (READY !== null) return READY;
-    try { if (!D) throw new Error("no rules"); [D.FLAVOR, D.FLAVOR2, D.NOTMEAT, D.NONDAIRY, D.LISTBROTH, D.STEAKOF, D.STEP_FLAV, D.DESCRIPTOR].forEach(p => rx(p)); D.RULES.forEach(x => rx(x[2])); D.PACK_VEG.concat(D.PACK_VEGAN).forEach(x => rx(x[0])); READY = true; } catch (e) { READY = false; }
+    try { if (!D) throw new Error("no rules"); [D.FLAVOR, D.FLAVOR2, D.NOTMEAT, D.NONDAIRY, D.LISTBROTH, D.STEAKOF, D.STEP_FLAV, D.DESCRIPTOR, D.CURED, D.CUREDWORD, D.DIET.NEGATED, D.DIET.SERVE, D.DIET.SENTENCE, D.DIET.NOTE_LABEL, D.DIET.NOTE_SEG, D.DIET.NOTE_FOR, D.DIET.NOTE_THE].forEach(p => rx(p)); D.RULES.forEach(x => rx(x[2])); D.PACK_VEG.concat(D.PACK_VEGAN).forEach(x => rx(x[0])); ["FREE", "OPEN", "YES", "MAY", "STEPNOT", "STEPYES", "STEPMAY", "TITLENOT", "TITLEYES"].forEach(n => D.DIET[n].forEach(p => rx(p))); READY = true; } catch (e) { READY = false; api.error = e; }
     return READY;
   }
 
   /* ---- rules.py ---- */
   const OTHERFLESH = () => new Set(D.OTHERFLESH);
   function savoury(r) { let n = 0; for (const x of r.i) { const t = norm(line(x)[2]); if (search(D.SAVOURY, t) && !t.includes("mincemeat")) n++; } return n >= 2; }
+  const uncured = item => { const t = norm(item); return rx(D.CURED).test(t) ? sub(D.CURED, a => a[1] + " cured", t) : t; };
+  const noPorkCured = r => r.i.some(x => search(D.CURED, norm(x[2]))) && !r.i.some(x => lineHits(uncured(x[2]), x[3], false)[0].some(h => h[0] === "pork"));
   function lineHits(item, note, meatMince) {
     let t = norm(item);
     for (const [p, to] of D.REWRITE) t = sub(p, /^\\(\d)$/.test(to) ? a => a[+to[1]] : to, t);
@@ -65,7 +69,7 @@
     if (groups.has("unspecified meat") && [...groups].some(g => g !== "unspecified meat" && (D.MEATGROUPS.includes(g) || D.SEAGROUPS.includes(g)))) for (const [k, h] of [...hits]) if (h[0] === "unspecified meat") hits.delete(k);
     return [[...hits.values()], flav];
   }
-  function nameHits(r) { const [h] = lineHits(r.n, "", false); return new Set(h.map(x => x[0])); }
+  function nameHits(r) { const [h] = lineHits(noPorkCured(r) ? sub(D.CUREDWORD, " ", norm(r.n)) : r.n, "", false); return new Set(h.map(x => x[0])); }
   const flavGroup = w => Object.prototype.hasOwnProperty.call(D.FLAVGROUP, w) ? D.FLAVGROUP[w] : "other animal product";
   function stepFlavour(step) {
     let t = norm(step); t = sub(D.NOTMEAT, " ", t); const out = [];
@@ -125,7 +129,7 @@
     const per = new Map(), flav = new Set(), mm = savoury(r), garnish = new Set(D.GARNISH_SUBS), FLESH = new Set(D.FLESH);
     for (const x of r.i) {
       const [q, u, item, note] = line(x);
-      const [hits, f] = lineHits(item, note, mm); f.forEach(w => flav.add(w));
+      const [hits, f] = lineHits(uncured(item), note, mm); f.forEach(w => flav.add(w));
       const opt = !!search(D.OPTIONAL, sub("\\(optional:[^)]*\\)", " ", norm(String(item == null ? "" : item) + " " + (note || ""))));
       for (const [g, s] of hits) {
         let d = per.get(g); if (!d) { d = { subs: new Set(), g: 0, known: false, allopt: true, lines: 0, garn: true }; per.set(g, d); }
@@ -151,10 +155,57 @@
     return [per, flav];
   }
 
+  /* ---- diet.py: gluten, dairy, eggs, nuts ---- */
+  const T = () => D.DIET;
+  const negated = t => sub(T().NEGWORD, " ", sub(T().NEGATED, "\u0001", t));
+  function noteText(note) {
+    const d = T(); let t = rx(d.NOTE_LABEL).exec(norm(note)) ? norm(note).replace(rx(d.NOTE_LABEL), " ") : norm(note);
+    t = sub(d.NOTE_SEG, a => a[1] || "", t); t = sub(d.NOTE_FOR, " ", t); return sub(d.NOTE_THE, " ", t);
+  }
+  function lineText(item, note) { const n = note ? noteText(note) : ""; return negated(norm(item) + (n.trim() ? ", " + n : "")); }
+  function lineState(k, text) {
+    const d = T(), t = sub(d.FREE[k], " ", text), o = sub(d.OPEN[k], " ", t);
+    return search(d.YES[k], o) ? 2 : (o !== t || search(d.MAY[k], o)) ? 1 : 0;
+  }
+  function stepHeads(k, lines, title) {
+    const d = T(), key = d.KEYS[k], out = new Set();
+    for (const t of lines) for (const m of finditer(d.FREE[k], t)) for (const h of d.HEADS[k]) if (search("\\b" + h + "\\b", m[0])) out.add(h);
+    const hs = [...out];
+    if (key === "g" && !out.has("flour") && lines.some(t => search(d.PLANT_FLOUR, t))) hs.push("flour");
+    for (const h of d.OWN_NAME[k]) if (!hs.includes(h) && search("\\b" + h + "\\b", title)) hs.push(h);
+    return hs.sort((a, b) => b.length - a.length || (a < b ? -1 : 1));
+  }
+  function stepState(k, steps, hs, lines) {
+    const d = T(); let best = 0;
+    const plant = d.KEYS[k] === "d" && !hs.includes("milk") && lines.some(t => search(d.PLANT_MILK, t)), hx = hs.length ? "\\b(?:" + hs.join("|") + ")\\b" : "";
+    for (const st of steps) {
+      let t = sub(d.STEPNOT[k], " ", sub(d.FREE[k], " ", norm(st))); if (hx) t = sub(hx, " ", t);
+      for (const s of t.split(rx(d.SENTENCE))) {
+        let s2 = negated(s);
+        if (plant) { const s3 = sub("\\bmilk\\b", " ", s2); if (s3 !== s2) best = 1; s2 = s3; }
+        if (search(d.STEPYES[k], s2)) { if (!search(d.SERVE, s2)) return 2; best = 1; }
+        else if (search(d.STEPMAY[k], s2)) best = 1;
+      }
+    }
+    return best;
+  }
+  /* The class code of one recipe: a character, as in classes.js. blind: a line could not be read. */
+  function dietCode(r, blind) {
+    const d = T(), lines = r.i.map(x => lineText(String(x[2]).replace(/^\s*goats\s*$/i, "goat cheese"), x[3])), title = norm(r.n); let v = 0;
+    d.KEYS.forEach((key, k) => {
+      let s = Math.max(0, ...lines.map(t => lineState(k, t)));
+      if (s < 2) s = Math.max(s, stepState(k, r.stHeld || r.st, stepHeads(k, lines, title), lines));
+      if (s === 0 && (blind || search(d.TITLEYES[k], sub(d.FREE[k], " ", sub(d.TITLENOT[k], " ", title))))) s = 1;
+      v = v * 3 + s;
+    });
+    return v;
+  }
+  const codeChar = v => { const c = String.fromCharCode(D.DIET.CODE0 + v); return c === "\\" ? "~" : c; };
+
   /* ---- build.py: classify_recipe + finish ---- */
   function classify(r0) {
     if (!r0 || !ready()) return null;
-    const r = { n: String(r0.n || ""), s: r0.s, i: (r0.i || []).map(line).map(x => [x[0], x[1], String(x[2] == null ? "" : x[2]), x[3] == null ? "" : String(x[3])]).filter(x => x[2] !== "(no ingredients)"), st: r0.st || [] };
+    const r = { n: String(r0.n || ""), s: r0.s, i: (r0.i || []).map(line).map(x => [x[0], x[1], String(x[2] == null ? "" : x[2]), x[3] == null ? "" : String(x[3])]).filter(x => x[2] !== "(no ingredients)"), st: r0.stHeld || r0.st || [] };
     if (!r.i.length) return null;
     try {
       const [per, flav] = roles(r);
@@ -162,37 +213,38 @@
       const minor = D.FLESH.filter(g => per.has(g) && per.get(g).role === "minor").sort();
       const fl = [...new Set([...flav].map(flavGroup))].filter(g => !main.includes(g) && !minor.includes(g)).sort();
       const subs = {}; main.concat(minor).forEach(g => subs[g] = [...per.get(g).subs].sort());
-      const eggs = per.has("eggs"), dairy = per.has("dairy");
+      const bad = r.i.filter(x => unreadable(x[2]) || (api.known && !api.known(x[2])));
+      const code = dietCode(r, bad.length > 0), dv = Math.floor(code / 9) % 3, ev = Math.floor(code / 3) % 3, eggs = ev === 2, dairy = dv === 2;
       const honey = r.i.some(x => { const t = norm(x[2]); return search("\\bhoney\\b", t) && !search("honeydew|honeycomb candy|black honey|asal eswed", t); });
       const present = new Set([...main, ...minor, ...fl]), FLESH = new Set(D.FLESH), NOFLAG = new Set(D.NOFLAG);
       const named = [...nameHits(r)].filter(g => FLESH.has(g) && !NOFLAG.has(g) && !present.has(g));
       const sav = savoury(r);
-      let stepg = new Set();
-      for (let st of r.st) { if (main.length) st = sub("(?<!beef )\\bsteaks?\\b", " ", String(st), "i"); const [h] = lineHits(st, "", sav); h.forEach(x => { if (FLESH.has(x[0])) stepg.add(x[0]); }); }
+      let stepg = new Set(); const notPork = noPorkCured(r);
+      for (let st of r.st) { if (main.length) st = sub("(?<!beef )\\bsteaks?\\b", " ", String(st), "i"); if (notPork) st = sub(D.CUREDWORD, " ", norm(st)); const [h] = lineHits(st, "", sav); h.forEach(x => { if (FLESH.has(x[0])) stepg.add(x[0]); }); }
       stepg = [...stepg].filter(g => !present.has(g) && !NOFLAG.has(g)).sort();
       const stepf = new Map();
       for (const st of r.st) for (const [w, g] of stepFlavour(st)) { if (present.has(g) || stepg.includes(g)) continue; if (g === "other animal product" && present.size) continue; if (!stepf.has(g)) stepf.set(g, w); }
-      const bad = r.i.filter(x => unreadable(x[2]));
       const stock = r.i.some(x => { const t = norm(x[2]); return search(D.UNSPEC_STOCK, t) && !search(D.STOCK_SOURCE, t); });
       const [vegq, veganq] = packaged(r);
       const flag = !!(named.length || stepg.length || stepf.size || bad.length || (stock && !(main.length || minor.length)) || (vegq.length && !(main.length || minor.length || fl.length)));
       const animal = main.length || minor.length || fl.length;
-      const veg = !animal && !flag, plain = veg && !eggs && !dairy && !honey;
+      const veg = !animal && !flag, plain = veg && !eggs && !dairy && !honey, vegan = plain && !dv && !ev;
       const o = {};
       if (main.length) o.m = main; if (minor.length) o.n = minor; if (fl.length) o.f = fl;
       const fg = [...new Set([...named, ...stepg, ...stepf.keys()])].sort(); if (fg.length) o.fg = fg;
       if (Object.keys(subs).length) o.s = subs;
       if (eggs) o.e = 1; if (dairy) o.d = 1; if (honey) o.h = 1;
-      if (veg) o.veg = 1; if (plain && !veganq.length) o.vegan = 1;
+      if (veg) o.veg = 1; if (vegan && !veganq.length) o.vegan = 1;
       if (flag) o.flag = "1";
       /* u: an ingredient could not be identified at all (a line with no name on it, or a stock with no source). Only then is
          "this recipe does not contain X" left open; the other reasons for a flag concern vegetarian and vegan only. */
       if (bad.length || (stock && !(main.length || minor.length))) o.u = 1;
       if (plain && veganq.length) o.vq = veganq;
+      o.a = codeChar(code);
       return o;
     } catch (e) { return null; }
   }
-  const api = { classify, ready };
+  const api = { classify, ready, known: null };
   root.ROWN = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

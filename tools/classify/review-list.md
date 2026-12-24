@@ -340,7 +340,7 @@ To settle one, add it to corrections.json with what it really contains and "revi
 
 # Vegetarian recipes where vegan is withheld (generated)
 
-27 recipes use a packaged product that often contains milk or egg. They stay vegetarian; none is labelled vegan until the product is checked.
+28 recipes use a packaged product that often contains milk or egg. They stay vegetarian; none is labelled vegan until the product is checked.
 To settle one, add it to corrections.json with "vq": [] (and "d" or "e": true if the product does contain milk or egg), then rebuild.
 
 | id | Recipe | Product |
@@ -367,6 +367,7 @@ To settle one, add it to corrections.json with "vq": [] (and "d" or "e": true if
 | 201890 | Rum Balls | cookies, wafers or biscuits |
 | 202128 | Spring Onion Spelt Spread | margarine or whipped topping |
 | 202387 | Vanilla Coconut Caramel | margarine or whipped topping |
+| 202473 | Yogurt Cupcakes | chocolate or candy |
 | 210454 | Vegan Tortellini One-Pot | filled or enriched pasta and bread |
 | 210634 | Gnocchi with Cranberry Tomato Sauce | filled or enriched pasta and bread |
 | 210874 | Grilled Chocolate Bananas | chocolate or candy |

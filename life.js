@@ -256,8 +256,10 @@ A.lColDel = el => { const c = S.cols.find(x => x.id === el.dataset.c); confirmDl
 /* ================= recommender ================= */
 const MOODS = [["cozy", "Cozy"], ["comfort", "Comfort food"], ["light", "Something light"], ["spicy", "Spicy"], ["cheesy", "Cheesy"], ["fresh", "Fresh"], ["takeout", "Takeout-style"], ["sweet", "Sweet"]];
 const moodOk = { cozy: r => r.cz >= 8 || ["soup", "comfort"].includes(r.c), comfort: r => r.c === "comfort" || r.cz >= 9, light: r => r.c === "light" || (r.cz <= 6 && r.c !== "treats"), spicy: r => /spic|hot|chili|chilli|curry|vindaloo|szechuan|sichuan|harissa|jerk|buffalo|kimchi/i.test(r.n) || r.keys.some(k => /chili|chilli|cayenne|jalape|sriracha|gochu|scotch bonnet|habanero|chipotle|red pepper flakes/.test(k)), cheesy: r => r.keys.some(k => /cheese|parmesan|mozzarella|cheddar|feta|ricotta/.test(k)), fresh: r => r.c === "light" || /salad|slaw|ceviche|fresh/i.test(r.n) || r.keys.some(k => /lemon|lime|herb|cucumber|mint/.test(k)) && r.cz <= 7, takeout: r => ["Chinese", "Thai", "Indian", "Korean", "Japanese", "Tex-Mex", "Vietnamese"].includes(r.cu) || /fried rice|lo mein|tikka|burrito|pizza|burger|wings|orange chicken|pad thai|tacos/i.test(r.n), sweet: r => r.c === "treats" };
-const dairy = r => r.keys.some(k => /milk|cream|butter|cheese|yogurt|yoghurt|ghee|parmesan|mozzarella/.test(k));
-const gluten = r => r.keys.some(k => /flour|bread|pasta|noodle|spaghetti|macaroni|couscous|bulgur|barley|soy sauce|tortilla|pita|panko|breadcrumb|crackers|beer|phyllo|pastry|wheat/.test(k));
+/* The diet choices are answered by contains.js (HAS), the same place the search and the "Leave out" choices use.
+   HAS.TONIGHT_DIETS lists the ones offered here. */
+const DIETS = [["veg", "Vegetarian*"], ["dairyfree", "Dairy-free*"], ["glutenfree", "Gluten-free*"]];
+const dietsOn = () => typeof HAS === "undefined" ? [] : DIETS.filter(([k]) => HAS.TONIGHT_DIETS.includes(k));
 let RQ = null;
 /* a dish you could sit down to: decided by the dish-type table; tea, sauces, breads, sweets and parts of other recipes are not dinner.
    Recipes whose type is still undecided count only if the meal rules place them at lunch or dinner and the name is not a drink or sauce. */
@@ -277,7 +279,8 @@ function recScore(r, q, af, now) {
   if (q.time && !tFits(r, q.time)) return null;
   if (q.effort === "easy" && r.df !== "Easy") return null; if (q.effort === "moderate" && r.df === "Hard") return null;
   if (q.cu && r.cu !== q.cu) return null; if (q.mn && !(r.mn || []).includes(q.mn)) return null;
-  if (q.diet === "veg" && !(r.mn || []).includes("veg")) return null; if (q.diet === "dairyfree" && dairy(r)) return null; if (q.diet === "glutenfree" && gluten(r)) return null;
+  if (q.diet && !(typeof HAS !== "undefined" && HAS.tonight(r, q.diet))) return null;
+  if (q.mn === "veg" && !(typeof HAS !== "undefined" && HAS.isVeg(r))) return null;
   if (q.eq && missingEq(r).length) return null;
   if (!q.mood && ["treats", "sides"].includes(r.c)) return null;
   const st = stats(r);
@@ -310,10 +313,10 @@ function showRec() {
 <details class="gsec2"${q.more ? " open" : ""}><summary>More choices</summary>
 <div class="chips">${[["", "Shopping is fine"], ["one", "Buy 1 thing max"], ["none", "No shopping"]].map(([v, l]) => ch("shop", v, l)).join("")}</div>
 <div class="chips">${[["", "Anything"], ["familiar", "Something familiar"], ["new", "Something new"]].map(([v, l]) => ch("fam", v, l)).join("")}</div>
-<div class="chips">${[["", "No diet filter"], ["veg", "Vegetarian"], ["dairyfree", "Dairy-free*"], ["glutenfree", "Gluten-free*"]].map(([v, l]) => ch("diet", v, l)).join("")}${ch("eq", q.eq ? 0 : 1, "🍳 My equipment only").replace('class="chip "', `class="chip ${q.eq ? "on" : ""}"`)}</div>
+<div class="chips">${(dietsOn().length ? [["", "No diet filter"], ...dietsOn()] : []).map(([v, l]) => ch("diet", v, l)).join("")}${ch("eq", q.eq ? 0 : 1, "🍳 My equipment only").replace('class="chip "', `class="chip ${q.eq ? "on" : ""}"`)}</div>
 <div class="filters"><select class="inp" data-k2="rqcu"><option value="">Any cuisine</option>${[...new Set(RECIPES.map(r => r.cu).filter(Boolean))].sort().map(c => `<option ${q.cu === c ? "selected" : ""}>${esc(c)}</option>`).join("")}</select><select class="inp" data-k2="rqmn"><option value="">Any main ingredient</option>${MAINS.map(([k, n]) => `<option value="${k}" ${q.mn === k ? "selected" : ""}>${n}</option>`).join("")}</select></div>
 <label class="mut small">Cooking for <input class="inp" style="width:70px;display:inline-block" type="number" min="1" max="30" value="${q.serv || ""}" placeholder="—" data-k2="rqserv"> people</label>
-<p class="mut small">*Best guess from the ingredient list. Always check labels; stock, sauces and spices can contain hidden dairy or gluten.</p></details>
+${dietsOn().length ? `<p class="mut small">*Goes by the ingredient list and steps only. This is not an allergy check: read the labels. Recipes that may contain it, or that could not be read, are not suggested.</p>` : ""}</details>
 ${res.top.length ? res.top.map(recCard).join("") : `<div class="empty">Nothing fits all of that. Loosen a choice above.</div>`}
 <div class="row g8 wrap"><button class="btn" data-a="lPick">🎲 Pick for me</button><button class="btn ghost" data-a="lRecShuffle">↻ Shuffle</button></div></div>`, "rec");
 }

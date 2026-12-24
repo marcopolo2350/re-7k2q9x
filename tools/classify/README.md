@@ -7,12 +7,13 @@ Nothing here edits recipes, photos, translations or saved data. Since Stage 3c (
 - `rules.py`: what counts as each protein, the look-alikes that do not, and what is flavour only (stock, fish sauce, gelatin).
 - `roles.py`: main or minor, from amounts, the dish title and "optional" notes.
 - `build.py`: builds `classes.js` and `review-list.md`.
-- `corrections.json`: hand-reviewed answers that override the rules. Empty until someone reviews.
+- `diet.py`: gluten, dairy, eggs and nuts, read from the lines, their notes, the steps and the title (2026-12-24, last section).
+- `corrections.json`: reviewed answers that override the rules. Each entry says who decided (`by`, `status`) and on what `evidence`. An AI review is marked `ai-reviewed`, never as a person's check.
 - `classes.js`: the generated table. Do not edit by hand.
 - `review-list.md`: recipes whose ingredient list is unclear. None is labelled vegetarian or vegan until reviewed.
 - `manifest.json`: fingerprints of the table, the rule files and the input recipes. Generated.
 - `export.py`: recreates the recipe export the build reads.
-- `test_classify.py`: permanent regression tests.
+- `test_classify.py`, `test_diet.py`: permanent regression tests.
 
 ## Meaning
 - Include a protein: it is a main (`m`).
@@ -64,7 +65,7 @@ Dish types are deliberately not part of this stage.
 
 `dish.py` (rules) and `build_dish.py` write `dishes.js`, `dish-manifest.json` and `dish-review-list.md` from the same export plus `classes.js`.
 Each recipe gets one primary role, any legitimate second roles, the attributes breakfast and stew/curry, and a review status.
-`component` is a preparation (stock, dough, filling), not a finished-dish role. The app does not load `dishes.js`.
+`component` is a preparation (stock, dough, filling), not a finished-dish role. The app loads `dishes.js` since Stage 3c.
 
 - Clean checkout: run `export.py` first, then both test files; with the export present no test is skipped. The export now waits for the app's course tags (before 2026-12-17 it could be written without them, which made the dish rebuild differ; the protein table never read tags). `dish-manifest.json` records `input_sha256` and a test compares it.
 - Rebuild: `python tools/classify/build_dish.py --stats` (needs `.input/recipes.json`, see above).
@@ -84,7 +85,7 @@ Each recipe gets one primary role, any legitimate second roles, the attributes b
 This branch joins the corrected protein table (`stage1-corrections`) and the accepted dish-type table (`stage2-dish-type`); both source branches are unchanged.
 `dishes.js` was rebuilt on the corrected protein table: 0 rows changed, only the protein fingerprint in `dish-manifest.json` moved. `STAGE1-OPEN-DEFECTS.md` is the Stage 2 record; its six defects were corrected in Stage 3a. What is open now is in `OPEN-FINDINGS-2026-12-18.md`.
 
-- `filters.js` is the engine. Stand-alone: the app does not load it. Its header lists the choices and what comes back (`list`, `held`, `unchecked`, `ignored`).
+- `filters.js` is the engine. The app loads it since Stage 3c. Its header lists the choices and what comes back (`list`, `held`, `unchecked`, `ignored`).
 - `filter_reference.py` is a second implementation, written a different way (sets of ids from the tables), and the list of cases both are run on.
 - `filter_run.mjs` runs the engine under Node. `test_filters.py` compares engine and reference by recipe id on every case and checks the fixed rules. Needs Node and the export.
 - `filter_parity.py` runs the engine inside the real app in a headless browser (isolated test storage) and compares it with the reference by id, with the app's current `applyFilters` for the filters the app already has, and checks every recipe is still found by title. It writes `filter-parity.json`; `test_filters.py` fails if the tables or engine change after that run.
@@ -117,3 +118,29 @@ Order on a clean checkout: `export.py`, `filter_parity.py`, `tab_check.py`, `pla
 - Refinement (2026-12-20, approved): an "Only" row with "Breakfast dishes only" and "Stews and curries only", the Recipes tab's two switches, with the same rules and the same count (recipes left with the switch on). They sit alongside "Suits breakfast", which is a different reading (meals.js) and is unchanged.
 - `rfilters.js`, `app.js` and the Recipes tab are not changed. `pfilters.js` uses `RF`'s engine and lists, and wraps the picker's own `pdItems`, `pdListHTML` and `dPlan`.
 - `plan_check.py [screenshot-folder]` drives the picker in a headless browser and writes `plan-check.json`. `test_own.py` (part D) fails if the files changed after that run.
+
+## Does it contain ...? Gluten, dairy, eggs, nuts and the search (2026-12-24, branch `up-diet`)
+One module answers "does this recipe contain X": `contains.js` in the app folder (`HAS.contains(recipe, thing)` gives yes, no or unknown).
+The search, "Leave out" (Recipes and Plan), "What can I cook right now?" and own recipes all use it or the same table. Only "no" may be shown to someone who asked to leave a thing out; "unknown" is left out too and counted on the screen.
+**This is not an allergy check.** It reads what the recipe says. Brands, traces and shared equipment are not known. Never write "safe", "allergy-friendly" or "verified by a person" about it.
+
+**Where it is.** `diet.py` holds the rules; `build.py` writes one character per recipe into `classes.js` (`RCLASS.a`, in the order of the ids): code minus 40, in base 3, digits gluten, dairy, eggs, nuts; 0 not named, 1 may contain, 2 contains; `~` stands for the backslash. `gen_own.py` copies the patterns to `ownrules.js` for own recipes. Anything else ("no onion", "without salt") is read by `contains.js` from the words of the lines, notes and steps.
+
+**What counts.**
+- Lines, notes ("or", "such as", "with") and steps are all read. A step that uses it: contains. A serving suggestion, an optional step or only the title: may contain. A line nobody can read: may contain, for everything.
+- A word that says it is absent ("gluten-free", "no butter", "instead of butter") does not count. "The flour" in a step of a rice-flour recipe is the rice flour.
+- When a line offers a choice, the protein table counts the first thing named; the search holds the recipe back for the other one.
+
+| | contains | may contain (left out, counted) | not counted |
+|---|---|---|---|
+| Gluten | wheat, barley, rye, spelt, semolina, couscous, bulgur, seitan, bread, breadcrumbs, filo and puff pastry, cookies, pasta and wheat noodles, soy sauce, teriyaki, hoisin, kecap manis, liquid seasoning, malt vinegar, beer, roux, cream-of soups | oats, granola, breakfast cereal, stock cubes and bouillon, gravy, sausages, curry paste, Worcestershire, oyster sauce, tamari (unless the line says gluten-free), miso, gochujang, barbecue sauce, seasoning mixes, asafoetida, noodles, vermicelli, soba and tortillas of no stated kind, cornbread, injera, surimi, bottled dressings, Shaoxing wine | rice, corn, buckwheat, plain stock or broth, custard powder, vanilla pudding |
+| Dairy | milk, butter, ghee, cream, yogurt, every named cheese, custard, caramel sauce, lemon curd, ranch, caesar, pesto, milk and white chocolate | dark or unnamed chocolate, margarine, bought pastry, cookies, naan, buns, sausages, stock cubes, soup mixes, whipped topping, caramel candies, Nutella, cake mixes, croutons | plain bread, breadcrumbs, dried pasta, filo, cocoa, coconut, nut and soy "milk", peanut butter, cocoa butter, cream of tartar, butter beans |
+| Eggs | eggs, mayonnaise, aioli, hollandaise, meringue, ladyfingers, marshmallow creme, egg noodles, brioche, custard, crepes | bought puff and pie pastry, wonton wrappers, fresh or filled pasta, tagliatelle, fettuccine, ramen, cakes, cookies and mixes, buns, ice cream, marzipan, nougat, surimi, Quorn, bottled dressings | custard powder, dried pasta, rice and glass noodles, plain marshmallows, eggplant |
+| Nuts | tree nuts and peanuts, pine nuts, chestnuts, candlenuts, peanut oil, almond extract, marzipan, praline, gianduja, nougat, amaretti, pesto, satay, dukkah, Nutella | granola, amaretto, muesli, baklava or biscotti served beside, curry paste | coconut, nutmeg, water chestnut, tiger nut, sesame, butternut |
+
+Nuts is one choice for tree nuts and peanuts, because someone who leaves nuts out rarely wants one kind back, and mixed products name neither. In the search, "peanut free" or "no walnuts" can be asked for alone.
+Cross-contact is not considered, except that oats count as "may contain" gluten.
+
+**Checks.** `test_diet.py` (rules, table, `contains.js` under Node through `has_run.mjs`), `test_own.py` (own.js equals the Python on all recipes, codes included), `filter_reference.py` / `test_filters.py` / `filter_parity.py`, `tab_check.py`, `plan_check.py`.
+A separate word-list program with its own lists was run over all 5,306 recipes and every disagreement was read. Then random recipes labelled free were read in full, lines and steps, 110 for each class: gluten, dairy and eggs passed in the second round with no error (the first round found 2, 2 and 1, fixed), nuts and vegetarian in the first. All of this reading was done by an AI (Claude). No person has checked it.
+`HAS.TONIGHT_DIETS` lists the diet choices offered in "What can I cook right now?". Take one out and its button is gone.

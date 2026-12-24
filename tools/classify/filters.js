@@ -1,4 +1,4 @@
-/* Rose's EATS filter engine (Stage 3b; own-recipe reading added in Stage 3c). The Recipes tab uses it through rfilters.js.
+/* Rose's EATS filter engine (Stage 3b; own-recipe reading added in Stage 3c; gluten, dairy, eggs and nuts with "may contain" added later). The Recipes tab uses it through rfilters.js.
    It answers one question: given a list of recipes and a set of choices, which recipes match?
    It reads the two classification tables (classes.js = proteins and diet, dishes.js = dish type) and never changes a recipe.
 
@@ -8,7 +8,9 @@
      protein [..]  any of them as a MAIN protein. "seafood" = fish or shellfish. "beef:steak" = a sub-type of a main protein
      diet    [..]  "vegetarian" and/or "vegan" (the table's labels; held and withheld recipes never match)
      exclude [..]  each one removes recipes that have it in ANY role (main, minor, flavour only, or named in title/steps);
-                   a protein name, "seafood", "eggs", "dairy", "honey"
+                   a protein name, "seafood", "eggs", "dairy", "gluten", "nuts", "honey".
+                   Eggs, dairy, gluten and nuts have three answers (diet.py): contains = removed; may contain = not listed, returned
+                   as unchecked; not named = listed. "Not named" is never an allergy check.
      time    n     n minutes or less
      cu [..] cuisine, any of them.  method [..] / occ [..] tags, any of them.  chips [..] tags, all of them.
      fav true, nu true, pantry "ready"|"near"     (same meaning as the app's existing filters; answered by the host)
@@ -19,8 +21,9 @@
      list      matching recipes, each id once, in the order given
      held      recipes whose dish type is still held for review and that match every OTHER choice. Never listed under a role
                or attribute; the interface can offer them as "not sorted by dish type yet". Empty unless roles/bk/stew is chosen.
-     unchecked the user's own recipes for which a protein, diet or exclude choice cannot be settled from their ingredients,
-               and which match everything else. Own recipes are not in the tables; the host reads their ingredient lines
+     unchecked recipes that may contain eggs, dairy, gluten or nuts when that is left out, and
+               the user's own recipes for which a protein, diet or exclude choice cannot be settled from their ingredients,
+               when they match everything else (or their dish type is held as well). Own recipes are not in the tables; the host reads their ingredient lines
                with the same rules (own.js). Settled: listed or left out like any other recipe. Not settled: never listed,
                returned here so the interface can show them apart as "not yet checked". Nothing is assumed. Not settled means:
                  any of the three  no ingredient lines, or the rules cannot run in this browser
@@ -35,7 +38,10 @@
   var PROTEINS = ["chicken", "turkey", "duck & other poultry", "beef", "pork", "lamb & goat", "game & other meat", "fish", "shellfish", "unspecified meat", "other animal product"];
   var SEAFOOD = ["fish", "shellfish"];
   var DIETS = ["vegetarian", "vegan"];
-  var MARKS = { eggs: "e", dairy: "d", honey: "h" };
+  var MARKS = { honey: "h" };
+  /* digits of a recipe's class code (classes.js "a", own rows "a"): 0 not named, 1 may contain, 2 contains */
+  var LEVELS = { gluten: 27, dairy: 9, eggs: 3, nuts: 1 };
+  function levels(ch) { var o = {}, v = ch ? (ch === "~" ? 92 : ch.charCodeAt(0)) - 40 : -1; for (var k in LEVELS) o[k] = v < 0 || v > 80 ? 1 : Math.floor(v / LEVELS[k]) % 3; return o; }
   /* The user's own recipes: the "Type" they chose when adding the recipe decides the role. No second question is asked. */
   var OWN_ROLES = { soup: ["soup"], comfort: ["main"], light: ["main"], lunch: ["main"], quick: ["main"], prep: ["main"], breakfast: ["main"], treats: ["dessert", "snack"] };
 
@@ -45,6 +51,8 @@
   function create(tables, host) {
     var P = (tables && tables.protein) || {}, D = (tables && tables.dish) || {};
     host = host || {};
+    /* tables.codes: one character per recipe of the protein table, in ascending id order */
+    var CODE = {}; if (tables && tables.codes) { var ids = Object.keys(P).map(Number).sort(function (a, b) { return a - b; }); if (ids.length === tables.codes.length) ids.forEach(function (id, i) { CODE[id] = tables.codes.charAt(i); }); }
     var hasTag = host.hasTag || function (r, k) { return has(r.tags || [], k); };
     var isFav = host.isFav || function () { return false; };
     var pantry = host.pantry || function () { return { tier: "", buy: 0 }; };
@@ -60,7 +68,7 @@
         var any = [].concat(p.m || [], p.n || [], p.f || [], p.fg || []);
         var held = !!d.rev;
         return FC[r.id] = { kind: "table", held: held, roles: held ? [] : [d.p].concat(d.a || []), primary: held ? "" : d.p, bk: !held && !!d.bk, stew: !held && !!d.stew,
-          main: p.m || [], any: any, sub: p.s || {}, e: !!p.e, d: !!p.d, h: !!p.h,
+          main: p.m || [], any: any, sub: p.s || {}, e: !!p.e, d: !!p.d, h: !!p.h, lv: levels(CODE[r.id]),
           veg: !!p.veg && !p.flag, vegan: !!p.vegan && !p.flag && !p.vq };
       }
       if (r.mine) {
@@ -68,10 +76,10 @@
         /* checked: the ingredient lines were read. unk: one of them could not be identified (no name on the line, or a stock
            with no source). named: proteins the title or steps name that no ingredient line has. */
         return { kind: "own", held: false, roles: roles, primary: roles[0], bk: r.c === "breakfast", stew: false, checked: !!o, unk: !!(o && o.u), named: o ? o.fg || [] : [],
-          main: o ? o.m || [] : [], any: o ? flesh.concat(o.fg || []) : [], sub: o ? o.s || {} : {}, e: !!(o && o.e), d: !!(o && o.d), h: !!(o && o.h),
+          main: o ? o.m || [] : [], any: o ? flesh.concat(o.fg || []) : [], sub: o ? o.s || {} : {}, e: !!(o && o.e), d: !!(o && o.d), h: !!(o && o.h), lv: levels(o && o.a),
           animal: flesh.length > 0, veg: !!(o && o.veg && !o.flag), vegan: !!(o && o.vegan && !o.flag && !(o.vq && o.vq.length)) };
       }
-      return { kind: "none", held: true, roles: [], primary: "", bk: false, stew: false, main: [], any: [], sub: {}, veg: false, vegan: false };
+      return { kind: "none", held: true, roles: [], primary: "", bk: false, stew: false, main: [], any: [], sub: {}, lv: levels(""), veg: false, vegan: false };
     }
 
     function tidy(sel) {
@@ -83,7 +91,7 @@
         bk: !!sel.bk, stew: !!sel.stew,
         protein: keep("protein", function (v) { v = String(v); var i = v.indexOf(":"); return i < 0 ? isProt(v) : has(PROTEINS, v.slice(0, i)) && v.length > i + 1; }),
         diet: keep("diet", function (v) { return has(DIETS, v); }),
-        exclude: keep("exclude", function (v) { return isProt(v) || !!MARKS[v]; }),
+        exclude: keep("exclude", function (v) { return isProt(v) || !!MARKS[v] || !!LEVELS[v]; }),
         time: +sel.time > 0 ? +sel.time : 0,
         cu: arr(sel.cu), method: arr(sel.method), occ: arr(sel.occ), chips: arr(sel.chips),
         fav: !!sel.fav, nu: !!sel.nu, pantry: sel.pantry === "ready" || sel.pantry === "near" ? sel.pantry : "",
@@ -98,6 +106,7 @@
       var g = token.slice(0, i); return has(f.main, g) && has(f.sub[g] || [], token.slice(i + 1));
     }
     function anyHas(f, token) {
+      if (LEVELS[token]) return f.lv[token] === 2;
       if (MARKS[token]) return !!f[MARKS[token]];
       if (token === "seafood") return SEAFOOD.some(function (x) { return has(f.any, x); });
       return has(f.any, token);
@@ -146,10 +155,11 @@
           if (diet.length && !diet.some(function (v) { return v === "vegan" ? f.vegan : f.veg; })) return "";
           if (excl.some(function (t) { return anyHas(f, t); })) return "";
         }
+        if (excl.some(function (t) { return f.lv[t] === 1; })) unchecked = true;      /* may contain it */
       }
       var roles = except === "roles" ? [] : s.roles, bk = s.bk && except !== "bk", stew = s.stew && except !== "stew";
       if (roles.length || bk || stew) {
-        if (f.held) return f.kind === "table" && !unchecked ? "held" : "";
+        if (f.held) return f.kind !== "table" ? "" : unchecked ? "unchecked" : "held";
         if (roles.length && !roles.some(function (x) { return has(f.roles, x); })) return "";
         if (bk && !f.bk) return "";
         if (stew && !f.stew) return "";
@@ -177,9 +187,11 @@
 
     return { apply: apply, matches: function (r, sel) { return verdict(r, tidy(sel)) === "match"; }, facts: facts, roleLabels: roleLabels, tidy: tidy,
       /* for counting what one more choice would give: is this a MAIN protein of the recipe ("chicken", "seafood", "beef:steak") */
-      mainHas: function (r, token) { return mainHas(facts(r), String(token)); } };
+      mainHas: function (r, token) { return mainHas(facts(r), String(token)); },
+      /* gluten, dairy, eggs or nuts in one recipe: 0 not named, 1 may contain or not known, 2 contains */
+      level: function (r, token) { var v = facts(r).lv[token]; return v == null ? 1 : v; } };
   }
 
-  var api = { version: 2, create: create, ROLES: ROLES, ROLE_NAMES: ROLE_NAMES, PROTEINS: PROTEINS, DIETS: DIETS, EXCLUDE_MARKS: Object.keys(MARKS), OWN_ROLES: OWN_ROLES };
+  var api = { version: 3, create: create, ROLES: ROLES, ROLE_NAMES: ROLE_NAMES, PROTEINS: PROTEINS, DIETS: DIETS, EXCLUDE_MARKS: Object.keys(LEVELS).concat(Object.keys(MARKS)), OWN_ROLES: OWN_ROLES };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.RFILTER = api;
 })(typeof window !== "undefined" ? window : this);

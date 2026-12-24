@@ -54,7 +54,7 @@ dDetail = function () {
 const _recScore = recScore; recScore = function (r, q, af, now) { return riskRestricted(r) ? null : _recScore(r, q, af, now); };
 const _mealRank = mealRank; mealRank = function (m, course) { return _mealRank(m, course).filter(id => !riskRestricted(R_(id))); };
 /* ---------- diet filters are ingredient-based estimates ---------- */
-const _recScore2 = recScore; recScore = function (r, q, af, now) { const x = _recScore2(r, q, af, now); if (x && q.diet) x.why.unshift({ veg: "vegetarian by ingredient list (not verified)", dairyfree: "no dairy in the ingredient list (not verified; check labels)", glutenfree: "no obvious gluten in the ingredient list (not verified; check labels)" }[q.diet]); return x; };
+const _recScore2 = recScore; recScore = function (r, q, af, now) { const x = _recScore2(r, q, af, now); if (x && q.diet) x.why.unshift({ veg: "vegetarian by ingredient list (not verified)", dairyfree: "no dairy in the ingredient list (not verified; check labels)", glutenfree: "no gluten in the ingredient list (not verified; check labels)" }[q.diet]); return x; };
 /* ---------- shared-protein preparation ---------- */
 const PROT = /chicken|turkey|beef|steak|pork|lamb|sausage|shrimp|salmon|fish|ground meat|mince/;
 const METHOD = [["roast", /\broast|\bbake/i], ["poach", /\bpoach|\bboil/i], ["grill", /\bgrill|broil/i], ["brown", /\bbrown|\bsear|\bfry|saut/i]];
