@@ -319,8 +319,8 @@ function baseResults(q) {
   if (tags.length) { const L2 = L.filter(r => tags.every(k => hasTag(r, k))); if (L2.length) L = L2; }
   return { list: lead(L), tags };
 }
-const PSTAT = new Map(); let PSIG = "";
-function pstat(r) { const sig = (S.pantry || []).length + "|" + (S.pantry || [])[0] + "|" + (S.pantry || []).slice(-1)[0]; if (sig !== PSIG) { PSIG = sig; PSTAT.clear(); } let v = PSTAT.get(r.id); if (!v) { try { const s = stats(r); v = { have: s.have, tot: s.tot, buy: s.buy.length, tier: s.tier, pct: s.pct }; } catch (e) { v = { have: 0, tot: (r.keys || []).length, buy: 99, tier: "almost", pct: 0 }; } PSTAT.set(r.id, v); } return v; }
+let PSTAT = new WeakMap();
+function pstat(r) { const s = stats(r); let v = PSTAT.get(s); /* kept exactly as long as the pantry count it is made from */ if (!v) { try { v = { have: s.have, tot: s.tot, buy: s.need, rec: s.rec.length, tier: s.tier, pct: s.pct }; } catch (e) { v = { have: 0, tot: (r.keys || []).length, buy: 99, tier: "almost", pct: 0 }; } PSTAT.set(s, v); } return v; }
 function applyFilters(L, except) {
   const f = DS.f;
   return L.filter(r => {
@@ -333,7 +333,7 @@ function applyFilters(L, except) {
     if (+f.time && except !== "time" && !tFits(r, +f.time)) return false;
     if (f.fav && except !== "fav" && !isFav(r.id)) return false;
     if (f.nu && !r.isNew) return false;
-    if (f.pantry && except !== "pantry") { const p = pstat(r); if (f.pantry === "ready" && p.tier === "almost") return false; if (f.pantry === "near" && p.buy > 2) return false; }
+    if (f.pantry && except !== "pantry") { const p = pstat(r); if (f.pantry === "ready" && p.tier !== "ready" && p.tier !== "subs") return false; if (f.pantry === "near" && p.buy > 2) return false; }
     return true;
   });
 }
@@ -374,7 +374,7 @@ function chipList(base) {
 
 /* ============ 5. rendering ============ */
 function thumb(r) { const u = realImg(r); return u ? `<img class="dt-img" src="${u}" alt="" loading="lazy" decoding="async" width="88" height="88">` : `<span class="dt-img dt-none" aria-hidden="true"></span>`; }
-function avail(r) { const p = pstat(r); if (!p.tot) return ""; const cls = p.tier === "ready" || p.tier === "minor" ? "ok" : p.buy <= 2 ? "near" : ""; return `<span class="dt-av ${cls}">${p.tier === "ready" || p.tier === "minor" ? "Ready to make" : p.tier === "subs" ? "Ready with swaps" : "Have " + p.have + " of " + p.tot}</span>`; }
+function avail(r) { const p = pstat(r); if (!p.tot) return ""; const cls = p.tier === "ready" || p.tier === "subs" ? "ok" : p.buy <= 2 ? "near" : ""; return `<span class="dt-av ${cls}">${p.tier === "ready" ? "Ready to cook" : p.tier === "subs" ? "Ready with a swap" : "Have " + p.have + " of " + p.tot}</span>`; }
 const tmin = m => !m ? "" : fmtT(m);
 function rcard(r) {
   const f = isFav(r.id);
@@ -393,7 +393,7 @@ function filtersPanel(base) {
 <label>Main ingredient<select class="inp" data-ch="dF" data-k="mn">${opt("", f.mn, "Any main ingredient")}${MAINS.filter(([k]) => mns[k]).map(([k, n]) => opt(k, f.mn, stripLab(n) + " (" + mns[k] + ")")).join("")}</select></label>
 <label>Cooking method<select class="inp" data-ch="dF" data-k="method">${opt("", f.method, "Any method")}${facet("method", "method").map(([k, n]) => opt(k, f.method, DTAG[k][1] + " (" + n + ")")).join("")}</select></label>
 <label>Cooking time<select class="inp" data-ch="dF" data-k="time">${opt(0, f.time, "Any time")}${[15, 30, 45, 60, 90].map(t => opt(t, f.time, t + " min or less (" + count("time", t, r => r.t && r.t <= t) + ")")).join("")}</select></label>
-<label>Pantry<select class="inp" data-ch="dF" data-k="pantry">${opt("", f.pantry, "Any")}${opt("ready", f.pantry, "Ready to make now")}${opt("near", f.pantry, "Missing 2 or fewer")}</select></label>
+<label>Pantry<select class="inp" data-ch="dF" data-k="pantry">${opt("", f.pantry, "Any")}${opt("ready", f.pantry, "Ready to cook now")}${opt("near", f.pantry, "Missing 2 or fewer")}</select></label>
 <label>Holiday or occasion<select class="inp" data-ch="dF" data-k="occ">${opt("", f.occ, "Any occasion")}${facet("occasion", "occ").map(([k, n]) => opt(k, f.occ, DTAG[k][1] + " (" + n + ")")).join("")}</select></label>
 <label class="toggle" style="padding:0"><span class="sw"><input type="checkbox" data-ch="dFav" ${f.fav ? "checked" : ""}><span></span></span>Favorites only</label>
 <div class="row g8" style="margin-top:6px"><button class="btn sm" data-a="dFiltClose">Show results</button><button class="link" data-a="dFiltReset">Clear filters</button></div></div>`;

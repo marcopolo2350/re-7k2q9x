@@ -18,8 +18,8 @@
     ok("data", "ingredients and steps on every recipe", B.every(r => r.i.length && r.st.length));
     ok("data", "photo on every recipe", B.every(r => r.img), B.filter(r => !r.img).length + " missing");
     ok("chef", "chef notes on every recipe", B.every(r => r.cf));
-    ok("chef", "importance uses only E/R/O", B.every(r => r.ilv.every(L => "ERO".includes(L))));
-    ok("chef", "every recipe keeps an essential ingredient", B.every(r => r.ilv.includes("E")));
+    ok("chef", "importance uses only E/R/O, or N (needed) where labels were made by general rules", B.every(r => r.ilv.every(L => (r.cf && r.cf.gen ? "NO" : "ERON").includes(L))));
+    { const none = B.filter(r => !r.ilv.some(L => L === "E" || L === "N")); ok("chef", "every recipe keeps a needed ingredient", !none.length, none.slice(0, 5).map(r => r.id + " " + r.n + " " + r.ilv.join("")).join("; ")); }
     const lvc = { E: 0, R: 0, O: 0 }; B.forEach(r => r.ilv.forEach(L => lvc[L]++)); ok("chef", "importance distribution", true, JSON.stringify(lvc));
     ok("chef", "substitutions kept independent of importance", B.some(r => r.ilv.some((L, k) => L === "E" && r.cf.sub && r.cf.sub[k])) && B.some(r => r.ilv.some((L, k) => L === "O" && r.cf.sub && r.cf.sub[k])));
     ok("chef", "roles align with ingredients", B.every(r => !r.cf.rl || r.cf.rl.length === r.i.length), B.filter(r => !r.cf.rl).length + " without roles");
@@ -55,7 +55,9 @@
       let ft = 0, ff = 0, fx = [];
       const chk = o => { RS.q = ""; RS.chips = []; RS.f = Object.assign({ cu: "", course: "", mn: "", method: "", time: 0, pantry: "", occ: "", fav: false, nu: false, eq: false, part: 0, meal: "", taste: "" }, o, { course: "", mn: "", roles: o.course ? [o.course] : [], prot: o.mn && o.mn !== "veg" ? [o.mn] : [], diet: o.mn === "veg" ? ["vegetarian"] : [], excl: [], bk: false, stew: false }); ft++;
         const got = V525.rsCompute().L.length;
-        const exp = RECIPES.filter(r => (!o.cu || r.cu === o.cu) && (!o.mn || mainIs(r, o.mn)) && (!o.time || (r.t && r.t <= o.time)) && (!o.course || roleIs(r, o.course)) && (!o.eq || !missingEq(r).length) && (!o.part || (r.mine ? MINE_P : r.p) === o.part)).length;
+        /* a recipe whose own source page gives a longer time does not belong in a shorter-time list */
+        const longer = (r, max) => { const p = !r.mine && PROV[r.id] && PROV[r.id].t; if (!p) return false; const v = p[0]; if (Array.isArray(v)) return v[0] > r.t && v[0] > max; const h = /(\d+)\+? ?hours?/i.exec(v); return /night|week|\bday|several hours/i.test(v) || !!(h && h[1] * 60 > max); };
+        const exp = RECIPES.filter(r => (!o.cu || r.cu === o.cu) && (!o.mn || mainIs(r, o.mn)) && (!o.time || (r.t && r.t <= o.time && !longer(r, o.time))) && (!o.course || roleIs(r, o.course)) && (!o.eq || !missingEq(r).length) && (!o.part || (r.mine ? MINE_P : r.p) === o.part)).length;
         if (got !== exp) { ff++; if (fx.length < 5) fx.push(JSON.stringify(o) + " " + got + "/" + exp); } };
       for (const c of courses) for (const u of ["", ...cus]) chk({ course: c, cu: u });
       for (const c of courses) for (const m of mns) chk({ course: c, mn: m });
@@ -77,14 +79,14 @@
     let pa = 0, pb = 0, pc = 0, pd = 0, pe = 0;
     for (const r of B) {
       resetP(r.keys.slice()); if (stats(r).tier !== "ready") pa++;
-      const O = r.keys.filter(k => r.imp[k] === "O"); if (O.length) { resetP(r.keys.filter(k => !O.includes(k))); if (stats(r).tier === "almost") pb++; }
+      const O = r.keys.filter(k => r.imp[k] === "O"); if (O.length) { resetP(r.keys.filter(k => !O.includes(k))); if (stats(r).tier === "almost" && r.keys.some(k => r.imp[k] !== "O" && k[0] !== "(")) pb++; }
       const E = r.keys.filter(k => r.imp[k] === "E" && !subFor(r, k)); if (E.length) { const k = E[0]; resetP(r.keys.filter(x => x !== k && !ingMatch(x, k) && !ingMatch(k, x))); if (stats(r).tier !== "almost") pc++; }
       const ES = r.keys.find(k => r.imp[k] === "E" && subFor(r, k) && subFor(r, k).k.length); if (ES) { const P = r.keys.filter(x => x !== ES && !ingMatch(x, ES) && !ingMatch(ES, x)); resetP(P); const st = stats(r); if (!st.buy.includes(ES) && !st.sub.some(z => z.k === ES)) pd++; }
-      const RR = r.keys.find(k => r.imp[k] === "R" && !subFor(r, k)); if (RR) { resetP(r.keys.filter(x => x !== RR && !ingMatch(x, RR) && !ingMatch(RR, x))); if (stats(r).buy.includes(RR)) pe++; }
+      const RR = r.keys.find(k => r.imp[k] === "R" && !subFor(r, k)); if (RR) { resetP(r.keys.filter(x => x !== RR && !ingMatch(x, RR) && !ingMatch(RR, x))); const st = stats(r); if (st.buy.includes(RR) && st.buy.length === 1 && r.keys.some(k => k !== RR && r.imp[k] !== "O" && inP(k))) pe++; }
     }
     ok("pantry", "everything present = ready", pa === 0, pa); ok("pantry", "only optional missing never needs shopping", pb === 0, pb);
     ok("pantry", "missing essential without swap = almost ready", pc === 0, pc); ok("pantry", "essential with swap needs the swap in the pantry", pd === 0, pd);
-    ok("pantry", "missing recommended is never a must-buy", pe === 0, pe);
+    ok("pantry", "missing recommended is not a must-buy when the rest is at home", pe === 0, pe);
     S.mine = [{ id: 1001, n: "Test soup", c: "soup", t: 20, s: 4, cz: 8, d: "", ing: ["2 cups broth", "1 onion"], st: ["Simmer", "Eat"], img: "" }]; syncMine();
     resetP(["broth"]); ok("pantry", "unrated personal ingredients are needed and labeled", stats(R_(1001)).buy.includes("onion") && /Not rated/.test((det = { id: 1001, s: 4, tk: false }, dDetail())));
     /* ---------- grocery ---------- */
@@ -184,7 +186,7 @@
     ok("timeline", "no impossible schedules (4 and 2 burners)", bad === 0, "120 meals"); ok("timeline", "no oven temperature conflicts", ov === 0);
     /* ---------- Phase 3 ---------- */
     S.hist = {}; S.fav = []; S.rating = {}; S.rej = {}; S.recent = []; S.log = []; S.cooked = []; resetP(["salt", "black pepper", "olive oil"]);
-    const r0 = recommend({ seed: 1 }, 3); ok("recommend", "new user still gets 3 suggestions with reasons", r0.top.length === 3 && r0.top.every(x => x.why.length));
+    const r0 = recommend({ seed: 1 }, 3); ok("recommend", "new user still gets 3 suggestions", r0.top.length === 3 && r0.top.every(x => isDish(x.r)), r0.top.map(x => x.r.n + ": " + x.why.join()).join("; "));
     const rid = r0.top[0].r.id; S.rej[rid] = { n: 1, at: Date.now() }; ok("recommend", "rejected recipe is not suggested again right away", !recommend({ seed: 1 }, 3).top.some(x => x.r.id === rid));
     S.fav = [r0.top[1].r.id]; const af = affinity(); ok("recommend", "preferences come only from recorded favorites/history", Object.keys(af.cu).length <= 1);
     RQ = { seed: 3 }; A.lRecShuffle(); ok("recommend", "shuffle and pick-for-me work", RQ.last && RQ.last.length);

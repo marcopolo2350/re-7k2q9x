@@ -48,9 +48,9 @@ function vMine() {
 <div id="pmlist">${pmList()}</div>`;
 }
 V.pantry = () => {
-  const { ready, near } = pantryLists(), n = S.pantry.length;
+  const { ready, near, full } = pantryLists(), n = S.pantry.length;
   return `<h1 class="h1">My Pantry</h1>
-<div class="kstats"><div class="stat"><b>${n}</b><span>ingredients at home</span></div><div class="stat"><b>${ready.length}</b><span>ready to make</span></div><div class="stat"><b>${near.length}</b><span>1–3 essentials away</span></div></div>
+<div class="kstats"><div class="stat"><b>${n}</b><span>ingredients at home</span></div><div class="stat"><b>${full}</b><span>ready to cook</span></div><div class="stat"><b>${near.length}</b><span>missing 1 to 3 things</span></div></div>
 <div class="seg seg3"><button class="${kSeg === "mine" ? "on" : ""}" data-a="kseg" data-k="mine">My Pantry (${n})</button><button class="${kSeg === "have" ? "on" : ""}" data-a="kseg" data-k="have">Add groceries</button><button class="${kSeg === "make" ? "on" : ""}" data-a="kseg" data-k="make">What can I make?</button></div>
 ${kSeg === "mine" ? vMine() : kSeg === "have" ? `<div class="mut small" style="margin:0 0 6px">Tap to add; tap again to remove. <b>✓</b> marks what is already in your pantry (${n}).</div>` + vHave() : vMake(ready, near)}`;
 };

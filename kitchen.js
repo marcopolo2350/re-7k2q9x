@@ -8,8 +8,11 @@ const LV2 = { E: "Essential", R: "Recommended", O: "Optional", U: "Not rated" };
 const ROLE = { P: "main protein", B: "base / starch", V: "vegetable or fruit", S: "structure", L: "leavening", T: "thickener / binder", M: "liquid", F: "fat / richness", A: "acid", W: "sweetener", X: "flavor / aromatic", Z: "seasoning", G: "garnish / topping", K: "preservation / cure", C: "color" };
 const GUIDE_OK = () => typeof GUIDE !== "undefined";
 const G = id => (GUIDE_OK() && GUIDE[id]) || null;
+const OPTTXT = /\b(optional|optionally|to taste|garnish(es|ing)?|for (serving|topping|dusting|sprinkling|decorat\w+)|to (serve|decorate)|if (desired|you like|using))\b/i;
 function kImp(r) {
   r.ilv = r.i.map((g, k) => { const L = (r.ilv && r.ilv[k]) || "U"; return L === "S" ? "E" : L; });
+  /* labels made by general rules (not written for this recipe) cannot say that an ingredient may be left out: only the recipe's own words can */
+  if (r.cf && r.cf.gen) r.ilv = r.i.map(g => (OPTTXT.test(g.item + " , " + (g.note || "")) ? "O" : "N"));
   r.imp = {};
   r.i.forEach((g, k) => { if (SKIP.has(g.item)) return; const L = r.ilv[k], p = r.imp[g.item]; if (p == null || LVR[L] > LVR[p]) r.imp[g.item] = L; });
 }
@@ -31,7 +34,7 @@ mineToR = function (m) {
 syncMine();
 ingRow = function (r, g, k, f) {
   const L = r.ilv[k] || "U", cf = r.cf, w = cf && cf.w && cf.w[k], sb = cf && cf.sub && cf.sub[k], role = cf && cf.rl && cf.rl[k], has = inP(g.item);
-  const chips = `<span class="lv lv${L}">${LV2[L]}</span>${sb ? `<span class="lv lvS">Swap OK</span>` : ""}`;
+  const chips = `${L === "N" ? "" : `<span class="lv lv${L}">${LV2[L]}</span>`}${sb ? `<span class="lv lvS">Swap OK</span>` : ""}`;
   let more = "";
   if (w || sb || role) {
     const sum = L === "O" ? "Don't make a special trip" : sb ? (L === "E" ? "Needed, but you can swap it" : "Easy substitution") : "Why it matters";
@@ -123,7 +126,7 @@ function guideHtml(r) {
 }
 function toolsRow(r) {
   const off = S.offline && S.offline[r.id];
-  return `<div class="ktools"><button class="btn sm ghost" data-a="kHelp" data-id="${r.id}">🆘 Help</button>${r.mine ? "" : `<button class="btn sm ghost" data-a="kMeal" data-id="${r.id}">🍽 Build a meal</button>`}<button class="btn sm ghost" data-a="kOff" data-id="${r.id}">${off ? "✓ Saved offline" : "⬇ Save offline"}</button></div>${!navigator.onLine && !off ? `<div class="mut small">📵 Offline: this recipe's photo wasn't saved, but the recipe works.</div>` : ""}`;
+  return `<div class="ktools"><button class="btn sm ghost" data-a="kHelp" data-id="${r.id}">🆘 Help</button>${r.mine ? "" : `<button class="btn sm ghost" data-a="kMeal" data-id="${r.id}">🍽 Build a meal</button>`}<button class="btn sm ghost" data-a="kOff" data-id="${r.id}">${off ? "✓ Photo kept offline" : "⬇ Keep photo offline"}</button></div>${!navigator.onLine && !off ? `<div class="mut small">📵 Offline: this recipe's photo wasn't saved, but the recipe works.</div>` : ""}`;
 }
 const _dDetail = dDetail;
 dDetail = function () {
@@ -257,8 +260,8 @@ rCook = function () {
   const r = R_(ck.id), n = r.st.length, f = ck.s / r.s, onIng = ck.i === -1; ck.done = ck.done || {};
   const nd = Object.keys(ck.done).length, step = onIng ? "" : r.st[ck.i];
   const ix = onIng ? [] : stepIngs(r, ck.i);
-  const warn = ix.filter(j => !inP(r.i[j].item) && r.cf && r.cf.sub && r.cf.sub[j]).map(j => `<div class="ck-warn">Out of ${esc(r.i[j].item)}? Swap: ${scaleText(r.cf.sub[j].x, f)}</div>`).join("");
-  const wake = "wakeLock" in navigator ? (wl ? "☀️ Screen stays on" : "Screen stays on while cooking") : "Screen may dim: keep-awake isn't supported here";
+  const warn = ix.filter(j => !inP(r.i[j].item) && r.cf && r.cf.sub && r.cf.sub[j]).map(j => `<div class="ck-warn"><span>Not in your pantry:</span> <b>${esc(r.i[j].item)}</b>. <span>Swap:</span> <span>${scaleText(r.cf.sub[j].x, f)}</span></div>`).join("");
+  const wake = wl ? "☀️ Screen stays on" : "Your screen may turn off";
   $("#cook").innerHTML = `<div class="ck-top"><button class="ibtn" data-a="closeCook" aria-label="Close">✕</button><div class="ck-t">${esc(r.n)}<small>${wake}</small></div><button class="ibtn" data-a="kSpeak" aria-label="Read aloud">${speakAuto ? "🔊" : "🔈"}</button><button class="ibtn" data-a="timers" aria-label="Timers">⏱</button><button class="ibtn" data-a="kHelp" data-id="${r.id}" aria-label="Help">🆘</button></div>
 <div class="ck-prog"><div style="width:${Math.round(100 * nd / n)}%"></div></div>
 <div class="ck-dots">${["🧺"].concat(r.st.map((_, k) => k + 1)).map((x, k) => `<button class="${k - 1 === ck.i ? "on" : ck.done[k - 1] ? "past" : ""}" data-a="ckGo" data-v="${k - 1}">${ck.done[k - 1] ? "✓" : x}</button>`).join("")}</div>
@@ -329,7 +332,7 @@ function mealIds() { return [meal.main].concat(COURSES.filter(([k]) => !meal.ski
 function showMeal() {
   const m = R_(meal.main);
   sheet(`<div class="d-body" style="padding-top:22px"><h2 class="d-t">🍽 Build your ${m.cu ? esc(m.cu) + " " : ""}dinner</h2><div class="pe">${mini(m)}<span class="pn"><b>${esc(m.n)}</b><small>Main · ${tShort(m)}</small></span></div>
-${COURSES.map(([k, t]) => { const L = meal.list[k]; if (!L.length) return ""; const r = R_(L[meal.pick[k] % L.length]); if (meal.skip[k]) return `<div class="mrow off"><span class="mut">${t}: none</span><button class="btn sm ghost" data-a="kMealOn" data-k="${k}">＋ Add ${t.toLowerCase()}</button></div>`; const st = stats(r); return `<div class="mrow"><span class="mc">${t}</span><div class="pe">${mini(r)}<span class="pn" data-a="open" data-id="${r.id}">${esc(r.n)}<small>${esc(r.cu || "")} · ${tShort(r)} · ${TIER[st.tier][0]} ${TIER[st.tier][1]}</small></span></div><div class="row g8"><button class="btn sm ghost" data-a="kMealNext" data-k="${k}">↻ Another</button><button class="btn sm ghost" data-a="kMealPick" data-k="${k}">Choose…</button><button class="x" data-a="kMealOff" data-k="${k}" aria-label="Remove">✕</button></div></div>`; }).join("")}
+${COURSES.map(([k, t]) => { const L = meal.list[k]; if (!L.length) return ""; const r = R_(L[meal.pick[k] % L.length]); if (meal.skip[k]) return `<div class="mrow off"><span class="mut">${t}: none</span><button class="btn sm ghost" data-a="kMealOn" data-k="${k}">＋ Add ${t.toLowerCase()}</button></div>`; const st = stats(r); return `<div class="mrow"><span class="mc">${t}</span><div class="pe">${mini(r)}<span class="pn" data-a="open" data-id="${r.id}">${esc(r.n)}<small>${esc(r.cu || "")} · ${tShort(r)} · ${tierLine(st)}</small></span></div><div class="row g8"><button class="btn sm ghost" data-a="kMealNext" data-k="${k}">↻ Another</button><button class="btn sm ghost" data-a="kMealPick" data-k="${k}">Choose…</button><button class="x" data-a="kMealOff" data-k="${k}" aria-label="Remove">✕</button></div></div>`; }).join("")}
 <p class="mut small">Ranked by cuisine match, flavor balance (something fresh with rich mains, no double starch), prep time, shared ingredients, what's in your pantry and oven conflicts.</p>
 <div class="row g8 wrap"><button class="btn" data-a="kTL">⏱ Plan the cooking timeline</button><button class="btn ghost" data-a="kMealGroc">🛒 Add all to groceries</button><button class="btn ghost" data-a="kMealPlan">🗓️ Add all to planner today</button></div></div>`, "meal");
 }

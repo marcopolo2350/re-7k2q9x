@@ -6,7 +6,7 @@
    `pf` keeps the page-flip interface with whole-book page numbers, so contents links, the picker, chapter and recipe
    jumps, bookmarks, Continue reading, personal cookbooks and the tests all work as before. Loaded after finish.js. */
 "use strict";
-const BW = { RADIUS: 24, EDGE: 6, a: 0, b: 0, inner: null, total: 0, busy: false, builds: 0, pending: false };
+const BW = { RADIUS: 24, EDGE: 6, a: 0, b: 0, inner: null, total: 0, busy: false, builds: 0, pending: false, turning: 0 };
 const bwTotal = () => PG0 + 2 * BL.length + 4;
 /* build the page HTML for recipes ka..kb-1 only; bookPages() is reused unchanged (front matter, recipe pages, end pages) */
 function bwPages(ka, kb) {
@@ -55,7 +55,7 @@ function bwMaybeShift(p) {
   const go = () => {
     if (!BW.inner) { BW.pending = false; return; }
     let s = ""; try { s = BW.inner.getState(); } catch (e) {}
-    if (s && s !== "read") { setTimeout(go, 120); return; }
+    if ((s && s !== "read") || Date.now() < BW.turning) { setTimeout(go, 120); return; } /* a turn that is still being started keeps this engine: replacing it now would swallow the turn (KI-1) */
     BW.pending = false;
     const g = BW.a + BW.inner.getCurrentPageIndex();
     if (bwNear(g)) bwBuild(g);
@@ -69,6 +69,7 @@ const bwIn = g => g >= BW.a && g < BW.b;
    from the bottom corner (the page turns were silent no-ops on iPad portrait in v5.24.x). */
 function bwTurn(name, g0) {
   const inner = BW.inner; if (!inner) return;
+  BW.turning = Date.now() + 750;
   inner[name]();
   const still = () => BW.inner === inner && inner.getState() === "read" && BW.a + inner.getCurrentPageIndex() === g0;
   setTimeout(() => { try { if (still()) inner[name]("bottom"); } catch (e) {} }, 160);

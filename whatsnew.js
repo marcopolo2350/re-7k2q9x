@@ -19,7 +19,7 @@
   /* the device's record: { base: last release acknowledged in full, ids: changes acknowledged individually } */
   function rec() {
     let r = null; try { r = JSON.parse(localStorage.getItem(ACK_KEY) || "null"); } catch (e) {}
-    if (!r || typeof r !== "object") { r = { base: (typeof S !== "undefined" && S.seenRelease) || "0", ids: [] }; try { localStorage.setItem(ACK_KEY, JSON.stringify(r)); } catch (e) {} }
+    if (!r || typeof r !== "object") { r = { base: (typeof S !== "undefined" && S.seenRelease) || (typeof FIRSTRUN !== "undefined" && FIRSTRUN ? cur() : "0"), ids: [] }; try { localStorage.setItem(ACK_KEY, JSON.stringify(r)); } catch (e) {} }
     if (!Array.isArray(r.ids)) r.ids = [];
     return r;
   }

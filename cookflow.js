@@ -36,14 +36,14 @@
     return `<section class="cf-sec"><h3>Active timers</h3>${T.map(t => `<div class="cf-timer" data-end="${t.end}"><span>${esc(t.label || "Timer")}</span><b class="cf-left">${mmss(t.end - Date.now())}</b></div>`).join("")}<button class="btn ghost sm" data-a="timers">Manage timers</button></section>`;
   }
   function overviewHtml(r, f) {
-    return `<details class="cf-ov"><summary>Whole recipe (${r.st.length} steps)</summary><ol>${r.st.map((s, k) => `<li class="${ck.done[k] ? "done" : ""}${k === ck.i ? " cur" : ""}"><button class="cf-go" data-a="ckGo" data-v="${k}">${ck.done[k] ? "Done · " : k === ck.i ? "Now · " : ""}${esc(short(scaleText(s, f)))}</button></li>`).join("")}</ol></details>`;
+    return `<details class="cf-ov"><summary>Whole recipe (${r.st.length} steps)</summary><ol>${r.st.map((s, k) => `<li class="${ck.done[k] ? "done" : ""}${k === ck.i ? " cur" : ""}"><button class="cf-go" data-a="ckGo" data-v="${k}">${ck.done[k] ? "<span>Done</span> · " : k === ck.i ? "<span>Now</span> · " : ""}<span>${esc(short(scaleText(s, f)))}</span></button></li>`).join("")}</ol></details>`;
   }
   function beforeHtml(r) {
     const all = r.st.join(" ");
     const eq = EQUIP.filter(([, re]) => re.test(all)).map(([n]) => n);
     const waits = r.st.reduce((a, s) => a + waitMins(s), 0);
     const prep = r.st.map((s, k) => ({ s, k })).filter(x => isPrep(x.s));
-    return `<section class="cf-sec cf-before"><h3>Before you start</h3><div class="cf-facts"><span><b>${tShort(r)}</b>${r.t ? " total" : ""}</span>${waits ? `<span><b>${fmtMin(waits)}</b> of it waiting</span>` : ""}<span><b>${r.st.length}</b> steps</span></div>${eq.length ? `<div class="small"><b>You'll use:</b> ${eq.join(", ")}</div>` : ""}${prep.length ? `<div class="small" style="margin-top:6px"><b>Prep you can do first:</b> step ${prep.map(x => x.k + 1).join(", ")}</div>` : ""}</section>`;
+    return `<section class="cf-sec cf-before"><h3>Before you start</h3><div class="cf-facts"><span><b>${tShort(r)}</b>${r.t ? " total" : ""}</span>${waits ? `<span><b>${fmtMin(waits)}</b> <span>of it waiting</span></span>` : ""}<span><b>${r.st.length}</b> steps</span></div>${eq.length ? `<div class="small"><b>You'll use:</b> ${eq.map(x => `<span>${x}</span>`).join(", ")}</div>` : ""}${prep.length ? `<div class="small" style="margin-top:6px"><b>Prep you can do first:</b> step ${prep.map(x => x.k + 1).join(", ")}</div>` : ""}</section>`;
   }
 
   const _rCook = rCook;
@@ -57,7 +57,7 @@
     else {
       const p = parallelFor(r, ck.i);
       if (p.attend) h += `<section class="cf-sec cf-attend"><h3>Stay with the pan</h3><p class="small">This step needs your full attention, so nothing else is suggested right now.</p></section>`;
-      else if (p.list.length) h += `<section class="cf-sec cf-wait"><h3>While you wait</h3><p class="small mut">You can do these now and they'll be ticked off when you get there.</p>${p.list.map(x => `<div class="cf-task"><div><div>${scaleText(x.s, f)}</div><small class="mut">Step ${x.k + 1} · ${x.why}</small></div><button class="btn sm" data-a="cfDone" data-v="${x.k}" aria-label="Mark step ${x.k + 1} done">Done</button></div>`).join("")}</section>`;
+      else if (p.list.length) h += `<section class="cf-sec cf-wait"><h3>While you wait</h3><p class="small mut">You can do these now and they'll be ticked off when you get there.</p>${p.list.map(x => `<div class="cf-task"><div><div>${scaleText(x.s, f)}</div><small class="mut"><span>Step ${x.k + 1}</span> · <span>${x.why}</span></small></div><button class="btn sm" data-a="cfDone" data-v="${x.k}" aria-label="Mark step ${x.k + 1} done">Done</button></div>`).join("")}</section>`;
       h += timersHtml();
       const nx = r.st.findIndex((s, k) => k > ck.i && !ck.done[k]);
       if (nx > 0) h += `<section class="cf-sec"><h3>Coming up next</h3><p class="small">${esc(short(scaleText(r.st[nx], f)))}</p></section>`;

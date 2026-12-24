@@ -5,6 +5,7 @@
    - Shows the running release/build under Settings and offers a data-safe update. */
 // RELEASE (the displayed release number) is defined in release.js, set by tools/release.py.
 const ICONS = {
+  folder: '<path d="M3.5 7a1.5 1.5 0 0 1 1.5-1.5h4.2l2 2.3H19A1.5 1.5 0 0 1 20.5 9.3V17A1.5 1.5 0 0 1 19 18.5H5A1.5 1.5 0 0 1 3.5 17z"/><path d="M12 10.7v5M9.5 13.2h5"/>',
   home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
   book: '<path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/>',
   jar: '<path d="M8 3h8v3H8zM6 8c0-1 1-2 2-2h8c1 0 2 1 2 2v11a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z"/><path d="M6 12h12"/>',

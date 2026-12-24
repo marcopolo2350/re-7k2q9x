@@ -293,14 +293,14 @@ dDetail = function () {
   const body = root.querySelector(".d-body"), title = root.querySelector(".d-t"), cook = root.querySelector('[data-a="cook"]');
   if (!body || !title || !cook) return html;
   const pick = sel => { const e = root.querySelector(sel); return e && !e.closest(".rd-main,.rd-more") ? e : null; };
-  const quick = [["fav", "heart", "Favorite"], ["planDlg", "cal", "Plan"], ["basket", "cart", "Shop"], ["bookAt", "book", "Book"]].map(([a, icon, label]) => {
+  const quick = [["fav", "heart", "Favorite"], ["planDlg", "cal", "Plan"], ["basket", "cart", "Shop"], ["lColAdd", "folder", "Save to…"], ["bookAt", "book", "Book"]].map(([a, icon, label]) => {
     const e = pick(`[data-a="${a}"]`); if (!e) return "";
     const on = e.classList.contains("on") || /♥|Saved|✓/.test(e.textContent);
     const ds = [...e.attributes].filter(x => x.name.startsWith("data-")).map(x => `${x.name}="${esc(x.value)}"`).join(" ");
     e.remove();
     return `<button class="rq${on ? " on" : ""}" ${ds} aria-label="${esc(e.textContent.trim() || label)}">${ic(icon)}<span>${label}</span></button>`;
   }).join("");
-  const moreSel = ['[data-a="open"]', '[data-a="lVerNew"]', '[data-a="lColAdd"]', '[data-a="kMeal"]', '[data-a="kOff"]', '[data-a="cooked"]', '[data-a="tiktok"]'];
+  const moreSel = ['[data-a="open"]', '[data-a="lVerNew"]', '[data-a="kMeal"]', '[data-a="kOff"]', '[data-a="cooked"]', '[data-a="tiktok"]'];
   const more = document.createElement("div"); more.className = "rd-more-in";
   const nav = root.querySelector(".rnav"); if (nav) more.appendChild(nav);
   const helpBtn = [...root.querySelectorAll('[data-a="kHelp"]')].find(b => /^\W*Help\W*$/.test(b.textContent.trim()));

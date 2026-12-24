@@ -13,7 +13,7 @@
   function rank(meal) {
     const hid = new Set(S.hidden || []), t = fromIso(todayIso()), recent = new Set();
     (S.log || []).forEach(x => { if (x && x.date && (t - fromIso(x.date)) / 864e5 <= 5) recent.add(x.id); });
-    return RECIPES.filter(r => !hid.has(r.id) && !recent.has(r.id) && !(S.rating[r.id] && S.rating[r.id] <= 4) && MEALX.ok(r, meal, "") && (r.t || 0) <= 90 && r.keys.length >= 5 && r.c !== "sides" && !NOTMEAL.test(r.n)).map(r => {
+    return RECIPES.filter(r => !hid.has(r.id) && !recent.has(r.id) && !(S.rating[r.id] && S.rating[r.id] <= 4) && MEALX.ok(r, meal, "") && (meal === "lunch" || meal === "dinner" ? isDish(r) : !notMeal(r)) && !(typeof riskRestricted === "function" && riskRestricted(r)) && (r.t || 0) <= 90 && r.keys.length >= 5 && r.c !== "sides" && !NOTMEAL.test(r.n)).map(r => {
       const st = stats(r); let s = st.pct / 12 - st.miss.length * .7;
       if (isFav(r.id)) s += 3; if ((S.rating[r.id] || 0) >= 8) s += 2; if ((r.t || 0) <= 45) s += 1;
       return { r, st, s };
@@ -26,7 +26,7 @@
   }
   function nowHTML() {
     const { out, next } = three(NOW.list, NOW.at); NOW.next = next;
-    const cards = out.map(x => { const r = x.r, n = x.st.miss.length;
+    const cards = out.map(x => { const r = x.r, n = x.st.need + x.st.sub.length;
       return `<button class="nowc" data-a="open" data-id="${r.id}">${mini(r)}<span class="pn"><b>${esc(nm(r))}</b><small>⏱ ${typeof LANG !== "undefined" ? LANG.tr(tShort(r)) : tShort(r)} · ${n ? L(`missing ${n}`, `ينقص ${n}`) : L("you have everything", "كل شيء متوفر")}${isFav(r.id) ? " · ♥" : ""}</small></span><span class="nowgo">›</span></button>`; }).join("");
     return `<div class="d-body" style="padding-top:22px" data-noi18n><h2 class="d-t">${L("Cook right now", "اطبخ الآن")}</h2>
 <p class="mut small" style="margin-top:-4px">${L(`Three ideas for ${MN[NOW.meal][0]}, starting with what your pantry already covers.`, `ثلاث أفكار لـ${MN[NOW.meal][1]}، تبدأ بما يغطيه مخزنك.`)}</p>

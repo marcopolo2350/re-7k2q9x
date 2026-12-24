@@ -60,7 +60,7 @@
   V.pantry = function () {
     const h = _vp.apply(this, arguments);
     if ((S.prefs || {}).pantryHint || S.pantry.length >= 12) return h;
-    const chips = seedList().map(k => `<button class="chip${inP(k) ? " on" : ""}" data-a="pSeed" data-k="${esc(k)}" aria-pressed="${inP(k)}">${esc(cap(k))}</button>`).join("");
+    const chips = seedList().map(k => `<button class="chip${inP(k) ? " on" : ""}" data-a="pSeed" data-k="${esc(k)}" aria-pressed="${inP(k)}">${esc(L(cap(k), LANG.tr(cap(k))))}</button>`).join("");
     const card = `<section class="card seedc" data-noi18n><b>${L("What do you usually have?", "ماذا لديك عادةً؟")}</b><div class="mut small" style="margin:2px 0 8px">${L("Tap the ones you keep at home. This is the list recipes use most.", "اضغط على ما تحتفظ به في بيتك. هذه أكثر المكونات استعمالًا في الوصفات.")}</div><div class="seedr">${chips}</div><button class="btn sm" style="margin-top:10px" data-a="pSeedDone">${L("Done", "تم")}</button></section>`;
     return /<\/h1>/.test(h) ? h.replace(/<\/h1>/, "</h1>" + card) : card + h;
   };

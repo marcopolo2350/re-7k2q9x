@@ -109,7 +109,7 @@ const canMake = r => !missingEq(r).filter(k => ["oven", "pressure", "slowcooker"
 const _filtered = filtered; filtered = function (skipCu) { const L = _filtered(skipCu); return F.eq ? L.filter(r => !missingEq(r).length) : L; };
 A.lEqF = () => { F.eq = !F.eq; F.lim = 24; render(true); };
 const _recipes = V.recipes;
-V.recipes = function () { let h = _recipes(); const i = h.indexOf('<div class="filters">'); const add = `<div class="row g8 wrap" style="margin:4px 0 8px"><button class="chip ${F.eq ? "on" : ""}" data-a="lEqF">🍳 Only what my kitchen can make</button><button class="chip" data-a="go" data-t="cookbook">📚 Open the cookbook</button><button class="chip" data-a="lCols">🗂 Collections</button></div>`; return i >= 0 ? h.slice(0, i) + add + h.slice(i) : h + add; };
+V.recipes = function () { let h = _recipes(); const i = h.indexOf('<div class="filters">'); const add = `<div class="row g8 wrap" style="margin:4px 0 8px"><button class="chip ${F.eq ? "on" : ""}" data-a="lEqF">🍳 Only with my equipment</button><button class="chip" data-a="go" data-t="cookbook">📚 Open the cookbook</button><button class="chip" data-a="lCols">🗂 Collections</button></div>`; return i >= 0 ? h.slice(0, i) + add + h.slice(i) : h + add; };
 /* ================= techniques ================= */
 const TECH = {
   dice: ["Dice", "Cut into even cubes (small ¼ in, medium ½ in). Square off the vegetable, slice into planks, then sticks, then across.", "Uneven pieces cook unevenly: the small ones burn while big ones stay raw."],
@@ -160,7 +160,7 @@ function histForm(id, h) {
 <label>Make it again?</label><select class="inp" data-h="again">${["", "yes", "maybe", "no"].map(x => `<option ${h.again === x ? "selected" : ""} value="${x}">${x ? { yes: "Yes", maybe: "Maybe", no: "No" }[x] : "-"}</option>`).join("")}</select>
 <label>Who loved it?</label><select class="inp" data-h="both">${[["", "-"], ["both", "We both loved it"], ["rose", "Rose"], ["marco", "Marco"], ["neither", "Not a hit"]].map(([v, t]) => `<option ${h.both === v ? "selected" : ""} value="${v}">${t}</option>`).join("")}</select>
 <div class="row g8"><div style="flex:1"><label>Prep (min)</label><input class="inp" type="number" inputmode="numeric" data-h="prep" value="${h.prep || ""}"></div><div style="flex:1"><label>Cook (min)</label><input class="inp" type="number" inputmode="numeric" data-h="cook" value="${h.cook || ""}"></div><div style="flex:1"><label>Servings</label><input class="inp" type="number" inputmode="numeric" data-h="s" value="${h.s || (det && det.id === id ? det.s : r.s)}"></div></div>
-<label>Swaps & skipped ingredients</label><input class="inp" data-h="subs" maxlength="300" value="${esc(h.subs || sug)}">
+<label>Swaps & skipped ingredients</label><input class="inp" data-h="subs" maxlength="300" placeholder="${esc(sug ? "For example: " + sug.split("; ")[0] : "")}" value="${esc(h.subs || "")}">
 <label>Quantity or method changes</label><input class="inp" data-h="changes" maxlength="300" value="${esc(h.changes || "")}">
 <label>What worked</label><input class="inp" data-h="worked" maxlength="300" value="${esc(h.worked || "")}">
 <label>What didn't</label><input class="inp" data-h="notWorked" maxlength="300" value="${esc(h.notWorked || "")}">
@@ -253,10 +253,21 @@ const moodOk = { cozy: r => r.cz >= 8 || ["soup", "comfort"].includes(r.c), comf
 const dairy = r => r.keys.some(k => /milk|cream|butter|cheese|yogurt|yoghurt|ghee|parmesan|mozzarella/.test(k));
 const gluten = r => r.keys.some(k => /flour|bread|pasta|noodle|spaghetti|macaroni|couscous|bulgur|barley|soy sauce|tortilla|pita|panko|breadcrumb|crackers|beer|phyllo|pastry|wheat/.test(k));
 let RQ = null;
+/* a dish you could sit down to: decided by the dish-type table; tea, sauces, breads, sweets and parts of other recipes are not dinner.
+   Recipes whose type is still undecided count only if the meal rules place them at lunch or dinner and the name is not a drink or sauce. */
+const NOTDISH = /\b(tea|coffee|cola|soda|lemonade|juice|smoothie|shake|lassi|punch|cocktail|wine|milk|water|drink|rub|seasoning|spice (mix|blend)|marinade|dressing|vinaigrette|sauce|gravy|syrup|stock|broth|brine|glaze|frosting|icing|butter|mayonnaise|aioli|pickle[sd]?|relish|jam|jelly|chutney|dip|flour|dough|crust|cake|cookies?|pie crust)\b/i;
+const dishRole = r => { const id = r.isVer ? r.vbase : r.id, d = typeof RDISH !== "undefined" && RDISH.r[id]; return d && !d.rev ? d.p : ""; };
+function isDish(r) {
+  const p = dishRole(r); if (p) return p === "main" || p === "soup" || (p === "salad" && r.keys.length >= 4);
+  if (r.mine && !r.isVer) return !["treats", "sides"].includes(r.c);
+  return !NOTDISH.test(r.n) && !["treats", "sides", "baking"].includes(r.c) && (typeof MEALX === "undefined" || MEALX.ok(r, "dinner", "") || MEALX.ok(r, "lunch", ""));
+}
+const notMeal = r => ["drink", "condiment", "component"].includes(dishRole(r));
 function affinity() { const cu = {}, mn = {}; const add = (r, w) => { if (!r) return; if (r.cu) cu[r.cu] = (cu[r.cu] || 0) + w; (r.mn || []).forEach(m => mn[m] = (mn[m] || 0) + w); }; S.fav.forEach(id => add(R_(id), 2)); Object.entries(S.hist).forEach(([id, H]) => H.forEach(h => add(R_(+id), h.r >= 4 || h.again === "yes" ? 2 : h.r && h.r <= 2 ? -2 : .5))); Object.entries(S.rating).forEach(([id, v]) => add(R_(+id), v >= 8 ? 1 : v <= 4 ? -1 : 0)); return { cu, mn }; }
 function recScore(r, q, af, now) {
   const why = []; let s = 0;
   if (q.mood && !moodOk[q.mood](r)) return null;
+  if (q.mood !== "sweet" && !isDish(r)) return null;
   if (q.time && !tFits(r, q.time)) return null;
   if (q.effort === "easy" && r.df !== "Easy") return null; if (q.effort === "moderate" && r.df === "Hard") return null;
   if (q.cu && r.cu !== q.cu) return null; if (q.mn && !(r.mn || []).includes(q.mn)) return null;
@@ -269,7 +280,7 @@ function recScore(r, q, af, now) {
   if (q.fam === "new" && cooked) return null;
   if (q.fam === "familiar" && !cooked && !fav) s -= 2;
   if (q.mood) { s += 2; why.push(MOODS.find(m => m[0] === q.mood)[1].toLowerCase()); }
-  if (st.tier === "ready") { s += 3; why.push("ready with what you have"); } else if (st.tier !== "almost") { s += 2; why.push(st.tier === "subs" ? "ready with a swap" : "only minor ingredients missing"); } else if (st.buy.length === 1) { s += .8; why.push("one essential to buy"); }
+  if (st.tier === "ready") { s += 3; why.push("ready with what you have"); } else if (st.tier !== "almost") { s += 2; why.push(st.tier === "subs" ? "ready with a swap" : "only small things missing"); } else if (st.buy.length === 1) { s += .8; why.push("one thing to buy"); }
   if (fav) { s += 2; why.push("a favorite"); }
   const last = H[H.length - 1]; if (last && last.r >= 4) { s += 1.5; why.push(`you gave it ${last.r}★`); } if (last && last.again === "no") s -= 6;
   const rt = S.rating[r.id]; if (rt >= 8) s += 1; if (rt && rt <= 4) s -= 2;
@@ -279,11 +290,11 @@ function recScore(r, q, af, now) {
   const lastLog = (S.log || []).filter(x => x.id === r.id).map(x => x.date).sort().pop(); if (lastLog && daysSince(lastLog) < 7 && !fav) s -= 3;
   if (S.recent.slice(-30).includes(r.id)) s -= 1.5;
   if (tFits(r, 30)) { s += .4; if (q.time && q.time <= 30) why.push(tShort(r)); }
-  s += ((r.id * 9301 + (q.seed || 0)) % 97) / 400;
+  s += ((r.id * 9301 + (q.seed || 0) * 31) % 97) / 40; /* enough variety that the same few dishes do not come up every time */
   return { r, s, st, why };
 }
 function recommend(q, n) { const af = affinity(), now = Date.now(); const L = RECIPES.map(r => recScore(r, q, af, now)).filter(Boolean).sort((a, b) => b.s - a.s); const out = [], seen = new Set(); for (const x of L) { const k = (x.r.cu || "") + "|" + (x.r.mn || [])[0]; if (out.length < n && (!seen.has(k) || L.length < n * 4)) { out.push(x); seen.add(k); } if (out.length >= n) break; } return { top: out, all: L }; }
-function recCard(x) { const r = x.r; return `<div class="card rec"><div class="mk-top" data-a="open" data-id="${r.id}">${mini(r, 1)}<span class="pn">${esc(r.n)}<small>${tShort(r)} · ${CATS[r.c].n}${r.cu ? " · " + esc(r.cu) : ""}</small></span></div><div class="tierb t-${x.st.tier}">${TIER[x.st.tier][0]} ${TIER[x.st.tier][1]}</div><div class="mut small why">Why: ${esc(x.why.slice(0, 3).join(" · ") || "a good match")}</div><div class="row g8 wrap"><button class="btn sm" data-a="cook" data-id="${r.id}">👩‍🍳 Cook</button><button class="btn sm ghost" data-a="lRecLike" data-id="${r.id}">More like this</button><button class="btn sm ghost" data-a="lRecNo" data-id="${r.id}">Not this</button></div></div>`; }
+function recCard(x) { const r = x.r; return `<div class="card rec"><div class="mk-top" data-a="open" data-id="${r.id}">${mini(r, 1)}<span class="pn">${esc(r.n)}<small>${tShort(r)} · ${CATS[r.c].n}${r.cu ? " · " + esc(r.cu) : ""}</small></span></div><div class="tierb t-${x.st.tier}">${tierLine(x.st)}</div><div class="mut small why">Why: ${esc(x.why.slice(0, 3).join(" · ") || "a good match")}</div><div class="row g8 wrap"><button class="btn sm" data-a="cook" data-id="${r.id}">👩‍🍳 Cook</button><button class="btn sm ghost" data-a="lRecLike" data-id="${r.id}">More like this</button><button class="btn sm ghost" data-a="lRecNo" data-id="${r.id}">Not this</button></div></div>`; }
 function showRec() {
   const q = RQ; const res = recommend(q, 3); q.last = res.top.map(x => x.r.id); S.recent = S.recent.concat(q.last).slice(-60); save();
   const ch = (k, v, l) => `<button class="chip ${q[k] === v ? "on" : ""}" data-a="lRQ" data-k="${k}" data-v="${v}">${l}</button>`;
@@ -339,10 +350,10 @@ vHave = function () { const soon = soonItems(), low = S.pantry.filter(k => (S.in
 /* ================= Use What We Have ================= */
 function useScores() {
   const soon = new Set(soonItems().map(x => x.k)); const lo = (S.left || []).filter(x => loAge(x) <= 3);
-  return RECIPES.filter(r => !["treats"].includes(r.c) || soon.size).map(r => { const st = stats(r); const why = []; let s = 0; const us = r.keys.filter(k => [...soon].some(x => ingMatch(x, k) || x === k)); if (us.length) { s += us.length * 4; why.push("uses " + us.join(", ")); } const lm = lo.filter(x => { const t = LO.find(l => l[0] === x.type); return t && x.type !== "dish" && t[3].test(r.n) && r.keys.some(k => t[2].test(k)); }); if (lm.length) { s += 5; why.push("uses your leftover " + LO.find(l => l[0] === lm[0].type)[1].toLowerCase()); } if (st.tier === "ready") { s += 4; why.push("everything is here"); } else if (st.tier === "subs") { s += 3; why.push("ready with a swap"); } else if (st.tier === "minor") { s += 2.5; why.push("only minor ingredients missing"); } else { s -= st.buy.length * 1.5; why.push(st.buy.length + " to buy: " + st.buy.slice(0, 2).join(", ")); } if (isFav(r.id)) s += 1; return { r, st, s, why }; }).sort((a, b) => b.s - a.s);
+  return RECIPES.filter(r => !["treats"].includes(r.c) || soon.size).map(r => { const st = stats(r); const why = []; let s = 0; const us = r.keys.filter(k => [...soon].some(x => ingMatch(x, k) || x === k)); if (us.length) { s += us.length * 4; why.push("uses " + us.join(", ")); } const lm = lo.filter(x => { const t = LO.find(l => l[0] === x.type); return t && x.type !== "dish" && t[3].test(r.n) && r.keys.some(k => t[2].test(k)); }); if (lm.length) { s += 5; why.push("uses your leftover " + LO.find(l => l[0] === lm[0].type)[1].toLowerCase()); } if (st.tier === "ready") { s += 4; why.push("everything is here"); } else if (st.tier === "subs") { s += 3; why.push("ready with a swap"); } else if (st.tier === "minor") { s += 2.5; why.push("only small things missing"); } else { s -= st.buy.length * 1.5; why.push(st.buy.length + " to buy: " + st.buy.slice(0, 2).join(", ")); } if (isFav(r.id)) s += 1; return { r, st, s, why }; }).sort((a, b) => b.s - a.s);
 }
 A.lUse = () => { const soon = soonItems(), lo = (S.left || []).filter(x => loAge(x) <= 3); const L = useScores().slice(0, 8); sheet(`<div class="d-body" style="padding-top:22px"><h2 class="d-t">🧺 Use what we have</h2>${soon.length || lo.length ? `<div class="card small"><b>Use these first</b><div>${soon.map(x => `<span class="nchip">${esc(x.k)} · ${daysTo(x.e.exp) < 0 ? "date passed, check it" : daysTo(x.e.exp) === 0 ? "today" : nice(x.e.exp)}</span>`).join("")}${lo.map(x => `<span class="nchip">🥡 ${esc(x.name || (LO.find(l => l[0] === x.type) || [0, "leftovers"])[1])} · day ${loAge(x)}</span>`).join("")}</div><p class="mut small">Dates are quality reminders you set. They don't prove food is safe or unsafe.</p></div>` : `<p class="mut">Add use-by reminders in My Kitchen → Amounts & dates, or log leftovers, and they'll be prioritized here.</p>`}
-${L.map(x => `<div class="card rec"><div class="mk-top" data-a="open" data-id="${x.r.id}">${mini(x.r, 1)}<span class="pn">${esc(x.r.n)}<small>${tShort(x.r)}</small></span></div><div class="tierb t-${x.st.tier}">${TIER[x.st.tier][0]} ${TIER[x.st.tier][1]}</div><div class="mut small">Why: ${esc(x.why.join(" · "))}</div>${whatNeed(x.st)}</div>`).join("")}</div>`, "use"); };
+${L.map(x => `<div class="card rec"><div class="mk-top" data-a="open" data-id="${x.r.id}">${mini(x.r, 1)}<span class="pn">${esc(x.r.n)}<small>${tShort(x.r)}</small></span></div><div class="tierb t-${x.st.tier}">${tierLine(x.st)}</div><div class="mut small">Why: ${esc(x.why.join(" · "))}</div>${whatNeed(x.st)}</div>`).join("")}</div>`, "use"); };
 A.pantryMake = () => A.lUse();
 /* ================= groceries: deductions, units, aisle order, confirm to pantry ================= */
 const VOLT = { tsp: 1, tbsp: 3, cup: 48, ml: 1 / 4.929, l: 1000 / 4.929 }, WT = { oz: 1, lb: 16, g: 1 / 28.35, kg: 1000 / 28.35 };
@@ -386,7 +397,7 @@ A.lCopyWeek = () => { const prev = iso(addDays(fromIso(S.week), -7)); const pd =
 A.lLeftNext = el => { const d = el.dataset.date, e = (S.plan[d] || []).find(x => x.uid === el.dataset.u); if (!e) return; const nd = iso(addDays(fromIso(d), 1)); S.plan[nd] = S.plan[nd] || []; S.plan[nd].push({ uid: uid(), id: e.id, s: e.s, m: "L", lo: 1 }); save(); toast("🥡 Leftovers planned for tomorrow's lunch (not added to groceries)"); render(true); };
 A.lRepeat = el => { const d = el.dataset.date, e = (S.plan[d] || []).find(x => x.uid === el.dataset.u); if (!e) return; const nd = iso(addDays(fromIso(d), 7)); S.plan[nd] = S.plan[nd] || []; S.plan[nd].push({ ...e, uid: uid(), lo: 0 }); save(); toast("↻ Repeated next week"); render(true); };
 const _plan = V.plan;
-V.plan = function () { let h = _plan(); h = h.replace(/(<button class="x" data-a="peEdit" data-date="([^"]+)" data-u="([^"]+)"[^>]*>✎<\/button>)/g, (m, b, d, u) => `<button class="x" data-a="lLeftNext" data-date="${d}" data-u="${u}" aria-label="Plan leftovers tomorrow" title="Leftovers tomorrow">🥡</button><button class="x" data-a="lRepeat" data-date="${d}" data-u="${u}" aria-label="Repeat next week" title="Repeat next week">↻</button>` + b); const i = h.indexOf('<div class="card"><div class="weeknav">'); const add = `<div class="row g8 wrap" style="margin-bottom:8px"><button class="btn sm ghost" data-a="lCopyWeek">⧉ Copy last week</button><button class="btn sm ghost" data-a="lPrep">🔪 Prep plan</button></div>`; return i >= 0 ? h.slice(0, i) + add + h.slice(i) : h; };
+V.plan = function () { let h = _plan(); h = h.replace(/(<button class="x" data-a="peEdit" data-date="([^"]+)" data-u="([^"]+)"[^>]*>✎<\/button>)/g, (m, b, d, u) => `<button class="x" data-a="lLeftNext" data-date="${d}" data-u="${u}" aria-label="Plan leftovers tomorrow" title="Leftovers tomorrow">🥡</button><button class="x" data-a="lRepeat" data-date="${d}" data-u="${u}" aria-label="Repeat next week" title="Repeat next week">↻</button>` + b); const i = h.indexOf('<div class="card"><div class="weeknav">'); const add = `<div class="row g8 wrap" style="margin-bottom:8px"></div>`; return i >= 0 ? h.slice(0, i) + add + h.slice(i) : h; };
 /* ================= equipment profile (settings + My Kitchen) ================= */
 function equipCard() { return `<div class="card small" id="eqCard"><b>🍳 Our kitchen equipment</b><p class="mut" style="margin:4px 0 8px">Used for recipe filters, recommendations and cooking timelines.</p><div class="chips">${EQ.map(([k, n]) => `<button class="chip ${S.equip[k] ? "on" : ""}" data-a="lEq" data-k="${k}">${S.equip[k] ? "✓ " : ""}${n}</button>`).join("")}</div><div class="row g8" style="align-items:center"><span>Stove burners</span><div class="stepper"><button data-a="lBurn" data-v="-1">−</button><span>${S.equip.burners}</span><button data-a="lBurn" data-v="1">＋</button></div></div></div>`; }
 A.lEq = el => { const k = el.dataset.k; S.equip[k] = S.equip[k] ? 0 : 1; save(); const c = $("#eqCard"); if (c) c.outerHTML = equipCard(); };
@@ -434,10 +445,10 @@ A.lTechAll = () => sheet(`<div class="d-body" style="padding-top:22px"><h2 class
 const _home2 = V.home;
 V.home = function () {
   let h = _home2();
-  const M = RECIPES.map(stats); const ready = M.filter(m => m.tier === "ready" || m.tier === "minor" || m.tier === "subs").length; const soon = soonItems().length + (S.left || []).filter(x => loAge(x) <= 3).length;
+  const ready = pantryLists().full; const soon = soonItems().length + (S.left || []).filter(x => loAge(x) <= 3).length;
   const recs = recommend({ seed: Math.floor(Date.now() / 864e5) }, 2).top;
   const dash = `<section class="dash"><div class="dash-q"><button class="chip" data-a="lDQ" data-m="cozy">Something cozy</button><button class="chip" data-a="lDQ" data-m="quick">Quick and easy</button><button class="chip" data-a="lUse">Use what we have</button><button class="chip" data-a="lPick">Surprise me</button></div>
-<div class="kstats"><div class="stat" data-a="lUse"><b>${ready}</b><span>ready to cook</span></div><div class="stat" data-a="lUse"><b>${soon}</b><span>use soon</span></div><div class="stat" data-a="go" data-t="groceries"><b>${gCount()}</b><span>shopping items</span></div></div>
+<div class="kstats">${S.pantry.length >= 10 ? `<div class="stat" data-a="lUse" role="button" tabindex="0"><b>${ready}</b><span>ready to cook</span></div>` : `<div class="stat" data-a="go" data-t="pantry" role="button" tabindex="0"><b>＋</b><span>add your pantry</span></div>`}${soon ? `<div class="stat" data-a="lUse"><b>${soon}</b><span>to use up soon</span></div>` : ""}<div class="stat" data-a="go" data-t="groceries"><b>${gCount()}</b><span>shopping items</span></div></div>
 ${recs.length ? `<div class="h2">Recommended for you</div>${recs.map(recCard).join("")}` : ""}${!S.prefs.lastBackup && (Object.keys(S.hist).length || Object.keys(S.ver).length) ? `<div class="card small">🛟 You have personal notes now. <button class="link" data-a="settings">Export a backup</button> so they're safe.</div>` : ""}</section>`;
   h = h.replace(/<div class="qa">[\s\S]*?<\/div>\s*/, () => dash);
   return h;

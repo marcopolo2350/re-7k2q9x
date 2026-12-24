@@ -1,0 +1,25 @@
+/* "Ready to cook" is only said when it is true. Recounted here from the ingredient lists, separately from the app's own rule. Run with ?testenv=1. */
+(async () => {
+  const fail = []; let pass = 0; const ok = (n, c, i) => { if (c) pass++; else fail.push(n + (i !== undefined ? " :: " + JSON.stringify(i).slice(0, 300) : "")); }, sl = ms => new Promise(r => setTimeout(r, ms));
+  const g = document.getElementById("gate"); g && g.remove(); const put = p => { S.pantry = p.slice(); };
+  S = freshInstall(); STORE.replace(S); syncMine(); const out = {};
+  /* an ingredient that must be bought: not a basic, not at home, not optional */
+  const needs = r => [...new Set(r.i.filter((x, k) => { const t = (x.item + " , " + (x.note || "")).toLowerCase(), auto = r.cf && r.cf.gen; const opt = auto ? /optional|to taste|garnish|for serving|to serve|for topping|for dusting|for sprinkling|if desired|if using|if you like|decorat/.test(t) : r.ilv[k] === "O"; return x.item && !opt && !isTap(x.item) && !inP(x.item); }).map(x => x.item))].filter(k => !r.i.some((x, j) => x.item === k && r.ilv[j] === "O" && !(r.cf && r.cf.gen) && r.i.filter(y => y.item === k).length === 1));
+  put([]); ok("an empty pantry has nothing ready", pantryLists().full === 0 && !pantryLists().ready.length, [pantryLists().full, pantryLists().ready.length]);
+  const COMMON = ["eggs", "milk", "rice", "pasta", "spaghetti", "onion", "garlic", "carrots", "potatoes", "tomatoes", "canned tomatoes", "tomato paste", "chicken breast", "ground beef", "bacon", "parmesan", "cheddar cheese", "bread", "lemon", "soy sauce", "vinegar", "honey", "paprika", "cumin", "oregano", "chicken broth", "baking powder", "vanilla extract", "cinnamon", "canned beans"];
+  for (const [name, P] of [["30 common items", COMMON], ["5 items", ["eggs", "rice", "onion", "garlic", "chicken breast"]]]) {
+    put(P); const L = RECIPES.map(stats), rd = L.filter(x => x.tier === "ready"), sw = L.filter(x => x.tier === "subs"), mi = L.filter(x => x.tier === "minor"); out[name] = { ready: rd.length, swap: sw.length, small: mi.length, header: pantryLists().full };
+    const bad = rd.filter(x => needs(x.r).length); ok(name + ": every ready recipe has all it needs", !bad.length, bad.slice(0, 4).map(x => [x.r.id, x.r.n, needs(x.r)]));
+    const miss = L.filter(x => x.tier !== "ready" && x.r.keys[0] !== "(no ingredients)" && !needs(x.r).length); ok(name + ": nothing that is ready is left out", !miss.length, miss.slice(0, 4).map(x => [x.r.id, x.r.n, x.tier, x.buy, x.rec]));
+    ok(name + ": a swap is only offered when the swap is at home", sw.every(x => x.sub.every(y => y.sb.k.every(k => inP(k))) && !x.buy.length)); ok(name + ": small things: at most two, hand-written notes only", mi.every(x => x.rec.length <= 2 && !(x.r.cf && x.r.cf.gen)));
+    const cnt = L.filter(x => x.tier === "almost" && !x.basics && x.buy.length + x.sub.length !== x.r.keys.filter(k => !inP(k) && (x.r.imp[k] || "E") !== "O").length); ok(name + ": 'Need N' counts every missing ingredient", !cnt.length, cnt.slice(0, 3).map(x => [x.r.id, x.buy, x.rec, x.sub.map(y => y.k)]));
+  }
+  /* changing one item in the middle of the list must be noticed */
+  { put(["rice", "onion", "garlic", "lemon", "eggs"]); render(true); const a = inP("onion"); S.pantry[1] = "quinoa"; save(); ok("a change in the middle of the pantry is noticed", a && !inP("onion") && inP("quinoa")); }
+  put(COMMON); const seen = {}; let n = 0, badD = []; const t0 = performance.now();
+  for (let k = 0; k < 40; k++) recommend({ seed: k * 37 }, 5).top.forEach(x => { n++; seen[x.r.id] = 1; const p = dishRole(x.r); if ((p && !["main", "soup", "salad"].includes(p)) || (!p && NOTDISH.test(x.r.n)) || x.r.hold) badD.push(x.r.n); });
+  out.tonight = { suggestions: n, different: Object.keys(seen).length, msEach: Math.round((performance.now() - t0) / 40), sample: Object.keys(seen).slice(0, 14).map(i => R_(+i).n) }; ok("Tonight: 200 suggestions, no drinks, sauces, flours or sweets", n >= 200 && !badD.length, [n, badD.slice(0, 6)]);
+  put([]); go("home"); await sl(300); ok("Home with an empty pantry asks for the pantry instead of a count", /add your pantry/.test(document.querySelector("#app,main,body").innerText.toLowerCase()) && !/162/.test(document.querySelector(".kstats") ? document.querySelector(".kstats").innerText : ""), document.querySelector(".kstats") && document.querySelector(".kstats").innerText);
+  { let words = []; put(COMMON.slice(0, 5)); await LANG.set("ar"); await sl(700); for (const id of [1, 52772, 200339]) { openDetail(id); await sl(500); const m = document.querySelector("#sheetIn .d-meta").innerText.match(/(Need|Ready|Missing|ingredients?|swap)/g); if (m) words.push(id + m.join()); closeSheet(); } go("pantry"); await sl(300); A.kseg && A.kseg({ dataset: { k: "make" } }); await sl(700); const w = document.body.innerText.match(/(Need \d|Ready to|Missing|I have everything|Swaps are|I'd buy|small things)[^\n]*/g); if (w) words = words.concat(w.slice(0, 5)); ok("Arabic readiness texts", !words.length, words); await LANG.set("en"); await sl(300); }
+  S = freshInstall(); STORE.replace(S); syncMine(); return { pass, fail, out };
+})()
