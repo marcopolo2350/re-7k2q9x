@@ -141,9 +141,28 @@ def check():
     return not problems
 
 
+def line_endings():
+    """Precached files whose line endings on disk differ from what git publishes. Their fingerprint in sw.js would not match the
+    published file, and the service worker would then refuse the whole update (found in review, 2026-12-24)."""
+    try:
+        out = subprocess.run(["git", "ls-files", "--eol"], cwd=P("."), capture_output=True, text=True, encoding="utf-8", check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return []
+    pre = {u.split("?")[0] for u in refs()[3]}
+    bad = []
+    for l in out.splitlines():
+        info, f = l.split("\t", 1)
+        if f in pre and "eol=lf" in info and "w/crlf" in info:
+            bad.append(f)
+    return bad
+
+
 def build():
     if not check():
         raise SystemExit(1)
+    bad = line_endings()
+    if bad:
+        raise SystemExit("these files must have LF line endings on disk, as git publishes them: " + ", ".join(bad))
     sw = read("sw.js")
     _, _, _, pre = refs()
     h = hashlib.sha256()
