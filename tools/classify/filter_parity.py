@@ -28,7 +28,7 @@ OWN = [{"id": 1001 + k, "n": n, "c": c, "t": 20 + 5 * k, "s": 4, "d": "", "ing":
     ("Test own tomato toast", "lunch", ["2 slices bread", "1 tomato", "1 tbsp olive oil"])])]
 
 SETUP = """(()=>{ S.mine=%s; syncMine(); S.fav=RECIPES.filter((r,i)=>i%%37===0).slice(0,60).map(r=>r.id).concat([1002,1008]); S.pantry=ALLITEMS.slice(0,400).filter((x,i)=>i%%3===0);
-  window.__eng=RFILTER.create({protein:RCLASS.r,dish:RDISH.r,codes:RCLASS.a},{hasTag:(r,k)=>hasTag(r,k)&&vegOk(r,k),isFav:isFav,pantry:pstat,ownRow:RF.ownRow,timeOk:tFits}); window.__all=RECIPES.concat(RECIPES.slice(0,25)); return RECIPES.length })()""" % json.dumps(OWN)
+  window.__eng=RFILTER.create({protein:RCLASS.r,dish:RDISH.r,codes:RCLASS.a},{hasTag:(r,k)=>hasTag(r,k)&&vegOk(r,k),isFav:isFav,pantry:pstat,ownRow:RF.ownRow,timeOk:tFits,may:HAS.may}); window.__all=RECIPES.concat(RECIPES.slice(0,25)); return RECIPES.length })()""" % json.dumps(OWN)
 INJECT = "1"   # since Stage 3c the app loads the tables, the engine and own.js itself (index.html); nothing is injected
 READY = "typeof RFILTER!=='undefined' && typeof RCLASS!=='undefined' && typeof RDISH!=='undefined' && typeof ROWN!=='undefined' && ROWN.ready()"
 FACTS = "JSON.stringify({recs:__all.map(r=>({id:r.id,n:r.n,t:r.t,pt:!r.mine&&PROV[r.id]&&PROV[r.id].t?PROV[r.id].t[0]:null,cu:r.cu||'',isNew:!!r.isNew,mine:!!r.mine,c:r.c,mn:[...(r.mn||[])],tags:[...tagsOf(r)].filter(k=>vegOk(r,k)),key:(r.keys||[])[0]||'',s:r.s,i:r.mine?r.i.map(x=>[x.q==null?null:x.q,x.u||'',x.item||'',x.note||'']):undefined,st:r.mine?stepsOf(r):undefined,ownrow:r.mine?ROWN.classify(r):undefined})),fav:S.fav,method:Object.keys(DTAG).filter(k=>DTAG[k][0]==='method'),occ:Object.keys(DTAG).filter(k=>DTAG[k][0]==='occ')})"

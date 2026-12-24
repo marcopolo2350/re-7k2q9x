@@ -426,7 +426,7 @@ function resultsHTML() {
 <div class="dt-bar"><button class="btn sm ghost dt-fb" data-a="dFilt" aria-expanded="${FOPEN}">Filters${af ? ` <b class="dt-badge">${af}</b>` : ""}</button>
 <label class="dt-sort"><span class="sr">Sort</span><select class="inp" data-ch="dSort" aria-label="Sort results">${opt("rel", DS.sort, "Most relevant")}${opt("alpha", DS.sort, "A to Z")}${opt("quick", DS.sort, "Quickest")}${opt("fewest", DS.sort, "Fewest ingredients")}${opt("pantry", DS.sort, "Best pantry match")}</select></label></div>
 ${FOPEN ? filtersPanel(base) : ""}
-<p class="mut small dt-count" aria-live="polite">${n > shown ? `Showing ${shown} of ${n} recipes` : `${n} recipe${n === 1 ? "" : "s"}`}</p>${base.diet ? HAS.note(base.diet) : ""}
+<p class="mut small dt-count" aria-live="polite">${n > shown ? `Showing ${shown} of ${n} recipes` : `${n} recipe${n === 1 ? "" : "s"}`}</p>${typeof HAS !== "undefined" ? HAS.line(base.diet, DS.q) : ""}
 <div class="dt-list" id="dtList">${L.slice(0, shown).map(rcard).join("")}</div>
 ${n > shown ? `<button class="btn ghost full dt-more" data-a="dMore" id="dtMore">Load more recipes<small>${n - shown} more recipe${n - shown === 1 ? "" : "s"} available</small></button>` : ""}
 ${!n ? `<div class="empty">Nothing matches all of these. <button class="link" data-a="dFiltReset">Clear filters</button></div>` : ""}`;

@@ -44,6 +44,13 @@
   /* 17 */ S.pantry = []; pReset(); ok("nothing to buy is not 'missing 1 to 3 things'", pantryLists().near.every(m => m.buy.length > 0));
   /* 18 another window repairs unreadable data */
   { S = freshInstall(); S.fav = [20]; STORE.replace(S); const good = localStorage.getItem(KEY); localStorage.setItem(KEY, '{"fav":[1'); S = load(); ok("unreadable data stops saving", !!DAMAGED && STORE.blocked); await damagedAsk(); localStorage.setItem(KEY, good); await leaveDamaged(freshInstall(), "x"); ok("repaired data wins over starting empty", !DAMAGED && S.fav.includes(20) && JSON.parse(localStorage.getItem(KEY)).fav.includes(20) && !q("#shw").classList.contains("open")); }
+  /* second review, D4: an edited own recipe is searched as it is now */
+  { S.mine = [{ id: 1001, n: "Zorbo cake", c: "treats", t: 20, s: 4, d: "", ing: ["2 cups flour", "1 banana"], st: ["Bake."], img: "" }]; syncMine(); const f = () => SEARCH.run("zorbo no eggs", "recipes", true).recipes.some(x => x.id === 1001), a = f(), a2 = baseResults("zorbo no eggs").list.some(x => x.id === 1001);
+    S.mine = [{ id: 1001, n: "Zorbo cake", c: "treats", t: 20, s: 4, d: "", ing: ["2 cups flour", "3 eggs"], st: ["Bake."], img: "" }]; syncMine(); ok("an edited own recipe is searched as it is now", a && a2 && !f() && !baseResults("zorbo no eggs").list.some(x => x.id === 1001), [a, a2, f()]); S.mine = []; syncMine(); }
+  /* D1: "Leave out" counts the recipes whose words leave the meat open, and does not list them */
+  { const f = { ...V525.RS().f, excl: ["pork"], roles: [], prot: [], diet: [] }, a = RF.apply(BASE, f), L = new Set(a.list.map(r => r.id)), U = new Set(a.unchecked.map(r => r.id)); ok("leave out pork: doubtful ones are counted, not listed", [210286, 201720].every(i => !L.has(i)) && U.size > 50 && BASE.every(r => L.has(r.id) === (HAS.contains(r, "pork") === "no")), [L.size, U.size]); }
+  /* D9: a word nobody knows */
+  ok("an unknown word after 'no' is said, not ignored", /Nothing was left out/.test(HAS.line(null, "no xyzzy")) && !HAS.line(null, "no bake cheesecake") && !HAS.line(null, "chicken soup"));
   /* page code cannot come in through entry numbers */
   { const m = migrate(Object.assign(fresh(), { plan: { "2026-12-24": [{ uid: '"><img src=x>', id: 20, s: 4, m: "D" }] }, extras: [{ uid: "ok-1", name: "a" }] })); ok("entry numbers are cleaned", !/[<>"]/.test(m.plan["2026-12-24"][0].uid) && m.extras[0].uid === "ok-1", m.plan); }
   S = freshInstall(); STORE.replace(S); syncMine(); return { pass, fail };

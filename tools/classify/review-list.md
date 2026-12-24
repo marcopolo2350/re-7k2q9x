@@ -1,6 +1,6 @@
 # Recipes needing human review (generated)
 
-332 of 5306 recipes. None of these is labelled vegetarian or vegan until reviewed.
+339 of 5306 recipes. None of these is labelled vegetarian or vegan until reviewed.
 To settle one, add it to corrections.json with what it really contains and "reviewed": true, then rebuild.
 
 | id | Recipe | Why | Read so far | Ingredients (start) |
@@ -17,6 +17,7 @@ To settle one, add it to corrections.json with what it really contains and "revi
 | 3007 | Egyptian Kofta | steps mention pork but no ingredient line has it | main beef | ground beef, onion, parsley, garlic, cumin, coriander, cinnamon |
 | 3050 | Chiles Rellenos | steps mention chicken but no ingredient line has it | no animal protein | poblano peppers, mexican cheese blend, eggs, flour, vegetable oil, tomato sauce, onion |
 | 3066 | Huevos Rancheros | packaged product, contents not known: refried beans (often made with lard) | no animal protein | vegetable oil, onion, jalapeno, garlic, diced tomatoes, cumin, corn tortillas |
+| 3126 | Tamagoyaki | may be made with dashi, a fish stock | no animal protein | eggs, sugar, mirin, soy sauce, water, vegetable oil, daikon |
 | 3136 | Chicken Fried Steak with Gravy | title names chicken but no ingredient line has it | main beef | cube steaks, flour, salt, black pepper, paprika, garlic powder, eggs |
 | 3141 | Creamed Spinach | packaged product, contents not known: cheese traditionally made with animal rennet, source not stated | no animal protein | frozen spinach, butter, shallot, garlic, flour, milk, heavy cream |
 | 3179 | Paneer Tikka | steps mention chicken but no ingredient line has it | no animal protein | paneer, greek yogurt, ginger, garlic, garam masala, paprika, turmeric |
@@ -65,6 +66,7 @@ To settle one, add it to corrections.json with what it really contains and "revi
 | 52809 | Recheado Masala Fish | steps mention chicken but no ingredient line has it | main fish | mackerel, red chili, ginger, garlic, black pepper, cumin, turmeric |
 | 52811 | Ribollita | steps mention chicken, fish but no ingredient line has it ; packaged product, contents not known: cheese traditionally made with animal rennet, source not stated | no animal protein | olive oil, onion, carrots, celery, garlic, cannellini beans, diced tomatoes |
 | 52815 | French Lentils With Garlic and Thyme | steps name chicken stock but no ingredient line has it | no animal protein | olive oil, onion, garlic, carrots, french lentils, dried thyme, bay leaves |
+| 52816 | Roasted Eggplant With Tahini, Pine Nuts, and Lentils | stock with no source named | no animal protein | olive oil, carrots, celery, onion, garlic, brown lentils, bay leaves |
 | 52835 | Fettucine alfredo | packaged product, contents not known: cheese traditionally made with animal rennet, source not stated | no animal protein | clotted cream, butter, cornstarch, parmesan, nutmeg, fettuccine, parsley |
 | 52841 | Creamy Tomato Soup | steps mention pork but no ingredient line has it | flavour other animal product | olive oil, onion, celery, carrots, potatoes, bay leaves, tomato paste |
 | 52849 | Spinach & Ricotta Cannelloni | packaged product, contents not known: cheese traditionally made with animal rennet, source not stated | no animal protein | olive oil, garlic, sugar, red wine vinegar, diced tomatoes, basil leaves, mascarpone |
@@ -101,6 +103,7 @@ To settle one, add it to corrections.json with what it really contains and "revi
 | 53179 | Ham croquetas | steps mention chicken but no ingredient line has it | main pork | flour, eggs, breadcrumbs, vegetable oil, olive oil, leek, jamón ibérico |
 | 53208 | Thai coconut & veg broth | packaged product, contents not known: curry paste (often contains shrimp paste) | no animal protein | thai red curry paste, vegetable oil, vegetable broth, coconut milk, brown sugar, egg noodles, carrots |
 | 53210 | Thai pumpkin soup | steps mention fish but no ingredient line has it ; packaged product, contents not known: curry paste (often contains shrimp paste) | no animal protein | pumpkin, vegetable oil, onion, ginger, lemongrass, thai red curry paste, coconut milk |
+| 53225 | Yemeni Lahsa (Elite Shakshuka) | a meat named among what it is served with | no animal protein | eggs, onion, tomatoes, olive oil, allspice, black pepper, liquid cheese |
 | 53279 | Baklava with spiced nuts, ricotta & chocolate | steps mention pork but no ingredient line has it | no animal protein | sugar, lemon juice, walnuts, pecan nuts, almonds, cinnamon, ground cardomom |
 | 53284 | Algerian Bouzgene Berber Bread with Roasted Pepper Sauce | steps mention chicken but no ingredient line has it | no animal protein | bell pepper, tomatoes, olive oil, garlic, jalapeno, salt, semolina |
 | 53298 | Polish doughnuts (Pączki) | steps mention chicken but no ingredient line has it ; steps name lard but no ingredient line has it | no animal protein | yeast, sugar, flour, milk, egg yolks, sugar, sugar |
@@ -112,6 +115,7 @@ To settle one, add it to corrections.json with what it really contains and "revi
 | 53432 | Slow-cooked, Wadadli-spiced Cubano pork belly | title names pork but no ingredient line has it ; steps mention pork but no ingredient line has it | no animal protein | olive oil, coriander, parsley, oregano, mint, red chili, green chili |
 | 53439 | Arepa | steps name chicken or beef broth but no ingredient line has it | no animal protein | salt, corn flour, warm water |
 | 53443 | Satee | steps mention chicken, pork but no ingredient line has it | main beef | onion, garlic, lemon, sugar, soy sauce, salt, ground coriander |
+| 53445 | Kaspressknödel - Cheese Dumplings | served in a broth with no source named | no animal protein | bread, cheese, eggs, salt, parsley, potatoes, flour |
 | 53448 | Tendir Choreyi (Tandoori Bread) | steps mention chicken but no ingredient line has it | no animal protein | yeast, warm water, salt, flour, egg yolks, poppy seeds |
 | 53476 | Brazilian cheese bread (pão de queijo) | packaged product, contents not known: cheese traditionally made with animal rennet, source not stated | no animal protein | vegetable oil, milk, butter, salt, tapioca, eggs, parmesan |
 | 53478 | Grilled corn with garlic mayo & grated cheese | packaged product, contents not known: cheese traditionally made with animal rennet, source not stated | no animal protein | corn on the cob, garlic, mayonnaise, parmesan, coriander, lime |
@@ -231,6 +235,7 @@ To settle one, add it to corrections.json with what it really contains and "revi
 | 201600 | Pan-fried Ravioli | packaged product, contents not known: cheese traditionally made with animal rennet, source not stated | no animal protein | whole milk, egg, italian seasoned bread crumbs, salt (optional), frozen ravioli, vegetable oil for frying, grated parmesan cheese |
 | 201608 | Parmesan Cheese Soufflé | packaged product, contents not known: cheese traditionally made with animal rennet, source not stated | no animal protein | unsalted butter, freshly grated parmesan cheese, low-fat sour cream, all-purpose flour, large egg yolks, large egg whites, salt |
 | 201650 | Pear-Cranberry Crisp | unreadable ingredient line: 'ea. (2 1/2 pounds) firm' | no animal protein | ea. (2 1/2 pounds) firm, cranberries, sugar, cinnamon, rolled oats, sliced almonds, firmly packed brown sugar |
+| 201654 | Pecan Pie | may be made with lard | no animal protein | pastry (or all-purpose) flour, salt, sugar, unsalted butter, Crisco vegetable shortening, very cold water, unsalted butter |
 | 201658 | Penne alla Casa | packaged product, contents not known: cheese traditionally made with animal rennet, source not stated | no animal protein | olive oil, freshly chopped garlic, heavy cream, sun-dried tomatoes, marinara sauce, salt, pepper |
 | 201673 | Pesto I | packaged product, contents not known: cheese traditionally made with animal rennet, source not stated | no animal protein | fresh basil, about 8 oz (200 g) extra virgin olive oil, pine nuts or nut of choice (optional), garlic, freshly ground salt and pepper (to taste), freshly grated |
 | 201679 | Pickert | steps mention pork but no ingredient line has it | no animal protein | flour, milk, eggs, big potatoes, cube yeast (about 16 g or 0.6 oz dried yeast), raisins, sugar |
@@ -327,6 +332,7 @@ To settle one, add it to corrections.json with what it really contains and "revi
 | 210668 | Brezenknödel (Bavarian Pretzel Dumplings) | steps mention pork but no ingredient line has it | no animal protein | soft pretzels, whole milk, heavy cream, shallots, eggs, butter, nutmeg |
 | 210706 | Locro de Zapallo (Andean Squash Stew) | broth or stock with no source named | flavour other animal product | winter squash, corn, peas, potatoes, onion, garlic, oil |
 | 210710 | Merguez Rolls | title names pork but no ingredient line has it | main lamb & goat | boneless lamb shoulder, olive oil, water, garlic, ground cumin, harissa, ground coriander |
+| 210713 | Steamed Green Spelt (Grünkern) | may be made with beef or chicken broth | no animal protein | green spelt (Grünkern), vegetable broth, olive oil, salt |
 | 210723 | Mussel Croquettes | steps mention chicken but no ingredient line has it | main shellfish | mussels, butter, shallot, celery, thyme, pepper, mussels |
 | 210733 | Risi e Bisi (Venetian Rice and Peas) | packaged product, contents not known: cheese traditionally made with animal rennet, source not stated | no animal protein | Vialone rice, shallots, Parmesan cheese, fresh or frozen peas, butter, vegetable broth or broth from a cube, pepper |
 | 210763 | Strawberry Crème Brûlée | steps mention chicken but no ingredient line has it | no animal protein | strawberries, large egg yolks, vanilla sugar, orange liqueur, heavy cream, brown sugar |
@@ -336,6 +342,7 @@ To settle one, add it to corrections.json with what it really contains and "revi
 | 210837 | Broiled Orange Segments with Honey Glaze | steps mention chicken but no ingredient line has it | no animal protein | large ripe orange, honey, egg yolk, ginger, ground cinnamon |
 | 210873 | Dried Dab with Apples (Terschelling Style) | steps mention fish but no ingredient line has it | no animal protein | dried dabs, leeks, large winter carrot, salt, peppercorns, bunch flat-leaf parsley, chopped, water |
 | 210901 | Nonnenvotten (Limburg Knotted Doughnuts) | steps mention chicken but no ingredient line has it | no animal protein | all-purpose flour, white soft sugar (Dutch basterdsuiker), yeast, whole milk, butter, eggs, salt |
+| 210915 | Elderberry Risotto | may be made with game or veal stock | no animal protein | risotto rice, medium shallot, fresh thyme, juniper berries, good dry red wine, vegetable stock, elderberry juice |
 | 220147 | Milk Chocolate Layer Cake with Whipped Ganache | packaged product, contents not known: marshmallow creme (some brands use gelatin) | no animal protein | milk chocolate, heavy cream, vegetable oil, butter, granulated sugar, large eggs, milk chocolate |
 
 # Vegetarian recipes where vegan is withheld (generated)

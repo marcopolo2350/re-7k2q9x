@@ -127,6 +127,48 @@
    "status": "ai-reviewed",
    "by": "Claude (AI), 2026-12-24",
    "evidence": "'0.25 recipe shortbread crust (see above)' is the crust made in this recipe from almond flour, coconut oil, salt, vanilla and maple syrup. No other line or step names wheat, milk or butter."
+  },
+  "53225": {
+   "flag": "a meat named among what it is served with",
+   "status": "ai-reviewed",
+   "by": "Claude (AI), 2026-12-24",
+   "evidence": "The text says: 'ranean style with hash-browns, Egyptian fava beans, Turkish salami and olives, cheese wedges, and greek feta.'. The recipe was labelled vegetarian."
+  },
+  "3126": {
+   "flag": "may be made with dashi, a fish stock",
+   "status": "ai-reviewed",
+   "by": "Claude (AI), 2026-12-24",
+   "evidence": "The text says: 'water or dashi'. The recipe was labelled vegetarian."
+  },
+  "201654": {
+   "flag": "may be made with lard",
+   "status": "ai-reviewed",
+   "by": "Claude (AI), 2026-12-24",
+   "evidence": "The text says: 'Crisco vegetable shortening or lard'. The recipe was labelled vegetarian."
+  },
+  "210713": {
+   "flag": "may be made with beef or chicken broth",
+   "status": "ai-reviewed",
+   "by": "Claude (AI), 2026-12-24",
+   "evidence": "The text says: 'vegetable broth preferably homemade, or beef broth, chicken broth or 4 bouillon cubes, about 2½ cups'. The recipe was labelled vegetarian."
+  },
+  "210915": {
+   "flag": "may be made with game or veal stock",
+   "status": "ai-reviewed",
+   "by": "Claude (AI), 2026-12-24",
+   "evidence": "The text says: 'vegetable stock or light game stock, veal stock, or a bouillon cube and water, about 2 cups'. The recipe was labelled vegetarian."
+  },
+  "53445": {
+   "flag": "served in a broth with no source named",
+   "status": "ai-reviewed",
+   "by": "Claude (AI), 2026-12-24",
+   "evidence": "The text says: 'Serve in clear broth.'. The recipe was labelled vegetarian."
+  },
+  "52816": {
+   "flag": "stock with no source named",
+   "status": "ai-reviewed",
+   "by": "Claude (AI), 2026-12-24",
+   "evidence": "The text says: 'until fragrant, about 30 seconds. Add lentils, bay leaves, stock or water, and a pinch of salt. Bring to a simmer, cove'. The recipe was labelled vegetarian."
   }
  }
 }

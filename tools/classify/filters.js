@@ -57,6 +57,8 @@
     var isFav = host.isFav || function () { return false; };
     var pantry = host.pantry || function () { return { tier: "", buy: 0 }; };
     /* host.ownRow(recipe) -> a row shaped like a classes.js row, read from the recipe's own ingredient lines, or null */
+    /* may(recipe, meat or fish): the words of the recipe leave it open (an unnamed stock, "or chicken broth", an unnamed meat). contains.js answers. */
+    var may = host.may || function () { return false; };
     var ownRow = host.ownRow || function () { return null; };
 
     /* What is known about one recipe. kind: "table" (both tables have it), "own" (added by the user), "none". */
@@ -155,7 +157,7 @@
           if (diet.length && !diet.some(function (v) { return v === "vegan" ? f.vegan : f.veg; })) return "";
           if (excl.some(function (t) { return anyHas(f, t); })) return "";
         }
-        if (excl.some(function (t) { return f.lv[t] === 1; })) unchecked = true;      /* may contain it */
+        if (excl.some(function (t) { return f.lv[t] === 1 || (!LEVELS[t] && !MARKS[t] && may(r, t)); })) unchecked = true;      /* may contain it */
       }
       var roles = except === "roles" ? [] : s.roles, bk = s.bk && except !== "bk", stew = s.stew && except !== "stew";
       if (roles.length || bk || stew) {

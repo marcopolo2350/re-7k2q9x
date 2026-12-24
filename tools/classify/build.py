@@ -74,6 +74,7 @@ def apply_corrections(table, corr):
             c["a"][k] = v
         if not fix.get("by") or not fix.get("evidence"): raise SystemExit(f"correction {rid}: needs 'by' and 'evidence'")
         if fix.get("reviewed"): c["flag"] = ""; c["fg"] = fix.get("fg", [])
+        if fix.get("flag"): c["flag"] = fix["flag"]          # what the text leaves open: never vegetarian or vegan until settled
         c["rev"] = fix.get("status", "ai-reviewed")
 
 def compact(c):

@@ -40,9 +40,11 @@ const SEARCH = (() => {
   }
   /* ---------- index: built once from the library; the book supplies chapters and sections ---------- */
   let IX = null, IXkey = "";
+  /* your own recipes as they are written now: an edit must reach the search at once, not only a new or a removed one */
+  const mineSig = () => { try { return JSON.stringify(S.mine || [], (k, v) => k === "img" ? undefined : v); } catch (e) { return ""; } };
   function index() {
     const L = (typeof RECIPES !== "undefined" ? RECIPES : []).filter(r => !(S.hidden || []).includes(r.id));
-    const key = L.length + ":" + (typeof S !== "undefined" && S.mine ? S.mine.length : 0) + ":" + JSON.stringify(S.place || {});
+    const key = L.length + ":" + (typeof S !== "undefined" && S.mine ? S.mine.length : 0) + ":" + JSON.stringify(S.place || {}) + ":" + mineSig();
     if (IX && IXkey === key) return IX;
     IX = L.map(r => {
       const tg = ORG.tags(r), title = norm(r.n), cu = norm(r.cu || "");
@@ -159,7 +161,7 @@ function gHTML(qs, filt) {
   } else {
     const n = (r.recipes || []).length;
     body = `<div class="row g8 wrap" style="margin:6px 0">${F.map(([k, l]) => pill(k, l)).join("")}</div>
-<p class="mut small" aria-live="polite">${n} matching recipe${n === 1 ? "" : "s"}</p>${r.diet ? HAS.note(r.diet) : ""}
+<p class="mut small" aria-live="polite">${n} matching recipe${n === 1 ? "" : "s"}</p>${typeof HAS !== "undefined" ? HAS.line(r.diet, r.q && r.q.raw) : ""}
 ${sug.length && n === 0 ? `<p class="small">No recipes matched. Did you mean: ${sug.slice(0, 4).map(x => `<button class="link" data-a="gUse" data-q="${esc(x)}">${esc(x)}</button>`).join(" · ")}?</p>` : ""}
 ${(gFilt === "all" || gFilt === "chapters") && r.chapters.length ? `<h3>Cookbook chapters</h3>${r.chapters.map(c => `<button class="prow" data-a="gChapter" data-k="${c.k}"><span class="pn">${c.e} ${esc(c.n)}</span></button>`).join("")}` : ""}
 ${(gFilt === "all" || gFilt === "cuisines") && r.cuisines.length ? `<h3>Cuisines</h3>${r.cuisines.map(c => `<button class="chip" data-a="gUse" data-q="${esc(c)}">${esc(c)}</button>`).join(" ")}` : ""}

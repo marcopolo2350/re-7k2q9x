@@ -68,16 +68,30 @@ const HAS = (function () {
     eggplant: { y: "eggplants?|aubergines?|brinjals?|baba ?gan(?:o|ou)sh|baingan", en: "eggplant", ar: "الباذنجان" }, zucchini: { y: "zucchinis?|courgettes?|calabacitas?", en: "zucchini", ar: "الكوسة" },
     cilantro: { y: "cilantro|coriander", m: "curry (?:paste|powder)|garam masala|salsa|chutney|dukkah|baharat", en: "cilantro or coriander", ar: "الكزبرة" }, mayonnaise: { y: "mayonnaise|mayo|aioli|remoulade|kewpie", m: "tartare? sauce|coleslaw|thousand island|ranch", en: "mayonnaise", ar: "المايونيز" },
     chocolate: { y: "chocolates?|cocoa|cacao|nutella|couverture|ganache|oreos?|brownies?", x: "cocoa butter", en: "chocolate", ar: "الشوكولاتة" }, corn: { y: "corn|corns|maize|sweetcorn|corn(?:starch|meal|bread|flour|flakes)|hominy|masa|masarepa|polenta|grits|popcorn|tortilla chips|tostadas?|nachos", x: "peppercorns?|corned beef", m: "tortillas?|taco shells?|cereal|baking powder", en: "corn", ar: "الذرة" },
-    beans: { y: "beans?|lentils?|chickpeas?|garbanzos?|hummus|falafel|ful|edamame|dal|daal", x: "vanilla beans?|coffee beans?|cocoa beans?|cacao beans?|jelly beans?", m: "chil[ei] con carne|besan", en: "beans", ar: "البقوليات" },
+    beans: { y: "beans?|lentils?|chick[- ]?peas?|garbanzos?|hummus|houmous|falafels?|ful|edamame|dals?|daals?|dahls?|dhals?|masoor|black[- ]?eyed peas?|split peas?", x: "vanilla beans?|coffee beans?|cocoa beans?|cacao beans?|jelly beans?", m: "chil[ei] con carne|besan", en: "beans", ar: "البقوليات" },
     honey: { y: "honey|honeyed", x: "honeydew(?: melon)?", en: "honey", ar: "العسل" }, yeast: { y: "yeasts?|sourdough|starter", en: "yeast", ar: "الخميرة" }, coconut: { y: "coconuts?|copra|desiccated", m: "curry paste", en: "coconut", ar: "جوز الهند" }, mushrooms: { y: "mushrooms?|shiitakes?|portobellos?|portabellas?|cremini|porcini|chanterelles?|enoki|morels?|truffles?(?= oil| mushroom)", m: "cream soup|soup mix", en: "mushrooms", ar: "الفطر" },
-    alcohol: { y: "alcohol|wines?|beers?|rum|brandy|vodka|whisk(?:e)?y|bourbon|scotch(?! bonnet)|liqueurs?|sherry|port|sake|mirin|kirsch|kirschwasser|cognac|gin|tequila|mezcal|champagne|prosecco|sekt|stout|ale|lager|guinness|marsala|madeira|vermouth|amaretto|cointreau|triple sec|curacao|grand marnier|schnapps|baileys|irish cream|kahlua|advocaat|eierlikor|calvados|armagnac|ouzo|arak|raki|pastis|pernod|sambuca|limoncello|frangelico|aperol|campari|absinthe|shaoxing|burgundy|riesling|cider", x: "(?:red |white |rice |sherry |champagne |port |cider |apple cider )*(?:wine |cider |sherry |champagne |rice )vinegars?|(?:ginger|root) (?:ale|beer)|non[- ]?alcoholic(?: \\w+)?|alcohol[- ]free(?: \\w+)?|scotch bonnets?", m: "extract|christmas pudding|fruit ?cake|trifle", en: "alcohol", ar: "الكحول" }
+    alcohol: { y: "alcohol|wines?|beers?|rum|brandy|vodka|whisk(?:e)?y|bourbon|scotch(?! bonnet)|liqueurs?|sherry|port|sake|mirin|kirsch|kirschwasser|cognac|gin|tequila|mezcal|champagne|prosecco|sekt|stout|ale|lager|guinness|marsala|madeira|vermouth|amaretto|cointreau|triple sec|curacao|grand marnier|schnapps|baileys|irish cream|kahlua|advocaat|eierlikor|calvados|armagnac|ouzo|arak|raki|pastis|pernod|sambuca|limoncello|frangelico|aperol|campari|absinthe|shaoxing|burgundy|riesling|cider", x: "(?:red |white |rice |sherry |champagne |port |cider |apple cider )*(?:wine |cider |sherry |champagne |rice )vinegars?|(?:ginger|root) (?:ale|beer)|non[- ]?alcoholic(?: \\w+)?|alcohol[- ]free(?: \\w+)?|scotch bonnets?", m: "extract|christmas pudding|fruit ?cake|trifle", en: "alcohol", ar: "الكحول" },
+    redmeat: { g: ["beef", "pork", "lamb & goat", "game & other meat", "unspecified meat"], en: "red meat", ar: "اللحوم الحمراء" },
+    rice: { y: "rice|risotto|arborio|carnaroli|basmati|paella|biryani|congee|mochi|mochiko", x: "rice cookers?|cauliflower rice|riced cauliflower", m: "sushi|dolmas?", en: "rice", ar: "الأرز" },
+    potatoes: { y: "potato(?:es)?|fries|hash[- ]?browns?|tater tots?|oven chips|gnocchi", x: "(?:air|stir|pan)[- ]fries", m: "crisps", en: "potatoes", ar: "البطاطس" },
+    peas: { y: "peas?|petits pois|mange ?tout", x: "chick[- ]peas?|black[- ]?eyed peas?|pigeon peas?", en: "peas", ar: "البسلة" },
+    chickpeas: { y: "chick[- ]?peas?|garbanzos?|hummus|houmous|falafels?|gram flour|besan", en: "chickpeas", ar: "الحمص" },
+    lentils: { y: "lentils?|dals?|daals?|dahls?|dhals?|masoor|toor|urad", en: "lentils", ar: "العدس" },
+    olives: { y: "olives?|tapenade", x: "olive[- ]oils?|oils? of olives?|olive(?= (?:or|and|&) [\\w ]*oils?)|(?:extra[- ])?virgin olive|olive[- ](?:green|colou?red)", en: "olives", ar: "الزيتون" },
+    coffee: { y: "coffees?|espressos?|cappuccinos?|mochas?|kahlua|nescafe", x: "coffee (?:cups?|mugs?|grinders?|filters?)", m: "tiramisu", en: "coffee", ar: "القهوة" },
+    raisins: { y: "raisins?|sultanas?|currants?", x: "(?:red|black|white|fresh)[- ]?currants?|currant jelly", m: "mincemeat|fruit ?cakes?|mixed (?:dried )?fruits?|trail mix|muesli|granola|panettone", en: "raisins", ar: "الزبيب" },
+    celery: { y: "celery|celeriac", m: "stock cubes?|bouillon", en: "celery", ar: "الكرفس" },
+    peppers: { y: "peppers|(?:bell|sweet|red|green|yellow|orange|chil[ei]|chill?i|hot|banana|roasted|stuffed) pepper|capsicums?|pimientos?|pimentos?|peperoncin[oi]s?|pepperoncin[oi]s?|jalapenos?|poblanos?|serranos?|habaneros?|scotch bonnets?|chil(?:i|e|li)es|chillis|chilis", x: "(?:red|chil[ei]|chill?i|hot) pepper (?:flakes|powder|sauce|paste)|(?:crushed|ground|dried) (?:red|hot) pepper|serrano ham", en: "peppers (sweet or hot)", ar: "الفليفلة والفلفل الحار" },
+    crab: { y: "crabs?|crab ?sticks?|crabmeat|surimi", m: "seafood|shellfish", en: "crab", ar: "الكابوريا" },
+    cloves: { y: "cloves?", x: "garlic[^.;]{0,25}cloves?|cloves?(?: of)?(?: [\\w-]+)? garlic", m: "garam masala|pumpkin (?:pie )?spice|mixed spice|five[- ]spice", en: "cloves", ar: "القرنفل" }
   };
   /* the ways each one is asked for */
-  const ALSO = { gluten: "coeliac,celiac", milk: "milks", dairy: "lactose", eggs: "egg,egg yolk,egg yolks,egg white,egg whites,yolk,yolks", nuts: "nut,tree nut,tree nuts,mixed nuts", meat: "meats,red meat", chicken: "chickens,chicken breast,chicken breasts,chicken stock,chicken broth", duck: "ducks",
+  const ALSO = { gluten: "coeliac,celiac", milk: "milks", dairy: "lactose", eggs: "egg,egg yolk,egg yolks,egg white,egg whites,yolk,yolks", nuts: "nut,tree nut,tree nuts,mixed nuts", meat: "meats", chicken: "chickens,chicken breast,chicken breasts,chicken stock,chicken broth", duck: "ducks",
     lamb: "goat,mutton", beef: "steak,steaks,veal,ground beef,minced beef,beef stock,beef broth", fish: "fishes,fish sauce", sausage: "sausages", ham: "hams", shrimp: "shrimps,prawn,prawns", gelatin: "gelatine,jello", flour: "flours,white flour,plain flour,all purpose flour,wheat flour", bread: "breads,bread crumbs,breadcrumbs",
     pasta: "pastas,noodle,noodles,spaghetti,macaroni", butter: "butters,ghee", cream: "creams,heavy cream,whipping cream,sour cream,ice cream", cheese: "cheeses,cream cheese", yogurt: "yogurts,yoghurt,yoghurts", peanuts: "peanut,peanut butter,groundnut,groundnuts", almonds: "almond,almond milk,almond flour", walnuts: "walnut", hazelnuts: "hazelnut", cashews: "cashew", pistachios: "pistachio", pecans: "pecan",
-    onions: "onion,scallion,scallions,shallot,shallots,spring onion,spring onions,green onion,green onions", salt: "sodium,salted,added salt", sugar: "sugars,white sugar,refined sugar,added sugar", oil: "oils,cooking oil,vegetable oil", pepper: "peppers,black pepper", chili: "chile,chilli,chilies,chiles,chillies,hot pepper,hot peppers",
-    soy: "soya,soybean,soybeans,tofu,soy milk", soysauce: "soy sauce,soya sauce", sesame: "tahini,sesame seed,sesame seeds,sesame oil", tomatoes: "tomato,tomato sauce", eggplant: "eggplants,aubergine,aubergines", zucchini: "courgette,courgettes", cilantro: "coriander", mayonnaise: "mayo", chocolate: "cocoa", corn: "maize", beans: "bean,legume,legumes", mushrooms: "mushroom", alcohol: "wine,beer,liquor,booze", coconut: "coconuts,coconut milk" };
+    onions: "onion,onion powder,scallion,scallions,shallot,shallots,spring onion,spring onions,green onion,green onions", salt: "sodium,salted,added salt", sugar: "sugars,white sugar,refined sugar,added sugar", oil: "oils,cooking oil,vegetable oil", pepper: "black pepper,white pepper,ground pepper", chili: "chile,chilli,chilies,chiles,chillies,hot pepper,hot peppers",
+    soy: "soya,soybean,soybeans,tofu,soy milk", soysauce: "soy sauce,soya sauce", sesame: "tahini,sesame seed,sesame seeds,sesame oil", tomatoes: "tomato,tomato sauce", eggplant: "eggplants,aubergine,aubergines", zucchini: "courgette,courgettes", cilantro: "coriander", mayonnaise: "mayo", chocolate: "cocoa", corn: "maize", beans: "bean,legume,legumes", mushrooms: "mushroom", alcohol: "wine,beer,liquor,booze", coconut: "coconuts,coconut milk", redmeat: "red meat,red meats", garlic: "garlics,garlic powder,garlic clove,garlic cloves", potatoes: "potato,french fries,fries", peas: "pea,green peas", chickpeas: "chickpea,chick peas,garbanzo,garbanzos,hummus", lentils: "lentil,dal,daal", olives: "olive,black olives,green olives", coffee: "espresso", raisins: "raisin,sultanas,sultana,currants",
+    celery: "celeriac", peppers: "bell pepper,bell peppers,sweet pepper,sweet peppers,capsicum,capsicums,red pepper,red peppers,green pepper,green peppers", crab: "crabs,crab meat", cloves: "clove", rice: "white rice,brown rice" };
   const NAME = new Map(); for (const k in THINGS) { NAME.set(k, k); (ALSO[k] || "").split(",").forEach(x => { if (x) NAME.set(x, k); }); }
   const PROD = "stock cubes?|bouillon|(?:soup|stock|gravy|dip) (?:mix|powder|base|granules)|curry (?:paste|powder)|(?:taco|fajita|cajun|creole|italian|all-purpose|seasoned|poultry|ranch) (?:seasoning|mix)|seasoning mix|seasoned (?:salt|breadcrumbs|bread crumbs)|gravy|salsa|marinara|(?:pasta|spaghetti|pizza|enchilada|barbe[cq]ue|bbq) sauce|marinade|ready-?made \\w+|cream of \\w+ soup|canned soup|ranch|dressing|stuffing";
   for (const k in THINGS) { const t = THINGS[k]; t.key = k; if (t.y) { t.yr = W(t.y); t.xr = t.x ? new RegExp("\\b(?:" + t.x + ")\\b", "g") : null; t.mr = t.m ? W(t.m.replace("PROD", PROD)) : null; } }
@@ -185,12 +199,20 @@ const HAS = (function () {
   }
   const BACK = new Set(["gluten", "wheat", "dairy", "milk", "eggs", "nuts", "peanuts", "soy", "sesame", "sugar", "shellfish", "fish"]);
   const LESS = { eggless: "eggs", flourless: "flour", meatless: "meat", dairyless: "dairy", milkless: "milk", butterless: "butter", sugarless: "sugar", nutless: "nuts", glutenless: "gluten", wheatless: "wheat", onionless: "onions", garlicless: "garlic", saltless: "salt", oilless: "oil", cheeseless: "cheese", creamless: "cream" };
-  const GATE = /\b(?:no|not|non|nondairy|w\/o|without|minus|except|excluding|exclude|avoid|free|less|vegans?|vegetarians?|plant)\b|less\b|[a-z]free\b/i;
+  const GATE = /\b(?:leave out|skip|hold the|dont|don['’]t|do not|cant|can['’]t|cannot|hate|dislike|allerg(?:ic|y|ies)|intoleran(?:t|ce)|c(?:o)?eliacs?|no|not|non|nondairy|w\/o|without|minus|except|excluding|exclude|avoid|free|less|vegans?|vegetarians?|plant)\b|less\b|[a-z]free\b/i;
+  let LOST = "";
+  const oneOff = (a, b) => { if (a === b) return true; if (a.length < b.length) [a, b] = [b, a]; let i = 0; while (i < b.length && a[i] === b[i]) i++; return a.length === b.length ? a.slice(i + 1) === b.slice(i + 1) || (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2)) : a.slice(i + 1) === b.slice(i); };
   const HAS_AR = /[؀-ۿ]/;
   function parseEn(q) {
     if (!GATE.test(q)) return null;
     const s = plain(q).replace(/\bw\/o\b/g, " without ").replace(/'/g, "").replace(/&/g, " and ").replace(/[,;\/+]/g, " , ").replace(/\bnon[- ]?dairy\b/g, "dairy free").replace(/\b(gluten|dairy|sugar|egg|nut|lactose|wheat|meat|soy)free\b/g, "$1 free").replace(/\bplant[- ]based\b/g, "vegan").replace(/[^a-z0-9, ]+/g, " ").replace(/\s+/g, " ").trim();
     const ws = s.split(" "), used = new Array(ws.length).fill(false), out = [], diet = [];
+    let lost = "";                    /* "no xyz": a word that names no food we know */
+    const near = w => {               /* "no egs", "no buter": one letter off a name in the lists, and not a word of the library itself */
+      if (!w || w.length < 3 || !/^[a-z]+$/.test(w) || NOTFOOD.has(w) || DISH.has(w) || VAGUE.has(w) || FILL.test(w) || voc().words.has(stem(w))) return null;
+      for (const k of NAME.keys()) if (k[0] === w[0] && Math.abs(k.length - w.length) < 2 && !k.includes(" ") && oneOff(k, w)) return THINGS[NAME.get(k)];
+      return null;
+    };
     const add = (t, i, n) => { if (!out.some(x => x.key === t.key)) out.push(t); for (let k = i; k < i + n; k++) used[k] = true; };
     const list = i => {               /* ws[i] is where the names start: "eggs", "eggs or nuts", "eggs, nuts and milk" */
       let any = 0;
@@ -211,8 +233,16 @@ const HAS = (function () {
       const w = ws[i]; if (used[i]) continue;
       if (/^(?:vegans?|vegetarians?)$/.test(w)) { if (i && /^(?:non|not|no)$/.test(ws[i - 1])) continue; const d = w[4] === "n" ? "vegan" : "vegetarian"; if (!diet.includes(d)) diet.push(d); used[i] = true; continue; }
       if (LESS[w]) { add(THINGS[LESS[w]], i, 1); continue; }
+      /* "leave out onion", "hold the onions", "I don't like onions", "allergic to nuts", "nut allergy", "celiac" */
+      if (/^c(?:o)?eliacs?$/.test(w)) { add(THINGS.gluten, i, 1); if (/^(?:disease|friendly|safe)$/.test(ws[i + 1] || "")) used[i + 1] = true; continue; }
+      { const p2 = w + " " + (ws[i + 1] || ""), p3 = p2 + " " + (ws[i + 2] || ""); let n = 0;
+        if (/^(?:dont|cant|cannot) (?:like|want|eat|have|love|use)$/.test(p2) || p2 === "leave out" || p2 === "hold the" || /^(?:allergic|intolerant) to$/.test(p2)) n = 2;
+        else if (/^do not (?:like|want|eat|have|love|use)$/.test(p3)) n = 3;
+        else if (/^(?:skip|hate|dislike)$/.test(w)) n = 1;
+        if (n) { if (list(i + n)) { for (let k = i; k < i + n; k++) used[k] = true; if (i && ws[i - 1] === "i") used[i - 1] = true; if (i && /^(?:am|im)$/.test(ws[i - 1])) { used[i - 1] = true; if (ws[i - 2] === "i") used[i - 2] = true; } } continue; }
+        if (/^(?:allergy|allergies|intolerance|intolerant|allergic)$/.test(w) && i && !used[i - 1]) { const g = NAME.get(ws[i - 1]); if (g) { add(THINGS[g], i - 1, 2); continue; } } }
       if (w === "not" && /^(?:quite|just|only|so)$/.test(ws[i + 1] || "")) continue;     /* "not quite eggs benedict" is a name */
-      if (/^(?:no|not|without|minus|except|excluding|exclude|avoid)$/.test(w)) { if (list(i + 1)) used[i] = true; continue; }
+      if (/^(?:no|not|without|minus|except|excluding|exclude|avoid)$/.test(w)) { if (list(i + 1)) used[i] = true; else if (w !== "not") { let j = i + 1; while (j < ws.length && FILL.test(ws[j])) j++; const t = near(ws[j]); if (t) { for (let k = i; k < j; k++) used[k] = true; add(t, j, 1); } else if (/^[a-z]{3,}$/.test(ws[j] || "") && !NOTFOOD.has(ws[j]) && !DISH.has(ws[j]) && !VAGUE.has(ws[j]) && !voc().words.has(stem(ws[j]))) lost = ws[j]; } continue; }
       if (w === "free" && /^(?:of|from)$/.test(ws[i + 1] || "") && list(i + 2)) { used[i] = used[i + 1] = true; continue; }
       if ((w === "free" || (w === "less" && ws[i + 1] !== "than" && !/^\d/.test(ws[i + 1] || ""))) && i && !/^(?:range|form)$/.test(ws[i + 1] || "")) {
         let f = null, n = 0;
@@ -223,13 +253,17 @@ const HAS = (function () {
         for (;;) { let c = j; while (c > 0 && /^(?:,|and|or)$/.test(ws[c - 1])) c--; const k = c > 0 && !used[c - 1] ? NAME.get(ws[c - 1]) : null; if (!k || !BACK.has(k) || (c === j && !/^(?:gluten|dairy|lactose|wheat)$/.test(ws[c - 1]))) break; for (let x = c; x < j; x++) used[x] = true; add(THINGS[k], c - 1, 1); j = c - 1; }
       }
     }
-    if (!out.length && !diet.length) return null;
+    LOST = lost; if (!out.length && !diet.length) return null;
     return { out, diet, rest: ws.filter((w, i) => !used[i] && w !== ",").join(" ").replace(/^(?:and|or|with|but|that is|that are|is|are) |(?: (?:and|or|with|but|is|are|that|which))+$/g, "").trim() };
   }
 
   /* ---------- 6. the same in Arabic ---------- */
   const anorm = s => String(s || "").replace(/[ً-ٰٟـ]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/[،,؛;\/+]/g, " , ").replace(/[^ء-يa-z0-9, ]+/gi, " ").replace(/\s+/g, " ").trim().toLowerCase();
-  const ARN = "gluten:جلوتين,غلوتين,جلوتن,غلوتن,الغلوتين,سيلياك|wheat:قمح|milk:حليب,لبن|dairy:البان,منتجات البان,منتجات الالبان,مشتقات البان,مشتقات الالبان,لاكتوز|eggs:بيض,بيضه,بيضات,صفار البيض,بياض البيض|nuts:مكسرات,مكسر,مكسره|almonds:لوز|walnuts:جوز,عين جمل,عين الجمل|hazelnuts:بندق|cashews:كاجو|pistachios:فستق,فستق حلبي|pecans:بيكان|peanuts:فول سوداني,سوداني,زبده الفول السوداني,زبده فول سوداني|butter:زبده,زبد,سمن,سمنه|cream:كريمه,قشطه,كريما|cheese:جبن,جبنه,اجبان|yogurt:زبادي,يوغورت,روب|flour:دقيق,طحين|bread:خبز,عيش|pasta:مكرونه,معكرونه,باستا,نودلز,شعريه|sugar:سكر|salt:ملح|oil:زيت,زيوت|onions:بصل,بصله,بصل اخضر|garlic:ثوم,توم|tomatoes:طماطم,بندوره,صلصه طماطم|pepper:فلفل,فلفل اسود,فلفل رومي|chili:شطه,فلفل حار,فلفل حراق,شطة|cilantro:كزبره,كسبره|eggplant:باذنجان,بتنجان,بدنجان|zucchini:كوسه,كوسا|meat:لحم,لحمه,لحوم|beef:لحم بقري,لحم بقر,بقري|pork:خنزير,لحم خنزير,لحم الخنزير|lamb:ضان,ضاني,خروف,لحم ضان,لحم ضاني,لحم غنم,ماعز|chicken:دجاج,فراخ,دجاجه,فرخه|turkey:ديك رومي|duck:بط,بطه|poultry:دواجن,طيور|fish:سمك,اسماك,سمكه|seafood:ماكولات بحريه,ماكولات البحر,فواكه البحر,اكل بحري|shellfish:محار,قشريات|shrimp:جمبري,روبيان,قريدس|soy:صويا,فول الصويا,فول صويا,توفو|soysauce:صوص الصويا,صوص صويا,صلصه الصويا|sesame:سمسم,طحينه|mustard:خردل,مسطرده,مستارده|mayonnaise:مايونيز|chocolate:شوكولاته,شيكولاته,شوكولا,كاكاو|corn:ذره|beans:بقوليات,فاصوليا|honey:عسل|yeast:خميره|coconut:جوز هند,جوز الهند|mushrooms:فطر,مشروم,عيش غراب|alcohol:كحول,خمر,خمور,نبيذ,بيره|gelatin:جيلاتين,جلاتين";
+  const ARN = "gluten:جلوتين,غلوتين,جلوتن,غلوتن,الغلوتين,سيلياك|wheat:قمح|milk:حليب,لبن|dairy:البان,منتجات البان,منتجات الالبان,مشتقات البان,مشتقات الالبان,لاكتوز|eggs:بيض,بيضه,بيضات,صفار البيض,بياض البيض|nuts:مكسرات,مكسر,مكسره|almonds:لوز|walnuts:جوز,عين جمل,عين الجمل|hazelnuts:بندق|cashews:كاجو|pistachios:فستق,فستق حلبي|pecans:بيكان|peanuts:فول سوداني,سوداني,زبده الفول السوداني,زبده فول سوداني|butter:زبده,زبد,سمن,سمنه|cream:كريمه,قشطه,كريما|cheese:جبن,جبنه,اجبان|yogurt:زبادي,يوغورت,روب|flour:دقيق,طحين|bread:خبز,عيش|pasta:مكرونه,معكرونه,باستا,نودلز,شعريه|sugar:سكر|salt:ملح|oil:زيت,زيوت|onions:بصل,بصله,بصل اخضر|garlic:ثوم,توم|tomatoes:طماطم,بندوره,صلصه طماطم|pepper:فلفل,فلفل اسود,فلفل رومي|chili:شطه,فلفل حار,فلفل حراق,شطة|cilantro:كزبره,كسبره|eggplant:باذنجان,بتنجان,بدنجان|zucchini:كوسه,كوسا|meat:لحم,لحمه,لحوم|beef:لحم بقري,لحم بقر,بقري|pork:خنزير,لحم خنزير,لحم الخنزير|lamb:ضان,ضاني,خروف,لحم ضان,لحم ضاني,لحم غنم,ماعز|chicken:دجاج,فراخ,دجاجه,فرخه|turkey:ديك رومي|duck:بط,بطه|poultry:دواجن,طيور|fish:سمك,اسماك,سمكه|seafood:ماكولات بحريه,ماكولات البحر,فواكه البحر,اكل بحري|shellfish:محار,قشريات|shrimp:جمبري,روبيان,قريدس|soy:صويا,فول الصويا,فول صويا,توفو|soysauce:صوص الصويا,صوص صويا,صلصه الصويا|sesame:سمسم,طحينه|mustard:خردل,مسطرده,مستارده|mayonnaise:مايونيز|chocolate:شوكولاته,شيكولاته,شوكولا,كاكاو|corn:ذره|beans:بقوليات,فاصوليا|honey:عسل|yeast:خميره|coconut:جوز هند,جوز الهند|mushrooms:فطر,مشروم,عيش غراب|alcohol:كحول,خمر,خمور,نبيذ,بيره|gelatin:جيلاتين,جلاتين" +
+    "|redmeat:لحم احمر,لحوم حمراء,اللحوم الحمراء,اللحم الاحمر|sausage:نقانق,سجق,مقانق,هوت دوج,هوت دوغ,سوسيس|ham:جامبون|bacon:بيكون|rice:ارز,رز|potatoes:بطاطس,بطاطا,بطاطا حلوه,بطاطس حلوه,بطاطه|peas:بسله,بازلاء,بازلا,بسلا,بازيلا|chickpeas:حمص|lentils:عدس|beans:لوبيا,فول|olives:زيتون|coffee:قهوه,نسكافيه|raisins:زبيب|celery:كرفس|peppers:فلفل حلو,فلفل الوان,فليفله,فليفله حلوه|chili:هريسه|crab:كابوريا,كابوري,سلطعون,سرطان البحر|cloves:قرنفل|butter:سمن بلدي|cheese:موتزاريلا,موزاريلا,بارميزان,فيتا|cream:ايس كريم" +
+    "|carrot:جزر,جزره|cucumber:خيار,خياره|mint:نعناع,نعنع|parsley:بقدونس,معدنوس|dill:شبت|spinach:سبانخ|cabbage:كرنب,ملفوف|cauliflower:قرنبيط|broccoli:بروكلي|lettuce:خس|okra:باميه|lemon:ليمون,ليمونه|orange:برتقال,برتقاله|apple:تفاح,تفاحه|banana:موز,موزه|strawberry:فراوله,فريز|mango:مانجو,مانجا,منجا|pineapple:اناناس|date:تمر,بلح|grape:عنب|pomegranate:رمان|fig:تين|cinnamon:قرفه|cumin:كمون|ginger:زنجبيل,جنزبيل|turmeric:كركم|cardamom:هيل,حبهان|vanilla:فانيليا,فانيلا|vinegar:خل|ketchup:كاتشب|pumpkin:قرع,يقطين|beet:شمندر,بنجر|radish:فجل|leek:كرات|artichoke:خرشوف|turnip:لفت|avocado:افوكادو,افوكاتو|molokhia:ملوخيه|freekeh:فريك|bulgur:برغل|semolina:سميد|saffron:زعفران|thyme:زعتر|basil:ريحان,حبق|peach:خوخ,دراق|pear:كمثري,اجاص|apricot:مشمش|cherry:كرز|watermelon:بطيخ|oat:شوفان|quinoa:كينوا";
+  /* a thing from the lists, or any other food by its English name, shown with the Arabic word that was typed */
+  const arName = (k, w) => { if (THINGS[k]) return THINGS[k]; const t = generic(k); if (!t.ar) t.ar = w; return t; };
   const ARM = new Map(); ARN.split("|").forEach(g => { const i = g.indexOf(":"); g.slice(i + 1).split(",").forEach(w => ARM.set(anorm(w), g.slice(0, i))); });
   const bare = w => w.length > 3 && w.startsWith("ال") ? w.slice(2) : w.length > 3 && w.startsWith("لل") ? w.slice(2) : w;
   const noPrefix = w => w.length > 3 && /^(?:وال|بال|كال|فال)/.test(w) ? w.slice(3) : bare(w);
@@ -241,8 +275,10 @@ const HAS = (function () {
   }
   function arState(r, t) {
     const w = t.w;
+    /* the same word, one of it or several: موز، موزة، موزات */
+    const one = v => v.length > 3 ? v.replace(/(?:ات|ه)$/, "") : v, fits = b => b === w || (b.length > 2 && one(b) === one(w)) || (w.length > 3 && b.startsWith(w));
     const tx = s => r.mine ? s : (LANG.content(s) || null); let gap = false;
-    const hit = s => { const a = tx(s); if (a == null) { if (/[a-z]/i.test(s || "")) gap = true; return false; } return t.wr.test(a) && anorm(a).split(" ").some(x => { const b = noPrefix(x); return b === w || (w.length > 3 && b.startsWith(w)); }); };
+    const hit = s => { const a = tx(s); if (a == null) { if (/[a-z]/i.test(s || "")) gap = true; return false; } return t.wr.test(a) && anorm(a).split(" ").some(x => { const b = noPrefix(x); return fits(b) || (x[0] === "و" && x.length > 3 && fits(bare(x.slice(1)))); }); };
     for (const g of r.i || []) { const x = line(g); if (hit(x[2]) || (x[3] && hit(x[3]))) return 2; }
     const lineGap = gap; for (const s of STEPS(r)) if (hit(s)) return 2;
     return lineGap || blind(r, row(r)) || hit(r.n) ? 1 : 0;
@@ -252,7 +288,7 @@ const HAS = (function () {
     const name = (i, first) => {       /* the longest known name at i; the first word may carry "و" (and), "ال" or "لل" */
       for (let n = 3; n > 0; n--) {
         if (i + n > ws.length) continue; const p = ws.slice(i, i + n), a = [p[0], bare(p[0])]; if (!first && p[0][0] === "و" && p[0].length > 2) a.push(p[0].slice(1), noPrefix(p[0]));
-        for (const h of a) for (const s of [[h, ...p.slice(1)], [h, ...p.slice(1).map(bare)]]) { const k = ARM.get(s.join(" ")); if (k) return [THINGS[k], n]; }
+        for (const h of a) for (const s of [[h, ...p.slice(1)], [h, ...p.slice(1).map(bare)]]) { const k = ARM.get(s.join(" ")); if (k) return [arName(k, s.join(" ")), n]; }
       }
       return null;
     };
@@ -261,6 +297,11 @@ const HAS = (function () {
       if (used[i]) continue; const w = ws[i]; let n = 0;
       if (/^(?:بدون|بلا|دون|بغير|ماعدا|عدا)$/.test(w)) n = 1;
       else if (w === "من" && /^(?:غير|دون)$/.test(ws[i + 1] || "")) n = 2;
+      else { const p2 = w + " " + (ws[i + 1] || ""), p3 = p2 + " " + (ws[i + 2] || "");      /* "مش عايز بصل", "ما بحب البصل", "لا يحتوي على بيض", "حساسية من المكسرات" */
+        if (/^(?:لا|ما) (?:يحتوي|تحتوي|بيحتوي) (?:علي)$/.test(p3)) n = 3;
+        else if (/^(?:مش|مو) (?:عايز|عايزه|عاوز|عاوزه|بحب)$|^(?:ما|لا) (?:بحب|احب|بدي|اريد|ابغي|اكل|باكل|فيه|فيها)$|^(?:عندي|لدي) حساسيه$|^حساسيه (?:من|ضد)$/.test(p2)) n = /حساسيه$/.test(p2) && /^(?:من|ضد)$/.test(ws[i + 2] || "") ? 3 : 2;
+        else if (/^(?:مبحبش|مابحبش|ماحبش|حساسيه)$/.test(w)) n = 1; }
+      if (/حساسيه/.test(ws.slice(i, i + n).join(" ")) && !ws[i + n]) n = 0;
       else if (/^(?:ال)?(?:خالي|خاليه|خال)$/.test(w)) n = ws[i + 1] === "من" ? 2 : 0;
       if (n) {
         let j = i + n; while (/^(?:اي|استخدام|اضافه|من)$/.test(ws[j] || "")) j++;
@@ -287,12 +328,19 @@ const HAS = (function () {
     return { out, diet: [...new Set(diet)], rest: ws.filter((w, i) => !used[i] && w !== ",").join(" ").trim() };
   }
   /* null when the query asks for nothing to be left out: the search then runs exactly as it always did */
-  let LASTQ = [null, null];
+  let LASTQ = [null, null, ""];
   function parse(q) {
     q = String(q || ""); if (LASTQ[0] === q) return LASTQ[1];
-    let c = null; try { c = HAS_AR.test(q) ? parseAr(q) : parseEn(q); } catch (e) { c = null; }
+    LOST = ""; let c = null; try { c = HAS_AR.test(q) ? parseAr(q) : parseEn(q); } catch (e) { c = null; }
     if (c && !String(c.rest).replace(/\b(?:recipes?|foods?|meals?|dish(?:es)?|ideas|something|for|to|the|a|an|and|with|make|i|can|what|options?|only)\b|(?:^| )(?:وصفات|وصفه|اكل|اكلات|اطباق|طبق|طعام|حاجه|شيء|في|مع)(?= |$)/g, " ").trim()) c.rest = "";
-    LASTQ = [q, c]; return c;
+    LASTQ = [q, c, c ? "" : LOST]; return c;
+  }
+  /* the line above the results; when "no xyz" named nothing we know, say that nothing was left out */
+  function line2(o, q) {
+    if (o) return note(o);
+    parse(q); const w = LASTQ[0] === String(q || "") ? LASTQ[2] : ""; if (!w) return "";
+    const t = String(w).replace(/[^\p{L}\p{N} -]/gu, "");
+    return `<p class="rf-note has-note" data-noi18n role="status">${T(`<b>Nothing was left out.</b> We do not know “${t}” as a food. Check the spelling or try another word.`, `<b>لم يُستبعد شيء.</b> لا نعرف «${t}» كاسم طعام. راجع الإملاء أو جرّب كلمة أخرى.`)}</p>`;
   }
 
   /* ---------- 7. applying it ---------- */
@@ -303,7 +351,9 @@ const HAS = (function () {
   const label = t => AR() ? (t.ar || (typeof LANG !== "undefined" && LANG.content(t.en)) || t.en) : t.en;
   /* the line above the results. o = { c: what was asked, yes, unknown, title: a recipe with exactly this title is shown although it does not fit } */
   function note(o) {
-    if (!o || !o.c) return ""; const c = o.c, u = o.unknown, y = o.yes, e = x => String(x).replace(/[&<>"]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]));
+    if (!o || !o.c) return "";
+    if (!o.yes && !o.c.diet.length && o.c.out.length === 1 && o.c.out[0].w) return `<p class="rf-note has-note" data-noi18n role="status">${T(`<b>No recipe names “${String(o.c.out[0].w).replace(/[<>&"]/g, "")}”.</b> Check the spelling or try another word.`, `<b>لا توجد وصفة تذكر «${String(o.c.out[0].w).replace(/[<>&"]/g, "")}».</b> راجع الإملاء أو جرّب كلمة أخرى.`)}</p>`;
+    const c = o.c, u = o.unknown, y = o.yes, e = x => String(x).replace(/[&<>"]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]));
     const names = c.out.map(label), dn = c.diet.map(d => d === "vegan" ? T("vegan", "نباتي صِرف") : T("vegetarian", "نباتي"));
     const what = [dn.join(T(", ", "، ")), names.length ? T("without ", "بدون ") + names.join(T(" or ", " أو ")) : ""].filter(Boolean).join(T(", ", "، "));
     const Wh = what.charAt(0).toUpperCase() + what.slice(1);
@@ -324,6 +374,9 @@ const HAS = (function () {
     "*Goes by the ingredient list and steps only. This is not an allergy check: read the labels. Recipes that may contain it, or that could not be read, are not suggested.": "*يعتمد على قائمة المكوّنات والخطوات فقط، وليس فحصًا للحساسية: اقرأ الملصقات. الوصفات التي قد تحتوي عليه أو تعذّرت قراءتها لا تُقترح."
   });
 
+  /* the names of the "Leave out" buttons */
+  const GROUPS = {}; ["game & other meat", "unspecified meat", "other animal product"].forEach(g => { GROUPS[g] = { key: "g:" + g, g: [g] }; });
+  const TOKEN = { "duck & other poultry": "duck", "lamb & goat": "lamb" };
   function resolve(x) { x = plain(x).trim(); if (NAME.has(x)) return THINGS[NAME.get(x)]; return generic(x); }
-  return { TONIGHT_DIETS, contains: (r, x) => x === "vegetarian" || x === "vegan" ? ["yes", "unknown", "no"][answer(r, x, true)] : WORD[answer(r, resolve(x))], parse, check, filter, note, tonight, isVeg: r => answer(r, "vegetarian", true) === 0, things: () => Object.keys(THINGS) };
+  return { TONIGHT_DIETS, contains: (r, x) => x === "vegetarian" || x === "vegan" ? ["yes", "unknown", "no"][answer(r, x, true)] : WORD[answer(r, resolve(x))], parse, check, filter, note, line: line2, tonight, may: (r, k) => { const t = THINGS[TOKEN[k] || k] || GROUPS[k]; return !!(t && t.g) && answer(r, t) === 1; }, isVeg: r => answer(r, "vegetarian", true) === 0, things: () => Object.keys(THINGS) };
 })();

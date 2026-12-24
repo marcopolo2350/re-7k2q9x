@@ -40,7 +40,7 @@ const RF = (function () {
   }
   function eng() {
     if (!ENG && typeof RFILTER !== "undefined" && typeof RCLASS !== "undefined" && typeof RDISH !== "undefined") {
-      try { ENG = RFILTER.create({ protein: RCLASS.r, codes: RCLASS.a, dish: RDISH.r }, { hasTag, isFav, pantry: pstat, ownRow, timeOk: tFits }); } catch (e) { ENG = null; }
+      try { ENG = RFILTER.create({ protein: RCLASS.r, codes: RCLASS.a, dish: RDISH.r }, { hasTag, isFav, pantry: pstat, ownRow, timeOk: tFits, may: (r, t) => typeof HAS !== "undefined" && HAS.may(r, t) }); } catch (e) { ENG = null; }
     }
     return ENG;
   }
@@ -80,7 +80,7 @@ const RF = (function () {
   /* the parts added to the Filters panel: "leave out" first, the two short lists and the plain-words note last */
   function panelTop(f) {
     if (!eng()) return "";
-    return `<div class="rf-grp" data-noi18n><span class="rf-lab">${T("Leave out", "بدون")}</span><div class="rf-chips" role="group" aria-label="${T("Leave out", "بدون")}">${EXCL.map(([k, en, ar]) => chip("rExcl", k, T(en, ar), f.excl.includes(k))).join("")}</div><span class="rf-hint">${T("Removes a recipe that has it anywhere, even as a stock or a sauce.", "يستبعد أي وصفة تحتوي عليه بأي شكل، حتى لو كان مرقًا أو صلصة.")} ${T("Goes by the ingredient list and steps. Not an allergy check.", "يعتمد على قائمة المكوّنات والخطوات، وليس فحصًا للحساسية.")}</span></div>`;
+    return `<div class="rf-grp" data-noi18n><span class="rf-lab">${T("Leave out", "بدون")}</span><div class="rf-chips" role="group" aria-label="${T("Leave out", "بدون")}">${EXCL.map(([k, en, ar]) => chip("rExcl", k, T(en, ar), f.excl.includes(k))).join("")}</div><span class="rf-hint">${T("Removes a recipe that has it anywhere, even as a stock or a sauce. Recipes that may have it are not listed either, only counted.", "يستبعد أي وصفة تحتوي عليه بأي شكل، حتى لو كان مرقًا أو صلصة. والوصفات التي قد تحتوي عليه لا تظهر أيضًا، بل تُعدّ فقط.")} ${T("Goes by the ingredient list and steps. Not an allergy check.", "يعتمد على قائمة المكوّنات والخطوات، وليس فحصًا للحساسية.")}</span></div>`;
   }
   function panel(pool, f) {
     const e = eng(); if (!e) return "";

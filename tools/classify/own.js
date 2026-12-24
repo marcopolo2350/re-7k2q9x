@@ -216,6 +216,17 @@
   const codeChar = v => { const c = String.fromCharCode(D.DIET.CODE0 + v); return c === "\\" ? "~" : c; };
 
   /* ---- build.py: classify_recipe + finish ---- */
+  /* Short names a person types that say too little or name a product: the answer stays open instead of "does not contain it".
+     Only for recipes the person typed in; library lines are longer and are read by the Python rules. */
+  const TERSE = {
+    g: "self[- ]?rais(?:ing|ed)|self[- ]?rising|whole ?meal|whole ?wheat|elbows?|(?<!egg |taco |pie |tart |nut )shells|angel hair|bow[- ]?ties|alphabets|stars|kecap|satay|gravy|seitan|filo|phyllo",
+    d: "(?:semi|full|half)?[- ]?skimmed(?! ?(?:soy|oat))|full[- ]fat|2 ?%|yog|laughing cow|babybel|philadelphia|half and half|caesar|ranch",
+    e: "marsh ?mallows?|caesar|aioli|meringues?",
+    n: "satay|pesto|nutella|praline|mixed fruit and nut",
+    veg: "(?<!chicken |turkey |duck )(?:thighs?|wings?|drumsticks?|ribs?|spare ?ribs|cutlets?|tenderloins?|giblets|trotters?|shanks?|mince)|knorr|oxo|maggi|(?:stock|bouillon) (?:cubes?|pots?|powder)|jelly|jell-?o|caesar(?: dressing)?|demi[- ]?glace|p[aâ]t[eé]|kimchi|gravy|worcester(?:shire)?|marsh ?mallows?|gummies|dripping|suet"
+  };
+  const PLAIN_OK = "vegetable|vegan|vegetarian|veggie|meat[- ]?free|dairy[- ]?free|gluten[- ]?free|soy|soya|coconut|oat|almond|tofu|tempeh|mushroom|cauliflower|quorn|tvp";
+  function terse(k, r) { return r.i.some(x => { const t = norm(x[2]); return search("(?<![\\w-])(?:" + TERSE[k] + ")(?![\\w-])", t) && !search("\\b(?:" + PLAIN_OK + ")\\b", t); }); }
   function classify(r0) {
     if (!r0 || !ready()) return null;
     const r = { n: String(r0.n || ""), s: r0.s, i: (r0.i || []).map(line).map(x => [x[0], x[1], String(x[2] == null ? "" : x[2]), x[3] == null ? "" : String(x[3])]).filter(x => x[2] !== "(no ingredients)"), st: r0.stHeld || r0.st || [] };
@@ -227,7 +238,8 @@
       const fl = [...new Set([...flav].map(flavGroup))].filter(g => !main.includes(g) && !minor.includes(g)).sort();
       const subs = {}; main.concat(minor).forEach(g => subs[g] = [...per.get(g).subs].sort());
       const bad = r.i.filter(x => unreadable(x[2]) || (api.known && !api.known(x[2])));
-      const code = dietCode(r, bad.length > 0), dv = Math.floor(code / 9) % 3, ev = Math.floor(code / 3) % 3, eggs = ev === 2, dairy = dv === 2;
+      const code0 = dietCode(r, bad.length > 0), typed = !!r0.mine, open = (k, v) => v === 0 && typed && terse(k, r) ? 1 : v,
+        code = open("g", Math.floor(code0 / 27)) * 27 + open("d", Math.floor(code0 / 9) % 3) * 9 + open("e", Math.floor(code0 / 3) % 3) * 3 + open("n", code0 % 3), dv = Math.floor(code / 9) % 3, ev = Math.floor(code / 3) % 3, eggs = ev === 2, dairy = dv === 2;
       const honey = r.i.some(x => { const t = norm(x[2]); return search("\\bhoney\\b", t) && !search("honeydew|honeycomb candy|black honey|asal eswed", t); });
       const present = new Set([...main, ...minor, ...fl]), FLESH = new Set(D.FLESH), NOFLAG = new Set(D.NOFLAG);
       const named = [...nameHits(r)].filter(g => FLESH.has(g) && !NOFLAG.has(g) && !present.has(g));
@@ -239,7 +251,7 @@
       for (const st of r.st) for (const [w, g] of stepFlavour(st)) { if (present.has(g) || stepg.includes(g)) continue; if (g === "other animal product" && present.size) continue; if (!stepf.has(g)) stepf.set(g, w); }
       const stock = r.i.some(x => { const t = norm(x[2]); return search(D.UNSPEC_STOCK, t) && !search(D.STOCK_SOURCE, t); });
       const [vegq, veganq] = packaged(r);
-      const flag = !!(named.length || stepg.length || stepf.size || bad.length || (stock && !(main.length || minor.length)) || (vegq.length && !(main.length || minor.length || fl.length)));
+      const flag = !!(named.length || stepg.length || stepf.size || bad.length || (stock && !(main.length || minor.length)) || (vegq.length && !(main.length || minor.length || fl.length)) || (typed && terse("veg", r)));
       const animal = main.length || minor.length || fl.length;
       const veg = !animal && !flag, plain = veg && !eggs && !dairy && !honey, vegan = plain && !dv && !ev;
       const o = {};

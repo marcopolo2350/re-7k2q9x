@@ -6,7 +6,7 @@ up as a difference. test_filters.py and filter_parity.py compare the two by reci
 
 Nothing here is loaded by the app. It reads classes.js, dishes.js and a list of recipe facts ({id, t, tags, cu, ...}).
 """
-import itertools, json, re
+import itertools, json, os, re, unicodedata
 import build_dish
 
 ROLES = ["main", "side", "appetizer", "soup", "salad", "dessert", "bread", "snack", "drink", "condiment", "component"]
@@ -52,6 +52,44 @@ def minutes(r):
     return max(own, total)
 
 
+# "Leave out: pork" must not list a recipe whose own words leave pork open (v5.30.0). Read here from the recipe text itself:
+# an ingredient nobody can identify, a stock with no source, a product that is often made with meat, an unnamed meat, or this
+# meat or fish named anywhere as an alternative or at serving, unless the text says to leave it away or uses it as a comparison.
+SAID = {"chicken": ["chicken(?! eggs?)"], "turkey": ["turkey"], "duck & other poultry": ["duck(?! eggs?)(?! sauce)", "goose", "quail(?! eggs?)", "poultry"],
+         "beef": ["beef(?! tomatoes)", "veal", "a steak", "or steak"], "pork": ["pork", "bacon", "ham", "lard", "prosciutto", "pancetta", "chorizo"],
+         "lamb & goat": ["lamb(?!'s)", "mutton", "goat(?!'?s? ?(?:milk|cheese|'s))"],
+         "fish": ["fish(?! slice)", "salmon", "tuna", "cod", "anchov(?:y|ies)", "catfish", "tilapia", "haddock", "halibut", "trout", "mackerel", "sardines?", "smelts?", "dashi", "bonito"],
+         "shellfish": ["shellfish", "shrimps?", "prawns?", "crabs?", "lobsters?", "clams?", "mussels?", "scallops?", "oysters?(?! mushrooms?)", "squid", "octopus", "calamari"],
+         "game & other meat": ["game", "venison", "rabbit", "boar", "organ meats?"], "unspecified meat": ["(?:assorted|mixed|other) meats?"]}
+NOT_THERE = re.compile(r"\b(?:no|not|without|omit(?:ting)?|never|instead of|leave out(?: the)?|skip(?: the)?|free of)(?: (?:any|the|using|adding|added|more|extra))? [\w'-]+"
+                       r"|\b[\w']+[- ]free\b|\b\w+less\b", re.A)
+COMPARED = re.compile(r"\b(?:size of|shape of|as big as|as thick as|consistency of|colou?r of|texture of)(?: an?| the)? [\w'-]+|\blike an? [\w'-]+|\b[\w']+-(?:sized?|shaped|colou?red|like)\b", re.A)
+OPEN_FLAG = ("no source named", "curry paste", "refried", "mincemeat")
+
+
+def fold(s):
+    s = str(s or "").lower()
+    if s.isascii(): return s
+    return "".join(c for c in unicodedata.normalize("NFD", s) if not 0x300 <= ord(c) <= 0x36f).replace("\u2019", "'").replace("`", "'")
+
+
+def texts(r):
+    """Every line, note and step of a recipe, folded."""
+    out = []
+    for x in r.get("i") or []:
+        x = [x.get("q"), x.get("u"), x.get("item"), x.get("note")] if isinstance(x, dict) else x
+        out.append(fold(x[2]))
+        if len(x) > 3 and x[3]: out.append(fold(x[3]))
+    return out + [fold(s) for s in r.get("st") or []]
+
+
+_TEXT = {}
+def library_texts():
+    if not _TEXT:
+        for r in json.load(open(build_dish.P(".input/recipes.json"), encoding="utf8")): _TEXT[r["id"]] = [COMPARED.sub(" ", NOT_THERE.sub(" ", s)) for s in texts(r)]
+    return _TEXT
+
+
 class Reference:
     def __init__(self, recipes, protein=None, dish=None, fav=(), own_rows=None, codes=None):
         P = build_dish.load_protein() if protein is None else protein
@@ -88,6 +126,18 @@ class Reference:
         self.may = {x: {i for i in self.tabled if C[i][x] == "may"} for x in CLASSES}
         self.veg = {i for i in self.tabled if P[i].get("veg") and not P[i].get("flag")}
         self.vegan = {i for i in self.tabled if P[i].get("vegan") and not P[i].get("flag") and not P[i].get("vq")}
+        # meat and fish the words of a library recipe leave open
+        lib, row_all = library_texts(), lambda i: [p for k in ("m", "n", "f", "fg") for p in P[i].get(k, [])]
+        for tok in PROTEINS + ["seafood"]:
+            groups = ["fish", "shellfish"] if tok == "seafood" else [tok]
+            words = re.compile(r"\b(?:" + "|".join(w for g in groups for w in SAID.get(g, [])) + r")\b", re.A) if any(g in SAID for g in groups) else None
+            land = tok not in ("fish", "shellfish", "seafood"); s = self.may[tok] = set()
+            for i in self.tabled:
+                fl, have = P[i].get("flag") or "", row_all(i)
+                if any(g in have for g in groups): continue
+                if "unreadable ingredient" in fl or any(w in fl for w in OPEN_FLAG) or (land and ("unspecified meat" in have or "other animal product" in have)) \
+                   or (words and any(words.search(t) for t in lib.get(i, []))): s.add(i)
+        self.words_of = lambda tok: [w for g in (["fish", "shellfish"] if tok == "seafood" else [tok]) for w in SAID.get(g, [])]
         rows = own_rows or {}
         self.orow = {i: (rows.get(i) or rows.get(str(i)) or None) for i in self.own}
         # an ingredient nobody can identify: the two flag reasons build.py words this way
@@ -130,7 +180,13 @@ class Reference:
 
     def own_may(self, i, tok):
         o = self.orow[i]
-        return tok in CLASSES and (UNREAD if o is None else CODES[o["a"]])[tok] == "may"
+        if tok in CLASSES: return (UNREAD if o is None else CODES[o["a"]])[tok] == "may"
+        if tok in MARKS or self.own_has(i, tok): return False
+        if o is None or i in self.own_blind or any(w in (o.get("flag") or "") for w in OPEN_FLAG): return True
+        have = [p for k in ("m", "n", "f", "fg") for p in o.get(k, [])]
+        if tok not in ("fish", "shellfish", "seafood") and ("unspecified meat" in have or "other animal product" in have): return True
+        words = self.words_of(tok); rx = re.compile(r"\b(?:" + "|".join(words) + r")\b", re.A) if words else None
+        return bool(rx) and any(rx.search(COMPARED.sub(" ", NOT_THERE.sub(" ", t))) for t in texts(self.rec[i]))
 
     # ---- one set per choice value
     def main_set(self, tok):

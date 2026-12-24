@@ -194,7 +194,7 @@ class B_Rules(unittest.TestCase):
                 "steak mains": [i for i in IDS if role(i, "main") and "beef" in PROT[i].get("m", []) and "steak" in PROT[i].get("s", {}).get("beef", [])],
                 "seafood mains": [i for i in IDS if role(i, "main") and ({"fish", "shellfish"} & set(PROT[i].get("m", [])))],
                 "vegetarian mains": [i for i in IDS if role(i, "main") and PROT[i].get("veg")],
-                "mains, exclude seafood": [i for i in IDS if role(i, "main") and not anyp(i, ["fish", "shellfish"])],
+                "mains, exclude seafood": [i for i in IDS if role(i, "main") and not anyp(i, ["fish", "shellfish"]) and i not in REF.may["seafood"]],     # its words may leave fish open: counted apart
                 "chicken or beef mains, 30 minutes or less": [i for i in IDS if role(i, "main") and ({"chicken", "beef"} & set(PROT[i].get("m", []))) and t[i] and t[i] <= 30]}
         own = {o["id"] for o in OWN}
         for name, ids in want.items():
