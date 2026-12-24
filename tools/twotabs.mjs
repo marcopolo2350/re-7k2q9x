@@ -4,7 +4,7 @@ import { spawn } from "node:child_process"; import fs from "node:fs";
 const base = process.argv[2] || "http://localhost:8792/";
 const EDGE = "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe", port = 9300 + Math.floor(Math.random() * 500);
 const prof = (process.env.CDP_PROFILE_DIR || "G:\\cdp-profiles") + "\\cdp_twotabs_" + port; fs.mkdirSync(prof, { recursive: true });
-const args = ["--headless=new", "--disable-gpu", "--disable-features=CalculateNativeWinOcclusion", "--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding", "--disable-background-timer-throttling", "--remote-debugging-port=" + port, "--user-data-dir=" + prof, "--no-first-run", "about:blank"];
+const args = ["--headless=new", "--disable-gpu", "--disable-features=CalculateNativeWinOcclusion,msImplicitSignin,msEdgeImplicitSignIn,msForceBrowserSignIn", "--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding", "--disable-background-timer-throttling", "--remote-debugging-port=" + port, "--user-data-dir=" + prof, "--no-first-run", "--disable-sync", "about:blank"];
 let ed = spawn(EDGE, args, { stdio: "ignore" });
 const sleep = ms => new Promise(r => setTimeout(r, ms)); let pass = 0, fail = 0;
 const check = (n, ok, info) => { ok ? pass++ : fail++; console.log(JSON.stringify({ ["CHECK " + n]: { ok: !!ok, info: info === undefined ? "" : JSON.stringify(info).slice(0, 300) } })); };

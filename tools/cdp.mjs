@@ -13,7 +13,7 @@ const prof = (() => { const d = process.env.CDP_PROFILE_DIR || "G:\\cdp-profiles
 /* Windows can report the headless window as covered (for example while the screen is off or locked). Edge then marks the
    page hidden and stops animation frames, so the book never builds and page turns never finish. A phone showing the app
    is never in that state, so the test browser must not be either: keep occlusion detection and backgrounding off. */
-const ed = spawn(EDGE, ["--headless=new", "--disable-gpu", "--disable-features=CalculateNativeWinOcclusion", "--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding", "--remote-debugging-port=" + port, "--user-data-dir=" + prof, "--no-first-run", "about:blank"], { stdio: "ignore" });
+const ed = spawn(EDGE, ["--headless=new", "--disable-gpu", "--disable-features=CalculateNativeWinOcclusion,msImplicitSignin,msEdgeImplicitSignIn,msForceBrowserSignIn", "--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding", "--remote-debugging-port=" + port, "--user-data-dir=" + prof, "--no-first-run", "--disable-sync", "about:blank"], { stdio: "ignore" });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let ws, id = 0; const pend = new Map();
 const send = (method, params = {}) => new Promise((res, rej) => { const i = ++id; pend.set(i, { res, rej }); ws.send(JSON.stringify({ id: i, method, params })); });
