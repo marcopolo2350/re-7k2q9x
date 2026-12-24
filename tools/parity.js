@@ -26,7 +26,7 @@
         out.ingLines++; const en = ingText(g, 1), ar = LANG.trAlways(en).replace(/[⁦-⁩]/g, "");
         if (/[A-Za-z]{3}/.test(ar.replace(/\([^()]*\)/g, "").replace(/°\s*[FC]/g, "")) || nums(WORDNUM(en).replace(/^(\d+)\s+(\d+\/\d+)-(inch|in)/, "$1 ; $2-$3")) !== nums(ar)) out.ingBad.push([r.id, en, ar]); });
       (r.st || []).forEach(s => { out.steps++; text(s, "direction", r.id);
-        for (const f of [2, 0.5]) { const a = I18NAPP.scaleAr(s, f); if (a == null) continue; out.scaleChecks++; const e = amounts(I18NAPP.scaleEn(s, f)).join(","), x = amounts(a).join(","); if (e !== x) out.scaleBad.push([r.id, f, e, x, s.slice(0, 120), LANG.content(s).slice(0, 120)]); } });
+        for (const f of [2, 0.5]) { const a = I18NAPP.scaleAr(s, f, "step", r); if (a == null) continue; out.scaleChecks++; const e = amounts(I18NAPP.scaleEn(s, f, r)).join(","), x = amounts(a).join(","); if (e !== x) out.scaleBad.push([r.id, f, e, x, s.slice(0, 120), LANG.content(s).slice(0, 120)]); } });
       if (r.cf) { walk(r.cf.w, "why it matters", r.id); Object.values(r.cf.sub || {}).forEach(x => { text(x.x, "substitution", r.id); text(x.d, "substitution", r.id); }); (r.cf.tips || []).forEach(t => text(t.t, "pro tip", r.id)); }
       try { (RNOTES(r) || []).forEach(t => text(t, "cook note", r.id)); } catch (e) {}
       if (typeof GUIDE !== "undefined") walk(GUIDE[r.id], "storage & food safety", r.id);

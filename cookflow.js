@@ -36,7 +36,7 @@
     return `<section class="cf-sec"><h3>Active timers</h3>${T.map(t => `<div class="cf-timer" data-end="${t.end}"><span>${esc(t.label || "Timer")}</span><b class="cf-left">${mmss(t.end - Date.now())}</b></div>`).join("")}<button class="btn ghost sm" data-a="timers">Manage timers</button></section>`;
   }
   function overviewHtml(r, f) {
-    return `<details class="cf-ov"><summary>Whole recipe (${r.st.length} steps)</summary><ol>${r.st.map((s, k) => `<li class="${ck.done[k] ? "done" : ""}${k === ck.i ? " cur" : ""}"><button class="cf-go" data-a="ckGo" data-v="${k}">${ck.done[k] ? "<span>Done</span> · " : k === ck.i ? "<span>Now</span> · " : ""}<span>${esc(short(scaleText(s, f)))}</span></button></li>`).join("")}</ol></details>`;
+    return `<details class="cf-ov"><summary>Whole recipe (${r.st.length} steps)</summary><ol>${r.st.map((s, k) => `<li class="${ck.done[k] ? "done" : ""}${k === ck.i ? " cur" : ""}"><button class="cf-go" data-a="ckGo" data-v="${k}">${ck.done[k] ? "<span>Done</span> · " : k === ck.i ? "<span>Now</span> · " : ""}<span>${esc(short(scaleText(s, f, "step", r)))}</span></button></li>`).join("")}</ol></details>`;
   }
   function beforeHtml(r) {
     const all = r.st.join(" ");
@@ -57,10 +57,10 @@
     else {
       const p = parallelFor(r, ck.i);
       if (p.attend) h += `<section class="cf-sec cf-attend"><h3>Stay with the pan</h3><p class="small">This step needs your full attention, so nothing else is suggested right now.</p></section>`;
-      else if (p.list.length) h += `<section class="cf-sec cf-wait"><h3>While you wait</h3><p class="small mut">You can do these now and they'll be ticked off when you get there.</p>${p.list.map(x => `<div class="cf-task"><div><div>${scaleText(x.s, f)}</div><small class="mut"><span>Step ${x.k + 1}</span> · <span>${x.why}</span></small></div><button class="btn sm" data-a="cfDone" data-v="${x.k}" aria-label="Mark step ${x.k + 1} done">Done</button></div>`).join("")}</section>`;
+      else if (p.list.length) h += `<section class="cf-sec cf-wait"><h3>While you wait</h3><p class="small mut">You can do these now and they'll be ticked off when you get there.</p>${p.list.map(x => `<div class="cf-task"><div><div>${scaleText(x.s, f, "step", r)}</div><small class="mut"><span>Step ${x.k + 1}</span> · <span>${x.why}</span></small></div><button class="btn sm" data-a="cfDone" data-v="${x.k}" aria-label="Mark step ${x.k + 1} done">Done</button></div>`).join("")}</section>`;
       h += timersHtml();
       const nx = r.st.findIndex((s, k) => k > ck.i && !ck.done[k]);
-      if (nx > 0) h += `<section class="cf-sec"><h3>Coming up next</h3><p class="small">${esc(short(scaleText(r.st[nx], f)))}</p></section>`;
+      if (nx > 0) h += `<section class="cf-sec"><h3>Coming up next</h3><p class="small">${esc(short(scaleText(r.st[nx], f, "step", r)))}</p></section>`;
       h += overviewHtml(r, f);
     }
     const box = document.createElement("div"); box.className = "cflow"; /* not "cf": that is the confetti class (position:fixed, falling animation) */ box.innerHTML = h; body.appendChild(box);

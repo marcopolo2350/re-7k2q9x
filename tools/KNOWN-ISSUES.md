@@ -88,7 +88,7 @@ Defects that are known, reproduced and not yet fixed. Each stays here until a ta
 
 - **Status:** open, a known limitation. Recorded 2026-12-24, v5.30.0.
 - **Where:** `scale.js`; the reviewed exceptions are in `tools/scale_cases.json` (read by an AI, not a person).
-- **What happens:** when the text does not say if a number belongs to the whole recipe or to one piece, it stays and is marked "(original recipe)". A count inside a sentence ("two pork chops") may also stay; the page says so above the steps.
+- **What happens:** when the text does not say if a number belongs to the whole recipe or to one piece, it stays and is marked "(original recipe)". A count of a listed ingredient ("6 yolks") changes with the servings when it is certain what it counts; otherwise it is marked. Still as written: "a" and "an" ("add an onion"), containers without a number ("the bag", "one package") and ladles or spoons without a size.
 
 ## KI-10: the Arabic text of v5.30.0 has had no independent language review
 
