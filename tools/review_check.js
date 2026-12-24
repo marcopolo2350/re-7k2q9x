@@ -24,6 +24,9 @@
   /* 5 servings of a paused recipe */
   { const d = document.createElement("div"); d.innerHTML = `<ul id="bi-200993"></ul><span id="sv-200993">4</span>`; document.body.append(d); A.bkS({ dataset: { id: "200993", v: "4" } }); ok("the book does not scale a paused recipe", !bServ[200993] && q("#sv-200993").textContent === "4"); d.remove(); pd = { id: 200993, s: R_(200993).s, m: "D", q: "" }; const s0 = pd.s; A.pdS({ dataset: { v: "4" } }); ok("nor does the planner", pd.s === s0); closeSheet();
     S.week = iso(curMon()); S.plan = { [todayIso()]: [{ uid: "h", id: 200993, s: 24, m: "D" }] }; ok("nor the shopping list", sources().every(x => x.s === x.r.s)); S.plan = {}; }
+  /* changed servings are explained at the steps; metric amounts are not rounded to kitchen fractions */
+  openDetail(52772); ok("no note at the original servings", !q(".stepn")); det.s = 8; rerSheet(); ok("changed servings: a note at the steps", /follow your 8 servings/.test((q(".stepn") || {}).textContent || "")); closeSheet();
+  { const bad = []; for (const r of BASE) r.i.forEach((g, k) => { if (g.q == null || !METRIC.test(String(g.u || "").trim()) || g.q >= 1000) return; if (Math.abs(parseFloat(fmtQU(g.q, g.u)) - g.q) > g.q * .05) bad.push([r.id, g.q, g.u]); }); const b = R_(210116), li = ingLi(b, b.s); ok("metric amounts in the book are within 5%", !bad.length && !/¼ l\b/.test(li.replace(/<[^>]+>/g, "")), bad.slice(0, 5)); }
   /* 6 never suggested */
   { S.pantry = BASE.filter(r => r.hold).flatMap(r => r.keys); pReset(); const p = pantryLists(), bad = p.ready.concat(p.near).filter(m => heldBase(m.r)).map(m => m.r.id); for (let i = 0; i < 40; i++) { DZ.seed = i; DZ.vibe = "any"; DZ.useP = true; decide().forEach(x => { if (heldBase(x.r)) bad.push(x.r.id); }); } useScores().forEach(x => { if (heldBase(x.r)) bad.push(x.r.id); }); ok("paused recipes are never suggested", !bad.length, bad); }
   /* 7 Undo after shopping keeps newer changes */

@@ -187,13 +187,15 @@ function sweep(kind, id, T, scaledText, old, judge, f, q) {
 const fixed = T => lex(T).filter((t, i) => t.dim === "fix" && !(t.u === "len" && i < 2 && /\b(?:ginger|cinnamon|turmeric|galangal|cassia|ginseng)\b/i.test(T) && lex(T)[0].u === "len" && lex(T)[0].s === 0)).map(t => t.raw.replace(/\s+/g, "")).join("|");
 /* many recipes share a line ("1 tsp salt"): each different line is worked out once and counted for every recipe that has it */
 const doneI = new Map();
+/* four lines are corrected on purpose: 0.25 ml was shown as 0.3 ml */
+const TINY = new Set(["201561.i6", "201561.i7", "201561.i8", "201739.i17"]);
 let nI = 0, nS = 0, nX = 0; const same1 = [], fixBad = [], arBad = [], arW = new Set(); let arN = 0;
 const digits = s => (s.replace(/[⁦⁩]/g, "").match(new RegExp(`\\d+(?:[.,/]\\d+)*|[${GC}]`, "g")) || []).map(x => x.replace(/,/g, ""));
 const bag = s => digits(s).sort().join(" "), row = s => digits(s).join(" ");
 const EE = EN.ev("esc"), arR = AR.ev("RECIPES"), arC = AR.ev("LANG.content");
 R.forEach((r, ri) => {
   r.i.forEach((g, k) => {
-    const T = oldIng(g, 1), id = r.id + ".i" + (k + 1); nI++; if (ingText(g, 1) !== T) same1.push(id);
+    const T = oldIng(g, 1), id = r.id + ".i" + (k + 1); nI++; if (ingText(g, 1) !== T && !(TINY.has(id) && g.q === .25 && ingText(g, 1) === T.replace("0.3", "0.25"))) same1.push(id);
     const key = (g.q ?? "") + "|" + T, dn = doneI.get(key); if (dn) { dn.forEach(x => add(x[0], x[1], id)); return; }
     rec = []; const nb = bad.length + Object.keys(reviewed).length + seenRev.size;
     const ar1 = arIng(arR[ri].i[k], 1), par = bag(T) === bag(ar1), inOrder = row(T) === row(ar1);

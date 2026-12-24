@@ -143,7 +143,7 @@ const PL={clove:"cloves",can:"cans",slice:"slices",cup:"cups",stalk:"stalks",hea
 const uL=(u,q)=>q!=null&&q>1.01&&PL[u]?PL[u]:u;
 function fmtQ(x){if(x==null)return"";if(x>=20)return String(Math.round(x));let w=Math.floor(x+1e-9),fr=x-w;const F=[[0,""],[.125,"⅛"],[.25,"¼"],[1/3,"⅓"],[.5,"½"],[2/3,"⅔"],[.75,"¾"],[1,""]];let b=F[0],d=9;for(const f of F){const dd=Math.abs(fr-f[0]);if(dd<d){d=dd;b=f}}if(b[0]===1)w++;const s=(w?String(w):"")+(b[1]?(w?" ":"")+b[1]:"");return s||"⅛"}
 const METRIC=/^(g|grams?|kg|kilograms?|ml|millilit(?:er|re)s?|l|lit(?:er|re)s?|cl|dl)$/i;
-function fmtQU(x,u){if(x==null)return"";if(!METRIC.test(String(u||"").trim()))return fmtQ(x);const r=/^(kg|kilograms?|l|lit(?:er|re)s?)$/i.test(u)?Math.round(x*100)/100:x<10?Math.round(x*10)/10:Math.round(x);return String(r)}
+function fmtQU(x,u){if(x==null)return"";if(!METRIC.test(String(u||"").trim()))return fmtQ(x);const r=/^(kg|kilograms?|l|lit(?:er|re)s?)$/i.test(u)||x<1?Math.round(x*100)/100:x<10?Math.round(x*10)/10:Math.round(x);return String(r)}
 /* ingredient lines: as published at the original servings; for any other number of servings scale.js decides which numbers
    change (both ways of writing one amount, ranges, "or" amounts) and which stay (package and piece sizes, times, inches) */
 const amtOf=g=>{const q=g.q!=null?fmtQU(g.q,g.u):"";return[[q,g.u?uL(g.u,g.q):""].filter(Boolean).join(" "),q]};
@@ -436,7 +436,7 @@ $("#bkPart").innerHTML=`<option value="0">All parts</option>`+[1,2,3,4,5,6,7,8].
 function fillJump(){$("#bkJump").innerHTML=`<option value="0">📖 Cover & contents</option>`+BL.map((r,k)=>`<option value="${pageOf(k)}">#${r.id} ${esc(r.n)}</option>`).join("")}
 function closeBook(){if(pf){try{pf.destroy()}catch(e){}pf=null}$("#stage").innerHTML="";$("#book").classList.remove("open");document.body.style.overflow="";render(true)}
 const pw=(cls,html,dens,no)=>`<div class="bpg ${cls}"${dens?' data-density="hard"':""}><div class="pi">${html}</div>${no?`<div class="pno">${no}</div>`:""}</div>`;
-function ingLi(r,sv){const f=sv/r.s;return r.i.map(g=>{const x=SCALE.same(f)?{amt:((g.q!=null?fmtQ(g.q):"")+(g.u?" "+uL(g.u,g.q):"")).trim(),item:g.item,note:g.note}:ingScaled(g,f);return`<li class="${inP(g.item)?"have":""}">${x.amt?`<b>${esc(x.amt)}</b>`:""}<span>${esc(cap(x.item))}${x.note?`<span style="opacity:.65">, ${esc(x.note)}</span>`:""}</span></li>`}).join("")}
+function ingLi(r,sv){const f=sv/r.s;return r.i.map(g=>{const x=SCALE.same(f)?{amt:((g.q!=null?fmtQU(g.q,g.u):"")+(g.u?" "+uL(g.u,g.q):"")).trim(),item:g.item,note:g.note}:ingScaled(g,f);return`<li class="${inP(g.item)?"have":""}">${x.amt?`<b>${esc(x.amt)}</b>`:""}<span>${esc(cap(x.item))}${x.note?`<span style="opacity:.65">, ${esc(x.note)}</span>`:""}</span></li>`}).join("")}
 function btnState(a,id){if(a==="fav")return[isFav(id),isFav(id)?"♥ Saved":"♡ Save"];if(a==="cooked")return[isCooked(id),isCooked(id)?"✓ Cooked":"☐ Cooked"];return[inBasket(id),inBasket(id)?"✓ Groceries":"+ Groceries"]}
 const bb=(a,id)=>{const[on,t]=btnState(a,id);return`<button class="${on?"on":""}" data-a="${a}" data-id="${id}">${t}</button>`};
 function bookPages(){const P=[];const parts={};BL.forEach((r,k)=>{if(!(r.p in parts))parts[r.p]=k});

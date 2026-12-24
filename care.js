@@ -119,6 +119,10 @@
   };
   A.peMoreGo = el => { const d = Object.assign({}, el.dataset); closeSheet(); const f = A[d.go]; if (f) f({ dataset: { date: d.date, u: d.u } }); };
 
+  /* servings changed: amounts in the steps follow, but a count written in the middle of a sentence may not */
+  { const d = dDetail; dDetail = function () { const h = d.apply(this, arguments), r = R_(det.id); if (!r || r.hold || det.s === r.s) return h;
+      return h.replace(/<ol class="steps">/, m => `<p class="mut small stepn" data-noi18n>${L(`Amounts in the steps follow your ${det.s} servings. Numbers of pieces or pans may still be for the original ${r.s}.`, `الكميات في الخطوات محسوبة لـ ${det.s} حصص. أما عدد القطع أو الصواني فقد يبقى للعدد الأصلي ${r.s}.`)}</p>` + m); }; }
+
   /* ---------- 4. Home: a welcome for a first visit, and what is happening now at the top ---------- */
   const isNew = () => !(S.prefs || {}).hi && !S.fav.length && !S.mine.length && !S.cooked.length && !Object.keys(S.plan).some(d => (S.plan[d] || []).length) && S.pantry.length <= 4 && !S.cookSess;
   const _home = V.home;
