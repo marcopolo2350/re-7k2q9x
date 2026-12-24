@@ -2,19 +2,19 @@
  "cases": 14503,
  "cases_compared": 14503,
  "cases_with_held": 10599,
- "cases_with_results": 5079,
- "cases_with_unchecked": 2199,
+ "cases_with_results": 5049,
+ "cases_with_unchecked": 3686,
  "cuisines_used": 203,
  "differences": 0,
  "existing_filter_cases": 931,
  "existing_filter_cases_with_results": 579,
- "existing_filter_differences": 3,
+ "existing_filter_differences": 0,
  "files": {
-  "classes.js": "3657fe9e8a3a454d7a57c5defd7f607a7d9dfe5e729b775259e7c7cd7d64a39b",
+  "classes.js": "b50fa2cd0558baa70f0bda8abd0e559b0d4c02dc9a6a3aa6bddf446dae9f22d5",
   "dishes.js": "187e7027317d63f5030d47c4475ee52e114d8cf9316102f02312d3fd90bf2815",
-  "filter_reference.py": "a59076a1d5d18b601a4bc31d539a46526406aa5625d5af836d6b5ac0a9517da5",
-  "filters.js": "81707c9b417facd268c09c7972372de46d55483dd1a10a243e9ccf2e0edd564b",
-  "own.js": "c4db934a0b0d13b46af1aeea22fa51fb72c47f04e26ac7941c8bfa64c0defa11",
+  "filter_reference.py": "d39da0ae7ae1a969df8ef27dd76323370fc9c372c910ec0d75fddc2dd1cb3ea8",
+  "filters.js": "a9e27d8ede9f25b112e14c083c1b0201ce444da5bdfad9b8c91d1ddc9b6a88a4",
+  "own.js": "892ed35b6074fe138172228733a86adefa10684d784fd7b1531c36cead05ab01",
   "ownrules.js": "17bbe15690df2154fca892df6b68929f01ccf95c4a52f41eb1c24d9836b5b1b3"
  },
  "held": {
@@ -22,7 +22,7 @@
   "recipes": 510,
   "shown_with_a_role": 0
  },
- "ids_compared": 2535694,
+ "ids_compared": 2531680,
  "named": {
   "beef mains": {
    "held": 6,
@@ -37,8 +37,8 @@
    "recipes": 202
   },
   "mains, exclude seafood": {
-   "held": 463,
-   "recipes": 1642
+   "held": 455,
+   "recipes": 1620
   },
   "no filters": {
    "held": 0,
@@ -58,15 +58,15 @@
   },
   "vegan mains": {
    "held": 132,
-   "recipes": 87
+   "recipes": 86
   },
   "vegetarian mains": {
-   "held": 354,
-   "recipes": 306
+   "held": 351,
+   "recipes": 304
   },
   "vegetarian, exclude eggs": {
    "held": 0,
-   "recipes": 1453
+   "recipes": 1450
   }
  },
  "own_rows_differing_from_the_python_rules": [],

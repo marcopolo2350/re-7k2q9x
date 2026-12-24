@@ -200,6 +200,12 @@ class B_Rules(unittest.TestCase):
         for name, ids in want.items():
             self.assertEqual([i for i in run(FR.NAMED[name])["l"] if i not in own], ids, name); self.assertTrue(ids, name)
 
+def source_times():
+    """What each recipe's source says about its time (provenance.js), as the app uses it for "30 minutes or less"."""
+    src = open(P("../../provenance.js"), encoding="utf8").read(); a = src.index("const PROV="); z = src.index("\n};", a) + 3
+    js = src[a:z] + "\nprocess.stdout.write(JSON.stringify(Object.fromEntries(Object.entries(PROV).filter(([, p]) => p.t).map(([i, p]) => [i, p.t[0]]))))"
+    return json.loads(subprocess.run(["node", "-"], input=js, capture_output=True, text=True, encoding="utf8", check=True).stdout)
+
 class C_BrowserRunStillCurrent(unittest.TestCase):
     """filter_parity.py runs the same engine inside the real app in a browser and records what it compared. This fails if the
     tables or the engine changed after that run, so a stale browser result cannot pass unnoticed."""
@@ -217,7 +223,8 @@ class C_BrowserRunStillCurrent(unittest.TestCase):
         self.assertEqual(rec["own_rows_differing_from_the_python_rules"], [])
         self.assertEqual(rec["held"]["recipes"], len(held)); self.assertEqual(rec["held"]["not_found_by_any_ingredient"], []); self.assertEqual(rec["held"]["shown_with_a_role"], 0)
     def test_recorded_counts_are_what_the_tables_give_now(self):
-        rec = json.load(open(P("filter-parity.json"), encoding="utf8")); plain = FR.Reference(RECS, PROT, DISH)
+        rec = json.load(open(P("filter-parity.json"), encoding="utf8")); said = source_times()
+        self.assertGreater(len(said), 1000); plain = FR.Reference([{**r, "pt": said.get(str(r["id"]))} for r in RECS], PROT, DISH)
         for name, sel in FR.NAMED.items():
             r = plain.run(sel); self.assertEqual(rec["named"][name], {"recipes": len(r["l"]), "held": len(r["h"])}, name)
 

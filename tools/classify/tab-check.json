@@ -80,33 +80,33 @@
  "combinations": 897,
  "combinations_compared": 897,
  "combinations_with_held": 619,
- "combinations_with_not_yet_checked": 426,
+ "combinations_with_not_yet_checked": 515,
  "combinations_with_results": 838,
  "differences": 0,
  "files": {
-  "contains.js": "d212458e3d857d0e04fd44ba3024b45d539b079a07f0d0b47b188cdee5a9722f",
-  "discover.js": "bc42b216abd9d6005ccbd11870181696e6a09889a228a233bec1fba3d4014de0",
-  "rfilters.js": "243c5048ec3948769cc994917a2aa89d24bcd1be5e3fe538f8adfbb0bf209e1f",
-  "search.js": "e0f678a133b06eb3d0cd800e00f1e9d7ecc589bd06c2f1f73e07766795426aff",
-  "tools/classify/classes.js": "9840f6850064e637e23d2cc64b558ef0c3364791ff4427795dea7e09faa1b22a",
+  "contains.js": "66a9f687740b8221e3e8fb94954a921610a79d1900154041398477bedd7cf1c1",
+  "discover.js": "78110a20e94c6876e38e57535d6b830e6e66f39889bebf0035738854fd284d7d",
+  "rfilters.js": "db5b1b69a2a8304ae256758c87c231505025c77c8e7723eae5fe88203f9d3557",
+  "search.js": "dd89ed6824d2d7c9725dc00832565601b13ade7f745a79bb39d15e3c43d2aaa2",
+  "tools/classify/classes.js": "b50fa2cd0558baa70f0bda8abd0e559b0d4c02dc9a6a3aa6bddf446dae9f22d5",
   "tools/classify/dishes.js": "187e7027317d63f5030d47c4475ee52e114d8cf9316102f02312d3fd90bf2815",
-  "tools/classify/filters.js": "06f672d25f205f39527c526265141ac50e7bb1c6bf52665a2188653135a9002c",
-  "tools/classify/own.js": "178c912b8379db8573964e6be4ebdb0f32895425d6c92a71c2adcfd4d7fd0b42",
-  "tools/classify/ownrules.js": "24e8a521f170d9fc4026942e627a51e35b1276a6b77e17ee1e9a904141f943ba",
-  "v525.js": "a1b767b4415a3c230cb3f844573cbf64b62847fcea540c73aff9f3f1cf3cd99a"
+  "tools/classify/filters.js": "a9e27d8ede9f25b112e14c083c1b0201ce444da5bdfad9b8c91d1ddc9b6a88a4",
+  "tools/classify/own.js": "892ed35b6074fe138172228733a86adefa10684d784fd7b1531c36cead05ab01",
+  "tools/classify/ownrules.js": "17bbe15690df2154fca892df6b68929f01ccf95c4a52f41eb1c24d9836b5b1b3",
+  "v525.js": "9d80e8850d775d475f569b98cea63c8114807ae021b624c1f8bf600ce5061428"
  },
- "ids_compared": 614234,
+ "ids_compared": 612600,
  "lists_with_a_recipe_twice": 0,
  "numbers": {
   "all": 5321,
   "diet": [
    [
     "vegetarian",
-    2662
+    2655
    ],
    [
     "vegan",
-    724
+    722
    ]
   ],
   "heldAll": 510,
@@ -200,119 +200,64 @@
  "search": {
   "leave_out_searches": [
    {
-    "left_out": 3298,
+    "left_out": 3312,
     "q": "no dairy",
-    "results": 2023,
-    "results_with_the_words": [
-     3187,
-     3193,
-     53571,
-     200059,
-     200150,
-     200322,
-     201671,
-     202316,
-     202420,
-     202428,
-     210453,
-     210769
-    ]
+    "results": 2009,
+    "results_with_the_words": []
    },
    {
-    "left_out": 944,
+    "left_out": 960,
     "q": "dessert without eggs",
-    "results": 594,
-    "results_with_the_words": [
-     52794
-    ]
+    "results": 578,
+    "results_with_the_words": []
    },
    {
-    "left_out": 1952,
+    "left_out": 1994,
     "q": "egg free",
-    "results": 3369,
-    "results_with_the_words": [
-     52794,
-     52816,
-     52817,
-     53073,
-     53074,
-     53094,
-     53374,
-     53430,
-     200334,
-     202195,
-     202451
-    ]
+    "results": 3327,
+    "results_with_the_words": []
    },
    {
-    "left_out": 643,
+    "left_out": 655,
     "q": "eggless cake",
-    "results": 419,
-    "results_with_the_words": [
-     52794,
-     202195,
-     202451
-    ]
+    "results": 417,
+    "results_with_the_words": []
    },
    {
-    "left_out": 921,
+    "left_out": 920,
     "q": "gluten free bread",
-    "results": 90,
-    "results_with_the_words": [
-     200372,
-     201494,
-     53439,
-     53422,
-     53325,
-     220221,
-     200676,
-     201099,
-     201191,
-     201361,
-     201606,
-     202056,
-     202292,
-     202353
-    ]
+    "results": 91,
+    "results_with_the_words": []
    },
    {
-    "left_out": 797,
+    "left_out": 805,
     "q": "gluten free cake",
-    "results": 265,
-    "results_with_the_words": [
-     201191,
-     220221,
-     201606
-    ]
+    "results": 267,
+    "results_with_the_words": []
    },
    {
-    "left_out": 3408,
+    "left_out": 3439,
     "q": "no flour",
-    "results": 1913,
+    "results": 1882,
     "results_with_the_words": []
    },
    {
     "left_out": 107,
     "q": "chicken without nuts",
     "results": 693,
-    "results_with_the_words": [
-     3160,
-     201552
-    ]
-   },
-   {
-    "left_out": 470,
-    "q": "soup no cream",
-    "results": 810,
     "results_with_the_words": []
    },
    {
-    "left_out": 240,
+    "left_out": 476,
+    "q": "soup no cream",
+    "results": 804,
+    "results_with_the_words": []
+   },
+   {
+    "left_out": 244,
     "q": "pasta no cheese",
-    "results": 474,
-    "results_with_the_words": [
-     210453
-    ]
+    "results": 470,
+    "results_with_the_words": []
    },
    {
     "left_out": 202,
@@ -324,10 +269,7 @@
     "left_out": 397,
     "q": "rice no meat",
     "results": 440,
-    "results_with_the_words": [
-     210891,
-     210512
-    ]
+    "results_with_the_words": []
    },
    {
     "left_out": 155,
@@ -342,9 +284,9 @@
     "results_with_the_words": []
    },
    {
-    "left_out": 226,
+    "left_out": 227,
     "q": "cake except chocolate",
-    "results": 836,
+    "results": 845,
     "results_with_the_words": []
    },
    {
@@ -354,105 +296,107 @@
     "results_with_the_words": []
    },
    {
-    "left_out": 2002,
+    "left_out": 2006,
     "q": "vegetarian dinner",
-    "results": 870,
-    "results_with_the_words": [
-     201172,
-     201218,
-     210891,
-     210601,
-     210193,
-     210512
-    ]
+    "results": 866,
+    "results_with_the_words": []
    },
    {
     "left_out": 1159,
     "q": "vegan soup",
     "results": 121,
-    "results_with_the_words": [
-     210512
-    ]
-   },
-   {
-    "left_out": 1952,
-    "q": "بدون بيض",
-    "results": 3369,
-    "results_with_the_words": [
-     52794,
-     52816,
-     52817,
-     53073,
-     53074,
-     53094,
-     53374,
-     53430,
-     200334,
-     202195,
-     202451
-    ]
-   },
-   {
-    "left_out": 816,
-    "q": "بدون مكسرات",
-    "results": 4505,
-    "results_with_the_words": [
-     3160,
-     200274,
-     201303,
-     201552,
-     210913
-    ]
-   },
-   {
-    "left_out": 3351,
-    "q": "خالي من الجلوتين",
-    "results": 1970,
-    "results_with_the_words": [
-     53325,
-     53422,
-     53439,
-     220221,
-     200372,
-     200676,
-     201099,
-     201191,
-     201361,
-     201494,
-     201606,
-     201646,
-     202056,
-     202292,
-     202353
-    ]
-   },
-   {
-    "left_out": 2270,
-    "q": "من غير زبدة",
-    "results": 3051,
     "results_with_the_words": []
    },
    {
-    "left_out": 2659,
+    "left_out": 1994,
+    "q": "بدون بيض",
+    "results": 3327,
+    "results_with_the_words": []
+   },
+   {
+    "left_out": 817,
+    "q": "بدون مكسرات",
+    "results": 4504,
+    "results_with_the_words": []
+   },
+   {
+    "left_out": 3381,
+    "q": "خالي من الجلوتين",
+    "results": 1940,
+    "results_with_the_words": []
+   },
+   {
+    "left_out": 2285,
+    "q": "من غير زبدة",
+    "results": 3036,
+    "results_with_the_words": []
+   },
+   {
+    "left_out": 2666,
     "q": "نباتي",
-    "results": 2662,
-    "results_with_the_words": [
-     200208,
-     200916,
-     201172,
-     201218,
-     202266,
-     202415,
-     210193,
-     210512,
-     210601,
-     210713,
-     210891
-    ]
+    "results": 2655,
+    "results_with_the_words": []
    }
   ],
-  "of_those_with_title_matches_moved_first": 461,
-  "queries_compared_with_the_search_before": 481,
+  "leave_out_words_read_and_accepted": {
+   "200059 cream": "blend eggs until it becomes a cream",
+   "200150 milk": "the milk is rice or soy milk",
+   "200208 chicken": "chicken eggs",
+   "200274 walnut": "a size",
+   "200322 cream": "cream sherry, a wine",
+   "200334 egg": "the shape of an egg roll",
+   "200372 flour": "potato flour",
+   "200676 flour": "gram flour",
+   "200916 bacon": "imitation bacon bits, soy",
+   "201099 flour": "teff flour",
+   "201172 chicken": "chicken eggs",
+   "201191 flour": "sago and rice flour",
+   "201218 chicken": "chicken eggs",
+   "201303 walnut": "a size and shape",
+   "201361 flour": "maize flour",
+   "201494 flour": "masa (corn) flour",
+   "201552 walnut": "a size",
+   "201606 flour": "black gram flour",
+   "201646 flour": "ground peanut",
+   "201671 milk": "the milk is soy milk",
+   "202056 flour": "millet flour",
+   "202195 egg": "a motion used for egg whites, sushi rice",
+   "202266 chicken": "chicken eggs",
+   "202292 flour": "rice flour",
+   "202316 butter": "veggie butter",
+   "202353 flour": "tapioca flour",
+   "202415 chicken": "chicken eggs",
+   "202420 milk": "a milk tin as a measure",
+   "202428 milk": "the milk is coconut milk",
+   "202451 egg": "butter as big as an egg",
+   "210193 lamb": "lamb's lettuce",
+   "210453 cheese": "vegan cheese, cheese-like",
+   "210512 lamb": "lamb's lettuce",
+   "210601 lamb": "lamb's lettuce",
+   "210713 beef": "vegetable broth is the first choice, beef broth another",
+   "210713 chicken": "vegetable broth is the first choice, chicken broth another",
+   "210769 cream": "an ice cream maker, the tool",
+   "210891 lamb": "lamb's lettuce",
+   "210913 almond": "one of four flavours the pudding powder may have",
+   "220221 flour": "rice flour",
+   "3160 peanut": "the colour of the roux",
+   "3187 cream": "the thick cream of coconut milk",
+   "3193 cream": "the thick cream of coconut milk",
+   "52794 eggs": "flax eggs",
+   "52816 egg": "egg plants",
+   "52817 egg": "egg plants",
+   "53073 egg": "egg plants",
+   "53074 egg": "egg plants",
+   "53094 egg": "egg plants",
+   "53325 flour": "cornmeal",
+   "53374 egg": "egg plants",
+   "53422 flour": "sticky rice flour",
+   "53430 egg": "egg plants",
+   "53439 flour": "corn flour",
+   "53571 cream": "an ice cream scoop, the tool"
+  },
+  "of_those_with_title_matches_moved_first": 462,
+  "queries_compared_with_the_search_before": 482,
   "queries_that_otherwise_differ": [],
   "tab_title_not_first_or_missing": [],
   "title_not_first_or_missing": [],
@@ -461,7 +405,6 @@
   "titles_with_diet_words_not_compared": [
    "Fleischwurstsalat (German Sausage Salad without Mayonnaise)",
    "Gebackene Schwammerl (Beer-Free Battered Fried Mushrooms)",
-   "Not Quite Eggs Benedict",
    "Vegetarian Chilli",
    "Vegetarian Rassolnik",
    "Wheat-Free Baking Mix"
