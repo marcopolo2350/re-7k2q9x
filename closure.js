@@ -67,15 +67,15 @@ function proteinPrep(ent) {
       const step = stepsOf(r).find(s => new RegExp("\\b" + g.item.split(" ").pop().replace(/s$/, "") + "s?\\b", "i").test(s)) || "";
       const mth = (METHOD.find(([, rx]) => rx.test(step)) || [null])[0]; if (!mth) return;
       if (/marinat|rub|coat|bread|batter|stuff/i.test(step)) return; /* recipe-specific seasoning before cooking: don't combine */
-      const key = g.item + "|" + mth; (out[key] = out[key] || { item: g.item, mth, uses: [], q: 0, u: g.u, mixed: false });
-      const o = out[key]; if (g.q != null && o.u === g.u) o.q += g.q * f; else o.mixed = true; o.uses.push({ n: r.n, d: e.date });
+      const key = g.item + "|" + mth; (out[key] = out[key] || { item: g.item, mth, uses: [], q: 0, u: null, mixed: false });
+      const o = out[key], am = shopFor(r, g, f); if (am && am.length === 1 && (o.u == null || o.u === am[0].u)) { o.u = am[0].u; o.q += am[0].q; } else o.mixed = true; o.uses.push({ n: r.n, d: e.date });
     });
   }
   return Object.values(out).filter(o => o.uses.length >= 2 && new Set(o.uses.map(u => u.n)).size >= 2).map(o => { const days = o.uses.map(u => daysTo(u.d)); o.ok = Math.max(...days) - Math.min(...days) <= 3; return o; });
 }
 const _prepPlan = prepPlan; prepPlan = function () { const P = _prepPlan(); P.prot = proteinPrep(P.ent); return P; };
 const _lPrep = A.lPrep;
-A.lPrep = () => { _lPrep(); const P = prepPlan(); if (!P.prot.length) return; const box = $("#sheetIn .d-body"); if (!box) return; box.insertAdjacentHTML("beforeend", `<h3>Cook shared proteins once</h3>${P.prot.map(o => `<div class="tlrow"><div><b>${o.ok ? "" : "⏳ "}${esc(cap(o.mth))} ${o.q && !o.mixed ? fmtQ(o.q) + " " + uL(o.u, o.q) + " " : ""}${esc(o.item)} together</b><div class="mut small">for ${o.uses.map(u => esc(u.n)).join(", ")}. ${o.ok ? "Season plainly; add each recipe's sauce and spices later. Cool within 2 hours, refrigerate, and use within 3 to 4 days (USDA)." : "These meals are more than 3 days apart, so cook separately: cooked meat keeps 3 to 4 days in the fridge."}</div></div></div>`).join("")}<p class="mut small">Only recipes that cook the same protein the same plain way are grouped. Marinated, breaded or stuffed proteins are never combined.</p>`); };
+A.lPrep = () => { _lPrep(); const P = prepPlan(); if (!P.prot.length) return; const box = $("#sheetIn .d-body"); if (!box) return; box.insertAdjacentHTML("beforeend", `<h3>Cook shared proteins once</h3>${P.prot.map(o => `<div class="tlrow"><div><b>${o.ok ? "" : "⏳ "}${esc(cap(o.mth))} ${o.q && !o.mixed ? qtyText(o.q, o.u) + " " : ""}${esc(o.item)} together</b><div class="mut small">for ${o.uses.map(u => esc(u.n)).join(", ")}. ${o.ok ? "Season plainly; add each recipe's sauce and spices later. Cool within 2 hours, refrigerate, and use within 3 to 4 days (USDA)." : "These meals are more than 3 days apart, so cook separately: cooked meat keeps 3 to 4 days in the fridge."}</div></div></div>`).join("")}<p class="mut small">Only recipes that cook the same protein the same plain way are grouped. Marinated, breaded or stuffed proteins are never combined.</p>`); };
 /* ---------- nutrition: edible portion for bone-in cuts ---------- */
 const BONE = [[/whole chicken|whole bird/, .65], [/oxtail/, .45], [/trotter|pig.?s feet|cow feet/, .3], [/shank/, .55], [/short ribs|spare ?ribs|baby back|\bribs\b/, .6], [/wings?\b/, .6], [/drumstick/, .7], [/thigh/, .75], [/bone-in|on the bone|with bone/, .7], [/chop/, .8]];
 const _nutGrams = nutGrams;

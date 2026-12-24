@@ -41,15 +41,15 @@ const LANG = (() => {
     in: ["بوصة", "بوصات"], inch: ["بوصة", "بوصات"], inches: ["بوصة", "بوصات"], cm: ["سم", "سم"], mm: ["مم", "مم"], cl: ["سنتيلتر", "سنتيلتر"], dl: ["ديسيلتر", "ديسيلتر"],
     clove: ["فص", "فصوص"], cloves: ["فص", "فصوص"], can: ["علبة", "علب"], cans: ["علبة", "علب"], stick: ["إصبع", "أصابع"], sticks: ["إصبع", "أصابع"], pinch: ["رشة", "رشات"], slice: ["شريحة", "شرائح"], slices: ["شريحة", "شرائح"],
     egg: ["بيضة", "بيضات"], eggs: ["بيضة", "بيضات"], jar: ["برطمان", "برطمانات"], head: ["رأس", "رؤوس"], stalk: ["عود", "أعواد"], bunch: ["حزمة", "حزم"], package: ["عبوة", "عبوات"], packet: ["كيس", "أكياس"], dash: ["رشة", "رشات"], handful: ["حفنة", "حفنات"], piece: ["قطعة", "قطع"], pieces: ["قطعة", "قطع"], sprig: ["عرق", "عروق"], leaf: ["ورقة", "أوراق"], leaves: ["ورقة", "أوراق"] };
-  const FRV = { "½": .5, "⅓": 1 / 3, "⅔": 2 / 3, "¼": .25, "¾": .75, "⅛": .125, "⅜": .375, "⅝": .625, "⅞": .875 };
-  const qval = q => { q = String(q).trim(); let m; if ((m = q.match(/^(\d+)\s*([½⅓⅔¼¾⅛⅜⅝⅞])$/))) return +m[1] + FRV[m[2]]; if (FRV[q] != null) return FRV[q]; if ((m = q.match(/^(\d+)\s+(\d+)\/(\d+)$/))) return +m[1] + m[2] / m[3]; if ((m = q.match(/^(\d+)\/(\d+)$/))) return m[1] / m[2]; const r = q.match(/(\d+(?:\.\d+)?)\s*$/); return r ? +r[1] : 1; };
+  const FRV = { "½": .5, "⅓": 1 / 3, "⅔": 2 / 3, "¼": .25, "¾": .75, "⅛": .125, "⅜": .375, "⅝": .625, "⅞": .875, "⅙": 1 / 6, "⅚": 5 / 6 };
+  const qval = q => { q = String(q).trim(); let m; if ((m = q.match(/^(\d+)\s*([½⅓⅔¼¾⅛⅜⅝⅞⅙⅚])$/))) return +m[1] + FRV[m[2]]; if (FRV[q] != null) return FRV[q]; if ((m = q.match(/^(\d+)\s+(\d+)\/(\d+)$/))) return +m[1] + m[2] / m[3]; if ((m = q.match(/^(\d+)\/(\d+)$/))) return m[1] / m[2]; const r = q.match(/(\d+(?:\.\d+)?)\s*$/); return r ? +r[1] : 1; };
   /* Arabic plural after a number: 3-10 whole units take the plural, everything else the singular (Egyptian recipe style) */
   function unitAr(u, q) { const w = UAR[u] || UAR[String(u).toLowerCase()]; if (!w) { const t = content(String(u)) || UI[u]; return t || null; } const v = q == null ? 1 : qval(q); return v >= 3 && v <= 10 && Math.abs(v - Math.round(v)) < 1e-9 ? w[1] : w[0]; }
   /* ---------- translating one piece of text ---------- */
   const DAYS = { Sunday: "الأحد", Monday: "الاثنين", Tuesday: "الثلاثاء", Wednesday: "الأربعاء", Thursday: "الخميس", Friday: "الجمعة", Saturday: "السبت", Sun: "الأحد", Mon: "الاثنين", Tue: "الثلاثاء", Wed: "الأربعاء", Thu: "الخميس", Fri: "الجمعة", Sat: "السبت" };
   const MONTHS = { January: "يناير", February: "فبراير", March: "مارس", April: "أبريل", May: "مايو", June: "يونيو", July: "يوليو", August: "أغسطس", September: "سبتمبر", October: "أكتوبر", November: "نوفمبر", December: "ديسمبر", Jan: "يناير", Feb: "فبراير", Mar: "مارس", Apr: "أبريل", Jun: "يونيو", Jul: "يوليو", Aug: "أغسطس", Sep: "سبتمبر", Sept: "سبتمبر", Oct: "أكتوبر", Nov: "نوفمبر", Dec: "ديسمبر" };
   const DATE_RX = new RegExp("^(?:(" + Object.keys(DAYS).join("|") + "),?\\s+)?(" + Object.keys(MONTHS).join("|") + ")\\s+(\\d{1,2})(?:,\\s*(\\d{4}))?$");
-  const QTY = "(?:\\d+(?:\\.\\d+)?(?:\\s+\\d+\\/\\d+)?|\\d+\\/\\d+|\\d*[½⅓⅔¼¾⅛⅜⅝⅞])(?:\\s*[-–]\\s*(?:\\d+(?:\\.\\d+)?|\\d*[½⅓⅔¼¾⅛⅜⅝⅞]))?";
+  const QTY = "(?:\\d+(?:\\.\\d+)?(?:\\s+\\d+\\/\\d+)?|\\d+\\/\\d+|\\d*[½⅓⅔¼¾⅛⅜⅝⅞⅙⅚])(?:\\s*[-–]\\s*(?:\\d+(?:\\.\\d+)?|\\d*[½⅓⅔¼¾⅛⅜⅝⅞⅙⅚]))?";
   const ING_RX = new RegExp("^(" + QTY + ")?\\s*(" + Object.keys(UAR).sort((a, b) => b.length - a.length).map(u => u.replace(/ /g, "\\s+")).join("|") + ")?\\.?\\s+(.+)$", "i");
   /* the ingredient and its note at the end of a line: "unsalted butter, softened", "almonds, blanched, whole" */
   function itemTail(rest) {
@@ -66,9 +66,9 @@ const LANG = (() => {
   /* an amount part: numbers, fractions, ranges, brackets and unit words ("8 tbsp (113 g)", "1 cup plus 2 tbsp") */
   const UNIT_KEYS = Object.keys(UAR).sort((a, b) => b.length - a.length);
   function amountAr(a) {
-    let firstQ = (a.match(/\d+(?:\.\d+)?(?:\s+\d+\/\d+)?|\d+\/\d+|[½⅓⅔¼¾⅛]/) || [null])[0];
+    let firstQ = (a.match(/\d+(?:\.\d+)?(?:\s+\d+\/\d+)?|\d+\/\d+|[½⅓⅔¼¾⅛⅜⅝⅞⅙⅚]/) || [null])[0];
     let out = a.replace(/\ba pinch\b/gi, "رشة").replace(/\b(plus|and|or|to|each|about|heaped|level|scant|generous|large|small|medium)\b/gi, w => ({ plus: "و", and: "و", or: "أو", to: "إلى", each: "لكل", about: "حوالي", heaped: "ممتلئة", level: "مسطحة", scant: "ناقصة قليلًا", generous: "وافرة", large: "كبيرة", small: "صغيرة", medium: "متوسطة" })[w.toLowerCase()]);
-    out = out.replace(new RegExp("(\\d+(?:\\.\\d+)?(?:\\s+\\d+\\/\\d+)?|\\d+\\/\\d+|\\d*[½⅓⅔¼¾⅛])?(\\s*)\\b(" + UNIT_KEYS.map(u => u.replace(/ /g, "\\s+")).join("|") + ")\\b\\.?", "gi"),(m, q, sp, u) => (q || "") + (q ? " " : sp) + (unitAr(u, q || firstQ) || u));
+    out = out.replace(new RegExp("(\\d+(?:\\.\\d+)?(?:\\s+\\d+\\/\\d+)?|\\d+\\/\\d+|\\d*[½⅓⅔¼¾⅛⅜⅝⅞⅙⅚])?(\\s*)\\b(" + UNIT_KEYS.map(u => u.replace(/ /g, "\\s+")).join("|") + ")\\b\\.?", "gi"),(m, q, sp, u) => (q || "") + (q ? " " : sp) + (unitAr(u, q || firstQ) || u));
     return /[A-Za-z]/.test(out.replace(/°\s*[FC]/g, "")) ? null : out;
   }
   const LEAD = { about: "حوالي", approximately: "حوالي", approx: "حوالي", rounded: "مكوّرة", heaped: "ممتلئة", heaping: "ممتلئة", scant: "ناقصة قليلًا", generous: "وافرة", tiny: "صغيرة جدًا", large: "كبيرة", small: "صغيرة", level: "مسطحة" };
@@ -80,9 +80,9 @@ const LANG = (() => {
     if (lw) { const r = ingLine(lw[2]); if (r) return LEAD[lw[1].toLowerCase().replace(".", "")] + " " + r; }
     const nw = s.match(/^(one|two|three|four|five|six|half an|half a)\s+(.+)$/i);
     if (nw) { const w = NUMW[nw[1].toLowerCase()]; const r = ingLine(w + " " + nw[2]); if (r) return r; }
-    if (!/^[\d½⅓⅔¼¾⅛]/.test(s)) return null;
+    if (!/^[\d½⅓⅔¼¾⅛⅜⅝⅞⅙⅚]/.test(s)) return null;
     /* "5 -inch piece fresh ginger": the number is the size, so it goes with the inch, never as a count */
-    const dim = s.match(/^([\d½⅓⅔¼¾⅛][\d\s\/½⅓⅔¼¾⅛.]*?)\s*(-\s*(?:inch(?:es)?|in\.?|cm|centimet(?:er|re)s?)\b.*)$/i);
+    const dim = s.match(/^([\d½⅓⅔¼¾⅛⅜⅝⅞⅙⅚][\d\s\/½⅓⅔¼¾⅛⅜⅝⅞⅙⅚.]*?)\s*(-\s*(?:inch(?:es)?|in\.?|cm|centimet(?:er|re)s?)\b.*)$/i);
     if (dim) { const it = itemTail(dim[2]) || content(dim[2]); if (it) { const rx = /(^|\s|ب)(ال)?(بوصة|سم)(?![ء-ي])/; if (rx.test(it)) return it.replace(rx, (w, pre, al, u) => (pre === "ب" ? "ب" : pre) + (pre === "ب" ? "" : "") + dim[1].trim() + " " + u); } }
     for (let i = s.indexOf(" "); i > 0; i = s.indexOf(" ", i + 1)) {
       const it = itemTail(s.slice(i + 1)); if (it == null) continue;
@@ -90,6 +90,23 @@ const LANG = (() => {
       return am + " " + it;
     }
     return null;
+  }
+  /* ingredient lines for another number of servings: the Arabic is the published line's Arabic with the same new amounts
+     (scale.js decides them once, from the English), found here by the English text the page shows */
+  const SCL = new Map(); let sclBusy = false;
+  const wordsAr = u => [...new Set([].concat(UAR[u] || [], { cup: ["كوبًا", "كوبا"], g: ["جرامات", "جم"], kg: ["كيلوجرامات", "كجم", "كيلو"], ml: ["ملليلتر"], egg: ["بيض"], l: ["لترًا"], lb: ["رطلًا"], stick: ["إصبعًا"] }[u] || []))];
+  const SCALEW = { forms: {}, unitAr };
+  ["cup", "tbsp", "tsp", "oz", "fl oz", "lb", "g", "kg", "ml", "cl", "dl", "l", "pint", "quart", "gallon", "clove", "can", "stick", "egg", "package"].forEach(u => { SCALEW.forms[u] = wordsAr(u); });
+  function addScaled(r, f) {
+    if (cur !== "ar" || !r || !r.E.length) return;
+    if (SCL.size > 3000) SCL.clear();
+    const tk = r.tk || r.L.tk, put = (en, from, to) => {
+      const was = r.T.slice(from, to).trim(); en = String(en || "").trim(); if (!en || en === was) return;
+      const fn = () => { let a; sclBusy = true; try { a = tr(was); } finally { sclBusy = false; } if (a === was) return null; const t = tk.filter(x => x.s >= from && x.e <= to); return SCALE.arabic(a, t, r.E.filter(x => t.includes(x.t)), f, SCALEW).text; };
+      SCL.set(en, fn); SCL.set(en.charAt(0).toUpperCase() + en.slice(1), fn);
+    };
+    put(r.text, 0, r.T.length);
+    if (r.L) { const i0 = r.L.item0, n0 = r.L.note0, h = r.L.head; if (i0) put(r.amt, 0, i0); put(r.item, Math.max(i0, h && h.e > i0 ? h.e : 0), n0); if (r.note) put(r.note, n0 + 2, r.T.length); }
   }
   /* every text of your own recipes (names, descriptions, ingredients, notes, directions): never translated, anywhere */
   let MINE = new Set(), MINESIG = "";
@@ -110,13 +127,15 @@ const LANG = (() => {
   const QU_RX = new RegExp("^(" + QTY + ")\\s*(" + Object.keys(UAR).sort((a, b) => b.length - a.length).map(u => u.replace(/ /g, "\\s+")).join("|") + ")\\.?$", "i");
   function tr1(core, depth) {
     depth = depth || 0; if (depth > 3) return null; let m0;
+    const sl = sclBusy ? null : SCL.get(core); if (sl) { const a = sl(); if (a) return a; }
+    if (!sclBusy && core.startsWith("• ") && SCL.has(core.slice(2))) { const a = SCL.get(core.slice(2))(); if (a) return "• " + a; } /* shared text */
     let v = UI[core]; if (v != null) return v;
     v = content(core); if (v != null) return v;
     if (/\d/.test(core)) { const tp = UIT[numTpl(core)]; if (tp != null) { const ns = core.match(/\d+(?:[.,:]\d+)*/g); let i = 0; return tp.replace(/\{#\}/g, () => ns[i++] || ""); } }
     const dm = core.match(DATE_RX); if (dm) return (dm[1] ? DAYS[dm[1]] + " " : "") + dm[3] + " " + MONTHS[dm[2]] + (dm[4] ? " " + dm[4] : "");
     v = ingLine(core); if (v) return v;
     /* an amount on its own, as some notes are ("1 oz each", "8 ounces each", "about 16 squares") */
-    if (/^[\d½⅓⅔¼¾⅛]/.test(core) && core.length < 40) { const am = amountAr(core); if (am != null) return am; }
+    if (/^[\d½⅓⅔¼¾⅛⅜⅝⅞⅙⅚]/.test(core) && core.length < 40) { const am = amountAr(core); if (am != null) return am; }
     /* an amount with a unit on its own ("240 ml", "2 cups"), as the unit converter shows it */
     m0 = core.match(QU_RX); if (m0) { const u = unitAr(m0[2], m0[1]); if (u) return m0[1] + " " + u; }
     /* a leading symbol or emoji (💡, •, ✓, ▶, ★, numbers like "3."): translate the rest */
@@ -157,7 +176,7 @@ const LANG = (() => {
   /* a whole number followed by a fraction ("1 1/2", "1½") would be shown in the wrong order inside Arabic text, so it is
      kept together; amounts followed by a unit are left to the unit converter, which shows them in their own box */
   const AR_UNITS = "أونصة سائلة|ملعقة كبيرة|ملاعق كبيرة|ملعقة صغيرة|ملاعق صغيرة|كيلوجرام|جرام|ملليلتر|مل|لتر|لترات|أكواب|كوب|أونصة|أونصات|أرطال|رطل|بوصة|بوصات|سم|مم|باينت|كوارت|جالون";
-  const ISO_RX = new RegExp("(\\d+\\s+\\d+\\/\\d+|\\d+\\s*[½⅓⅔¼¾⅛⅜⅝⅞])(?!\\s*(?:" + AR_UNITS + "))", "g");
+  const ISO_RX = new RegExp("(\\d+\\s+\\d+\\/\\d+|\\d+\\s*[½⅓⅔¼¾⅛⅜⅝⅞⅙⅚])(?!\\s*(?:" + AR_UNITS + "))", "g");
   const iso = s => s.replace(ISO_RX, "⁦$1⁩");
   /* ---------- the page watcher ---------- */
   const ORIG = new WeakMap(), SET = new WeakMap();
@@ -237,7 +256,7 @@ const LANG = (() => {
   /* start in Arabic when chosen before */
   if (cur === "ar") { applyDir(); load().then(() => walk(document.documentElement)).catch(() => {}); }
   return {
-    cur: () => cur, set, load, tr: s => cur === "ar" ? tr(String(s)) : String(s), trAlways: tr, h, addUI, addC, content, unitAr, iso, walk, restore,
+    cur: () => cur, set, load, tr: s => cur === "ar" ? tr(String(s)) : String(s), trAlways: tr, h, addUI, addC, content, unitAr, addScaled, scaleWords: SCALEW, iso, walk, restore,
     recipeName: r => r && !r.mine && content(r.n) || "", isMine: t => mine().has(String(t || "").trim()), ready: () => readyData,
     miss: { on() { missOn = true; MISS.clear(); }, off() { missOn = false; }, list: () => [...MISS] },
     stats: () => ({ ui: Object.keys(UI).length, content: C.size })
