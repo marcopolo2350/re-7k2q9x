@@ -698,3 +698,4 @@ body:not(.night) .rating button:not(.on),body:not(.night) .star:not(.on),body:no
 .ck-all>summary::after{content:"";width:8px;height:8px;margin-inline-start:10px;border-right:1.5px solid var(--acc);border-bottom:1.5px solid var(--acc);transform:rotate(45deg)}.ck-all[open]>summary::after{transform:rotate(-135deg)}
 /* Arabic amounts read number first (2, then the unit); sizes and temperatures such as 9x13 and 350 F keep their own order */
 html[dir=rtl] .uc,html[dir=rtl] .scq{direction:rtl;unicode-bidi:plaintext}
+.kick{line-height:1.35}summary .ico{margin-inline-end:6px}
