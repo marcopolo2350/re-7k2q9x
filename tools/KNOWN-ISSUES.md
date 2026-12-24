@@ -73,7 +73,8 @@ Defects that are known, reproduced and not yet fixed. Each stays here until a ta
 
 - **Status:** open, a known limitation. Recorded 2026-12-24, v5.30.0.
 - **Where:** `contains.js`, `tools/classify/diet.py`, `RCLASS.a` in `classes.js`.
-- **Evidence so far:** two AI readers who could not see the app's answers judged 270 random recipes. Recipes the app calls free that they said contain it: gluten 0 of 181, dairy 0 of 183, eggs 0 of 195, nuts 0 of 215, vegetarian 0 of 169. No person has checked them.
+- **Evidence so far:** two AI readers who could not see the app's answers judged 270 random recipes. Recipes the app calls free that they said contain it: gluten 0 of 181, dairy 0 of 183, eggs 0 of 195, nuts 0 of 215, vegetarian 0 of 169. No person has checked them. A second AI review then found food names, everyday Arabic words and short typed lines that were missed; those are corrected and tested (`test_diet.py`), and seven recipes are no longer called vegetarian.
+- **Left as it is:** a food without a list of names goes by its own word only. An unknown word is said on screen ("We do not know ... as a food").
 - **What the app says:** results go by the ingredient lists and steps only, it is not an allergy check, and shop-bought broth (which can contain gluten) is not counted.
 - **Rule for resolving:** a person checks a sample. A wrong recipe is corrected in `corrections.json` with its evidence, then the tables are rebuilt.
 

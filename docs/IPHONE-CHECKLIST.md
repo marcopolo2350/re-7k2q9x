@@ -41,6 +41,8 @@ These were tested in a desktop browser at phone and tablet sizes, not on a real 
 | N9 | **VoiceOver:** turn it on and open a recipe, then cooking mode | Buttons are read by name, and the step is read when you move on | |
 | N10 | **iPad, upright:** open the Cookbook and turn about 30 pages forward, then back | Every swipe turns one page | |
 | N11 | **Arabic:** Settings, Arabic, then cook a recipe | Everything is in Arabic, and amounts read correctly from right to left | |
+| N12 | **Leaving things out:** in Recipes search **no olives**, then **gluten free cake** | A line says what was left out and how many could not be checked. It says this is not an allergy check | |
+| N13 | **Grocery amounts:** plan a recipe for 3 times its servings and open Groceries | The amounts match the recipe page at those servings | |
 
 ## Household sharing (both phones)
 
