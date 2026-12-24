@@ -18,7 +18,7 @@
     ok("data", "ingredients and steps on every recipe", B.every(r => r.i.length && r.st.length));
     ok("data", "photo on every recipe", B.every(r => r.img), B.filter(r => !r.img).length + " missing");
     ok("chef", "chef notes on every recipe", B.every(r => r.cf));
-    ok("chef", "importance uses only E/R/O, or N (needed) where labels were made by general rules", B.every(r => r.ilv.every(L => (r.cf && r.cf.gen ? "NO" : "ERON").includes(L))));
+    ok("chef", "importance uses only E/R/O, or N (needed) where labels were made by general rules", B.every(r => r.ilv.every((L, k) => (r.cf && r.cf.gen ? "NO" : "ERON").includes(L) || (L === "R" && /to taste/i.test(r.i[k].item + " " + (r.i[k].note || "")))))); /* v5.30.0: a seasoning "to taste" is a small loss (R), never optional */
     { const none = B.filter(r => !r.ilv.some(L => L === "E" || L === "N")); ok("chef", "every recipe keeps a needed ingredient", !none.length, none.slice(0, 5).map(r => r.id + " " + r.n + " " + r.ilv.join("")).join("; ")); }
     const lvc = { E: 0, R: 0, O: 0 }; B.forEach(r => r.ilv.forEach(L => lvc[L]++)); ok("chef", "importance distribution", true, JSON.stringify(lvc));
     ok("chef", "substitutions kept independent of importance", B.some(r => r.ilv.some((L, k) => L === "E" && r.cf.sub && r.cf.sub[k])) && B.some(r => r.ilv.some((L, k) => L === "O" && r.cf.sub && r.cf.sub[k])));
@@ -56,7 +56,7 @@
       const chk = o => { RS.q = ""; RS.chips = []; RS.f = Object.assign({ cu: "", course: "", mn: "", method: "", time: 0, pantry: "", occ: "", fav: false, nu: false, eq: false, part: 0, meal: "", taste: "" }, o, { course: "", mn: "", roles: o.course ? [o.course] : [], prot: o.mn && o.mn !== "veg" ? [o.mn] : [], diet: o.mn === "veg" ? ["vegetarian"] : [], excl: [], bk: false, stew: false }); ft++;
         const got = V525.rsCompute().L.length;
         /* a recipe whose own source page gives a longer time does not belong in a shorter-time list */
-        const longer = (r, max) => { const p = !r.mine && PROV[r.id] && PROV[r.id].t; if (!p) return false; const v = p[0]; if (Array.isArray(v)) return v[0] > r.t && v[0] > max; const h = /(\d+)\+? ?hours?/i.exec(v); return /night|week|\bday|several hours/i.test(v) || !!(h && h[1] * 60 > max); };
+        const longer = (r, max) => { const p = !r.mine && PROV[r.id] && PROV[r.id].t; if (!p) return false; const v = p[0]; if (Array.isArray(v)) return v[0] > r.t && v[0] > max; const h = /(\d+)\+? ?hours?/i.exec(v), mi = /(\d+)\+? ?min/i.exec(v); if (mi && +mi[1] > max) return true; /* "60+ minutes" */ return /night|week|\bday|several hours/i.test(v) || !!(h && h[1] * 60 > max); };
         const exp = RECIPES.filter(r => (!o.cu || r.cu === o.cu) && (!o.mn || mainIs(r, o.mn)) && (!o.time || (r.t && r.t <= o.time && !longer(r, o.time))) && (!o.course || roleIs(r, o.course)) && (!o.eq || !missingEq(r).length) && (!o.part || (r.mine ? MINE_P : r.p) === o.part)).length;
         if (got !== exp) { ff++; if (fx.length < 5) fx.push(JSON.stringify(o) + " " + got + "/" + exp); } };
       for (const c of courses) for (const u of ["", ...cus]) chk({ course: c, cu: u });
