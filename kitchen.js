@@ -8,11 +8,15 @@ const LV2 = { E: "Essential", R: "Recommended", O: "Optional", U: "Not rated" };
 const ROLE = { P: "main protein", B: "base / starch", V: "vegetable or fruit", S: "structure", L: "leavening", T: "thickener / binder", M: "liquid", F: "fat / richness", A: "acid", W: "sweetener", X: "flavor / aromatic", Z: "seasoning", G: "garnish / topping", K: "preservation / cure", C: "color" };
 const GUIDE_OK = () => typeof GUIDE !== "undefined";
 const G = id => (GUIDE_OK() && GUIDE[id]) || null;
-const OPTTXT = /\b(optional|optionally|to taste|garnish(es|ing)?|for (serving|topping|dusting|sprinkling|decorat\w+)|to (serve|decorate)|if (desired|you like|using))\b/i;
+const OPTTXT = /\b(optional|optionally|garnish(es|ing)?|for (serving|topping|dusting|sprinkling|decorat\w+)|to (serve|decorate))\b/i;
+/* "if desired" speaks about the ingredient only when it stands alone: "(use half milk, if desired)" and "toasted if desired" do not */
+const OPTIF = t => /(^|[(,]\s*)if (desired|you like)\b/i.test(t.replace(/\([^)]*\b(use|more|substitute|replace)\b[^)]*\)/gi, ""));
+/* "to taste" is an amount, not a permission: a seasoning is a small loss, anything else is needed */
+const SEASON = /\b(salt|pepper|cayenne|paprika|nutmeg|cinnamon|allspice|cardamom|cumin|cloves?|oregano|thyme|parsley|basil|chil[ie]\w*|chilli\w*|jalape\S*|sugar|sweetener|honey|syrup|hot (pepper )?sauce|sriracha|extract|lemon juice|lime juice|granulated garlic|garlic (salt|powder))\b/i;
 function kImp(r) {
   r.ilv = r.i.map((g, k) => { const L = (r.ilv && r.ilv[k]) || "U"; return L === "S" ? "E" : L; });
   /* labels made by general rules (not written for this recipe) cannot say that an ingredient may be left out: only the recipe's own words can */
-  if (r.cf && r.cf.gen) r.ilv = r.i.map(g => (OPTTXT.test(g.item + " , " + (g.note || "")) ? "O" : "N"));
+  if (r.cf && r.cf.gen) r.ilv = r.i.map(g => { const t = g.item + " , " + (g.note || ""); return OPTTXT.test(t) || OPTIF(t) ? "O" : /\bto taste\b/i.test(t) && SEASON.test(g.item) && !/\bmilk\b/i.test(g.item) ? "R" : "N"; });
   r.imp = {};
   r.i.forEach((g, k) => { if (SKIP.has(g.item)) return; const L = r.ilv[k], p = r.imp[g.item]; if (p == null || LVR[L] > LVR[p]) r.imp[g.item] = L; });
 }

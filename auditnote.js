@@ -67,6 +67,8 @@
       "Cooking mode is off for this recipe": "وضع الطبخ متوقف لهذه الوصفة",
       "Amounts are for the original {#} servings. Changing servings is off until this recipe has been reviewed.": "الكميات للعدد الأصلي من الحصص: {#}. تغيير عدد الحصص متوقف إلى أن تُراجع هذه الوصفة.",
       "Show your own steps (not reviewed)": "إظهار خطواتك أنت (لم تُراجع)",
+      "Changing servings is off until this recipe has been reviewed": "تغيير عدد الحصص متوقف حتى تُراجع هذه الوصفة",
+      "You can edit this version once the recipe has been reviewed": "يمكنك تعديل هذه النسخة بعد مراجعة الوصفة", "Your data is back ♡": "عادت بياناتك ♡",
       "You can make your own version once this recipe has been reviewed": "يمكنك عمل نسختك الخاصة بعد مراجعة هذه الوصفة"
     };
     const say = k => A2[k] || k, ext = typeof SAFETY_AR !== "undefined" ? SAFETY_AR : {};

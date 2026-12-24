@@ -36,16 +36,20 @@
     let b = $("#undoBar"); if (!b) { b = document.createElement("div"); b.id = "undoBar"; document.body.appendChild(b); }
     b.innerHTML = `<span></span><button type="button" data-a="undoBar">${L("Undo", "تراجع")}</button>`; b.firstChild.textContent = msg; b.className = "on"; snack.undo = undo;
     const tb = $("#tabs"); b.style.bottom = ((tb ? tb.offsetHeight : 64) + 12) + "px";
-    clearTimeout(snack.t); snack.t = setTimeout(() => { b.className = ""; snack.undo = null; }, 7000);
+    clearTimeout(window.UNDOT); window.UNDOT = setTimeout(() => { b.className = ""; snack.undo = null; }, 7000);
   }
   A.undoBar = () => { const u = snack.undo; snack.undo = null; const b = $("#undoBar"); if (b) b.className = ""; if (u) u(); };
   A.toPantry = () => {
     const c = chk(), ks = Object.keys(c).filter(k => c[k]), xs = S.extras.filter(x => x.done).map(x => x.name.toLowerCase()), all = [...new Set(ks.concat(xs))];
     if (!all.length) { toast(L("Check items off first", "علّم المشتريات أولًا")); return; }
-    const before = JSON.stringify({ p: S.pantry, c: S.checked, e: S.extras, b: S.buyCount, i: S.inv });
+    /* Undo takes back exactly these changes, so nothing added since then (here or in another window) is lost */
+    const wk = S.week, ticks = Object.assign({}, c), put = all.filter(k => !inP(k)), ex = S.extras.filter(x => x.done).map(x => Object.assign({}, x)), inv = {}; all.forEach(k => { if (S.inv[k]) inv[k] = { bought: S.inv[k].bought, low: S.inv[k].low }; });
     all.forEach(k => { if (!inP(k)) S.pantry.push(k); S.buyCount[k] = (S.buyCount[k] || 0) + 1; const e = S.inv[k]; if (e) { e.bought = todayIso(); delete e.low; } });
     delete S.checked[S.week]; S.extras = S.extras.filter(x => !x.done); save(); render(true);
-    snack(L(`${all.length} item${all.length === 1 ? "" : "s"} added to the pantry 🧺`, `أُضيف ${all.length} إلى المخزن 🧺`), () => { const o = JSON.parse(before); S.pantry = o.p; S.checked = o.c; S.extras = o.e; S.buyCount = o.b; S.inv = o.i; save(); render(true); toast(L("Undone", "تم التراجع")); });
+    snack(L(`${all.length} item${all.length === 1 ? "" : "s"} added to the pantry 🧺`, `أُضيف ${all.length} إلى المخزن 🧺`), () => {
+      S.pantry = S.pantry.filter(k => !put.includes(k)); all.forEach(k => { if ((S.buyCount[k] || 0) > 1) S.buyCount[k]--; else delete S.buyCount[k]; });
+      Object.entries(inv).forEach(([k, o]) => { const e = S.inv[k]; if (e) for (const f of ["bought", "low"]) if (o[f] === undefined) delete e[f]; else e[f] = o[f]; });
+      S.checked[wk] = Object.assign({}, ticks, S.checked[wk]); ex.forEach(x => { if (!S.extras.some(y => y.uid === x.uid)) S.extras.push(x); }); save(); render(true); toast(L("Undone", "تم التراجع")); });
   };
 
   /* ---------- an almost-empty pantry: tap what you usually have ---------- */

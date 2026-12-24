@@ -253,7 +253,7 @@ function importCookbook(text) {
     const same = S.mine.find(x => x.n === m.n && JSON.stringify(x.ing) === JSON.stringify(m.ing));
     if (same) { map[m.id] = same.id; continue; }
     const id = 1000 + S.mine.reduce((a, x) => Math.max(a, x.id - 1000), 0) + 1;
-    S.mine.push({ id, n: String(m.n).slice(0, 80), c: m.c, t: +m.t || 30, s: +m.s || 4, d: String(m.d || "").slice(0, 200), ing: m.ing.slice(0, 60).map(String), st: (m.st || []).slice(0, 40).map(String), img: /^data:image\//.test(m.img || "") ? m.img : "", from: String(m.from || "").slice(0, 60), story: String(m.story || "").slice(0, 600) });
+    S.mine.push({ id, n: String(m.n).slice(0, 80), c: m.c, t: +m.t || 0, s: +m.s || 0, d: String(m.d || "").slice(0, 200), ing: m.ing.slice(0, 60).map(String), st: (m.st || []).slice(0, 40).map(String), img: /^data:image\//.test(m.img || "") ? m.img : "", from: String(m.from || "").slice(0, 60), story: String(m.story || "").slice(0, 600) });
     map[m.id] = id;
   }
   syncMine();

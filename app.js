@@ -73,6 +73,7 @@ const HOLD_STEP="The steps are hidden until a person qualified in food safety ha
 BASE.forEach(r=>{if(SAFE_HOLD.has(r.id)||(typeof SAFETY!=="undefined"&&SAFETY[r.id]&&SAFETY[r.id].hold)){r.hold=true;r.stHeld=r.st;r.st=[HOLD_STEP];if(r.cf&&r.cf.tips)r.cf=Object.assign({},r.cf,{tips:[]})}});
 /* the steps as imported, for sorting and searching only; never for showing */
 const stepsOf=r=>r.stHeld||r.st||[];
+const HOLD_S="Changing servings is off until this recipe has been reviewed";
 const RECIPES=[];const RID={};
 const R_=id=>RID[id];
 let ALLITEMS=[];
@@ -94,7 +95,9 @@ const TESTENV=/[?&]testenv=1/.test(location.search);const KEY=TESTENV?"roses-eat
 function fresh(){return{v:1,uconv:{},onhand:onhDef(),mine:[],left:[],log:[],soon:[],timers:[],fav:[],cooked:[],basket:{},pantry:["salt","black pepper","olive oil","vegetable oil"],plan:{},checked:{},extras:[],tk:{},rating:{},notes:{},hidden:[],photos:{},gone:{},myIng:[],thr:65,maxMiss:5,flex:2,skipOpt:false,gmode:"all",hidePantry:true,night:false,week:iso(curMon()),bm:[],recent:[]}}
 /* saved data: read, merged and written through statemerge.js, so two open windows cannot erase each other's changes and
    data that cannot be read is never overwritten (datasafe.js asks what to do with it) */
-const STORE=makeStore(KEY,localStorage);let DAMAGED=null;
+/* a browser that blocks site storage: the cookbook still opens, and saving says that nothing can be kept */
+const LSAFE=(()=>{try{localStorage.getItem(KEY);return localStorage}catch(e){return{getItem:()=>null,setItem(){throw e},removeItem(){}}}})();
+const STORE=makeStore(KEY,LSAFE);let DAMAGED=null;
 function load(){const rd=STORE.read();DAMAGED=rd.damaged?{raw:rd.raw}:null;const d=rd.data;const f=fresh();if(!d||typeof d!=="object")return f;const s=Object.assign(f,d);const cm=iso(curMon());s.week=(typeof s.week==="string"&&/^\d{4}-\d\d-\d\d$/.test(s.week)&&s.week>=cm)?s.week:cm;["hidden","myIng"].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});["photos","gone"].forEach(k=>{if(!s[k]||typeof s[k]!=="object")s[k]={}});return s}
 let S=load();let saveWarned=0;
 function save(){pFresh();if(STORE.blocked){if(typeof damagedAsk==="function")damagedAsk();return false}
@@ -107,7 +110,7 @@ let outT=null;
 function afterOutside(){pReset();try{if(window.APP_READY){onhSig=null;onhSync()}syncMine()}catch(e){}
 document.querySelectorAll('textarea[data-in="note"],textarea[data-mbnote]').forEach(t=>{const v=S.notes[t.dataset.id||t.dataset.mbnote]||"";if(t.value!==v){const p=t.selectionStart;t.value=v;try{t.setSelectionRange(p,p)}catch(e){}}});
 clearTimeout(outT);const draw=()=>{const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.closest("#view")){outT=setTimeout(draw,1500);return}try{render(true)}catch(e){}};outT=setTimeout(draw,30)}
-addEventListener("storage",e=>{if(e.key===KEY)syncOutside()});
+addEventListener("storage",e=>{if(e.key!==KEY)return;if(DAMAGED&&typeof healed==="function"){healed();return}syncOutside()});
 addEventListener("pageshow",()=>{if(window.APP_READY)syncOutside()});
 /* typed notes are written after a short pause: write them at once when the page is hidden or closed */
 const flushSave=()=>{if(window.APP_READY&&!STORE.blocked)save()};
@@ -174,7 +177,7 @@ const more=(L!=="E"&&(w||sb))?`<details class="why"><summary>${L==="O"?"Don't ma
 return`<li><div class="ir"><span class="q">${esc(ingText(g,f))} ${cf?`<span class="lv lv${L}">${LVN[L]}</span>`:""}</span>${isTap(g.item)?`<span class="have-b on" title="Always on hand (edit in Pantry)">✓ Have</span>`:`<button class="have-b ${has?"on":""}" data-a="have" data-it="${esc(g.item)}">${has?"✓ Have":"+ Have"}</button>`}</div>${more}</li>`}
 /* ---------- grocery ---------- */
 function weekEntries(w){return weekDates(w).flatMap(d=>(S.plan[d]||[]).map(e=>({...e,date:d})))}
-function sources(){const wk=weekEntries(S.week);const src=[];if(S.gmode!=="selected")wk.forEach(e=>{if(e.lo)return;const r=R_(e.id);if(r)src.push({r,s:e.s,lbl:DAYS[weekDates(S.week).indexOf(e.date)].slice(0,3)+" "+MT[e.m]})});if(S.gmode!=="week"){const planned=new Set(wk.filter(e=>!e.lo).map(e=>e.id));Object.entries(S.basket).forEach(([id,s])=>{id=+id;if(S.gmode==="all"&&planned.has(id))return;const r=R_(id);if(r)src.push({r,s,lbl:"Selected",sel:1})})}return src}
+function sources(){const wk=weekEntries(S.week);const src=[];if(S.gmode!=="selected")wk.forEach(e=>{if(e.lo)return;const r=R_(e.id);if(r)src.push({r,s:r.hold?r.s:e.s,lbl:DAYS[weekDates(S.week).indexOf(e.date)].slice(0,3)+" "+MT[e.m]})});if(S.gmode!=="week"){const planned=new Set(wk.filter(e=>!e.lo).map(e=>e.id));Object.entries(S.basket).forEach(([id,s])=>{id=+id;if(S.gmode==="all"&&planned.has(id))return;const r=R_(id);if(r)src.push({r,s:r.hold?r.s:s,lbl:"Selected",sel:1})})}return src}
 function grocery(){const m=new Map();for(const so of sources()){const f=so.s/so.r.s;for(const[gk,g] of so.r.i.entries()){if(SKIP.has(g.item))continue;let e=m.get(g.item);if(!e){e={key:g.item,sec:secOf(g.item),v:0,w:0,g:0,m:0,o:{},taste:false,src:new Set(),lv:null,sb:null};m.set(g.item,e)}const L=(so.r.ilv&&so.r.ilv[gk])||"E";if(e.lv==null||LVR[L]>LVR[e.lv]){e.lv=L;e.sb=(so.r.cf&&so.r.cf.sub&&so.r.cf.sub[gk])||null}if(g.q==null)e.taste=true;else if(UB[g.u])e[UB[g.u][0]]+=g.q*f*UB[g.u][1];else e.o[g.u]=(e.o[g.u]||0)+g.q*f;e.src.add(so.r.n)}}return[...m.values()]}
 const chk=()=>S.checked[S.week]||(S.checked[S.week]={});
 const gone=()=>S.gone[S.week]||(S.gone[S.week]={});
@@ -324,10 +327,10 @@ function pdF(){pd.f=pd.f||{sug:1,time:0,sort:"best",lim:30};return pd.f}
 function pdItems(){const f=pdF(),q=(pd.q||"").trim().toLowerCase(),hid=S.hidden||[];
 let L=RECIPES.filter(x=>!hid.includes(x.id)&&(!q||x.n.toLowerCase().includes(q)||(x.keys||[]).some(z=>z.includes(q))));
 if(f.sug&&typeof MEALX!=="undefined"){const k=PDM[pd.m];L=L.filter(x=>{const m=MEALX.of(x).m;return m.has(k)||(k==="snack"&&m.has("dessert"))})}
-if(+f.time)L=L.filter(x=>x.t&&x.t<=+f.time);
+if(+f.time)L=L.filter(x=>tFits(x,+f.time));
 const nm=(a,b)=>a.n.localeCompare(b.n);
 if(f.sort==="alpha")L=L.slice().sort(nm);
-else if(f.sort==="quick")L=L.slice().sort((a,b)=>(a.t||9999)-(b.t||9999)||nm(a,b));
+else if(f.sort==="quick")L=L.slice().sort((a,b)=>(tNeed(a)||9999)-(tNeed(b)||9999)||nm(a,b));
 else if(f.sort==="fav")L=L.slice().sort((a,b)=>(isFav(b.id)-isFav(a.id))||nm(a,b));
 else if(f.sort==="pantry"||(f.sort==="best"&&!q)){const P=new Map(L.map(x=>[x.id,pstat(x)]));L=L.slice().sort((a,b)=>f.sort==="best"?((isFav(b.id)-isFav(a.id))||(P.get(a.id).buy-P.get(b.id).buy)||(P.get(b.id).pct-P.get(a.id).pct)||nm(a,b)):((P.get(a.id).buy-P.get(b.id).buy)||(P.get(b.id).pct-P.get(a.id).pct)||nm(a,b)))}
 return L}
@@ -380,9 +383,9 @@ function dl(name,t,type){try{const b=new Blob([t],{type:type||"text/plain"});con
 /* ---------- PANTRY ---------- */
 let kSeg="make",kQ="",kAisle="all",kLim=10,kFold=false,kClosed=new Set(),pickSel=new Set(),pickOpen=false;
 const TRANK={ready:0,minor:1,subs:2,almost:3};
-function pantryLists(){const M=RECIPES.map(stats);const fl=FLEX();const ok=m=>m.tier==="almost"?(fl>=3&&m.buy.length<=(fl>=4?3:1)):(m.tier==="ready"||(m.tier==="minor"&&fl>=1)||(m.tier==="subs"&&fl>=2));
+function pantryLists(){const M=RECIPES.filter(r=>!(typeof riskRestricted==="function"&&riskRestricted(r))).map(stats);const fl=FLEX();const ok=m=>m.tier==="almost"?(fl>=3&&m.buy.length<=(fl>=4?3:1)):(m.tier==="ready"||(m.tier==="minor"&&fl>=1)||(m.tier==="subs"&&fl>=2));
 const ready=M.filter(ok).sort((a,b)=>TRANK[a.tier]-TRANK[b.tier]||a.buy.length-b.buy.length||b.r.cz-a.r.cz||a.r.t-b.r.t);
-const near=M.filter(m=>m.tier==="almost"&&!ok(m)&&m.buy.length<=3).sort((a,b)=>a.buy.length-b.buy.length||b.pct-a.pct||a.r.t-b.r.t);return{ready,near,full:M.filter(m=>m.tier==="ready").length}}
+const near=M.filter(m=>m.tier==="almost"&&!ok(m)&&m.buy.length&&m.buy.length<=3).sort((a,b)=>a.buy.length-b.buy.length||b.pct-a.pct||a.r.t-b.r.t);return{ready,near,full:M.filter(m=>m.tier==="ready").length}}
 V.pantry=()=>{const{ready,near}=pantryLists();
 return`<h1 class="h1">My Pantry</h1>
 <div class="kstats"><div class="stat"><b>${S.pantry.length}</b><span>ingredients at home</span></div><div class="stat"><b>${ready.length}</b><span>ready to make</span></div><div class="stat"><b>${near.length}</b><span>1–3 essentials away</span></div></div>
@@ -498,7 +501,7 @@ pdSug:el=>{pdF().sug=el.dataset.k==="0"?0:(el.dataset.k==="1"?1:(pdF().sug?0:1))
 pdChange:()=>{pd.id=0;rerSheet()},
 pdDay:el=>{pd.date=el.dataset.d;rerSheet()},
 pdM:el=>{pd.m=el.dataset.k;rerSheet()},
-pdS:el=>{pd.s=Math.min(24,Math.max(1,pd.s+ +el.dataset.v));rerSheet()},
+pdS:el=>{if((R_(pd.id)||{}).hold){toast(HOLD_S);return}pd.s=Math.min(24,Math.max(1,pd.s+ +el.dataset.v));rerSheet()},
 pdSave:()=>{if(!pd.id)return;if(pd.uid){for(const d of Object.keys(S.plan)){const k=S.plan[d].findIndex(e=>e.uid===pd.uid);if(k>=0){S.plan[d].splice(k,1);if(!S.plan[d].length)delete S.plan[d]}}}(S.plan[pd.date]=S.plan[pd.date]||[]).push({uid:pd.uid||uid(),id:pd.id,s:pd.s,m:pd.m});unGone(pd.id);save();const r=R_(pd.id);toast(`${r.n} → ${DAYS[weekDates(S.week).indexOf(pd.date)]} ${MT[pd.m].toLowerCase()} ✓`);closeSheet()},
 pdDel:()=>{delEntry(pd.date,pd.uid);closeSheet()},
 peEdit:el=>{const e=(S.plan[el.dataset.date]||[]).find(x=>x.uid===el.dataset.u);if(e)planDlg(0,null,{...e,date:el.dataset.date,q:""})},
@@ -533,12 +536,12 @@ openBook:el=>{lastWH=innerWidth+"x"+innerHeight;openBook(el.dataset.part||0)},
 closeBook:()=>closeBook(),
 bkPrev:()=>pf&&pf.flipPrev(),bkNext:()=>pf&&pf.flipNext(),
 bkGo:el=>{if(pf){const i=+el.dataset.i;Math.abs(i-curPage())<=2?pf.flip(i):pf.turnToPage(i);syncCnt(i)}},
-bkS:el=>{const id=+el.dataset.id;const r=R_(id);const v=Math.min(24,Math.max(1,(bServ[id]||r.s)+ +el.dataset.v));bServ[id]=v;const u=$("#bi-"+id);if(u)u.innerHTML=ingLi(r,v);const so=$("#bs-"+id);if(so)so.innerHTML=r.st.map(x=>`<li>${scaleText(x,v/r.s)}</li>`).join("");const sv=$("#sv-"+id);if(sv)sv.textContent=v},
+bkS:el=>{const id=+el.dataset.id;const r=R_(id);if(r.hold){toast(HOLD_S);return}const v=Math.min(24,Math.max(1,(bServ[id]||r.s)+ +el.dataset.v));bServ[id]=v;const u=$("#bi-"+id);if(u)u.innerHTML=ingLi(r,v);const so=$("#bs-"+id);if(so)so.innerHTML=r.st.map(x=>`<li>${scaleText(x,v/r.s)}</li>`).join("");const sv=$("#sv-"+id);if(sv)sv.textContent=v},
 settings:()=>settings(),
 expCopy:()=>copyText(expCode(),"Sharing code copied"),
 expFile:()=>dl("roses-eats-backup-"+todayIso()+".json",JSON.stringify({app:"Rose's EATS",exported:new Date().toISOString(),state:S},null,1),"application/json"),
 impGo:()=>doImport($("#impT").value),
-resetAll:()=>confirmDlg("Reset everything?","Favorites, pantry, plans, grocery checks, notes, ratings, links and your own recipes all go back to fresh. The built-in recipes stay.","Reset everything",()=>{S=typeof freshInstall==="function"?freshInstall():fresh();STORE.replace(S);save();syncMine();closeSheet();render();toast("Fresh start ✓")})
+resetAll:()=>confirmDlg("Reset everything?","Favorites, pantry, plans, grocery checks, notes, ratings, links and your own recipes all go back to fresh. The built-in recipes stay.","Reset everything",()=>{S=typeof freshInstall==="function"?freshInstall():fresh();STORE.replace(S);save();if(typeof dropCopies==="function")dropCopies();syncMine();closeSheet();render();toast("Fresh start ✓")})
 };
 /* ================= NEW FEATURES ================= */
 /* ---- our own recipes ---- */
@@ -604,7 +607,7 @@ ck.i=Math.max(-1,ck.i)}
 (function(){let x0=0,y0=0;document.addEventListener("touchstart",e=>{if(!ck)return;const t=e.touches[0];x0=t.clientX;y0=t.clientY},{passive:true});document.addEventListener("touchend",e=>{if(!ck||!$("#cook").contains(e.target))return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;if(Math.abs(dx)>110&&Math.abs(dx)>Math.abs(dy)*2){const r=R_(ck.id);const ni=ck.i+(dx<0?1:-1);if(ni>=-1&&ni<r.st.length){ck.i=ni;rCook()}}},{passive:true})})();
 /* ---- dinner decider ---- */
 const DZ={time:0,vibe:"any",useP:false,seed:1};
-function decide(){let L=RECIPES.filter(r=>{if(DZ.time&&!tFits(r,DZ.time))return false;const v=DZ.vibe;if(v==="any")return!["breakfast","treats"].includes(r.c);if(v==="cozy")return r.cz>=9&&r.c!=="treats";if(v==="light")return["light","lunch"].includes(r.c);if(v==="fav")return isFav(r.id);if(v==="new")return!isCooked(r.id)&&!["breakfast","treats"].includes(r.c);return r.c===v});const rnd=x=>{const s=Math.sin(x*9301+DZ.seed*49297)*233280;return s-Math.floor(s)};L=L.map(r=>({r,st:stats(r),k:rnd(r.id)}));L.sort(DZ.useP?(a,b)=>b.st.pct-a.st.pct||a.k-b.k:(a,b)=>a.k-b.k);return L.slice(0,3)}
+function decide(){let L=RECIPES.filter(r=>{if(typeof riskRestricted==="function"&&riskRestricted(r))return false;if(DZ.time&&!tFits(r,DZ.time))return false;const v=DZ.vibe;if(v==="any")return!["breakfast","treats"].includes(r.c);if(v==="cozy")return r.cz>=9&&r.c!=="treats";if(v==="light")return["light","lunch"].includes(r.c);if(v==="fav")return isFav(r.id);if(v==="new")return!isCooked(r.id)&&!["breakfast","treats"].includes(r.c);return r.c===v});const rnd=x=>{const s=Math.sin(x*9301+DZ.seed*49297)*233280;return s-Math.floor(s)};L=L.map(r=>({r,st:stats(r),k:rnd(r.id)}));L.sort(DZ.useP?(a,b)=>b.st.pct-a.st.pct||a.k-b.k:(a,b)=>a.k-b.k);return L.slice(0,3)}
 function dDecide(){const P=decide();const ch=(k,v,l)=>`<button class="chip ${DZ[k]===v?"on":""}" data-a="dz" data-k="${k}" data-v="${v}">${l}</button>`;return`<div class="d-body" style="padding-top:22px"><h2 class="d-t">What are we eating?</h2>
 <div class="mut small">How much time do we have?</div><div class="chips" style="margin:0;padding-left:0">${ch("time",20,"⚡ 20 min")}${ch("time",30,"30 min")}${ch("time",45,"45 min")}${ch("time",0,"All the time")}</div>
 <div class="mut small" style="margin-top:8px">What's the vibe?</div><div class="chips" style="margin:0;padding-left:0;flex-wrap:wrap">${ch("vibe","any","Anything")}${ch("vibe","cozy","🧸 Cozy")}${ch("vibe","light","🥗 Light")}${ch("vibe","soup","🍲 Soup")}${ch("vibe","fav","♥ Favorites")}${ch("vibe","new","✨ Something new")}${ch("vibe","breakfast","🍳 Breakfast")}${ch("vibe","treats","🍪 Treat")}</div>

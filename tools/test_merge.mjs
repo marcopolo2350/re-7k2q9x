@@ -71,6 +71,10 @@ for (const bad of ['{"v":1,"fav":[1,2', "[1,2]", "null", "\u0000\u0000"]) { cons
 { const d = new Disk(); const A = new Win(d); T("a new phone has nothing damaged", !A.damaged && A.S === null); }
 /* storage full: the change stays on screen, the stored data stays whole, and the next save works */
 { const [d, A] = pair(); const v = d.v; d.full = true; A.S.fav.push(10); T("storage full is reported", A.save() === false && d.v === v); d.full = false; T("...and saved later", A.save() === true && stored(d).fav.includes(10)); }
+/* an app version without revisions (v5.29.0) is still open while this one starts: what either side removes stays removed */
+{ const [d, A] = pair(); const old = START(); const gone1 = old.fav[0]; A.S.fav.push(10); A.save(); old.fav = old.fav.filter(x => x !== gone1); old.mine[0].n = "Renamed soup"; d.v = J(old); A.sync(); let s = stored(d);
+  T("an old window's removal and rename are taken over", !s.fav.includes(gone1) && s.fav.includes(10) && s.mine.filter(m => /soup/i.test(m.n)).length === 1 && s.mine[0].n === "Renamed soup", [s.fav, s.mine.map(m => m.n)]);
+  old.pantry.push("figs"); d.v = J(old); A.sync(); s = stored(d); T("...and again on its next save", !s.fav.includes(gone1) && s.fav.includes(10) && s.pantry.includes("figs") && s.mine.length === START().mine.length, [s.fav, s.mine.length]); }
 /* unchanged data is not written again */
 { const [d, A] = pair(); A.S.thr = 1; A.save(); const v = d.v; A.save(); T("no change, no write", d.v === v); }
 /* the previous version can read what this one writes */

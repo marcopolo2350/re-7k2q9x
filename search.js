@@ -61,7 +61,7 @@ const SEARCH = (() => {
   function score(e, q) {
     if (!q.words.length && !q.max && !q.not.length) return 0;
     if (q.not.some(n => e.tokens.has(n) || (n === "dairy" && typeof dairy === "function" && dairy(e.r)) || (n === "gluten" && typeof gluten === "function" && gluten(e.r)))) return -1;
-    if (q.max && e.min > q.max) return -1;
+    if (q.max && (!e.min || e.min > q.max)) return -1; /* no time given is not a short time */
     let s = 0, hit = 0;
     for (const w of q.words) { const v = wordScore(w, e); if (v) hit++; s += v; }
     if (q.words.length && hit < Math.ceil(q.words.length * 0.6)) return 0;

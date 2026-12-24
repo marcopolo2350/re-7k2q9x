@@ -392,7 +392,7 @@ function filtersPanel(base) {
 <label>Dish type<select class="inp" data-ch="dF" data-k="course">${opt("", f.course, "Any dish type")}${facet("course", "course").map(([k, n]) => opt(k, f.course, DTAG[k][1] + " (" + n + ")")).join("")}</select></label>
 <label>Main ingredient<select class="inp" data-ch="dF" data-k="mn">${opt("", f.mn, "Any main ingredient")}${MAINS.filter(([k]) => mns[k]).map(([k, n]) => opt(k, f.mn, stripLab(n) + " (" + mns[k] + ")")).join("")}</select></label>
 <label>Cooking method<select class="inp" data-ch="dF" data-k="method">${opt("", f.method, "Any method")}${facet("method", "method").map(([k, n]) => opt(k, f.method, DTAG[k][1] + " (" + n + ")")).join("")}</select></label>
-<label>Cooking time<select class="inp" data-ch="dF" data-k="time">${opt(0, f.time, "Any time")}${[15, 30, 45, 60, 90].map(t => opt(t, f.time, t + " min or less (" + count("time", t, r => r.t && r.t <= t) + ")")).join("")}</select></label>
+<label>Cooking time<select class="inp" data-ch="dF" data-k="time">${opt(0, f.time, "Any time")}${[15, 30, 45, 60, 90].map(t => opt(t, f.time, t + " min or less (" + count("time", t, r => tFits(r, t)) + ")")).join("")}</select></label>
 <label>Pantry<select class="inp" data-ch="dF" data-k="pantry">${opt("", f.pantry, "Any")}${opt("ready", f.pantry, "Ready to cook now")}${opt("near", f.pantry, "Missing 2 or fewer")}</select></label>
 <label>Holiday or occasion<select class="inp" data-ch="dF" data-k="occ">${opt("", f.occ, "Any occasion")}${facet("occasion", "occ").map(([k, n]) => opt(k, f.occ, DTAG[k][1] + " (" + n + ")")).join("")}</select></label>
 <label class="toggle" style="padding:0"><span class="sw"><input type="checkbox" data-ch="dFav" ${f.fav ? "checked" : ""}><span></span></span>Favorites only</label>

@@ -1131,7 +1131,7 @@ const sShort = (r, s) => (s === undefined || s === r.s) && guessed(originOf(r, "
 /* "30 minutes or less" keeps out recipes whose own source says they take longer */
 function tNeed(r) {
   const x = r.t ? srcSays(r, "t") : null; if (!x) return r.t || 0; if (Array.isArray(x)) return Math.max(r.t, x[0]);
-  if (/night|week|\bday|several hours/i.test(x)) return Math.max(r.t, 1440); const h = /(\d+)\+? ?hours?/i.exec(x); return Math.max(r.t, h ? h[1] * 60 : 0);
+  if (/night|week|\bday|several hours/i.test(x)) return Math.max(r.t, 1440); const h = /(\d+)\+? ?hours?/i.exec(x), m = /(\d+)\+? ?min/i.exec(x); return Math.max(r.t, (h ? h[1] * 60 : 0) + (m ? +m[1] : 0));
 }
 const tFits = (r, max) => !!r.t && tNeed(r) <= max;
 /* one or two plain sentences for the recipe page */

@@ -38,7 +38,15 @@ async function keepDamaged() {
   try { localStorage.setItem(KEY + ".damaged", DAMAGED.raw); return true; } catch (e) {}
   toast("There is no room to keep the unreadable file. Save it first, then choose again."); return false;
 }
+/* another window has already put readable data back: use it, and never write over it */
+function healed() {
+  let o = null; try { o = JSON.parse(LSAFE.getItem(KEY)); } catch (e) {} if (!DAMAGED || !o || typeof o !== "object" || Array.isArray(o)) return false;
+  const rd = STORE.read(); if (rd.damaged || !rd.data) return false;
+  S = migrate(Object.assign(fresh(), rd.data)); DAMAGED = null; damagedOpen = false; try { onhSig = null; onhSync(); } catch (e) {} syncMine(); if (document.getElementById("dmgAsk")) closeSheet(); render(true); toast("Your data is back ♡"); return true;
+}
+async function dropCopies() { try { for (const x of await COPIES.all()) await COPIES.del(x.at); localStorage.removeItem(KEY + ".damaged"); } catch (e) {} }
 async function leaveDamaged(ns, msg) {
+  if (healed()) return true;
   if (!(await keepDamaged())) return false;
   if (!STORE.replace(ns)) { toast("Not saved: this browser's storage is full or turned off."); return false; }
   S = ns; DAMAGED = null; damagedOpen = false; try { onhSig = null; onhSync(); } catch (e) {} syncMine(); closeSheet(); render(true); if (msg) toast(msg); return true;

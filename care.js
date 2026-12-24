@@ -21,8 +21,8 @@
     undo(L(`Removed ${nmOf(e)}`, `أُزيلت ${nmOf(e)}`), () => { const P = S.plan[d] = S.plan[d] || []; if (!P.some(x => x.uid === e.uid)) P.splice(Math.min(i, P.length), 0, e); save(); render(true); });
   };
   A.gdel = el => {
-    const k = el.dataset.k, was = chk()[k]; gone()[k] = 1; delete chk()[k]; save(); render(true);
-    undo(L(`Took ${k} off the list`, `أُزيل ${LANG.tr(k)} من القائمة`), () => { delete gone()[k]; if (was) chk()[k] = was; save(); render(true); });
+    const k = el.dataset.k, was = chk()[k], wk = S.week; gone()[k] = 1; delete chk()[k]; save(); render(true);
+    undo(L(`Took ${k} off the list`, `أُزيل ${LANG.tr(k)} من القائمة`), () => { const now = S.week; S.week = wk; delete gone()[k]; if (was) chk()[k] = was; S.week = now; save(); render(true); }); /* back into the week it was taken from */
   };
   A.exDel = el => {
     const i = S.extras.findIndex(x => x.uid === el.dataset.u); if (i < 0) return; const x = S.extras[i];
@@ -137,16 +137,18 @@
   let BACKTO = null;
   const keyOf = e => { if (!e || !e.getAttribute) return ""; if (e.id) return "#" + CSS.escape(e.id); const a = e.dataset && e.dataset.a; if (!a) return ""; return `[data-a="${CSS.escape(a)}"]` + ["id", "u", "k", "v", "t", "date", "it"].filter(k => e.dataset[k] != null).map(k => `[data-${k}="${CSS.escape(e.dataset[k])}"]`).join(""); };
   const refocus = (key, root) => { if (!key) return; const e = (root || document).querySelector(key); if (e && document.activeElement !== e) try { e.focus({ preventScroll: true }); } catch (x) {} };
-  const behind = on => ["view", "tabs", "book"].map(i => document.getElementById(i)).concat(document.querySelector("header.top")).forEach(e => { if (e) e.inert = !!on; });
+  const behind = () => { const on = $("#shw").classList.contains("open") || !!cooking(); ["view", "tabs", "book"].map(i => document.getElementById(i)).concat(document.querySelector("header.top")).forEach(e => { if (e && e.inert !== on) e.inert = on; }); };
+  /* follows what is really on the screen, whichever code opened or closed it */
+  { const o = new MutationObserver(behind); for (const q of ["#shw", "#cook"]) o.observe($(q), { attributes: true, attributeFilter: ["class"] }); }
   { const s = sheet; sheet = function (html, kind) {
       const fresh = !isOpen() || sheetKind !== kind; if (!isOpen()) BACKTO = keyOf(document.activeElement);
       const v = s.apply(this, arguments), sh = $("#sheet");
       if (fresh) sh.scrollTop = 0; /* a new panel always opens at its top */
       sh.setAttribute("role", "dialog"); sh.setAttribute("aria-modal", "true"); const h = sh.querySelector("h1,h2"); if (h) { h.id = h.id || "shT"; sh.setAttribute("aria-labelledby", h.id); } else sh.removeAttribute("aria-labelledby");
-      behind(true);
+      behind();
       if (fresh && !sh.contains(document.activeElement)) { sh.tabIndex = -1; try { sh.focus({ preventScroll: true }); } catch (e) {} }
       return v; }; }
-  { const c = closeSheet; closeSheet = function () { const was = isOpen(); behind(false); const v = c.apply(this, arguments); if (was && !cooking()) { refocus(BACKTO); BACKTO = null; } return v; }; }
+  { const c = closeSheet; closeSheet = function () { const was = isOpen(), v = c.apply(this, arguments); behind(); if (was && !cooking()) { refocus(BACKTO); BACKTO = null; } return v; }; }
   { const r = render; render = function () { const ae = document.activeElement, k = ae && $("#view") && ($("#view").contains(ae) || $("#tabs").contains(ae)) ? keyOf(ae) : ""; const v = r.apply(this, arguments); marks(); refocus(k); return v; }; }
   { const r = rerSheet; rerSheet = function () { const ae = document.activeElement, k = $("#sheetIn").contains(ae) ? keyOf(ae) : ""; const v = r.apply(this, arguments); refocus(k, $("#sheetIn")); return v; }; }
   { const g = go; go = function (k) { const v = g.apply(this, arguments); marks(); return v; }; }

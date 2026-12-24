@@ -11,6 +11,11 @@ function migrate(s) {
   if (v < 3) {
     try { if (!localStorage.getItem(KEY + ".pre-v3")) localStorage.setItem(KEY + ".pre-v3", localStorage.getItem(KEY) || ""); } catch (e) {}
   }
+  /* entry numbers are written into the page: a file made by hand must not smuggle page code in through them */
+  const cu = L => { if (Array.isArray(L)) L.forEach(x => { if (x && typeof x === "object") for (const k of ["uid", "id"]) if (typeof x[k] === "string" && /[^\w.:-]/.test(x[k])) x[k] = x[k].replace(/[^\w.:-]/g, "") || uid(); }); };
+  if (s.plan && typeof s.plan === "object") Object.values(s.plan).forEach(cu); ["extras", "left", "timers", "cols", "books", "log", "mine"].forEach(k => cu(s[k]));
+  /* a "Tonight's plan" made before a recipe was paused holds copies of its steps */
+  if (s.timeline && typeof SAFE_HOLD !== "undefined" && (s.timeline.ids || []).some(id => SAFE_HOLD.has(id) || SAFE_HOLD.has((((s.ver || {})[id]) || {}).base))) delete s.timeline;
   if (!s.hist || typeof s.hist !== "object") s.hist = {};
   if (!s.ver || typeof s.ver !== "object") s.ver = {};
   if (!Array.isArray(s.cols)) s.cols = DEF_COLS.map((n, i) => ({ id: "c" + (i + 1), name: n, ids: [] }));
@@ -84,7 +89,7 @@ A.lImpYes = async () => {
   if (!STORE.replace(ns)) { toast("Import failed: not enough storage. Nothing was changed."); return; }
   S = ns; pendingImport = null; syncMine(); closeSheet(); toast("Backup restored ♡"); render();
 };
-A.lUndoImport = () => { const b = localStorage.getItem(KEY + ".before-import"); if (!b) { toast("No import to undo"); return; } confirmDlg("Undo the last import?", "This puts back the data that was on this phone before the import.", "Undo import", () => { const o = JSON.parse(b); S = migrate(Object.assign(fresh(), o.state)); STORE.replace(S); save(); syncMine(); closeSheet(); toast("Import undone"); render(); }); };
+A.lUndoImport = () => { const b = LSAFE.getItem(KEY + ".before-import"); if (!b) { toast("No import to undo"); return; } confirmDlg("Undo the last import?", "This puts back the data that was on this phone before the import.", "Undo import", () => { const o = JSON.parse(b); S = migrate(Object.assign(fresh(), o.state)); STORE.replace(S); save(); syncMine(); closeSheet(); toast("Import undone"); render(); }); };
 /* A.lExport is in datasafe.js */
 A.lImportFile = () => { const i = document.createElement("input"); i.type = "file"; i.accept = ".json,application/json,text/plain"; i.onchange = () => { const f = i.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => importBackup(rd.result); rd.readAsText(f); }; i.click(); };
 async function storageInfo() {
@@ -96,13 +101,13 @@ async function storageInfo() {
 function dataCard() {
   const lb = S.prefs.lastBackup;
   return `<div class="card small" id="dataCard"><b>🛟 Backup & restore</b><p class="mut" style="margin:4px 0 8px">Everything lives only on this phone. Browser storage isn't a guaranteed backup, so export a backup file now and then (it includes history, versions, photos, pantry and plans). ${lb ? "Last backup: " + nice(iso(new Date(lb))) + "." : "<b>No backup yet.</b>"}</p>
-<div class="row g8 wrap"><button class="btn sm" data-a="lExport">⬇ Export full backup</button><button class="btn sm ghost" data-a="lImportFile">⬆ Restore from file</button>${localStorage.getItem(KEY + ".before-import") ? `<button class="btn sm ghost" data-a="lUndoImport">↺ Undo last import</button>` : ""}</div><div class="mut" id="lStore" style="margin-top:8px">Checking storage…</div></div>`;
+<div class="row g8 wrap"><button class="btn sm" data-a="lExport">⬇ Export full backup</button><button class="btn sm ghost" data-a="lImportFile">⬆ Restore from file</button>${LSAFE.getItem(KEY + ".before-import") ? `<button class="btn sm ghost" data-a="lUndoImport">↺ Undo last import</button>` : ""}</div><div class="mut" id="lStore" style="margin-top:8px">Checking storage…</div></div>`;
 }
 /* ================= equipment ================= */
 const EQ = [["oven", "Oven"], ["microwave", "Microwave"], ["airfryer", "Air fryer"], ["slowcooker", "Slow cooker"], ["pressure", "Pressure cooker / Instant Pot"], ["grill", "Outdoor grill"], ["smoker", "Smoker"], ["blender", "Blender"], ["processor", "Food processor"], ["mixer", "Stand or hand mixer"]];
 const EQRX = { oven: /\boven\b|\bbake[sd]?\b|\broast(ed|ing)?\b|\bbroil/i, airfryer: /air[- ]?fr/i, slowcooker: /slow[- ]?cooker|crock[- ]?pot|crockpot/i, pressure: /pressure cooker|instant pot|pressure cook/i, grill: /\bgrill(ed|ing)?\b(?!\s*pan)|barbecue|\bbbq\b|charcoal/i, smoker: /\bsmoker\b/i, blender: /\bblend(er)?\b|pur[ée]e\b|smoothie/i, processor: /food processor|\bpulse\b/i, mixer: /stand mixer|electric mixer|hand mixer|\bmixer\b/i, microwave: /microwave/i };
 const EQALT = { oven: "No oven: a covered heavy pan on low heat or a toaster oven can work for some dishes; baking needs an oven.", airfryer: "No air fryer: use the oven at 400°F on a rack, about 25% longer.", slowcooker: "No slow cooker: simmer covered in a Dutch oven at 300°F in the oven, about half the slow-cooker time.", pressure: "No pressure cooker: simmer covered on the stove, roughly 3 times longer, until tender.", grill: "No grill: use a very hot grill pan, cast-iron skillet or the broiler.", smoker: "No smoker: a covered grill set up for indirect heat with wood chips can work.", blender: "No blender: mash by hand or use a food processor; texture will be coarser.", processor: "No food processor: chop very finely by hand or use a blender in short pulses.", mixer: "No mixer: whisk or beat by hand; it takes longer.", microwave: "No microwave: warm on the stove." };
-const reqEq = r => { if (r._eq) return r._eq; const t = r.st.join(" "); return (r._eq = Object.keys(EQRX).filter(k => EQRX[k].test(t) && !(k === "mixer" && /\bmix\b/i.test(t) && !/mixer/i.test(t)))); };
+const reqEq = r => { if (r._eq) return r._eq; const t = stepsOf(r).join(" "); return (r._eq = Object.keys(EQRX).filter(k => EQRX[k].test(t) && !(k === "mixer" && /\bmix\b/i.test(t) && !/mixer/i.test(t)))); };
 const missingEq = r => reqEq(r).filter(k => !S.equip[k]);
 const canMake = r => !missingEq(r).filter(k => ["oven", "pressure", "slowcooker", "smoker", "airfryer", "grill"].includes(k) ? !EQALT[k] || k === "oven" && ["baking", "treats"].includes(r.c) : false).length;
 /* recipes view: equipment filter */
@@ -188,6 +193,7 @@ const VBASE = 700000;
 function verToR(v) {
   const b = R_(v.base) || BASE.find(x => x.id === v.base); if (!b) return null;
   const r = { ...b, id: v.id, n: v.name, vbase: b.id, s: v.s || b.s, i: v.ing.map(parseFree), st: v.st.slice(), d: v.method ? v.method : b.d, isVer: true };
+  if (b.hold) { r.stHeld = v.st.slice(); r.st = [HOLD_STEP]; } /* a version of a paused recipe is paused too: nothing that shows, shares, prints or reads steps can get at them */
   r.keys = [...new Set(r.i.map(x => x.item).filter(x => x && !SKIP.has(x)))]; if (!r.keys.length) r.keys = ["(no ingredients)"];
   const map = r.i.map(g => b.i.findIndex(x => x.item === g.item));
   const cf = b.cf || {}; r.ilv = map.map(j => j >= 0 ? b.ilv[j] : "U");
@@ -215,7 +221,7 @@ function verForm(src, v) {
 }
 A.lVerNew = el => { const h0 = R_(+el.dataset.id); if (h0 && h0.hold) { toast("You can make your own version once this recipe has been reviewed"); return; } sheet(verForm(R_(+el.dataset.id)), "ver"); };
 let verOpen = ""; /* the version as it was when the form opened */
-A.lVerEdit = el => { const v = S.ver[el.dataset.id]; verOpen = JSON.stringify(v); sheet(verForm(R_(v.base), v), "ver"); };
+A.lVerEdit = el => { const v = S.ver[el.dataset.id]; if ((R_(v.base) || {}).hold) { toast("You can edit this version once the recipe has been reviewed"); return; } verOpen = JSON.stringify(v); sheet(verForm(R_(v.base), v), "ver"); };
 A.lVerSave = () => {
   const f = $("#vf"); const lines = id => $(id).value.split("\n").map(x => x.trim()).filter(Boolean);
   const ing = lines("#vI").slice(0, 80), st = lines("#vSt").slice(0, 60); if (!ing.length || !st.length) { toast("A version needs ingredients and steps"); return; }
@@ -350,7 +356,7 @@ vHave = function () { const soon = soonItems(), low = S.pantry.filter(k => (S.in
 /* ================= Use What We Have ================= */
 function useScores() {
   const soon = new Set(soonItems().map(x => x.k)); const lo = (S.left || []).filter(x => loAge(x) <= 3);
-  return RECIPES.filter(r => !["treats"].includes(r.c) || soon.size).map(r => { const st = stats(r); const why = []; let s = 0; const us = r.keys.filter(k => [...soon].some(x => ingMatch(x, k) || x === k)); if (us.length) { s += us.length * 4; why.push("uses " + us.join(", ")); } const lm = lo.filter(x => { const t = LO.find(l => l[0] === x.type); return t && x.type !== "dish" && t[3].test(r.n) && r.keys.some(k => t[2].test(k)); }); if (lm.length) { s += 5; why.push("uses your leftover " + LO.find(l => l[0] === lm[0].type)[1].toLowerCase()); } if (st.tier === "ready") { s += 4; why.push("everything is here"); } else if (st.tier === "subs") { s += 3; why.push("ready with a swap"); } else if (st.tier === "minor") { s += 2.5; why.push("only small things missing"); } else { s -= st.buy.length * 1.5; why.push(st.buy.length + " to buy: " + st.buy.slice(0, 2).join(", ")); } if (isFav(r.id)) s += 1; return { r, st, s, why }; }).sort((a, b) => b.s - a.s);
+  return RECIPES.filter(r => (!["treats"].includes(r.c) || soon.size) && !riskRestricted(r)).map(r => { const st = stats(r); const why = []; let s = 0; const us = r.keys.filter(k => [...soon].some(x => ingMatch(x, k) || x === k)); if (us.length) { s += us.length * 4; why.push("uses " + us.join(", ")); } const lm = lo.filter(x => { const t = LO.find(l => l[0] === x.type); return t && x.type !== "dish" && t[3].test(r.n) && r.keys.some(k => t[2].test(k)); }); if (lm.length) { s += 5; why.push("uses your leftover " + LO.find(l => l[0] === lm[0].type)[1].toLowerCase()); } if (st.tier === "ready") { s += 4; why.push("everything is here"); } else if (st.tier === "subs") { s += 3; why.push("ready with a swap"); } else if (st.tier === "minor") { s += 2.5; why.push("only small things missing"); } else { s -= st.buy.length * 1.5; why.push(st.buy.length + " to buy: " + st.buy.slice(0, 2).join(", ")); } if (isFav(r.id)) s += 1; return { r, st, s, why }; }).sort((a, b) => b.s - a.s);
 }
 A.lUse = () => { const soon = soonItems(), lo = (S.left || []).filter(x => loAge(x) <= 3); const L = useScores().slice(0, 8); sheet(`<div class="d-body" style="padding-top:22px"><h2 class="d-t">🧺 Use what we have</h2>${soon.length || lo.length ? `<div class="card small"><b>Use these first</b><div>${soon.map(x => `<span class="nchip">${esc(x.k)} · ${daysTo(x.e.exp) < 0 ? "date passed, check it" : daysTo(x.e.exp) === 0 ? "today" : nice(x.e.exp)}</span>`).join("")}${lo.map(x => `<span class="nchip">🥡 ${esc(x.name || (LO.find(l => l[0] === x.type) || [0, "leftovers"])[1])} · day ${loAge(x)}</span>`).join("")}</div><p class="mut small">Dates are quality reminders you set. They don't prove food is safe or unsafe.</p></div>` : `<p class="mut">Add use-by reminders in My Kitchen → Amounts & dates, or log leftovers, and they'll be prioritized here.</p>`}
 ${L.map(x => `<div class="card rec"><div class="mk-top" data-a="open" data-id="${x.r.id}">${mini(x.r, 1)}<span class="pn">${esc(x.r.n)}<small>${tShort(x.r)}</small></span></div><div class="tierb t-${x.st.tier}">${tierLine(x.st)}</div><div class="mut small">Why: ${esc(x.why.join(" · "))}</div>${whatNeed(x.st)}</div>`).join("")}</div>`, "use"); };

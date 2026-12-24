@@ -184,7 +184,8 @@ function makeStore(KEY, ls) {
   function remember(id, body) { if (!id) return; snaps.unshift({ id, body }); let sum = 0; for (let i = 0; i < snaps.length; i++) { sum += snaps[i].body.length; if (i >= 16 || (i >= 3 && sum > 1.2e7)) { snaps.length = i; break; } } }
   /* data saved by a version without revisions: both windows must give it the same first id */
   const first = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return "f" + (h >>> 0).toString(36) + s.length.toString(36); };
-  function note(raw, o) { lastRaw = raw; lastBody = o ? bodyOf(o) : null; chain = revOf(o); if (!chain.length) chain = [first(lastBody || "")]; remember(chain[0], lastBody || "{}"); }
+  let plain = null; /* the last text seen from a version without revisions: what its window started from */
+  function note(raw, o) { lastRaw = raw; lastBody = o ? bodyOf(o) : null; chain = revOf(o); if (o && !chain.length) plain = lastBody; if (!chain.length) chain = [first(lastBody || "")]; remember(chain[0], lastBody || "{}"); }
   const st = {
     blocked: false, merges: 0, failed: false,
     /* → {raw, data, damaged}. data is null when there is nothing stored or it cannot be read */
@@ -196,7 +197,7 @@ function makeStore(KEY, ls) {
       const o = parse(raw); if (!o) return null;
       const ids = revOf(o), known = snaps.find(s => ids.includes(s.id));
       const mineBody = bodyOf(state), direct = ids.includes(chain[0]);
-      const base = known ? parse(known.body) : null;
+      const base = known ? parse(known.body) : !ids.length && plain ? parse(plain) : null;
       const merged = SMERGE.merge3(base, state, o, prefer); st.merges++;
       const same = SMERGE.eq(merged, parse(bodyOf(o))), old = chain.slice();
       note(raw, o); chain = [...new Set([...chain, ...old])].slice(0, 16);

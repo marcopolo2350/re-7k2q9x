@@ -15,7 +15,7 @@
     b.innerHTML = `<span></span>` + btns.map((x, i) => `<button type="button" data-a="abBtn" data-i="${i}">${esc(x[0])}</button>`).join("");
     b.firstChild.textContent = msg; b.className = "on"; b.setAttribute("data-noi18n", ""); actBar.btns = btns;
     const tb = $("#tabs"); b.style.bottom = ((tb ? tb.offsetHeight : 64) + 12) + "px";
-    clearTimeout(actBar.t); actBar.t = setTimeout(actBar.hide, 9000);
+    clearTimeout(window.UNDOT); window.UNDOT = setTimeout(actBar.hide, 9000); /* one bar, one clock */
   }
   actBar.hide = () => { const b = $("#undoBar"); if (b) b.className = ""; actBar.btns = null; };
   A.abBtn = el => { const x = (actBar.btns || [])[+el.dataset.i]; if (!x) return; if (!x[2]) actBar.hide(); x[1](); };

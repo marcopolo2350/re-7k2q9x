@@ -6,7 +6,7 @@ const RKEY = KEY + ".restore-pending";
 A.lImpYes = async () => {
   const v = pendingImport; if (!v) return;
   const id = "imp-" + Date.now().toString(36);
-  if (typeof DAMAGED !== "undefined" && DAMAGED) { /* the current data is unreadable: keep it aside instead of saving an empty undo copy */
+  if (typeof DAMAGED !== "undefined" && DAMAGED && !healed()) { /* the current data is unreadable: keep it aside instead of saving an empty undo copy */
     const ns = migrate(Object.assign(fresh(), v.st)); let f = 0; for (const [k, d] of Object.entries(v.photos)) try { await IDB.put(k, d); } catch (e) { f++; }
     if (await leaveDamaged(ns, f ? `Backup restored, but ${f} photo${f === 1 ? "" : "s"} could not be stored` : "Backup restored ♡")) pendingImport = null; return;
   }
@@ -43,7 +43,8 @@ dDetail = function () {
   let h = _dDetail4(); const r = R_(det.id); if (!riskRestricted(r)) return h;
   if (heldBase(r)) {
     h = h.replace(/<button class="btn full big rose"[^>]*data-a="cook"[^>]*>[^<]*<\/button>/, "").replace(/<div class="d-meta">/, m => (window.SNOTE_BOX ? SNOTE_BOX(r) : "") + m).replace(/<div class="sec-h"><h3>Ingredients<\/h3><div class="stepper">[\s\S]*?<\/div><\/div>/, m => (r.hold ? `<div class="sec-h"><h3>Ingredients</h3></div>` : m));
-    if (!r.hold) h = h.replace(/<ol class="steps">[\s\S]*?<\/ol>/, ol => `<details class="gsec2"><summary>Show your own steps (not reviewed)</summary>${ol}</details>`);
+    if (r.isVer) { const k = x => x.replace(/\s+/g, " ").trim().toLowerCase(), src = new Set(stepsOf(R_(r.vbase)).map(k)), own = stepsOf(r).filter(x => !src.has(k(x)));
+      if (own.length) h = h.replace(/<ol class="steps">[\s\S]*?<\/ol>/, ol => ol + `<details class="gsec2"><summary>Show your own steps (not reviewed)</summary><ol class="steps">${own.map(x => `<li>${esc(x)}</li>`).join("")}</ol></details>`); }
     return h;
   }
   h = h.replace(/<button class="btn full big rose"[^>]*data-a="cook"[^>]*>[^<]*<\/button>/, `<div class="risk flagged"><b>⛔ Step-by-step cooking is turned off</b><p>This method isn't validated for safety. The recipe text below is kept for reference only.</p></div>`);
