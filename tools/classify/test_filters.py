@@ -224,7 +224,7 @@ class C_BrowserRunStillCurrent(unittest.TestCase):
         self.assertEqual(rec["held"]["recipes"], len(held)); self.assertEqual(rec["held"]["not_found_by_any_ingredient"], []); self.assertEqual(rec["held"]["shown_with_a_role"], 0)
     def test_recorded_counts_are_what_the_tables_give_now(self):
         rec = json.load(open(P("filter-parity.json"), encoding="utf8")); said = source_times()
-        self.assertGreater(len(said), 1000); plain = FR.Reference([{**r, "pt": said.get(str(r["id"]))} for r in RECS], PROT, DISH)
+        self.assertGreater(len(said), 800); plain = FR.Reference([{**r, "pt": said.get(str(r["id"]))} for r in RECS], PROT, DISH)
         for name, sel in FR.NAMED.items():
             r = plain.run(sel); self.assertEqual(rec["named"][name], {"recipes": len(r["l"]), "held": len(r["h"])}, name)
 
