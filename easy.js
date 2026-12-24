@@ -53,7 +53,7 @@
   function seedList() {
     if (SEED) return SEED; const n = {};
     RECIPES.forEach(r => (r.keys || []).forEach(k => { if (k && k[0] !== "(") n[k] = (n[k] || 0) + 1; }));
-    SEED = Object.entries(n).filter(([k]) => !(typeof sp1 === "function" && sp1(k)) && k.length < 24 && !/\d/.test(k)).sort((a, b) => b[1] - a[1]).slice(0, 30).map(x => x[0]);
+    SEED = Object.entries(n).filter(([k]) => !(typeof sp1 === "function" && sp1(k)) && k.length < 24 && !/\d/.test(k)).sort((a, b) => b[1] - a[1]).slice(0, 80).map(x => x[0]).reduce((o, k) => (o.some(x => ingMatch(x, k) && ingMatch(k, x)) ? o : o.concat(k)), []).slice(0, 30); /* egg and eggs are one choice */
     return SEED;
   }
   const _vp = V.pantry;

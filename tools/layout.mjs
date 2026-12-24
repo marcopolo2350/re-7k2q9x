@@ -39,7 +39,10 @@ const SCREENS = [
   ["cookbook-tab", "closeAll(); go('cookbook')", "#view"],
   ["favorites", "closeAll(); go('favorites')", "#view"],
   ["pantry", "closeAll(); go('pantry')", "#view"],
-  ["plan", "closeAll(); go('plan')", "#view"],
+  /* v5.30.0: a plan with meals in it (an empty one hid the unreadable rows), its More panel, and cooking with timers running */
+  ["plan-empty", "closeAll(); S.plan={}; go('plan')", "#view"],
+  ["plan", "closeAll(); S.week=iso(curMon()); S.plan[todayIso()]=[{uid:'la',id:52772,s:4,m:'L',lo:0},{uid:'lb',id:3006,s:4,m:'D',lo:0}]; go('plan')", "#view"],
+  ["plan-more", "closeAll(); go('plan'); setTimeout(()=>document.querySelector('.pa[data-a=peMore]').click(),300)", "#sheet"],
   ["shop", "closeAll(); go('groceries')", "#view"],
   ["settings", "closeAll(); settings()", "#sheet"],
   ["recipe", "closeAll(); openDetail(3006)", "#sheet"],
@@ -53,8 +56,10 @@ const SCREENS = [
   ["recipes-list", "closeAll(); V525.RS().view='list'; go('recipes'); setTimeout(()=>scrollTo(0,700),300)", "#view"],
   ["cook", "closeAll(); openCook(3006)", "#cook"],
   ["cook-step2", "closeAll(); openCook(3006); setTimeout(()=>{const b=[...document.querySelectorAll('#cook [data-a=ckGo]')].find(b=>b.dataset.v==='1'&&!b.disabled)||[...document.querySelectorAll('#cook button')].find(b=>/next/i.test(b.textContent));b&&b.click()},300)", "#cook"],
+  ["cook-timers", "closeAll(); openCook(52772); A.kNext(); startTimer(10,'Rice'); startTimer(5,'Sauce'); startTimer(30,'Oven')", "#cook"],
+  ["cook-timers-off", "S.timers=[]; tickTimers(); closeAll(); go('home')", "#view"],
   ["book", "closeAll(); openBook()", "#book"],
-  ["book-recipe", "closeAll(); openBook(3006)", "#book"],
+  ["book-recipe", "closeAll(); openBook(0,3006)", "#book"],
   /* v5.24 screens */
   ["search-results", "closeAll(); DISC.DS().q='cookies'; DISC.DS().chips=[]; A.gSearch(); setTimeout(()=>{const i=document.getElementById('gq');i.value='cookies';i.dispatchEvent(new Event('input',{bubbles:true}))},100)", "#sheet"],
   ["search-filters", "closeAll(); DISC.DS().q='chicken'; DISC.DS().chips=[]; A.gSearch(); setTimeout(()=>document.querySelector('[data-a=dFilt]').click(),400)", "#sheet"],

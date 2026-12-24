@@ -81,6 +81,10 @@
   { const c = closeCook; closeCook = function () { const v = c.apply(this, arguments); $("#tbar").dataset.sig = ""; tickTimers(); placeTimers(); return v; }; }
   addEventListener("resize", () => { try { placeTimers(); } catch (e) {} });
 
+  /* the phone answers a moment later whether it will keep the screen on: say what it answered */
+  const wakeText = () => { const s = document.querySelector("#cook .ck-t small"); if (s) { const t = wl ? "☀️ Screen stays on" : "Your screen may turn off"; s.textContent = AR() ? LANG.tr(t) : t; } };
+  { const w = wakeOn; wakeOn = async function () { const v = await w.apply(this, arguments); wakeText(); return v; }; }
+
   /* cooking mode: names and states for the step buttons, the whole ingredient list from any step, and an honest screen message */
   function cookA11y() {
     const c = $("#cook"); if (!c || !ck) return; const r = R_(ck.id); if (!r) return; const f = ck.s / r.s;
