@@ -34,47 +34,22 @@
   };
 
   /* ---------- 2. directions: translated first, then scaled with the Arabic unit words ---------- */
-  const AR_UNIT_WORDS = "ملعقة كبيرة|ملاعق كبيرة|ملعقة صغيرة|ملاعق صغيرة|أكواب|كوبًا|كوب|أونصات|أونصة|أرطال|رطل|كيلوجرام|جرامات|جرام|ملليلتر|مل|لترات|لتر|فصوص|فص|علب|علبة|أصابع|إصبع|بيضات|بيضة|بيض";
-  const UNIT_CANON = { cup: "cup", cups: "cup", tablespoon: "tbsp", tablespoons: "tbsp", tbsp: "tbsp", tbsps: "tbsp", teaspoon: "tsp", teaspoons: "tsp", tsp: "tsp", tsps: "tsp", ounce: "oz", ounces: "oz", oz: "oz", pound: "lb", pounds: "lb", lb: "lb", lbs: "lb", gram: "g", grams: "g", g: "g", kg: "kg", kilogram: "kg", kilograms: "kg", ml: "ml", milliliter: "ml", milliliters: "ml", millilitre: "ml", millilitres: "ml", liter: "l", liters: "l", litre: "l", litres: "l", l: "l", clove: "clove", cloves: "clove", can: "can", cans: "can", stick: "stick", sticks: "stick", egg: "egg", eggs: "egg" };
   const _scale = scaleText;
-  /* the Arabic directions with their amounts scaled exactly like the English ones (checked recipe by recipe in
-     selftest-v525.js: both languages give the same scaled amounts) */
-  function scaleAr(t, f) {
-    /* Arabic follows the English exactly: every amount the English scaler scales (kitchen.js QRX) is found in the Arabic
-       sentence by its own number, in order, and replaced by the same scaled amount; the Arabic unit word after it gets
-       the right form. Nothing else in the Arabic changes, so both languages always show the same quantities. */
-    const en = String(t || "").trim(), a = LANG.content(en); if (!a) return null;
-    if (!f || Math.abs(f - 1) < 1e-6) return esc(a);
-    const rx = new RegExp(QRX.source, "gi"), reps = [], used = [];
-    const free = (p, q) => used.every(([x, y]) => q <= x || p >= y);
-    let m;
-    while ((m = rx.exec(en))) {
-      const x = numOf(m[1]) * f, y = m[3] ? numOf(m[3]) * f : null; let u = m[5]; const qa = String(u).match(QADJ); if (qa) u = qa[2];
-      const canon = (UNIT_CANON[u.toLowerCase()] || u.toLowerCase());
-      const num = s2 => s2.replace(/[.*+?^${}()|[\]\\\/]/g, "\\$&").replace(/\s+/g, "\\s+");
-      if (m.index > 0 && /[\/\d.]/.test(en[m.index - 1])) continue; /* the same amounts the English scaler skips */
-      const pat = new RegExp("(" + num(m[1]) + (m[3] ? "\\s*(?:-|–|إلى|to)\\s*" + num(m[3]) : "") + ")(?![\\d/.½⅓⅔¼¾⅛])(\\s*)(" + AR_UNIT_WORDS + ")?(?![ء-ي])", "g");
-      let hit = null, k;
-      while ((k = pat.exec(a))) {
-        const st = k.index, pc = a[st - 1] || "", pc2 = a[st - 2] || "";
-        if (/[\/\d.½⅓⅔¼¾⅛]/.test(pc)) continue; /* exactly the English rule: never right after a slash, a digit or a point */
-        const en2 = st + k[1].length + (k[3] ? k[2].length + k[3].length : 0);
-        if (free(st, en2)) { hit = { st, en: en2, unit: k[3], sp: k[2] }; break; }
-      }
-      if (!hit) continue;
-      used.push([hit.st, hit.en]);
-      const val = fmtQU(x, canon) + (y != null ? "–" + fmtQU(y, canon) : "");
-      const unitTxt = hit.unit ? (hit.sp || " ") + (LANG.unitAr(canon, fmtQU(y != null ? y : x, canon)) || hit.unit) : "";
-      reps.push([hit.st, hit.en, `<b class="scq" title="${esc(a.slice(hit.st, hit.en))}">${esc(val + unitTxt)}</b>`]);
-    }
-    reps.sort((p, q) => p[0] - q[0]);
-    let out = "", last = 0;
-    for (const [st, e, h] of reps) { out += esc(a.slice(last, st)) + h; last = e; }
-    return out + esc(a.slice(last));
+  /* the Arabic directions with their amounts scaled exactly like the English ones: scale.js decides from the English which
+     numbers are amounts, and each one is found in the Arabic sentence by its own number, in order (checked recipe by recipe
+     in tools/parity.js and tools/test_scale.mjs) */
+  function scaleAr(t, f, mode) {
+    const en = String(t || "").trim(); let a = LANG.content(en);
+    if (!a && mode === "swap") { a = LANG.trAlways(en); if (a === en) a = null; }
+    if (!a) return null;
+    if (SCALE.same(f)) return esc(a);
+    const r = SCALE.text(en, f, mode || "step");
+    return scaleHtml(SCALE.arabic(a, r.tk, r.E, f, LANG.scaleWords).parts);
   }
-  scaleText = function (t, f) {
+  LANG.addUI({ "see recipe": "انظر الوصفة", "Amounts in the chef's tips and notes are for the original recipe.": "الكميات المذكورة في نصائح الشيف وملاحظاته هي للوصفة الأصلية." });
+  scaleText = function (t, f, mode) {
     if (!AR() || LANG.isMine(t)) return _scale.apply(this, arguments); /* your own recipe: as you wrote it */
-    const v = scaleAr(t, f); return v == null ? _scale.apply(this, arguments) : v;
+    const v = scaleAr(t, f, mode); return v == null ? _scale.apply(this, arguments) : v;
   };
 
   /* ---------- 3. your own recipes stay exactly as you typed them ---------- */

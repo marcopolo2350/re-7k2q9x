@@ -281,11 +281,11 @@
     return (want && vs.find(v => v.name === want)) || vs.slice().sort((a, b) => score(b) - score(a))[0];
   }
   /* turn written cooking text into words a person would say */
-  const FR = { "½": "one half", "¼": "one quarter", "¾": "three quarters", "⅓": "one third", "⅔": "two thirds", "⅛": "one eighth", "⅜": "three eighths", "⅝": "five eighths", "⅞": "seven eighths" };
+  const FR = { "½": "one half", "¼": "one quarter", "¾": "three quarters", "⅓": "one third", "⅔": "two thirds", "⅛": "one eighth", "⅜": "three eighths", "⅝": "five eighths", "⅞": "seven eighths", "⅙": "one sixth", "⅚": "five sixths" };
   function prep(t, lang) {
     t = String(t).replace(/<[^>]+>/g, " ").replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, "");
     if (lang === "en") {
-      t = t.replace(/(\d+)\s*([½¼¾⅓⅔⅛⅜⅝⅞])/g, (m, n, f) => n + " and " + (f === "½" ? "a half" : f === "¼" ? "a quarter" : FR[f])).replace(/[½¼¾⅓⅔⅛⅜⅝⅞]/g, f => FR[f])
+      t = t.replace(/(\d+)\s*([½¼¾⅓⅔⅛⅜⅝⅞⅙⅚])/g, (m, n, f) => n + " and " + (f === "½" ? "a half" : f === "¼" ? "a quarter" : FR[f])).replace(/[½¼¾⅓⅔⅛⅜⅝⅞⅙⅚]/g, f => FR[f])
         .replace(/(\d+)\s*°\s*F\b/g, "$1 degrees Fahrenheit").replace(/(\d+)\s*°\s*C\b/g, "$1 degrees Celsius").replace(/°/g, " degrees ")
         .replace(/(\d+)\s*[–-]\s*(\d+)/g, "$1 to $2")
         .replace(/\b(\d+(?:\.\d+)?)\s*tbsp\b\.?/gi, (m, n) => n + (+n === 1 ? " tablespoon" : " tablespoons"))

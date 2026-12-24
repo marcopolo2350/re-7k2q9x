@@ -7,8 +7,8 @@
    puts it back. Works on whatever the app renders, by watching the page for new text. Loaded last. */
 "use strict";
 (function () {
-  const FR = { "½": .5, "⅓": 1 / 3, "⅔": 2 / 3, "¼": .25, "¾": .75, "⅛": .125, "⅜": .375, "⅝": .625, "⅞": .875 };
-  const FRC = "½⅓⅔¼¾⅛⅜⅝⅞";
+  const FR = { "½": .5, "⅓": 1 / 3, "⅔": 2 / 3, "¼": .25, "¾": .75, "⅛": .125, "⅜": .375, "⅝": .625, "⅞": .875, "⅙": 1 / 6, "⅚": 5 / 6 };
+  const FRC = "½⅓⅔¼¾⅛⅜⅝⅞⅙⅚";
   const NUM = `(?:\\d+(?:\\.\\d+)?\\s+\\d+\\/\\d+|\\d+\\s*[${FRC}]|\\d+\\/\\d+|\\d+(?:\\.\\d+)?|[${FRC}])`;
   /* unit word -> [dimension, factor to base (ml, g, °, cm)] */
   const U = [
@@ -56,7 +56,7 @@
   const QUICK = new RegExp(`[0-9${FRC}]`);
   const numOf = s => {
     s = String(s).trim(); let m;
-    if ((m = s.match(/^(\d+)\s*([½⅓⅔¼¾⅛⅜⅝⅞])$/))) return +m[1] + FR[m[2]];
+    if ((m = s.match(/^(\d+)\s*([½⅓⅔¼¾⅛⅜⅝⅞⅙⅚])$/))) return +m[1] + FR[m[2]];
     if (FR[s] != null) return FR[s];
     if ((m = s.match(/^(\d+(?:\.\d+)?)\s+(\d+)\/(\d+)$/))) return +m[1] + m[2] / m[3];
     if ((m = s.match(/^(\d+)\/(\d+)$/))) return m[2] > 0 ? m[1] / m[2] : NaN;

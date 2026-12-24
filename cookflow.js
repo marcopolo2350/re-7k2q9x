@@ -70,7 +70,7 @@
   A.kNext = () => {
     const r = R_(ck.id); if (ck.i >= 0) ck.done[ck.i] = 1;
     let j = ck.i + 1; while (j < r.st.length - 1 && ck.done[j]) j++;
-    if (j <= r.st.length - 1) { ck.i = j; rCook(); const b = document.getElementById("ckBody"); if (b) b.scrollTop = 0; if (typeof speakAuto !== "undefined" && speakAuto) speak(r.st[ck.i]); }
+    if (j <= r.st.length - 1) { ck.i = j; rCook(); const b = document.getElementById("ckBody"); if (b) b.scrollTop = 0; if (typeof speakAuto !== "undefined" && speakAuto) speak(stepSay()); }
   };
   setInterval(() => { document.querySelectorAll("#cook .cf-timer").forEach(el => { const b = el.querySelector(".cf-left"); if (b) b.textContent = mmss(+el.dataset.end - Date.now()); }); }, 1000);
   window.__cookflow = { parallelFor, isPrep, WAIT, ATTEND };

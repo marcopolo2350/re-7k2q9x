@@ -350,12 +350,12 @@ function invHave(key) { const e = S.inv[key]; if (!e || !e.q) return null; const
 amtText = function (e) {
   const parts = []; let v = e.v + (e.m ? e.m / 4.929 : 0), w = e.w + (e.g ? e.g / 28.35 : 0); const h = invHave(e.key);
   let note = "";
-  if (h && h.v != null && v) { const need = v - h.v; note = need <= 0 ? " (pantry has enough)" : ` (have ${fmtQ(h.v / 48)} cup)`; v = Math.max(0, need); }
-  if (h && h.w != null && w) { const need = w - h.w; note = need <= 0 ? " (pantry has enough)" : ` (have ${h.w >= 16 ? fmtQ(h.w / 16) + " lb" : fmtQ(h.w) + " oz"})`; w = Math.max(0, need); }
-  if (v) parts.push(v >= 12 ? fmtQ(v / 48) + " " + uL("cup", v / 48) : v >= 3 ? fmtQ(v / 3) + " tbsp" : fmtQ(v) + " tsp");
-  if (w) parts.push(w >= 16 ? fmtQ(w / 16) + " lb" : fmtQ(w) + " oz");
-  for (const [u, q] of Object.entries(e.o)) { let qq = q; if (h && h.n != null && !u) { const need = q - h.n; note = need <= 0 ? " (pantry has enough)" : ` (have ${h.n})`; qq = Math.max(0, need); } if (qq) parts.push((fmtQ(qq) + " " + uL(u, qq)).trim()); }
-  let s = parts.join(" + "); if (e.taste) s += s ? " (+ to taste)" : "to taste"; return (s || "none needed") + note;
+  if (h && h.v != null && v) { const need = v - h.v; note = need <= 0 ? " (pantry has enough)" : ` (have ${qtyText(h.v / 48, "cup")})`; v = Math.max(0, need); }
+  if (h && h.w != null && w) { const need = w - h.w; note = need <= 0 ? " (pantry has enough)" : ` (have ${h.w >= 16 ? qtyText(h.w / 16, "lb") : qtyText(h.w, "oz")})`; w = Math.max(0, need); }
+  if (v) parts.push(v >= 12 ? qtyText(v / 48, "cup") : v >= 3 ? qtyText(v / 3, "tbsp") : qtyText(v, "tsp"));
+  if (w) parts.push(w >= 16 ? qtyText(w / 16, "lb") : qtyText(w, "oz"));
+  for (const [u, q] of Object.entries(e.o)) { let qq = q; if (h && h.n != null && !u) { const need = q - h.n; note = need <= 0 ? " (pantry has enough)" : ` (have ${h.n})`; qq = Math.max(0, need); } if (qq) parts.push(qtyText(qq, u)); }
+  let s = parts.join(" + "); if (e.taste) s += s ? " (+ to taste)" : "to taste"; if (e.see) s += s ? " (+ see recipe)" : "see recipe"; return (s || "none needed") + note;
 };
 const AISLE0 = AISLES.slice();
 function applyAisleOrder() { if (!S.aisleOrder.length) return; AISLES.sort((a, b) => { const ia = S.aisleOrder.indexOf(a[0]), ib = S.aisleOrder.indexOf(b[0]); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); }); }
@@ -372,14 +372,14 @@ const PREPRX = /(diced|chopped|minced|sliced|grated|shredded|cubed|julienned|pee
 function prepPlan() {
   const t = todayIso(); const days = weekDates(S.week).filter(d => d >= t); const ent = days.flatMap(d => (S.plan[d] || []).filter(e => !e.lo).map(e => ({ ...e, date: d }))).filter(e => R_(e.id));
   const by = {};
-  ent.forEach(e => { const r = R_(e.id), f = e.s / r.s; r.i.forEach(g => { const m = (g.note || "").match(PREPRX); if (!m || SKIP.has(g.item)) return; const k = g.item + "|" + m[1].toLowerCase(); (by[k] = by[k] || { item: g.item, how: m[1].toLowerCase(), uses: [], q: 0, u: g.u, mixed: false }); const b = by[k]; if (g.q != null) { if (b.u === g.u) b.q += g.q * f; else b.mixed = true; } b.uses.push({ n: r.n, d: e.date }); }); });
+  ent.forEach(e => { const r = R_(e.id), f = e.s / r.s; r.i.forEach(g => { const m = (g.note || "").match(PREPRX); if (!m || SKIP.has(g.item)) return; const k = g.item + "|" + m[1].toLowerCase(); (by[k] = by[k] || { item: g.item, how: m[1].toLowerCase(), uses: [], q: 0, u: null, mixed: false }); const b = by[k], am = shopFor(r, g, f); if (am) { if (am.length === 1 && (b.u == null || b.u === am[0].u)) { b.u = am[0].u; b.q += am[0].q; } else b.mixed = true; } b.uses.push({ n: r.n, d: e.date }); }); });
   const tasks = Object.values(by).filter(b => b.uses.length >= 1).sort((a, b) => b.uses.length - a.uses.length);
   const ahead = ent.map(e => ({ e, g: G(e.id) })).filter(x => x.g && x.g.store && x.g.store.ahead && !/fresh/i.test(x.g.store.ahead));
   return { ent, tasks, ahead };
 }
 A.lPrep = () => { const P = prepPlan(); const t = todayIso(); const far = d => daysTo(d) > 3;
   sheet(`<div class="d-body" style="padding-top:22px"><h2 class="d-t">🔪 Prep plan</h2>${!P.ent.length ? `<p class="mut">Plan some meals for the rest of this week first.</p>` : `<p class="mut small">Grouped so you chop once. Cut vegetables are best within 3 days; marinate raw meat no longer than 2 days; keep everything in covered containers in the fridge.</p>
-${P.tasks.map(b => { const soon = b.uses.filter(u => !far(u.d)), later = b.uses.filter(u => far(u.d)); return `<div class="tlrow"><div><b>${esc(cap(b.how))} ${b.q && !b.mixed ? fmtQ(b.q) + " " + uL(b.u, b.q) + " " : ""}${esc(b.item)}</b><div class="mut small">for ${soon.map(u => esc(u.n) + " (" + DAYS[weekDates(S.week).indexOf(u.d)].slice(0, 3) + ")").join(", ")}${later.length ? `<br>⏳ Prep closer to the day for ${later.map(u => esc(u.n)).join(", ")}` : ""}</div></div></div>`; }).join("")}
+${P.tasks.map(b => { const soon = b.uses.filter(u => !far(u.d)), later = b.uses.filter(u => far(u.d)); return `<div class="tlrow"><div><b>${esc(cap(b.how))} ${b.q && !b.mixed ? qtyText(b.q, b.u) + " " : ""}${esc(b.item)}</b><div class="mut small">for ${soon.map(u => esc(u.n) + " (" + DAYS[weekDates(S.week).indexOf(u.d)].slice(0, 3) + ")").join(", ")}${later.length ? `<br>⏳ Prep closer to the day for ${later.map(u => esc(u.n)).join(", ")}` : ""}</div></div></div>`; }).join("")}
 ${P.ahead.length ? `<h3>Make ahead</h3>${P.ahead.map(x => `<div class="tlrow"><div><b>${esc(R_(x.e.id).n)}</b> <span class="mut small">(${DAYS[weekDates(S.week).indexOf(x.e.date)].slice(0, 3)})</span><div>${esc(x.g.store.ahead)}</div></div></div>`).join("")}` : ""}`}</div>`, "prep"); };
 /* ================= planner additions ================= */
 A.lCopyWeek = () => { const prev = iso(addDays(fromIso(S.week), -7)); const pd = weekDates(prev), cd = weekDates(S.week); let n = 0; pd.forEach((d, i) => (S.plan[d] || []).forEach(e => { S.plan[cd[i]] = S.plan[cd[i]] || []; S.plan[cd[i]].push({ ...e, uid: uid() }); n++; })); save(); toast(n ? `Copied ${n} meal${n > 1 ? "s" : ""} from last week` : "Last week was empty"); render(true); };

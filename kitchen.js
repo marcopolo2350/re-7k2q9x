@@ -38,29 +38,30 @@ ingRow = function (r, g, k, f) {
     more = `<details class="why"><summary>${sum}</summary>${role ? `<p><b>Role:</b> ${ROLE[role] || ""}</p>` : ""}`
       + (L === "E" ? `<p><b>Leave it out?</b> No, the dish depends on it${sb ? ", but the swap below works" : ""}.</p>` : "")
       + (w ? `<p><b>${L === "E" ? "Why" : "If you skip it"}:</b> ${esc(w)}</p>` : "")
-      + (sb ? `<p class="sbx"><b>Swap:</b> ${scaleText(sb.x, f)}${sb.d ? `<br><span class="mut">${esc(sb.d)}</span>` : ""}${sb.wn ? `<br><span class="warn">⚠ ${esc(sb.wn)}</span>` : ""}</p>` : "")
+      + (sb ? `<p class="sbx"><b>Swap:</b> ${scaleText(sb.x, f, "swap")}${sb.d ? `<br><span class="mut">${esc(sb.d)}</span>` : ""}${sb.wn ? `<br><span class="warn">⚠ ${esc(sb.wn)}</span>` : ""}</p>` : "")
       + `</details>`;
   }
   return `<li><div class="ir"><span class="q">${esc(ingText(g, f))} ${chips}</span><button class="have-b ${has ? "on" : ""}" data-a="have" data-it="${esc(g.item)}">${has ? "✓ Have" : "+ Have"}</button></div>${more}</li>`;
 };
 /* ---------- quantities in text: scaling ---------- */
-const UFR = { "½": .5, "⅓": 1 / 3, "⅔": 2 / 3, "¼": .25, "¾": .75, "⅛": .125 };
-function numOf(s) { s = String(s).trim(); if (UFR[s] != null) return UFR[s]; const mx = s.match(/^(\d+)\s*([½⅓⅔¼¾⅛])$/); if (mx) return +mx[1] + UFR[mx[2]]; /* v5.25.0: "1½" is one and a half, not one */ const m = s.match(/^(\d+)\s+(\d+)\/(\d+)$/); if (m) return +m[1] + m[2] / m[3]; const f = s.match(/^(\d+)\/(\d+)$/); if (f) return f[1] / f[2]; return parseFloat(s); }
-const QRX = /(\d+\s*[½⅓⅔¼¾⅛]|\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?|[½⅓⅔¼¾⅛])(\s*(?:-|–|to)\s*(\d+\s*[½⅓⅔¼¾⅛]|\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?))?(\s*)((?:(?:extra[- ]large|large|medium|small|jumbo|beaten|whole|more|additional|extra|heaping|heaped|level|rounded|scant|big)\s+)?(?:cups?|tablespoons?|tbsps?|teaspoons?|tsps?|ounces?|oz|pounds?|lbs?|grams?|g|kg|kilograms?|ml|millilit(?:er|re)s?|lit(?:er|re)s?|l|cloves?|cans?|sticks?|eggs?))\b/gi;
+const UFR = { "½": .5, "⅓": 1 / 3, "⅔": 2 / 3, "¼": .25, "¾": .75, "⅛": .125, "⅜": .375, "⅝": .625, "⅞": .875, "⅙": 1 / 6, "⅚": 5 / 6 };
+function numOf(s) { s = String(s).trim(); if (UFR[s] != null) return UFR[s]; const mx = s.match(/^(\d+)\s*([½⅓⅔¼¾⅛⅜⅝⅞⅙⅚])$/); if (mx) return +mx[1] + UFR[mx[2]]; /* v5.25.0: "1½" is one and a half, not one */ const m = s.match(/^(\d+)\s+(\d+)\/(\d+)$/); if (m) return +m[1] + m[2] / m[3]; const f = s.match(/^(\d+)\/(\d+)$/); if (f) return f[1] / f[2]; return parseFloat(s); }
+const QRX = /(\d+\s*[½⅓⅔¼¾⅛⅜⅝⅞⅙⅚]|\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?|[½⅓⅔¼¾⅛⅜⅝⅞⅙⅚])(\s*(?:-|–|to)\s*(\d+\s*[½⅓⅔¼¾⅛⅜⅝⅞⅙⅚]|\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?))?(\s*)((?:(?:extra[- ]large|large|medium|small|jumbo|beaten|whole|more|additional|extra|heaping|heaped|level|rounded|scant|big)\s+)?(?:cups?|tablespoons?|tbsps?|teaspoons?|tsps?|ounces?|oz|pounds?|lbs?|grams?|g|kg|kilograms?|ml|millilit(?:er|re)s?|lit(?:er|re)s?|l|cloves?|cans?|sticks?|eggs?))\b/gi;
 /* v5.25.0: a word between the amount and the unit ("1 large egg", "2 more cups", "1 beaten egg") no longer stops the amount from scaling */
 const QADJ = /^((?:extra[- ]large|large|medium|small|jumbo|beaten|whole|more|additional|extra|heaping|heaped|level|rounded|scant|big)\s+)(.+)$/i;
 function plU(u, x) { const one = x <= 1 + 1e-9; if (/^(cups?|tablespoons?|teaspoons?|ounces?|pounds?|grams?|kilograms?|cloves?|cans?|sticks?|eggs?|lit(?:er|re)s?|millilit(?:er|re)s?)$/i.test(u)) { const base = u.replace(/s$/i, ""); return one ? base : base + "s"; } return u; }
-function scaleText(t, f) {
-  t = String(t || ""); if (!f || Math.abs(f - 1) < 1e-6) return esc(t);
-  let out = "", last = 0;
-  t.replace(QRX, (m, a, rng, b, sp, u, off) => {
-    /* v5.25.0: never the second half of a fraction written with a space ("1 /4 tsp") */
-    if (off > 0 && /[\/\d.]/.test(t[off - 1])) return m;
-    out += esc(t.slice(last, off)); const x = numOf(a) * f, y = b ? numOf(b) * f : null; const qa = String(u).match(QADJ), adj = qa ? qa[1] : ""; u = qa ? qa[2] : u;
-    out += `<b class="scq" title="Original: ${esc(m)}">${fmtQU(x, u)}${y != null ? "–" + fmtQU(y, u) : ""}${sp}${esc(adj + plU(u, y != null ? y : x))}</b>`; last = off + m.length; return m;
-  });
-  return out + esc(t.slice(last));
+/* directions (and, with mode "swap", swaps written like ingredients) for another number of servings. scale.js decides what
+   each number is: total amounts scale; portions ("2 tbsp for each cookie"), dish and package sizes, times and temperatures
+   stay; a number that could be either is kept and marked "(original recipe)". */
+function scaleHtml(parts) {
+  return parts.map(p => !p.ed ? esc(p.text) : p.ed.kind === "scale" ? `<b class="scq" title="${p.was != null ? "" : "Original: "}${esc(p.was != null ? p.was : p.ed.t.raw)}">${esc(p.text)}</b>` : p.ed.kind === "unit" ? esc(p.text) : `<span class="scn">${esc(p.text)}</span>`).join("");
 }
+function scaleText(t, f, mode) {
+  t = String(t || ""); if (SCALE.same(f)) return esc(t);
+  return scaleHtml(SCALE.text(t, f, mode || "step").parts);
+}
+/* a step as plain text at the chosen servings, for reading aloud */
+const stepSay = () => { const r = R_(ck.id), d = document.createElement("div"); d.innerHTML = scaleText(r.st[ck.i], ck.s / r.s); return d.textContent; };
 function stepIngs(r, k) {
   const t = " " + String(r.st[k] || "").toLowerCase().replace(/[^a-zÀ-ſ ]/g, " ") + " ";
   const full = [], head = [];
@@ -82,6 +83,8 @@ function scaleNotes(r, f) {
   if (["baking", "treats"].includes(r.c)) N.push(`<li>Use a bigger pan or more pans so the batter or dough stays the same depth, or the bake time and texture will change.</li>`);
   if (f > 1 && (["soup", "comfort"].includes(r.c) || /M/.test(rl))) N.push(`<li>Liquid evaporates more slowly in a bigger batch: add about 90% of the scaled liquid and top up as needed.</li>`);
   if (f >= 2) N.push(`<li>Check your pot or pan holds the larger amount, and brown meat in more batches so it sears instead of steaming.</li>`);
+  /* the chef's tips and the "why it matters" notes are written for the original amounts and are shown as they are */
+  if (r.cf && [...(r.cf.tips || []).map(x => x.t), ...Object.values(r.cf.w || {})].some(x => String(x).search(QRX) >= 0)) N.push(`<li>Amounts in the chef's tips and notes are for the original recipe.</li>`);
   return `<div class="scalebox"><b>Scaling notes</b><ul>${N.join("")}</ul></div>`;
 }
 function scalePanel(r) {
@@ -242,7 +245,7 @@ rCook = function () {
   const r = R_(ck.id), n = r.st.length, f = ck.s / r.s, onIng = ck.i === -1; ck.done = ck.done || {};
   const nd = Object.keys(ck.done).length, step = onIng ? "" : r.st[ck.i];
   const ix = onIng ? [] : stepIngs(r, ck.i);
-  const warn = ix.filter(j => !inP(r.i[j].item) && r.cf && r.cf.sub && r.cf.sub[j]).map(j => `<div class="ck-warn">Out of ${esc(r.i[j].item)}? Swap: ${scaleText(r.cf.sub[j].x, f)}</div>`).join("");
+  const warn = ix.filter(j => !inP(r.i[j].item) && r.cf && r.cf.sub && r.cf.sub[j]).map(j => `<div class="ck-warn">Out of ${esc(r.i[j].item)}? Swap: ${scaleText(r.cf.sub[j].x, f, "swap")}</div>`).join("");
   const wake = "wakeLock" in navigator ? (wl ? "☀️ Screen stays on" : "Screen stays on while cooking") : "Screen may dim: keep-awake isn't supported here";
   $("#cook").innerHTML = `<div class="ck-top"><button class="ibtn" data-a="closeCook" aria-label="Close">✕</button><div class="ck-t">${esc(r.n)}<small>${wake}</small></div><button class="ibtn" data-a="kSpeak" aria-label="Read aloud">${speakAuto ? "🔊" : "🔈"}</button><button class="ibtn" data-a="timers" aria-label="Timers">⏱</button><button class="ibtn" data-a="kHelp" data-id="${r.id}" aria-label="Help">🆘</button></div>
 <div class="ck-prog"><div style="width:${Math.round(100 * nd / n)}%"></div></div>
@@ -252,9 +255,9 @@ rCook = function () {
 <div class="ck-nav"><button class="btn ghost" data-a="ckGo" data-v="${ck.i - 1}" ${ck.i < 0 ? "disabled" : ""}>‹ Back</button>${ck.i < n - 1 ? `<button class="btn" data-a="kNext">${onIng ? "Let's cook ›" : "Done, next ›"}</button>` : `<button class="btn sage" data-a="ckDone">🎉 Finished!</button>`}</div>`;
   ck.i = Math.max(-1, ck.i); saveSess();
 };
-A.kNext = () => { const r = R_(ck.id); if (ck.i >= 0) ck.done[ck.i] = 1; if (ck.i < r.st.length - 1) { ck.i++; rCook(); const b = $("#ckBody"); if (b) b.scrollTop = 0; if (speakAuto && ck.i >= 0) speak(R_(ck.id).st[ck.i]); } };
-A.kSpeak = () => { if (!canSpeak()) { toast("Spoken steps aren't supported on this device"); return; } speakAuto = !speakAuto; toast(speakAuto ? "🔊 Steps will be read aloud" : "🔈 Read-aloud off"); if (speakAuto && ck && ck.i >= 0) speak(R_(ck.id).st[ck.i]); rCook(); };
-A.kSpeakNow = () => { if (ck && ck.i >= 0) speak(R_(ck.id).st[ck.i]); };
+A.kNext = () => { const r = R_(ck.id); if (ck.i >= 0) ck.done[ck.i] = 1; if (ck.i < r.st.length - 1) { ck.i++; rCook(); const b = $("#ckBody"); if (b) b.scrollTop = 0; if (speakAuto && ck.i >= 0) speak(stepSay()); } };
+A.kSpeak = () => { if (!canSpeak()) { toast("Spoken steps aren't supported on this device"); return; } speakAuto = !speakAuto; toast(speakAuto ? "🔊 Steps will be read aloud" : "🔈 Read-aloud off"); if (speakAuto && ck && ck.i >= 0) speak(stepSay()); rCook(); };
+A.kSpeakNow = () => { if (ck && ck.i >= 0) speak(stepSay()); };
 const _ckDone = A.ckDone; A.ckDone = el => { if (ck) { const r = R_(ck.id); r.st.forEach((_, k) => ck.done[k] = 1); } delete S.cookSess; save(); try { speechSynthesis.cancel(); } catch (e) {} _ckDone(el); };
 A.kResume = () => { const ss = S.cookSess; if (ss && R_(ss.id)) openCook(ss.id, ss.s); };
 A.kResumeX = () => { delete S.cookSess; save(); render(true); };
