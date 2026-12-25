@@ -10,7 +10,7 @@
   openDetail(52772); await sl(200); openCook(52772, 4); await sl(200); closeCook(); await sl(250); { const open = q("#shw").classList.contains("open"); ok("after cooking from a recipe: page behind matches what is open", inert() === open); closeSheet(); await sl(100); ok("and closing it frees the app", !inert()); }
   q("#shw").classList.remove("open"); sheetKind = null; await sl(50); ok("closed by other code: still free", !inert());
   /* 2 versions of a paused recipe */
-  const HELD = BASE.filter(r => r.hold); ok("nine recipes are paused", HELD.length === 9, HELD.length);
+  const HELD = BASE.filter(r => r.hold); ok("ten recipes are paused", HELD.length === 10, HELD.length);
   HELD.forEach((b, k) => { S.ver[700100 + k] = { id: 700100 + k, base: b.id, name: "Our " + k, s: b.s, method: "", ing: b.i.map(g => ingText(g, 1)), st: stepsOf(b).concat("My own line " + k), tips: [] }; }); syncMine();
   const leak = []; for (let k = 0; k < HELD.length; k++) { const id = 700100 + k, r = R_(id), src = stepsOf(HELD[k]).filter(x => x.length > 25).map(x => x.slice(0, 40)); const see = (w, t) => { if (src.some(x => t.includes(x))) leak.push([id, w]); };
     openDetail(id); await sl(60); see("page", q("#sheetIn").textContent); if (!/My own line/.test(q("#sheetIn details.gsec2:last-of-type") ? q("#sheetIn").textContent : "")) leak.push([id, "own line missing"]); if (q('#sheetIn .rd-main [data-a="cook"]')) leak.push([id, "cook"]);

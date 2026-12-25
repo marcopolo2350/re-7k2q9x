@@ -11,6 +11,13 @@
    icon is a name from nav.js ICONS. */
 const RELEASE_NOTES = [
   {
+    popup: false, v: "5.30.1", date: "2026-12-25", title: "Eleven source warnings added, and one more recipe paused",
+    items: [
+      ["shield", "Citrus Energy Drink is paused for safety", "Its original page has a serious warning about caffeine, and the app showed only the first line. The full warning is there now, and the steps are hidden until a qualified person has checked them. Nothing was deleted.", "fixed"],
+      ["shield", "More warnings from the original recipes", "Ten other recipes now show the full caution from their original page: OpenCola, Cola I, Pepper Soda, Brown Rice with Other Starches and Vegetables, Instant Pot Beans, Carbonara Pasta, Holiday Soda, Violet Lemonade, Homemade Peanut Butter and Coconut Orange Ice Cream.", "fixed"]
+    ]
+  },
+  {
     v: "5.30.0", date: "2026-12-24", title: "Safer recipes, honest numbers, and saves you can rely on",
     items: [
       ["shield", "Nine recipes are paused for safety", "The pages they came from carry serious warnings that this app was missing. The warnings are back, and the steps are hidden until a qualified person has checked them. Nothing was deleted.", "fixed"],

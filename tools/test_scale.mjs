@@ -121,8 +121,8 @@ console.log(`1. hand-written: ${pass} passed, ${fails.length} failed (${ING.leng
   ok(`"what you need" shows the same swap as the row (${nw} swaps)`, nw > 1000 && !diff.length, diff.length + ": " + diff.slice(0, 40).join("\n     "));
   const box = EN.ev("(id => { const r = R_(id), k = Object.keys(r.cf.sub)[0]; return whatNeed({ sub: [{ k: r.i[k].item, sb: r.cf.sub[k] }], buy: [], rec: [], opt: [] }, 2); })");
   ok("recipe 2 x2: swap for the cream", /4 cups half-and-half/.test(box(2)), box(2));
-  /* the nine paused recipes have no usable quantities: they stay at their own servings */
-  ok("nine recipes are paused", R.filter(r => r.hold).length === 9);
+  /* the ten paused recipes have no usable quantities: they stay at their own servings */
+  ok("ten recipes are paused", R.filter(r => r.hold).length === 10);
   /* 220001: 1/2 cup light brown sugar for 16; with a second recipe the amounts add up */
   ok("grocery list 220001 x2 light brown sugar", list(220001, 2, "light brown sugar") === "1 cup", list(220001, 2, "light brown sugar"));
   ok("grocery list adds two recipes (garlic 200833 x2 = 6, 53202 x2 = 2)", /\b6 cloves\b/.test(two([200833, 2], [53202, 2], "garlic")) && /\b2\b/.test(two([200833, 2], [53202, 2], "garlic")), two([200833, 2], [53202, 2], "garlic"));

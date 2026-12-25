@@ -38,6 +38,13 @@
     return `<div class="risk flagged hold" role="note"><p><b>⛔ The steps are hidden for your safety</b></p>${L}<p>Our copy of this recipe had left this warning out. The steps stay hidden, and cooking mode, serving changes and suggestions stay off, until a person qualified in food safety has reviewed the recipe.</p><p class="small">Not reviewed yet. Nothing was deleted: the recipe is stored exactly as it was imported.</p></div>`;
   }
   if (typeof LANG !== "undefined" && typeof provAr === "function") provAr();
+  if (typeof LANG !== "undefined") LANG.addUI({ /* What's New, v5.30.1 */
+    "Eleven source warnings added, and one more recipe paused": "أُضيف أحد عشر تحذيرًا من المصادر، وأُوقفت وصفة أخرى مؤقتًا",
+    "Citrus Energy Drink is paused for safety": "أُوقف مشروب الطاقة بالحمضيات مؤقتًا للسلامة",
+    "Its original page has a serious warning about caffeine, and the app showed only the first line. The full warning is there now, and the steps are hidden until a qualified person has checked them. Nothing was deleted.": "في صفحته الأصلية تحذير مهم عن الكافيين، وكان التطبيق يعرض سطره الأول فقط. التحذير الكامل موجود الآن، وأُخفيت الخطوات حتى يراجعها شخص مؤهّل. لم يُحذف شيء.",
+    "More warnings from the original recipes": "تحذيرات أخرى من الوصفات الأصلية",
+    "Ten other recipes now show the full caution from their original page: OpenCola, Cola I, Pepper Soda, Brown Rice with Other Starches and Vegetables, Instant Pot Beans, Carbonara Pasta, Holiday Soda, Violet Lemonade, Homemade Peanut Butter and Coconut Orange Ice Cream.": "عشر وصفات أخرى تعرض الآن التحذير الكامل من صفحتها الأصلية: أوبن كولا، وكولا I، وصودا الفلفل، وأرز بني مع نشويات وخضروات أخرى، وفاصوليا في حلة الضغط الكهربائية، ومكرونة كاربونارا، وصودا الأعياد، وليموناضة البنفسج، وزبدة الفول السوداني المنزلية، وآيس كريم جوز الهند والبرتقال."
+  });
   if (typeof LANG !== "undefined") LANG.addUI({ /* What's New, v5.30.0 */
     "Safer recipes, honest numbers, and saves you can rely on": "وصفات أكثر أمانًا وأرقام صادقة وحفظ يُعتمد عليه",
     "Nine recipes are paused for safety": "تسع وصفات متوقفة مؤقتًا للسلامة", "The pages they came from carry serious warnings that this app was missing. The warnings are back, and the steps are hidden until a qualified person has checked them. Nothing was deleted.": "صفحاتها الأصلية فيها تحذيرات مهمة كانت ناقصة هنا. عادت التحذيرات، وأُخفيت الخطوات حتى يراجعها شخص مؤهّل. لم يُحذف شيء.",

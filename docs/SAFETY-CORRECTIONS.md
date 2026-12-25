@@ -2,9 +2,11 @@
 
 **Review status of everything on this page: not reviewed by a person qualified in food safety.** The comparison with the sources was done by an AI assistant (Claude) on 2026-12-24. That is not a food-safety approval of any recipe.
 
+**Updated 2026-12-25 (v5.30.1).** The check for v5.30.0 had looked for warning sections and marked warnings only, and missed cautions written in the introduction or the notes. A search with a wider word list found eleven recipes whose source caution was missing or cut short. 200540 is now paused too, the warning of 201561 is complete, and the other nine are at the end of section 2.
+
 No library recipe was changed. The imported ingredients, steps, times and servings are stored exactly as before; the notes live in `safety.js` and are added when a recipe is shown.
 
-## 1. Nine recipes whose steps are hidden
+## 1. Ten recipes whose steps are hidden
 
 Their source page has a serious warning that our copy had left out. The app shows the warning in the source's words, keeps the ingredients visible, hides the steps, and turns off cooking mode, serving changes and suggestions. **To bring one back after a qualified review:** remove its number from `SAFE_HOLD` in `app.js` and `hold:1` from its line in `safety.js`, and record the reviewer's name, qualification, date and decision here.
 
@@ -58,6 +60,23 @@ Source text, with its markup:
 Shown in the app:
 
 > Do not add the liquor directly from the bottle—if it catches, this can result in an explosion within the bottle.
+
+### 200540 Citrus Energy Drink
+
+- Source: [Wikibooks, revision 4601587](https://en.wikibooks.org/w/index.php?oldid=4601587), CC BY-SA 4.0
+- Added in v5.30.1. In v5.30.0 the app showed only the first sentence, in the description, and the recipe could be cooked
+- Editorial change: none
+- Reviewed by: nobody yet
+
+Source text, with its markup:
+
+```text
+Note that consuming high levels of caffeine can be very dangerous. If you are scaling the recipe up or down, make sure you scale the caffeine accordingly so that the per-serving caffeine amount stays the same or is lower. Absolutely do not use more than the listed proportion of caffeine; this will result in hospitalization or even death.
+```
+
+Shown in the app:
+
+> Note that consuming high levels of caffeine can be very dangerous. If you are scaling the recipe up or down, make sure you scale the caffeine accordingly so that the per-serving caffeine amount stays the same or is lower. Absolutely do not use more than the listed proportion of caffeine; this will result in hospitalization or even death.
 
 ### 200993 Herbal Energy Drink
 
@@ -131,19 +150,21 @@ Shown in the app:
 
 - Source: [Wikibooks, revision 4620571](https://en.wikibooks.org/w/index.php?oldid=4620571), CC BY-SA 4.0
 - Fingerprint of the imported record: `441c3d912eb7f544614b2193ac78c1b5f00864c073681dc88b9afbb83f40c48f`
-- Editorial change: links and wiki formatting removed; no wording changed
+- Editorial change: links and wiki formatting removed; no wording changed. v5.30.0 had left out the points about gum arabic and phosphoric acid; v5.30.1 shows them
 - Reviewed by: nobody yet
 
 Source text, with its markup:
 
 ```text
 * Use only food-grade flavoring oils. Note that these oils can cause skin irritation. Wear food-prep or surgical gloves. If oils come in contact with skin, wash with soap and water.
+* It is very important that you get only food-grade gum arabic, as art-grade can be toxic.
+* 75% phosphoric acid is corrosive to the eyes and skin. Handle with gloved hands, and use extreme caution. If comes in contact with the eyes or skin, immediately flush with plenty of water for at least 15 minutes. Get medical attention. Rinse any spills on clothing or other surfaces thoroughly. Store in a secure area. Do not store more than 50.0 ml.
 * Caffeine can kill people in relatively small doses. The median lethal dose for an adult human is around 10 grams, or approximately ⅓ ounce. You can find out more by looking up the material safety data sheet (MSDS) for caffeine. Don't yield to the temptation to create a "Super-Jolt" by adding tons and tons of the white stuff to your cola, or you'll be in a world of hurt. It's best not to store caffeine in any amount. If stored, store in a secure area away from children. Absolutely do not put more than three times the amount of caffeine here (when scaling up or down if you are upscaling or downscaling the recipe).
 ```
 
 Shown in the app:
 
-> Use only food-grade flavoring oils. Note that these oils can cause skin irritation. Wear food-prep or surgical gloves. If oils come in contact with skin, wash with soap and water. Caffeine can kill people in relatively small doses. The median lethal dose for an adult human is around 10 grams, or approximately ⅓ ounce. You can find out more by looking up the material safety data sheet (MSDS) for caffeine. Don't yield to the temptation to create a "Super-Jolt" by adding tons and tons of the white stuff to your cola, or you'll be in a world of hurt. It's best not to store caffeine in any amount. If stored, store in a secure area away from children. Absolutely do not put more than three times the amount of caffeine here (when scaling up or down if you are upscaling or downscaling the recipe).
+> Use only food-grade flavoring oils. Note that these oils can cause skin irritation. Wear food-prep or surgical gloves. If oils come in contact with skin, wash with soap and water. It is very important that you get only food-grade gum arabic, as art-grade can be toxic. 75% phosphoric acid is corrosive to the eyes and skin. Handle with gloved hands, and use extreme caution. If comes in contact with the eyes or skin, immediately flush with plenty of water for at least 15 minutes. Get medical attention. Rinse any spills on clothing or other surfaces thoroughly. Store in a secure area. Do not store more than 50.0 ml. Caffeine can kill people in relatively small doses. The median lethal dose for an adult human is around 10 grams, or approximately ⅓ ounce. You can find out more by looking up the material safety data sheet (MSDS) for caffeine. Don't yield to the temptation to create a "Super-Jolt" by adding tons and tons of the white stuff to your cola, or you'll be in a world of hurt. It's best not to store caffeine in any amount. If stored, store in a secure area away from children. Absolutely do not put more than three times the amount of caffeine here (when scaling up or down if you are upscaling or downscaling the recipe).
 
 ### 201895 Russian-style Waffle Cake
 
@@ -254,6 +275,15 @@ These recipes stay usable. Wikibooks and KochWiki text is quoted (KochWiki in tr
 | 220167 Basque Burnt Cheesecake | What the original publisher says, in our words | The original page says that the edges of the parchment paper can char above 450°F, and to watch the oven closely. | [King Arthur Baking](https://www.kingarthurbaking.com/recipes/basque-cheesecake-tarta-de-queso-recipe) |
 | 220196 Pistachio Semifreddo | What the original publisher says, in our words | The original page says that eating raw or undercooked eggs may raise the risk of illness from food. The 12 egg yolks in this recipe are never heated. | [Food Network](https://www.foodnetwork.com/recipes/semifreddo-recipe-1942905) |
 | 220222 Ma'akaron (Lebanese Anise Fritters in Syrup) | What our recipe leaves out | Frozen dough goes into hot oil. The recipe doesn't warn about hot oil. | our own steps |
+| 200293 Brown Rice with Other Starches and Vegetables | Warning on the source page (v5.30.1) | The beans must be either pre-soaked for at least 8 hours and boiled briskly for 20 minutes (preferred) or from a can. It is important to soak and pre-cook dried beans. Dried kidney beans will cause nausea, vomiting and diarrhea unless they have been boiled briskly for at least 20 minutes to destroy the very indigestible phytohaemagglutinin that they contain (the slow cooker will not do and can even make things worse). They will then need another 60–90 minutes at a slow simmer to be tender. Tinned kidney beans are quite safe and do not need pre-cooking, as their preparation involves sufficient heat to destroy the toxin. | [Wikibooks, revision 4629917](https://en.wikibooks.org/w/index.php?oldid=4629917) |
+| 200367 Carbonara Pasta | Warning on the source page (v5.30.1) | It uses raw eggs, which are not to everyone's taste and should be avoided by pregnant women. | [Wikibooks, revision 4627110](https://en.wikibooks.org/w/index.php?oldid=4627110) |
+| 200564 Cola I | Warning on the source page (v5.30.1) | Note that consuming high levels of caffeine can be very dangerous. If you are scaling the recipe up or down, make sure you scale the caffeine accordingly so that the per-serving caffeine amount stays the same or is lower. Absolutely do not use more than triple the listed proportion of caffeine. | [Wikibooks, revision 4636429](https://en.wikibooks.org/w/index.php?oldid=4636429) |
+| 201013 Holiday Soda | Warning on the source page (v5.30.1) | Make sure that you use a species of edible pine; some species are toxic. | [Wikibooks, revision 4637709](https://en.wikibooks.org/w/index.php?oldid=4637709) |
+| 201028 Homemade Peanut Butter | Warning on the source page (v5.30.1) | For people with peanut allergies, the intense concentration of peanuts in peanut butter can cause fatal anaphylactic shock. Peanut butter is often contaminated with aflatoxin. | [Wikibooks, revision 4636426](https://en.wikibooks.org/w/index.php?oldid=4636426) |
+| 201101 Instant Pot Beans | Warning on the source page (v5.30.1) | Be sure any beans containing the toxin phytohaemagglutinin (e.g. kidney beans) are thoroughly cooked to prevent toxicity. | [Wikibooks, revision 4513290](https://en.wikibooks.org/w/index.php?oldid=4513290) |
+| 201663 Pepper Soda | Warning on the source page (v5.30.1) | Note that consuming high levels of caffeine can be very dangerous. If you are scaling the recipe up or down, make sure you scale the caffeine accordingly so that the per-serving caffeine amount stays the same or is lower. Absolutely do not use more than triple the listed proportion of caffeine. | [Wikibooks, revision 4601588](https://en.wikibooks.org/w/index.php?oldid=4601588) |
+| 202416 Violet Lemonade | Warning on the source page (v5.30.1) | Rinse the flowers. Make sure they are clean, and never pick from somewhere that may treat their lawns with substances toxic to human health. | [Wikibooks, revision 4519083](https://en.wikibooks.org/w/index.php?oldid=4519083) |
+| 210271 Coconut Orange Ice Cream | Warning on the source page, our translation (v5.30.1) | Because fresh eggs are used, please eat the ice cream on the day it is made. (German: Da frische Eier verwendet werden, bitte das Eis am gleichen Tag der Herstellung verbrauchen.) | [KochWiki, revision 371921](https://www.kochwiki.org/w/index.php?oldid=371921) |
 
 ## 3. Findings without a new note
 
@@ -294,11 +324,11 @@ The source check listed these, but no note was added: either the recipe page alr
 
 ## 4. What was and was not checked
 
-- Wikibooks: all 2,493 imported pages searched at the imported revision for warning, caution and safety sections.
-- KochWiki: the imported pages searched for warnings; 210495 needs no note because its own step already has the caution.
-- TheMealDB: all 780 records compared word for word with our copy; no caution was lost in our import. Original pages behind them: no source link 37; video or social link not opened 4; checked 678; blocked by robots txt 8; refused or error 34; not found 19.
-- Published-recipe-based desserts: all 218 source pages searched.
-- 102 original pages behind TheMealDB records could not be read, so a warning there would be unknown to us.
+- Wikibooks: all 2,493 imported pages searched at the imported revision for warning, caution and safety sections, and on 2026-12-25 again with a wider list of danger words anywhere in the text.
+- KochWiki: the 896 imported pages searched for warnings, and on 2026-12-25 again with a wider word list; 210495 needs no note because its own step already has the caution.
+- TheMealDB: all 780 records compared word for word with our copy; no caution was lost in our import. Original pages behind them: no source link 37; video or social link not opened 4; checked 653; answered with a blank page 9; answered with a home page or general page 16; blocked by robots txt 8; refused or error 34; not found 19.
+- Published-recipe-based desserts: all 218 source pages searched, and on 2026-12-25 again with a wider word list, as were the 653 pages behind TheMealDB records.
+- 127 original pages behind TheMealDB records were not read, so a warning there would be unknown to us. (v5.30.0 said 102: 25 blank or wrong pages had been counted as checked.)
 - The searches used key words. A hazard described without any of those words can have been missed.
 - Our original recipes and the Egyptian recipes have no outside source page to compare with.
 
@@ -308,4 +338,4 @@ Many imported recipes carry food-safety lines chosen by keyword. Two of the rule
 
 ## 6. For the qualified reviewer
 
-Please start with the nine recipes in section 1, then these three, which stay usable but deserve an early look: 210015 Lye Pretzels (hot lye bath), 53324 Chocolate empanadas (boiling a sealed can), 53506 Rice and Beans (dried kidney beans). After that, the recipes marked "not verified" in the app and the "leaves out" rows in section 2.
+Please start with the ten recipes in section 1, then these three, which stay usable but deserve an early look: 210015 Lye Pretzels (hot lye bath), 53324 Chocolate empanadas (boiling a sealed can), 53506 Rice and Beans (dried kidney beans). Then 200564 Cola I and 201663 Pepper Soda (added caffeine), which are not paused. After that, the recipes marked "not verified" in the app and the "leaves out" rows in section 2.

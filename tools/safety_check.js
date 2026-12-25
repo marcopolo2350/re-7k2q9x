@@ -2,17 +2,17 @@
    Paste into the console or run through tools/cdp.mjs; returns {pass, fail:[...]}. */
 (async () => {
   const fail = []; let pass = 0; const ok = (n, c, i) => { if (c) pass++; else fail.push(n + (i ? " :: " + String(i).slice(0, 200) : "")); };
-  const NINE = [201025, 201001, 200993, 201561, 201418, 200467, 200465, 200537, 201895], sl = ms => new Promise(r => setTimeout(r, ms));
+  const TEN = [201025, 201001, 200993, 201561, 201418, 200467, 200465, 200537, 201895, 200540], sl = ms => new Promise(r => setTimeout(r, ms));
   const g = document.getElementById("gate"); g && g.remove(); const plain = h => { const d = document.createElement("div"); d.innerHTML = h; return d.textContent; };
   S = freshInstall(); STORE.replace(S); syncMine();
-  ok("exactly the nine approved recipes are hidden", JSON.stringify(BASE.filter(r => r.hold).map(r => r.id).sort()) === JSON.stringify(NINE.slice().sort()) && JSON.stringify([...SAFE_HOLD].sort()) === JSON.stringify(Object.keys(SAFETY).filter(i => SAFETY[i].hold).map(Number).sort()));
+  ok("exactly the ten paused recipes are hidden", JSON.stringify(BASE.filter(r => r.hold).map(r => r.id).sort()) === JSON.stringify(TEN.slice().sort()) && JSON.stringify([...SAFE_HOLD].sort()) === JSON.stringify(Object.keys(SAFETY).filter(i => SAFETY[i].hold).map(Number).sort()));
   ok("5,306 library recipes", BASE.length === 5306, BASE.length);
-  for (const id of NINE) {
+  for (const id of TEN) {
     const r = R_(id), W = SAFETY[id].n[0][2], orig = r.stHeld, long = orig.filter(s => s.length > 30).map(s => s.slice(0, 40)), leak = t => long.filter(s => t.includes(s) && !W.includes(s));
     ok(id + " original steps kept", Array.isArray(orig) && orig.length >= 4);
     openDetail(id); let t = document.getElementById("sheetIn").innerText;
     ok(id + " page: warning in full, above the ingredients", t.includes(W) && t.indexOf(W.slice(0, 40)) < t.indexOf("Ingredients"), t.slice(0, 200)); ok(id + " page: no step text", !leak(t).length, leak(t)[0]);
-    ok(id + " page: no cook button, no serving changes", !document.querySelector('#sheetIn [data-a="cook"],#sheetIn [data-a="ds"],#sheetIn [data-a="kServ"],#sheetIn .kserv')); ok(id + " page: warning once", t.split(W.slice(0, 40)).length === 2);
+    ok(id + " page: no cook button, no serving changes", !document.querySelector('#sheetIn [data-a="cook"],#sheetIn [data-a="ds"],#sheetIn [data-a="kServ"],#sheetIn .kserv')); ok(id + " page: warning once", t.split(W).length === 2 && t.split(W.slice(0, 40)).length === 2 + (String(r.d).includes(W.slice(0, 40)) ? 1 : 0));
     ok(id + " page: says it is not reviewed and links the source", /Not reviewed yet/.test(t) && !!document.querySelector('#sheetIn .hold a[href*="oldid=' + SAFETY[id].n[0][1] + '"]'));
     ok(id + " ingredients still listed", r.i.every(x => t.toLowerCase().includes(String(x.item).split(" ")[0].toLowerCase())));
     closeSheet(); openCook(id); ok(id + " cooking mode stays closed and shows the warning", !document.getElementById("cook").classList.contains("open") && document.getElementById("sheetIn").innerText.includes(W.slice(0, 60))); closeSheet();
@@ -31,9 +31,16 @@
   ok("all " + rest.length + " other notes stand once, before the steps, with a source", !badP.length, badP.join(","));
   const gsWrong = BASE.filter(r => /Cook ground meat/.test(guideSafety(r)) && !/ground|mince|sausage|burger|meatball|chorizo|kofta|kefta|bratwurst|mett|meat ?loaf|hackfleisch|chopped|venison/i.test(r.n + JSON.stringify(r.i) + stepsOf(r).join(" "))).length; ok("no minced-garlic recipe gets the ground-meat box", gsWrong === 0 && !guideSafety(R_(200817)) && !guideSafety(R_(200993)) && BASE.every(r => !G(r.id) || !/Cook poultry/.test(G(r.id).safety || "") || /Cook poultry/.test(guideSafety(r))), gsWrong);
   for (const k of Object.keys(SAFETY)) for (const n of SAFETY[k].n) if (!SAFETY_AR[n[2]] || !/[\u0600-\u06FF]/.test(SAFETY_AR[n[2]])) badAr.push(k); ok("every note has Arabic", !badAr.length, badAr.join(","));
+  /* v5.30.1: the cautions the first check had missed, by recipe and by the words that matter */
+  const MISSED = { 200540: ["hospitalization or even death", "scale the caffeine"], 201561: ["art-grade can be toxic", "75% phosphoric acid is corrosive", "at least 15 minutes", "median lethal dose"], 200564: ["more than triple"], 201663: ["more than triple"], 200293: ["boiled briskly for at least 20 minutes", "slow cooker will not do"], 201101: ["phytohaemagglutinin"], 200367: ["raw eggs", "pregnant"], 201013: ["some species are toxic"], 202416: ["toxic to human health"], 201028: ["anaphylactic", "aflatoxin"], 210271: ["on the day it is made"] };
+  for (const [id, ws] of Object.entries(MISSED)) {
+    openDetail(+id); const t = document.getElementById("sheetIn").innerText; ok(id + " page shows the whole caution", ws.every(w => t.includes(w)), ws.filter(w => !t.includes(w))); closeSheet();
+    const sh = RSHARE_TEXT(R_(+id), true), pr = plain(printHTML({ title: "x", chapters: [{ name: "a", ids: [+id] }] })); ok(id + " shared and printed with the whole caution", ws.every(w => sh.includes(w) && pr.includes(w)));
+    ok(id + " paused only if it is one of the ten", !!R_(+id).hold === TEN.includes(+id));
+  }
   /* Arabic: nothing in the safety boxes stays in English */
   await LANG.set("ar"); await sl(600);
-  for (const id of NINE.concat([53324, 53506, 210015, 200362, 220167, 52847])) {
+  for (const id of TEN.concat([200564, 201663, 200293, 201101, 200367, 201013, 202416, 201028, 210271, 53324, 53506, 210015, 200362, 220167, 52847])) {
     if (!R_(id)) continue; openDetail(id); await sl(900); const box = document.querySelector("#sheetIn .rnote,#sheetIn .hold");
     if (!box) { if (SAFETY[id]) fail.push(id + " no box in Arabic"); continue; }
     const c = box.cloneNode(true); c.querySelectorAll("[data-noi18n]").forEach(x => x.remove()); const left = (c.textContent.match(/[A-Za-z]{4,}/g) || []).filter(w => !/^(NaOH|NCHFP|Hominy|without|Lye|https?|Sodium|Hydroxide|MSDS|Wikibooks|KochWiki)$/i.test(w));

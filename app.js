@@ -68,7 +68,7 @@ BASE.forEach(r=>{if(r.id<1000&&typeof ORIG_CU!=="undefined")r.cu=ORIG_CU[r.id]||
 /* Recipes whose steps stay hidden until a person qualified in food safety has reviewed them (reasons and source wording: safety.js).
    The list is repeated here on purpose: if safety.js were ever missing, the steps still stay hidden. The imported steps are kept
    unchanged in r.stHeld; taking a number out of this list (and hold:1 out of safety.js) brings that one recipe back as it was. */
-const SAFE_HOLD=new Set([201025,201001,200993,201561,201418,200467,200465,200537,201895]);
+const SAFE_HOLD=new Set([201025,201001,200993,201561,201418,200467,200465,200537,201895,200540]);
 const HOLD_STEP="The steps are hidden until a person qualified in food safety has reviewed this recipe.";
 BASE.forEach(r=>{if(SAFE_HOLD.has(r.id)||(typeof SAFETY!=="undefined"&&SAFETY[r.id]&&SAFETY[r.id].hold)){r.hold=true;r.stHeld=r.st;r.st=[HOLD_STEP];if(r.cf&&r.cf.tips)r.cf=Object.assign({},r.cf,{tips:[]})}});
 /* the steps as imported, for sorting and searching only; never for showing */

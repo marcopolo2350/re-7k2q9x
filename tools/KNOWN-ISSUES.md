@@ -60,13 +60,13 @@ Defects that are known, reproduced and not yet fixed. Each stays here until a ta
 - **Not checked:** accuracy, fluency and terminology, by a reviewer other than the author.
 - **Rule for resolving:** a reviewer reads the 15 lines against the English. Any correction changes only those dictionary entries. Rebuild the file name and `i18n-files.js` / `sw.js` with `tools/release.py build`, and the `v525` suite must pass.
 
-## KI-6: nine recipes wait for a qualified food-safety review
+## KI-6: ten recipes wait for a qualified food-safety review
 
-- **Status:** open. Recorded 2026-12-24, v5.30.0. No qualified reviewer has been found yet.
-- **Where:** 200465, 200467, 200537, 200993, 201001, 201025, 201418, 201561, 201895 (`SAFE_HOLD` in `app.js`, `hold:1` in `safety.js`).
+- **Status:** open. Recorded 2026-12-24, v5.30.0; 200540 added 2026-12-25, v5.30.1. No qualified reviewer has been found yet.
+- **Where:** 200465, 200467, 200537, 200540, 200993, 201001, 201025, 201418, 201561, 201895 (`SAFE_HOLD` in `app.js`, `hold:1` in `safety.js`).
 - **What the app does:** shows the source's warning and the ingredients, hides the steps, and turns off cooking mode, serving changes and suggestions. Nothing was deleted.
 - **Also to review early:** 210015, 53324 and 53506 show a warning but keep their steps.
-- **Not done:** the comparison with the sources was made by an AI. 102 TheMealDB source pages could not be read. Keyword searches can miss a hazard.
+- **Not done:** the comparison with the sources was made by an AI. 127 TheMealDB source pages were not read (102 was reported in v5.30.0; 25 blank or wrong pages had been counted as read). Keyword searches can miss a hazard: the first one missed cautions of eleven recipes, added in v5.30.1.
 - **Rule for resolving:** only a person qualified in food safety can release a recipe. Steps are in `docs/SAFETY-CORRECTIONS.md`.
 
 ## KI-7: "does it contain" answers are read by rules, not by a person

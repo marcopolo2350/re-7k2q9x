@@ -23,7 +23,7 @@ const cfg = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
 const EDGE = "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe";
 const port = 9300 + Math.floor(Math.random() * 500);
 /* Test-browser profiles are throwaway. They go to G:\cdp-profiles by default (a faster drive than the temp folder); CDP_PROFILE_DIR overrides that, and if the folder cannot be used the temp folder is used. */
-const prof = (() => { const d = process.env.CDP_PROFILE_DIR || "G:\\cdp-profiles"; if (d) { try { fs.mkdirSync(d, { recursive: true }); fs.accessSync(d, fs.constants.W_OK); return d; } catch (e) {} } return (process.env.TEMP || ".") + "\\claude"; })() + "\\cdp_" + (cfg.profile || port) + (+process.env.CDP_CHILD > 1 ? "_again" + process.env.CDP_CHILD : "");
+const prof = (() => { const d = process.env.CDP_PROFILE_DIR || "G:\\cdp-profiles"; if (d) { try { fs.mkdirSync(d, { recursive: true }); fs.accessSync(d, fs.constants.W_OK); return d; } catch (e) {} } return (process.env.TEMP || ".") + "\\claude"; })() + "\\cdp_" + (cfg.profile || port + "_" + Date.now()) + (+process.env.CDP_CHILD > 1 ? "_again" + process.env.CDP_CHILD : "");
 /* Windows can report the headless window as covered (for example while the screen is off or locked). Edge then marks the
    page hidden and stops animation frames, so the book never builds and page turns never finish. A phone showing the app
    is never in that state, so the test browser must not be either: keep occlusion detection and backgrounding off. */
