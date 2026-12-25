@@ -3,18 +3,35 @@
    Every journey step is a real tap, swipe or typed text; checks print as {"CHECK ...":{ok,info}}. */
 // Minimal headless-Edge driver over the DevTools protocol.
 // usage: node cdp.mjs <script.json>   where script.json = { width, height, mobile, steps:[{go:url}|{eval:js, await:true}|{wait:ms}|{until:js, ms}|{shot:file}] }
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
+/* When Windows runs out of memory it can kill or freeze the page under test. Such a run has no result, so it is started again
+   from the beginning with a fresh profile, at most twice, and every restart is printed. This happens only when the page is lost,
+   never because a check failed; checks that had already failed in the lost run are printed too. */
+if (!process.env.CDP_CHILD) {
+  let code = 0;
+  for (let k = 0; k < 3; k++) {
+    let out = ""; const c = spawn(process.execPath, process.argv.slice(1), { env: { ...process.env, CDP_CHILD: String(k + 1) }, stdio: ["pipe", "pipe", "inherit"] });
+    c.stdout.setEncoding("utf8"); c.stdout.on("data", d => { out += d; }); code = await new Promise(r => c.on("close", r));
+    if (code !== 3 || k === 2) { process.stdout.write(out); break; }
+    const L = out.split("\n"), bad = L.filter(x => /"CHECK/.test(x) && !/"ok":true/.test(x));
+    console.log(JSON.stringify({ "HARNESS page lost, run started again": (L.find(x => /PAGE LOST/.test(x)) || "").trim(), "failed checks before that": bad.length })); if (bad.length) console.log(bad.join("\n").replace(/"CHECK/g, '"LOST RUN CHECK'));
+  }
+  await new Promise(r => process.stdout.write("", r)); process.exit(code || 0);
+}
 const cfg = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
 const EDGE = "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe";
 const port = 9300 + Math.floor(Math.random() * 500);
 /* Test-browser profiles are throwaway. They go to G:\cdp-profiles by default (a faster drive than the temp folder); CDP_PROFILE_DIR overrides that, and if the folder cannot be used the temp folder is used. */
-const prof = (() => { const d = process.env.CDP_PROFILE_DIR || "G:\\cdp-profiles"; if (d) { try { fs.mkdirSync(d, { recursive: true }); fs.accessSync(d, fs.constants.W_OK); return d; } catch (e) {} } return (process.env.TEMP || ".") + "\\claude"; })() + "\\cdp_" + (cfg.profile || port);
+const prof = (() => { const d = process.env.CDP_PROFILE_DIR || "G:\\cdp-profiles"; if (d) { try { fs.mkdirSync(d, { recursive: true }); fs.accessSync(d, fs.constants.W_OK); return d; } catch (e) {} } return (process.env.TEMP || ".") + "\\claude"; })() + "\\cdp_" + (cfg.profile || port) + (+process.env.CDP_CHILD > 1 ? "_again" + process.env.CDP_CHILD : "");
 /* Windows can report the headless window as covered (for example while the screen is off or locked). Edge then marks the
    page hidden and stops animation frames, so the book never builds and page turns never finish. A phone showing the app
    is never in that state, so the test browser must not be either: keep occlusion detection and backgrounding off. */
 const ed = spawn(EDGE, ["--headless=new", "--disable-gpu", "--disable-features=CalculateNativeWinOcclusion,msImplicitSignin,msEdgeImplicitSignIn,msForceBrowserSignIn", "--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding", "--remote-debugging-port=" + port, "--user-data-dir=" + prof, "--no-first-run", "--disable-sync", "about:blank"], { stdio: "ignore" });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+const killAll = () => { try { spawnSync("taskkill", ["/PID", String(ed.pid), "/T", "/F"], { stdio: "ignore" }); } catch (e) {} };
+let over = false; const lost = why => { if (over) return; over = true; console.log("PAGE LOST: " + why); killAll(); setTimeout(() => process.exit(3), 300); };
+process.stdin.on("end", () => { if (!over) { killAll(); process.exit(4); } }); process.stdin.on("error", () => {}); process.stdin.resume(); /* the starter was stopped: leave no browser behind */
 let ws, id = 0; const pend = new Map();
 const send = (method, params = {}) => new Promise((res, rej) => { const i = ++id; pend.set(i, { res, rej }); ws.send(JSON.stringify({ id: i, method, params })); });
 async function main() {
@@ -22,8 +39,10 @@ async function main() {
   for (let i = 0; i < 60; i++) { try { const l = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json(); tgt = l.find(t => t.type === "page"); if (tgt) break; } catch (e) {} await sleep(250); }
   ws = new WebSocket(tgt.webSocketDebuggerUrl);
   await new Promise(r => ws.onopen = r);
-  ws.onmessage = m => { const d = JSON.parse(m.data); if (d.id && pend.has(d.id)) { const p = pend.get(d.id); pend.delete(d.id); d.error ? p.rej(new Error(JSON.stringify(d.error))) : p.res(d.result); } };
-  await send("Page.enable"); await send("Runtime.enable");
+  ws.onmessage = m => { const d = JSON.parse(m.data); if (d.method === "Inspector.targetCrashed") return lost("the page crashed"); if (d.id && pend.has(d.id)) { const p = pend.get(d.id); pend.delete(d.id); d.error ? p.rej(new Error(JSON.stringify(d.error))) : p.res(d.result); } };
+  await send("Inspector.enable"); await send("Page.enable"); await send("Runtime.enable");
+  /* no answer at all for 4 minutes: frozen (the longest single step of any test takes well under that) */
+  let asked = 0; const beat = setInterval(() => { if (!asked) { asked = Date.now(); send("Runtime.evaluate", { expression: "1" }).then(() => { asked = 0; }, () => { asked = 0; }); } else if (Date.now() - asked > 240000) lost("no answer for 4 minutes"); }, 5000); globalThis.__cdpBeat = () => clearInterval(beat);
   /* Headless Edge on Windows sometimes marks the tab hidden partway through a run (seen after about 7 page loads while the
      screen was off). A hidden page gets no animation frames, so the book never builds and page turns never finish: false
      failures and hangs. Keep the tab in front, as a phone keeps the app in front, and count every time it was found hidden. */
@@ -56,7 +75,8 @@ async function main() {
   }
 }
 /* close the browser normally so storage is written to the profile, like a person closing the app */
-main().catch(e => console.log("ERR " + e.message)).finally(async () => {
+main().catch(e => { if (!over) console.log("ERR " + e.message); }).finally(async () => {
+  if (over) return; over = true; try { __cdpBeat(); } catch (e) {}
   try { globalThis.__cdpStop && __cdpStop(); } catch (e) {}
   try { await Promise.race([send("Browser.close"), sleep(5000)]); } catch (e) {}
   const t = Date.now(); while (ed.exitCode === null && Date.now() - t < 10000) await sleep(200);

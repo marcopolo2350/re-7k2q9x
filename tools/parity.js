@@ -8,7 +8,7 @@
   /* a scaled amount may be written as a word ("two cups") or, in Arabic, joined to the word before it ("بـ2 كوب", "الـ4 بيضات");
      one that cannot be read at all counts as different */
   const WN = { half: "½", one: "1", two: "2", three: "3", four: "4", five: "5", six: "6", seven: "7", eight: "8", nine: "9", ten: "10", eleven: "11", twelve: "12" };
-  const amounts = h => [...String(h).matchAll(/<b class="scq"[^>]*>([^<]*)<\/b>/g)].map(m => { const s = m[1].replace(/^(?:ال)?ـ/, "").replace(/^[a-z]+/i, w => WN[w.toLowerCase()] || w); return (s.match(/^[\d.\s½⅓⅔¼¾⅛⅜⅝⅞⅙⅚–\/]+/) || ["unread: " + m[1]])[0].replace(/\s+/g, " ").trim(); }).sort();
+  const amounts = h => [...String(h).matchAll(/<b class="scq"[^>]*>([^<]*)<\/b>/g)].map(m => { const s = m[1].replace(/^(?:ال)?ـ/, "").replace(/^another (?=[a-z])/i, "").replace(/^[a-z]+/i, w => WN[w.toLowerCase()] || w); return (s.match(/^[\d.\s½⅓⅔¼¾⅛⅜⅝⅞⅙⅚–\/]+/) || ["unread: " + m[1]])[0].replace(/\s+/g, " ").trim(); }).sort();
   const WORDNUM = s => String(s).replace(/^half an?\b/i, '½').replace(/^(one|two|three|four|five|six)\b/i, w => ({ one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 })[w.toLowerCase()]).replace(/(^|\()(one|two|three|four|five|six)(?=\s+(?:\d|[a-z]+\s+\d|packages?|boxes|box|cans?)|\s*$)/gi, (m, p, w) => p + ({ one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 })[w.toLowerCase()]); /* "Two 8-ounce packages" = "2 …" */
   const NUM = /\d+(?:\.\d+)?(?:\s+\d+\/\d+)?|\d+\/\d+|[½⅓⅔¼¾⅛⅜⅝⅞⅙⅚]/g, nums = s => (String(s).match(NUM) || []).map(x => x.replace(/\s+/g, " ")).sort().join("|");
   const TEN = /°\s*([FC])\b|\bdegrees?\s+(F|C)(?:ahrenheit|elsius)?\b/gi, TAR = /°\s*([FC])/g, temps = (s, rx) => [...String(s).matchAll(rx)].map(m => (m[1] || m[2]).toUpperCase()).sort().join("");

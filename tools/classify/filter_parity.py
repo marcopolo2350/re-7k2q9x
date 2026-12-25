@@ -61,12 +61,12 @@ def free_port():
 
 def browser(port, steps, name):
     base = [{"go": f"http://localhost:{port}/index.html?testenv=1", "settle": 2500},
-            {"until": "typeof RECIPES!=='undefined' && RECIPES.length>5000", "ms": 60000, "label": "loaded"},
+            {"until": "window.APP_READY===true && typeof RECIPES!=='undefined' && RECIPES.length>5000", "ms": 60000, "label": "loaded"},
             {"until": "typeof tagsOf==='function' && (()=>{try{return RECIPES.slice(0,50).filter(r=>[...tagsOf(r)].length>0).length>=40}catch(e){return false}})()", "ms": 60000, "label": "tags ready"},
             {"eval": INJECT, "label": "inject"}, {"until": READY, "ms": 30000, "label": "engine ready"}, {"eval": SETUP, "label": "setup"}]
     run = P(".input/" + name)
     json.dump({"width": 390, "height": 844, "mobile": True, "steps": base + steps}, open(run, "w", encoding="utf8"))
-    out = subprocess.run(["node", os.path.join("tools", "cdp.mjs"), run], cwd=APP, capture_output=True, timeout=1500).stdout.decode("utf8", "replace")
+    out = subprocess.run(["node", os.path.join("tools", "cdp.mjs"), run], cwd=APP, capture_output=True, timeout=3600).stdout.decode("utf8", "replace")
     got = {}
     for line in out.splitlines():
         if line.startswith("{"):
