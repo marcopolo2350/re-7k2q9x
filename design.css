@@ -536,6 +536,7 @@ body.lang-loading::after{content:"…";position:fixed;inset:0;z-index:99999;back
 html[dir=rtl] #stage .fb{transform:scaleX(-1)}
 html[dir=rtl] #stage .bpg > *{transform:scaleX(-1)}
 /* Arabic book: Next is on the left, Previous on the right */
+.bk-nav{direction:ltr} /* its arrow is chosen per language; without this Arabic would mirror it a second time */
 html[dir=rtl] .bk-nav.l{left:auto;right:calc(env(safe-area-inset-right) + 4px)}
 html[dir=rtl] .bk-nav.r{right:auto;left:calc(env(safe-area-inset-left) + 4px)}
 .wn-range{margin:0 0 2px;font-weight:700;color:var(--ink)}.wn-vs{margin-top:0;opacity:.75}
