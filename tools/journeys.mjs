@@ -210,5 +210,5 @@ S.push({ eval: "(()=>{pf.turnToPage(2);syncCnt(2);return 1})()" }); wait(1200);
 S.push({ swipe: [330, 700, 40], pts: 12 }); wait(1700);
 check("J13 a swipe that starts on the Contents page's chapter list turns the page", "[curPage()>=3, curPage()]");
 
-fs.writeFileSync(out + "/journeys.json", JSON.stringify({ width: 390, height: 844, mobile: true, scale: 2, profile: "journeys", steps: S }));
+fs.writeFileSync(out + "/journeys.json", JSON.stringify({ width: 390, height: 844, mobile: true, scale: 2, profile: "journeys_" + Date.now() /* a new browser each run: a timer left by an earlier run would ring over everything */, steps: S }));
 console.log(out + "/journeys.json", S.length, "steps");

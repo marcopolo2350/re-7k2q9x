@@ -56,7 +56,7 @@ async function main() {
   await A.ev("(()=>{A.lUndoImport();const b=[...document.querySelectorAll('button')].find(x=>x.textContent==='Undo import');b.click();return 1})()"); await sleep(500); s = await disk(B); check("undoing the restore brings the earlier data back", s.fav.includes(4000) && s.fav.includes(20), s.fav.length);
   /* safety copy, then unreadable data */
   check("a safety copy is made", await A.ev("keepCopy(true)") === true); await A.send("Page.navigate", { url: "about:blank" }); await sleep(700); await B.ev("addEventListener('storage',()=>{});localStorage.setItem(KEY,'{\"v\":1,\"fav\":[1,2');STORE.blocked=true;1");
-  await A.load(); await sleep(600); check("unreadable data: the app opens, says so and offers the copy", await A.ev("!!document.getElementById('dmgAsk')&&!!document.querySelector('[data-a=dmgCopy]')"));
+  await A.load(); for (let k = 0; k < 40 && !(await A.ev("!!document.getElementById('dmgAsk')")); k++) await sleep(250); check("unreadable data: the app opens, says so and offers the copy", await A.ev("!!document.getElementById('dmgAsk')&&!!document.querySelector('[data-a=dmgCopy]')"));
   await A.ev("S.fav.push(1);save();1"); check("...and writes nothing over it", (await A.ev("localStorage.getItem(KEY)")) === '{"v":1,"fav":[1,2');
   await A.ev("document.querySelector('[data-a=dmgCopy]').click();1"); await sleep(700); s = await disk(A); check("...the copy brings the data back", s.fav.includes(4000), s.fav.length);
   check("...the unreadable text is kept aside", await A.ev("COPIES.all().then(L=>L.some(x=>x.kind==='damaged'&&x.raw==='{\"v\":1,\"fav\":[1,2'))"));
