@@ -32,9 +32,11 @@
     ok("guide", "kitchen guidance on every recipe", B.every(r => G(r.id)));
     ok("guide", "rescue keys are known problems", B.every(r => Object.keys(G(r.id).rescue || {}).every(k => PROB.some(p => p[0] === k))));
     /* ---------- rendering ---------- */
-    let rb = 0; for (const r of B) { try { det = { id: r.id, s: r.s, tk: false }; const h = dDetail(); if (/undefined|NaN|\[object/.test(h.replace(/<[^>]+>/g, " "))) rb++; } catch (e) { rb++; } }
+    /* a pause every 40 recipes lets the browser free the pages it no longer needs (without it this test alone held up to 3 GB) */
+    const rest = k => k % 40 ? null : new Promise(z => setTimeout(z)); let nth = 0;
+    let rb = 0; for (const r of B) { await rest(++nth); try { det = { id: r.id, s: r.s, tk: false }; const h = dDetail(); if (/undefined|NaN|\[object/.test(h.replace(/<[^>]+>/g, " "))) rb++; } catch (e) { rb++; } }
     ok("render", "every recipe page renders", rb === 0, rb + " bad");
-    const ckN = FULL ? B.length : 150; let cb = 0; for (const r of B.slice(0, ckN)) { try { ck = { id: r.id, i: -1, s: r.s, ing: true, got: {}, done: {} }; for (let i = -1; i < r.st.length; i++) { ck.i = i; rCook(); if (/undefined|NaN/.test($("#cook").innerText)) cb++; } } catch (e) { cb++; } } ck = null; $("#cook").innerHTML = "";
+    const ckN = FULL ? B.length : 150; let cb = 0; for (const r of B.slice(0, ckN)) { await rest(++nth); try { ck = { id: r.id, i: -1, s: r.s, ing: true, got: {}, done: {} }; for (let i = -1; i < r.st.length; i++) { ck.i = i; rCook(); if (/undefined|NaN/.test($("#cook").innerText)) cb++; } } catch (e) { cb++; } } ck = null; $("#cook").innerHTML = "";
     ok("render", `cooking mode, every step (${ckN} recipes)`, cb === 0, cb + " bad");
     let tb = 0, tw = []; for (const t of TABS) { try { tab = t[0]; render(); if (document.documentElement.scrollWidth > innerWidth + 1) { tb++; tw.push(t[0] + ":" + document.documentElement.scrollWidth + "/" + innerWidth); } } catch (e) { tb++; tw.push(t[0] + ":" + e.message); } } tab = "home"; render();
     if (innerWidth < 200) out.push({ sys: "render", name: "all six tabs render without horizontal overflow", pass: null, info: "skipped: page hidden, width not measurable" }); else ok("render", "all six tabs render without horizontal overflow", tb === 0, tw.join(" "));
