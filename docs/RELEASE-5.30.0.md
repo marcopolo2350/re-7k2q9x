@@ -13,12 +13,12 @@ Previous production release and rollback point: v5.29.0, commit `56e0523`.
 | Backup | A cancelled share counted as a backup | Only a file that was handed over counts |
 | Times and servings | Estimates looked like source values | Five origins are told apart (source, estimate, written for this app, yours, not given); estimates say "about"; the source's own value is shown where it differs. No value was replaced. See `TIME-AND-SERVINGS.md` |
 | Ready to cook | Recipes counted as ready with things missing | Ready means everything needed is at home; small gaps and swaps are listed by name |
-| Cooking, plan, Arabic | Timers covered Back and Next; meal names were cut; parts of cooking mode were in English | Corrected |
+| Cooking, plan, Arabic | Timers covered Back and Next; meal names were cut; parts of cooking mode and of the Cookbook were in English; in Arabic the Cookbook's two arrows pointed inward; the page-turn hint covered text and buttons on some phones | Corrected |
 | Known issues | KI-1 (page turn on portrait tablets), KI-2 (sideways scrolling with enlarged text) | Fixed, see `tools/KNOWN-ISSUES.md` |
 
 ## What was not changed
 
-The 5,306 library recipes, their photos and the Arabic recipe texts are stored exactly as before. Corrections are worked out when a recipe is shown, or live in separate files (`safety.js`, `provenance.js`, `tools/classify/`).
+The 5,306 library recipes and their photos are stored exactly as before. So are the Arabic recipe texts, except one phrase used by recipes 53102, 53105, 53202 and 53547, which said "lemon" where the English says "juice of 1" or "zest of 1". Corrections are worked out when a recipe is shown, or live in separate files (`safety.js`, `provenance.js`, `tools/classify/`).
 
 ## What is not verified
 
