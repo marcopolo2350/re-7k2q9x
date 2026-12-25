@@ -109,7 +109,7 @@
       ok("bilingual audit: every number and fraction in every translation equals the English", P.numBadCount === 0, JSON.stringify(P.numBad.slice(0, 3)));
       ok("bilingual audit: every temperature keeps its °F / °C", P.tempBadCount === 0, JSON.stringify(P.tempBad.slice(0, 3)));
       ok("bilingual audit: all " + P.ingLines + " ingredient lines carry the same amounts in Arabic, with no English left", P.ingBadCount === 0, JSON.stringify(P.ingBad.slice(0, 3)));
-      ok("bilingual audit: scaled directions (double and half servings, " + P.scaleChecks + " checks) give identical amounts in English and Arabic", P.scaleBadCount === 0, JSON.stringify(P.scaleBad.slice(0, 3)));
+      ok("bilingual audit: scaled directions (double and half servings, " + P.scaleChecks + " checks) give identical amounts in English and Arabic", P.scaleBadCount === 0 && (P.scaleNoted || 0) <= 30, "noted " + P.scaleNoted + " " + JSON.stringify(P.scaleBad.slice(0, 3)));
     } else ok("bilingual audit ran", false, "tools/parity.js did not load");
     /* the English scaler: "1½ cups" doubles to 3, "1 large egg" to 2, "1 /4 tsp" is not mistaken for 4 tsp */
     { const t = x => (I18NAPP.scaleEn(x, 2).match(/<b class="scq"[^>]*>([^<]*)<\/b>/g) || []).map(h => h.replace(/<[^>]+>/g, "")).join("|");

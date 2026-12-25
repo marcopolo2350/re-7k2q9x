@@ -693,6 +693,7 @@ body:not(.night) .rating button:not(.on),body:not(.night) .star:not(.on),body:no
 .inp{border-color:color-mix(in srgb,var(--mut) 75%,transparent)}
 .dash .kstats{grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
 .tnb{min-width:0}.tnb b{overflow-wrap:anywhere}
+@media (max-height:500px) and (orientation:landscape){.bk-hint{display:none}} /* a phone on its side: the arrows show how to turn, and the hint would cover buttons */
 @media (max-width:280px){.bk-hint,.nxt{display:none}.tni{flex-basis:76px}.tnb .btn{white-space:normal}} /* no room for it beside the recipe text */
 .hero2+.hi,.hero2+.card{margin-top:12px}
 .ck-all>summary::after{content:"";width:8px;height:8px;margin-inline-start:10px;border-right:1.5px solid var(--acc);border-bottom:1.5px solid var(--acc);transform:rotate(45deg)}.ck-all[open]>summary::after{transform:rotate(-135deg)}

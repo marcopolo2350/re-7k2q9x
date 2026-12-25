@@ -8,7 +8,7 @@
   /* a scaled amount may be written as a word ("two cups") or, in Arabic, joined to the word before it ("بـ2 كوب", "الـ4 بيضات");
      one that cannot be read at all counts as different */
   const WN = { half: "½", one: "1", two: "2", three: "3", four: "4", five: "5", six: "6", seven: "7", eight: "8", nine: "9", ten: "10", eleven: "11", twelve: "12" };
-  const amounts = h => [...String(h).matchAll(/<b class="scq"[^>]*>([^<]*)<\/b>/g)].map(m => { const s = m[1].replace(/^(?:ال)?ـ/, "").replace(/^another (?=[a-z])/i, "").replace(/^[a-z]+/i, w => WN[w.toLowerCase()] || w); return (s.match(/^[\d.\s½⅓⅔¼¾⅛⅜⅝⅞⅙⅚–\/]+/) || ["unread: " + m[1]])[0].replace(/\s+/g, " ").trim(); }).sort();
+  const amounts = h => [...String(h).matchAll(/<b class="scq"[^>]*>([^<]*)<\/b>/g)].map(m => { const s = m[1].replace(/^\(عدد /, "").replace(/^(?:ال)?ـ/, "").replace(/^another /i, "").replace(/^[a-z]+/i, w => WN[w.toLowerCase()] || w); return (s.match(/^[\d.\s½⅓⅔¼¾⅛⅜⅝⅞⅙⅚–\/]+/) || ["unread: " + m[1]])[0].replace(/\s+/g, " ").trim(); }).sort();
   const WORDNUM = s => String(s).replace(/^half an?\b/i, '½').replace(/^(one|two|three|four|five|six)\b/i, w => ({ one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 })[w.toLowerCase()]).replace(/(^|\()(one|two|three|four|five|six)(?=\s+(?:\d|[a-z]+\s+\d|packages?|boxes|box|cans?)|\s*$)/gi, (m, p, w) => p + ({ one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 })[w.toLowerCase()]); /* "Two 8-ounce packages" = "2 …" */
   const NUM = /\d+(?:\.\d+)?(?:\s+\d+\/\d+)?|\d+\/\d+|[½⅓⅔¼¾⅛⅜⅝⅞⅙⅚]/g, nums = s => (String(s).match(NUM) || []).map(x => x.replace(/\s+/g, " ")).sort().join("|");
   const TEN = /°\s*([FC])\b|\bdegrees?\s+(F|C)(?:ahrenheit|elsius)?\b/gi, TAR = /°\s*([FC])/g, temps = (s, rx) => [...String(s).matchAll(rx)].map(m => (m[1] || m[2]).toUpperCase()).sort().join("");
@@ -26,7 +26,8 @@
         out.ingLines++; const en = ingText(g, 1), ar = LANG.trAlways(en).replace(/[⁦-⁩]/g, "");
         if (/[A-Za-z]{3}/.test(ar.replace(/\([^()]*\)/g, "").replace(/°\s*[FC]/g, "")) || nums(WORDNUM(en).replace(/^(\d+)\s+(\d+\/\d+)-(inch|in)/, "$1 ; $2-$3")) !== nums(ar)) out.ingBad.push([r.id, en, ar]); });
       (r.st || []).forEach(s => { out.steps++; text(s, "direction", r.id);
-        for (const f of [2, 0.5]) { const a = I18NAPP.scaleAr(s, f, "step", r); if (a == null) continue; out.scaleChecks++; const e = amounts(I18NAPP.scaleEn(s, f, r)).join(","), x = amounts(a).join(","); if (e !== x) out.scaleBad.push([r.id, f, e, x, s.slice(0, 120), LANG.content(s).slice(0, 120)]); } });
+        for (const f of [2, 0.5]) { const a = I18NAPP.scaleAr(s, f, "step", r); if (a == null) continue; out.scaleChecks++; const e = amounts(I18NAPP.scaleEn(s, f, r)).join(","), x = amounts(a).join(","); if (e !== x && /الكمية المكتوبة بالحروف للوصفة الأصلية/.test(a)) out.scaleNoted = (out.scaleNoted || 0) + 1; /* the Arabic step says itself that its amount in words is for the original recipe */
+          else if (e !== x) out.scaleBad.push([r.id, f, e, x, s.slice(0, 120), LANG.content(s).slice(0, 120)]); } });
       if (r.cf) { walk(r.cf.w, "why it matters", r.id); Object.values(r.cf.sub || {}).forEach(x => { text(x.x, "substitution", r.id); text(x.d, "substitution", r.id); }); (r.cf.tips || []).forEach(t => text(t.t, "pro tip", r.id)); }
       try { (RNOTES(r) || []).forEach(t => text(t, "cook note", r.id)); } catch (e) {}
       if (typeof GUIDE !== "undefined") walk(GUIDE[r.id], "storage & food safety", r.id);

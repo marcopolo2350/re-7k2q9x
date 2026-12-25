@@ -85,9 +85,9 @@
  "differences": 0,
  "files": {
   "contains.js": "66a9f687740b8221e3e8fb94954a921610a79d1900154041398477bedd7cf1c1",
-  "discover.js": "78110a20e94c6876e38e57535d6b830e6e66f39889bebf0035738854fd284d7d",
+  "discover.js": "b3820d62951d7299169aa6eac71a0262a5950acf08f2cd774bdf3c896f9ef64d",
   "rfilters.js": "db5b1b69a2a8304ae256758c87c231505025c77c8e7723eae5fe88203f9d3557",
-  "search.js": "dd89ed6824d2d7c9725dc00832565601b13ade7f745a79bb39d15e3c43d2aaa2",
+  "search.js": "0a5300896319e9a40d19d5f209b6359eba0591146e0b3ce1b503fca62a864653",
   "tools/classify/classes.js": "b50fa2cd0558baa70f0bda8abd0e559b0d4c02dc9a6a3aa6bddf446dae9f22d5",
   "tools/classify/dishes.js": "187e7027317d63f5030d47c4475ee52e114d8cf9316102f02312d3fd90bf2815",
   "tools/classify/filters.js": "a9e27d8ede9f25b112e14c083c1b0201ce444da5bdfad9b8c91d1ddc9b6a88a4",

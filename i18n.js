@@ -133,6 +133,8 @@ const LANG = (() => {
     v = content(core); if (v != null) return v;
     if (/\d/.test(core)) { const tp = UIT[numTpl(core)]; if (tp != null) { const ns = core.match(/\d+(?:[.,:]\d+)*/g); let i = 0; return tp.replace(/\{#\}/g, () => ns[i++] || ""); } }
     if (/[½⅓⅔¼¾⅛⅜⅝⅞⅙⅚]/.test(core)) { const rx = /\d+\s?[½⅓⅔¼¾⅛⅜⅝⅞⅙⅚]|[½⅓⅔¼¾⅛⅜⅝⅞⅙⅚]|\d+(?:[.,:]\d+)*/g, tp = UIT[core.replace(rx, "{#}")]; if (tp != null) { const ns = core.match(rx); let i = 0; return tp.replace(/\{#\}/g, () => ns[i++] || ""); } } /* "1 ½ sheets" */
+    /* a note after its ingredient, as the Cookbook writes it: ", reserved" */
+    if (core.startsWith(", ")) { const r = tr1(core.slice(2), depth + 1); if (r != null) return "، " + r; }
     /* "salmon steaks (about 6 oz each)" on the grocery list */
     m0 = core.match(/^(.+) \((about )?([\d½⅓⅔¼¾⅛⅜⅝⅞ -]+) (oz|lb|g|kg) each\)$/); if (m0) { const r = tr1(m0[1], depth + 1), u = m0[4] === "kg" ? "كيلوجرام" : unitAr(m0[4], m0[3]); if (r != null && u) return r + " (" + (m0[2] ? "حوالي " : "") + m0[3] + " " + u + " للواحدة)"; }
     const dm = core.match(DATE_RX); if (dm) return (dm[1] ? DAYS[dm[1]] + " " : "") + dm[3] + " " + MONTHS[dm[2]] + (dm[4] ? " " + dm[4] : "");
